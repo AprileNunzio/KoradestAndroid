@@ -1,0 +1,67 @@
+package com.nunziotech.koradest.core.domain.usecase
+
+import com.nunziotech.koradest.core.domain.repository.BudgetRepository
+import com.nunziotech.koradest.core.domain.repository.ConsentRepository
+import com.nunziotech.koradest.core.domain.repository.NoipaRepository
+import com.nunziotech.koradest.core.domain.repository.SessionState
+import com.nunziotech.koradest.core.model.AppError
+import com.nunziotech.koradest.core.model.BudgetCategory
+import com.nunziotech.koradest.core.model.BudgetEntry
+import com.nunziotech.koradest.core.model.ConsentType
+import com.nunziotech.koradest.core.model.NoipaSnapshot
+import com.nunziotech.koradest.core.model.Outcome
+import com.nunziotech.koradest.core.model.Payslip
+import javax.inject.Inject
+import kotlinx.coroutines.flow.Flow
+
+class ObserveNoipaUseCase @Inject constructor(private val repository: NoipaRepository) {
+    operator fun invoke(): Flow<NoipaSnapshot> = repository.observeSnapshot()
+}
+
+class ObserveNoipaSessionUseCase @Inject constructor(private val repository: NoipaRepository) {
+    operator fun invoke(): Flow<SessionState> = repository.observeSession()
+}
+
+class CaptureNoipaSessionUseCase @Inject constructor(
+    private val repository: NoipaRepository,
+    private val consents: ConsentRepository,
+) {
+    suspend operator fun invoke(): Outcome<Unit> =
+        if (consents.isGranted(ConsentType.PAYROLL_SYNC)) repository.captureSession() else Outcome.Failure(AppError.ConsentMissing)
+}
+
+class SyncNoipaUseCase @Inject constructor(
+    private val repository: NoipaRepository,
+    private val consents: ConsentRepository,
+) {
+    suspend operator fun invoke(): Outcome<Unit> =
+        if (consents.isGranted(ConsentType.PAYROLL_SYNC)) repository.sync() else Outcome.Failure(AppError.ConsentMissing)
+}
+
+class SignOutNoipaUseCase @Inject constructor(private val repository: NoipaRepository) {
+    suspend operator fun invoke(): Outcome<Unit> = repository.signOut()
+}
+
+class GetPayslipPdfUseCase @Inject constructor(private val repository: NoipaRepository) {
+    suspend operator fun invoke(payslip: Payslip): Outcome<ByteArray> = repository.payslipPdf(payslip)
+}
+
+class SyncPayslipToBudgetUseCase @Inject constructor(private val budget: BudgetRepository) {
+    suspend operator fun invoke(payslip: Payslip, description: String): Outcome<Unit> =
+        budget.saveEntry(
+            BudgetEntry(
+                id = EntryIdPrefix + payslip.id,
+                date = payslip.payableOn ?: payslip.referenceMonth.atDay(1),
+                description = description,
+                amountCents = payslip.netCents,
+                category = BudgetCategory.SALARY,
+                recurring = true,
+                notes = payslip.administration,
+                sourcePayslipId = payslip.id,
+            ),
+        )
+
+    companion object {
+        const val EntryIdPrefix = "noipa_"
+    }
+}

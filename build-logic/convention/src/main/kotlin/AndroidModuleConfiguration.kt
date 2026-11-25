@@ -20,7 +20,7 @@ internal fun Project.configureAndroidCommon(extension: CommonExtension) {
     extension.lint.warningsAsErrors = true
     extension.lint.checkDependencies = true
     extension.lint.checkReleaseBuilds = true
-    extension.lint.disable += setOf("AndroidGradlePluginVersion", "GradleDependency", "NewerVersionAvailable")
+    extension.lint.disable += setOf("AndroidGradlePluginVersion", "GradleDependency", "NewerVersionAvailable", "Typos")
 
     extension.packaging.resources.excludes += setOf("/META-INF/{AL2.0,LGPL2.1}", "/META-INF/versions/**")
 

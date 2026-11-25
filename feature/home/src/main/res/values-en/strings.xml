@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_title">Koradest</string>
+    <string name="home_no_school_title">Set up your school</string>
+    <string name="home_no_school_message">Enter your service details to see service days and sick-leave ceiling.</string>
+    <string name="home_no_school_action">Set up</string>
+    <string name="home_school">School</string>
+    <string name="home_school_code">Code %1$s</string>
+    <string name="home_service">Service year</string>
+    <string name="home_service_value">Days: %1$d of %2$d</string>
+    <string name="home_sick">Sick leave in the last 3 years</string>
+    <string name="home_sick_not_applicable">Tiered ceiling not applicable</string>
+    <string name="home_balance">Budget balance</string>
+    <string name="home_balance_support">Income %1$s, expenses %2$s</string>
+    <string name="home_next_payment">Next payment</string>
+    <string name="home_shortcuts">Sections</string>
+    <string name="home_open_absences">Absences</string>
+    <string name="home_open_budget">Budget</string>
+    <string name="home_open_noipa">NoiPA</string>
+    <string name="home_open_noipa_subtitle">Payslips, tax certificates and payments</string>
+    <plurals name="home_days">
+        <item quantity="one">%d day</item>
+        <item quantity="other">%d days</item>
+    </plurals>
+    <plurals name="home_days_left">
+        <item quantity="one">%d day left</item>
+        <item quantity="other">%d days left</item>
+    </plurals>
+    <plurals name="home_records">
+        <item quantity="one">%d record</item>
+        <item quantity="other">%d records</item>
+    </plurals>
+</resources>

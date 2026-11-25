@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="noipa_title">NoiPA</string>
+    <string name="noipa_session_active">NoiPA session active</string>
+    <string name="noipa_session_inactive">You are not signed in to NoiPA</string>
+    <string name="noipa_sign_in">Sign in with SPID or CIE</string>
+    <string name="noipa_sign_out">Sign out</string>
+    <string name="noipa_sync">Sync</string>
+    <string name="noipa_synced">NoiPA data updated</string>
+    <string name="noipa_empty_title">No NoiPA data</string>
+    <string name="noipa_empty_message">Sign in with SPID or CIE to download payslips, tax certificates and payments. Data stays encrypted on this device.</string>
+    <string name="noipa_analytics">Yearly summary</string>
+    <string name="noipa_payslips">Payslips</string>
+    <string name="noipa_upcoming">Upcoming payments</string>
+    <string name="noipa_certificates">Tax certificates</string>
+    <string name="noipa_year_net">Net %1$d</string>
+    <string name="noipa_year_gross">Gross</string>
+    <string name="noipa_year_deductions">Deductions</string>
+    <string name="noipa_cu_title">CU %1$d</string>
+    <string name="noipa_cu_income">Employment income</string>
+    <string name="noipa_cu_irpef">IRPEF withheld</string>
+    <string name="noipa_cu_regional">Regional surtax</string>
+    <string name="noipa_cu_municipal">Municipal surtax</string>
+    <string name="noipa_payable_on">Payable on %1$s</string>
+    <string name="noipa_iban_last_four">IBAN ending in %1$s</string>
+    <string name="noipa_net">Net</string>
+    <string name="noipa_gross">Gross</string>
+    <string name="noipa_deductions">Deductions</string>
+    <string name="noipa_earnings">Earnings</string>
+    <string name="noipa_view_pdf">Open PDF</string>
+    <string name="noipa_add_to_budget">Add to budget</string>
+    <string name="noipa_added_to_budget">Salary added to budget</string>
+    <string name="noipa_budget_description">Salary %1$s</string>
+    <string name="noipa_pdf_section">Payslip PDF</string>
+    <string name="noipa_pdf_page">Payslip, page %1$d of %2$d</string>
+    <string name="noipa_login_title">NoiPA sign-in</string>
+    <string name="noipa_login_instructions">Sign in with SPID or CIE below. When you see your personal area, tap I have signed in.</string>
+    <string name="noipa_login_done">I have signed in</string>
+    <string name="noipa_cancel">Cancel</string>
+    <string name="noipa_consent_title">Consent to NoiPA sync</string>
+    <string name="noipa_consent_message">To download your payroll data the app uses your NoiPA session and keeps data encrypted on this device only. You can withdraw consent at any time from the Privacy center.</string>
+    <string name="noipa_consent_grant">I consent</string>
+    <string name="noipa_signout_title">Sign out of NoiPA?</string>
+    <string name="noipa_signout_message">The session will be closed. Data already downloaded stays on this device.</string>
+    <plurals name="noipa_payslip_count">
+        <item quantity="one">%d payslip</item>
+        <item quantity="other">%d payslips</item>
+    </plurals>
+</resources>

@@ -1,0 +1,25 @@
+package com.nunziotech.koradest.core.data
+
+import com.nunziotech.koradest.core.domain.repository.AbsenceRepository
+import com.nunziotech.koradest.core.domain.repository.AuditRepository
+import com.nunziotech.koradest.core.domain.repository.BudgetRepository
+import com.nunziotech.koradest.core.domain.repository.ConsentRepository
+import com.nunziotech.koradest.core.domain.repository.NoipaRepository
+import com.nunziotech.koradest.core.domain.repository.SchoolRepository
+import com.nunziotech.koradest.core.domain.repository.SettingsRepository
+import dagger.Binds
+import dagger.Module
+import dagger.hilt.InstallIn
+import dagger.hilt.components.SingletonComponent
+
+@Module
+@InstallIn(SingletonComponent::class)
+internal abstract class DataModule {
+    @Binds abstract fun school(impl: RoomSchoolRepository): SchoolRepository
+    @Binds abstract fun absences(impl: RoomAbsenceRepository): AbsenceRepository
+    @Binds abstract fun budget(impl: RoomBudgetRepository): BudgetRepository
+    @Binds abstract fun noipa(impl: NoipaRepositoryImpl): NoipaRepository
+    @Binds abstract fun consents(impl: RoomConsentRepository): ConsentRepository
+    @Binds abstract fun audit(impl: RoomAuditRepository): AuditRepository
+    @Binds abstract fun settings(impl: SecureSettingsRepository): SettingsRepository
+}

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_title">Koradest</string>
+    <string name="home_no_school_title">Configura la tua scuola</string>
+    <string name="home_no_school_message">Inserisci i dati del servizio per vedere giorni di servizio e comporto.</string>
+    <string name="home_no_school_action">Configura</string>
+    <string name="home_school">Scuola</string>
+    <string name="home_school_code">Codice %1$s</string>
+    <string name="home_service">Anno di servizio</string>
+    <string name="home_service_value">Giorni: %1$d su %2$d</string>
+    <string name="home_sick">Malattia negli ultimi 3 anni</string>
+    <string name="home_sick_not_applicable">Comporto a fasce non applicabile</string>
+    <string name="home_balance">Saldo del bilancio</string>
+    <string name="home_balance_support">Entrate %1$s, uscite %2$s</string>
+    <string name="home_next_payment">Prossimo pagamento</string>
+    <string name="home_shortcuts">Sezioni</string>
+    <string name="home_open_absences">Assenze</string>
+    <string name="home_open_budget">Bilancio</string>
+    <string name="home_open_noipa">NoiPA</string>
+    <string name="home_open_noipa_subtitle">Cedolini, CU e pagamenti</string>
+    <plurals name="home_days">
+        <item quantity="one">%d giorno</item>
+        <item quantity="other">%d giorni</item>
+    </plurals>
+    <plurals name="home_days_left">
+        <item quantity="one">Resta %d giorno</item>
+        <item quantity="other">Restano %d giorni</item>
+    </plurals>
+    <plurals name="home_records">
+        <item quantity="one">%d voce</item>
+        <item quantity="other">%d voci</item>
+    </plurals>
+</resources>

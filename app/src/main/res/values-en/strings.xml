@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nav_home">Home</string>
+    <string name="nav_absences">Absences</string>
+    <string name="nav_budget">Budget</string>
+    <string name="nav_noipa">NoiPA</string>
+    <string name="nav_school">School</string>
+</resources>

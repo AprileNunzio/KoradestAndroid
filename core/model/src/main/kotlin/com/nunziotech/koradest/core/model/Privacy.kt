@@ -38,3 +38,18 @@ data class RetentionPolicy(val years: Int?) {
         val AllowedYears = listOf(1, 2, 3, 5, 10)
     }
 }
+
+enum class ThemeSetting { SYSTEM, LIGHT, DARK }
+
+data class AppSettings(
+    val theme: ThemeSetting = ThemeSetting.SYSTEM,
+    val dynamicColor: Boolean = true,
+    val highContrast: Boolean = false,
+    val biometricLockEnabled: Boolean = true,
+    val lockTimeoutSeconds: Int = 30,
+    val retention: RetentionPolicy = RetentionPolicy.Disabled,
+) {
+    companion object {
+        val AllowedLockTimeouts = listOf(0, 30, 60, 300)
+    }
+}

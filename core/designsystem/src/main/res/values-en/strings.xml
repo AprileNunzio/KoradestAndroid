@@ -13,4 +13,13 @@
     <string name="ds_kpi_spoken_with_support">%1$s: %2$s. %3$s</string>
     <string name="ds_progress_spoken">%1$s: %2$s, %3$d%%</string>
     <string name="ds_navigation_label">Main navigation</string>
+    <string name="ds_pick_date">Pick date: %1$s</string>
+    <string name="ds_err_network">No connection. Check your network and try again.</string>
+    <string name="ds_err_unauthorized">Session expired. Sign in again.</string>
+    <string name="ds_err_parsing">The service response could not be read.</string>
+    <string name="ds_err_storage">Unable to read or save data on this device.</string>
+    <string name="ds_err_security">The security operation failed.</string>
+    <string name="ds_err_consent">Your consent is required for this operation.</string>
+    <string name="ds_err_validation">Check the data you entered.</string>
+    <string name="ds_err_server">The service did not respond correctly. Try again later.</string>
 </resources>

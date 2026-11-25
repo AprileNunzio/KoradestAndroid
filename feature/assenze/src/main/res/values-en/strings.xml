@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="absences_title">Absences</string>
+    <string name="absences_add">Add absence</string>
+    <string name="absences_empty_title">No absences</string>
+    <string name="absences_empty_message">Absences you record appear here.</string>
+    <string name="absences_sick_title">Sick leave: three-year ceiling</string>
+    <string name="absences_sick_not_applicable">Pay tiers apply only to permanent contracts.</string>
+    <string name="absences_sick_window">Sick days in the last 3 years</string>
+    <string name="absences_tier_full">Full pay, days out of 270: %1$d</string>
+    <string name="absences_tier_ninety">At 90%%, days out of 90: %1$d</string>
+    <string name="absences_tier_fifty">At 50%%, days out of 180: %1$d</string>
+    <string name="absences_period">From %1$s to %2$s</string>
+    <string name="absences_delete">Delete absence</string>
+    <string name="absences_delete_title">Delete this absence?</string>
+    <string name="absences_delete_message">This cannot be undone.</string>
+    <string name="absences_category">Absence type</string>
+    <string name="absences_health_notice">This absence type is health data and requires your explicit consent.</string>
+    <string name="absences_start">From</string>
+    <string name="absences_end">To</string>
+    <string name="absences_protocol">Medical certificate protocol</string>
+    <string name="absences_notes">Notes</string>
+    <string name="absences_save">Save</string>
+    <string name="absences_error_required">Required field</string>
+    <string name="absences_error_end">End date is before start date</string>
+    <string name="absences_consent_title">Consent to process health data</string>
+    <string name="absences_consent_message">To record sick leave, medical visits or law 104 leave, the data stays encrypted on this device only. You can withdraw consent at any time: health data already saved will be deleted.</string>
+    <string name="absences_consent_grant">I consent</string>
+    <string name="absences_cat_sick">Sick leave</string>
+    <string name="absences_cat_visit">Medical visit</string>
+    <string name="absences_cat_annual">Annual leave</string>
+    <string name="absences_cat_personal">Personal leave</string>
+    <string name="absences_cat_104">Law 104 leave</string>
+    <string name="absences_cat_parental">Parental leave</string>
+    <string name="absences_cat_training">Training</string>
+    <plurals name="absences_days_count">
+        <item quantity="one">%d day</item>
+        <item quantity="other">%d days</item>
+    </plurals>
+    <plurals name="absences_remaining">
+        <item quantity="one">%d day left before the ceiling</item>
+        <item quantity="other">%d days left before the ceiling</item>
+    </plurals>
+</resources>

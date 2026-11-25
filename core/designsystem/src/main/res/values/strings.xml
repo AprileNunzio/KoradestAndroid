@@ -13,4 +13,13 @@
     <string name="ds_kpi_spoken_with_support">%1$s: %2$s. %3$s</string>
     <string name="ds_progress_spoken">%1$s: %2$s, %3$d%%</string>
     <string name="ds_navigation_label">Navigazione principale</string>
+    <string name="ds_pick_date">Scegli data: %1$s</string>
+    <string name="ds_err_network">Connessione non disponibile. Controlla la rete e riprova.</string>
+    <string name="ds_err_unauthorized">Sessione scaduta. Accedi di nuovo.</string>
+    <string name="ds_err_parsing">La risposta del servizio non è leggibile.</string>
+    <string name="ds_err_storage">Impossibile leggere o salvare i dati sul dispositivo.</string>
+    <string name="ds_err_security">Operazione di sicurezza non riuscita.</string>
+    <string name="ds_err_consent">Serve il tuo consenso per questa operazione.</string>
+    <string name="ds_err_validation">Controlla i dati inseriti.</string>
+    <string name="ds_err_server">Il servizio non ha risposto correttamente. Riprova più tardi.</string>
 </resources>

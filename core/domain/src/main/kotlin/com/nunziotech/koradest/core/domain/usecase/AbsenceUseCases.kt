@@ -1,0 +1,48 @@
+package com.nunziotech.koradest.core.domain.usecase
+
+import com.nunziotech.koradest.core.domain.calc.SickLeaveCalculator
+import com.nunziotech.koradest.core.domain.calc.SickLeaveStats
+import com.nunziotech.koradest.core.domain.repository.AbsenceRepository
+import com.nunziotech.koradest.core.domain.repository.ConsentRepository
+import com.nunziotech.koradest.core.domain.repository.SchoolRepository
+import com.nunziotech.koradest.core.model.Absence
+import com.nunziotech.koradest.core.model.AppError
+import com.nunziotech.koradest.core.model.ConsentType
+import com.nunziotech.koradest.core.model.Outcome
+import java.time.Clock
+import java.time.LocalDate
+import javax.inject.Inject
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+
+class ObserveAbsencesUseCase @Inject constructor(private val repository: AbsenceRepository) {
+    operator fun invoke(): Flow<List<Absence>> = repository.observeAll()
+}
+
+class SaveAbsenceUseCase @Inject constructor(
+    private val repository: AbsenceRepository,
+    private val consents: ConsentRepository,
+) {
+    suspend operator fun invoke(absence: Absence): Outcome<Unit> {
+        Absence.validate(absence)?.let { return Outcome.Failure(it) }
+        if (absence.category.isHealthData && !consents.isGranted(ConsentType.HEALTH_DATA)) {
+            return Outcome.Failure(AppError.ConsentMissing)
+        }
+        return repository.save(absence)
+    }
+}
+
+class DeleteAbsenceUseCase @Inject constructor(private val repository: AbsenceRepository) {
+    suspend operator fun invoke(id: String): Outcome<Unit> = repository.delete(id)
+}
+
+class ObserveSickLeaveStatsUseCase @Inject constructor(
+    private val absences: AbsenceRepository,
+    private val school: SchoolRepository,
+    private val clock: Clock,
+) {
+    operator fun invoke(): Flow<SickLeaveStats> =
+        combine(absences.observeAll(), school.observe()) { list, profile ->
+            SickLeaveCalculator.calculate(list, profile?.contractType, LocalDate.now(clock))
+        }
+}

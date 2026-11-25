@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="absences_title">Assenze</string>
+    <string name="absences_add">Aggiungi assenza</string>
+    <string name="absences_empty_title">Nessuna assenza</string>
+    <string name="absences_empty_message">Le assenze che registri compaiono qui.</string>
+    <string name="absences_sick_title">Malattia: comporto triennale</string>
+    <string name="absences_sick_not_applicable">Le fasce retributive si applicano solo ai contratti a tempo indeterminato.</string>
+    <string name="absences_sick_window">Giorni di malattia negli ultimi 3 anni</string>
+    <string name="absences_tier_full">Intera retribuzione, giorni su 270: %1$d</string>
+    <string name="absences_tier_ninety">Al 90%%, giorni su 90: %1$d</string>
+    <string name="absences_tier_fifty">Al 50%%, giorni su 180: %1$d</string>
+    <string name="absences_period">Dal %1$s al %2$s</string>
+    <string name="absences_delete">Elimina assenza</string>
+    <string name="absences_delete_title">Eliminare l\'assenza?</string>
+    <string name="absences_delete_message">L\'operazione non può essere annullata.</string>
+    <string name="absences_category">Tipo di assenza</string>
+    <string name="absences_health_notice">Questo tipo di assenza è un dato sulla salute e richiede il tuo consenso esplicito.</string>
+    <string name="absences_start">Dal</string>
+    <string name="absences_end">Al</string>
+    <string name="absences_protocol">Protocollo certificato medico</string>
+    <string name="absences_notes">Note</string>
+    <string name="absences_save">Salva</string>
+    <string name="absences_error_required">Campo obbligatorio</string>
+    <string name="absences_error_end">La data finale precede quella iniziale</string>
+    <string name="absences_consent_title">Consenso al trattamento di dati sulla salute</string>
+    <string name="absences_consent_message">Per registrare malattia, visite mediche o permessi legge 104 i dati restano cifrati solo su questo dispositivo. Puoi revocare il consenso in qualsiasi momento: i dati sulla salute già salvati verranno eliminati.</string>
+    <string name="absences_consent_grant">Acconsento</string>
+    <string name="absences_cat_sick">Malattia</string>
+    <string name="absences_cat_visit">Visita medica</string>
+    <string name="absences_cat_annual">Ferie</string>
+    <string name="absences_cat_personal">Permesso personale</string>
+    <string name="absences_cat_104">Permesso legge 104</string>
+    <string name="absences_cat_parental">Congedo parentale</string>
+    <string name="absences_cat_training">Formazione</string>
+    <plurals name="absences_days_count">
+        <item quantity="one">%d giorno</item>
+        <item quantity="other">%d giorni</item>
+    </plurals>
+    <plurals name="absences_remaining">
+        <item quantity="one">Resta %d giorno prima del limite</item>
+        <item quantity="other">Restano %d giorni prima del limite</item>
+    </plurals>
+</resources>

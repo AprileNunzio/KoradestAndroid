@@ -5,3 +5,8 @@ plugins {
 android {
     namespace = "com.nunziotech.koradest.feature.noipa"
 }
+
+dependencies {
+    implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.core.ktx)
+}

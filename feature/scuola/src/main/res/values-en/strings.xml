@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="school_title">School</string>
+    <string name="school_saved">School profile saved</string>
+    <string name="school_name">School name</string>
+    <string name="school_code">Mechanographic code</string>
+    <string name="school_code_hint">10 characters, for example RMIC8XXXXX</string>
+    <string name="school_city">City</string>
+    <string name="school_province">Province (code)</string>
+    <string name="school_staff_category">Staff category</string>
+    <string name="school_role">Role</string>
+    <string name="school_contract_type">Contract type</string>
+    <string name="school_service_start">Service start</string>
+    <string name="school_contract_end">Contract end</string>
+    <string name="school_contract_end_hint">Leave empty for permanent contracts</string>
+    <string name="school_weekly_hours">Weekly hours</string>
+    <string name="school_campus">Campus or site</string>
+    <string name="school_protocol">Service protocol</string>
+    <string name="school_notes">Notes</string>
+    <string name="school_save">Save</string>
+    <string name="school_error_required">Required field</string>
+    <string name="school_error_code">Invalid code: two letters and eight alphanumeric characters</string>
+    <string name="school_error_contract_end">Contract end is before service start</string>
+    <string name="school_error_hours">Enter a value from 1 to 48</string>
+    <string name="school_category_ata">Administrative and auxiliary staff</string>
+    <string name="school_category_teacher">Teacher</string>
+    <string name="school_contract_permanent">Permanent</string>
+    <string name="school_contract_june">Fixed term until 30 June</string>
+    <string name="school_contract_august">Fixed term until 31 August</string>
+    <string name="school_contract_substitution">Short substitution</string>
+</resources>
