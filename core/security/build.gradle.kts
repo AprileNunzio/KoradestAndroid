@@ -8,9 +8,9 @@ android {
 }
 
 dependencies {
-    implementation(libs.tink.android)
+    api(libs.tink.android)
+    api(libs.androidx.datastore.preferences)
     implementation(libs.androidx.biometric)
-    implementation(libs.androidx.datastore.preferences)
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.javax.inject)
 }

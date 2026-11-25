@@ -1,19 +1,31 @@
 plugins {
     alias(libs.plugins.koradest.android.library)
     alias(libs.plugins.koradest.android.hilt)
-    alias(libs.plugins.ksp)
 }
 
 android {
     namespace = "com.nunziotech.koradest.core.database"
+
+    testOptions {
+        unitTests.isIncludeAndroidResources = true
+    }
+}
+
+ksp {
+    arg("room.schemaLocation", "$projectDir/schemas")
+    arg("room.generateKotlin", "true")
 }
 
 dependencies {
+    api(projects.core.model)
     implementation(projects.core.security)
-    implementation(projects.core.model)
-    implementation(libs.androidx.room.runtime)
+    api(libs.androidx.room.runtime)
     implementation(libs.androidx.room.ktx)
+    ksp(libs.androidx.room.compiler)
     implementation(libs.sqlcipher.android)
-    implementation(libs.androidx.sqlite.ktx)
     implementation(libs.kotlinx.coroutines.android)
+    implementation(libs.javax.inject)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.androidx.test.core)
+    testImplementation(libs.androidx.room.testing)
 }
