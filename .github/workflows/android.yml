@@ -101,7 +101,8 @@ jobs:
       - name: Verify APK signature
         run: |
           apk="$(ls app/build/outputs/apk/release/*.apk | head -n 1)"
-          "$ANDROID_HOME"/build-tools/*/apksigner verify --verbose --print-certs "$apk"
+          apksigner="$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -n 1)apksigner"
+          "$apksigner" verify --verbose --print-certs "$apk"
           cp "$apk" "Koradest-$VERSION_NAME.apk"
           sha256sum "Koradest-$VERSION_NAME.apk" > "Koradest-$VERSION_NAME.apk.sha256"
 

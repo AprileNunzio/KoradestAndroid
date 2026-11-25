@@ -16,3 +16,7 @@ local.properties
 captures/
 .cxx/
 *.hprof
+*.jks
+*.keystore
+*.p12
+*.pfx
