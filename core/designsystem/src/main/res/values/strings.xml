@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ds_back">Indietro</string>
+    <string name="ds_retry">Riprova</string>
+    <string name="ds_loading">Caricamento in corso</string>
+    <string name="ds_error_title">Qualcosa non ha funzionato</string>
+    <string name="ds_confirm">Conferma</string>
+    <string name="ds_cancel">Annulla</string>
+    <string name="ds_amount_income_spoken">Entrata di %1$s euro</string>
+    <string name="ds_amount_expense_spoken">Uscita di %1$s euro</string>
+    <string name="ds_amount_neutral_spoken">%1$s euro</string>
+    <string name="ds_kpi_spoken">%1$s: %2$s</string>
+    <string name="ds_kpi_spoken_with_support">%1$s: %2$s. %3$s</string>
+    <string name="ds_progress_spoken">%1$s: %2$s, %3$d%%</string>
+    <string name="ds_navigation_label">Navigazione principale</string>
+</resources>

@@ -9,8 +9,29 @@ android {
 
     defaultConfig {
         applicationId = "com.nunziotech.koradest"
-        versionCode = 2
-        versionName = "2.0.0"
+        versionCode = providers.gradleProperty("versionCode").map(String::toInt).getOrElse(2)
+        versionName = providers.gradleProperty("versionName").getOrElse("2.0.0")
+    }
+
+    val keystorePath = providers.environmentVariable("KORADEST_KEYSTORE_PATH").orNull
+    if (keystorePath != null) {
+        signingConfigs {
+            create("release") {
+                storeFile = file(keystorePath)
+                storePassword = providers.environmentVariable("KORADEST_KEYSTORE_PASSWORD").get()
+                keyAlias = providers.environmentVariable("KORADEST_KEY_ALIAS").get()
+                keyPassword = providers.environmentVariable("KORADEST_KEY_PASSWORD").get()
+                enableV1Signing = false
+                enableV2Signing = true
+                enableV3Signing = true
+                enableV4Signing = true
+            }
+        }
+        buildTypes {
+            release {
+                signingConfig = signingConfigs.getByName("release")
+            }
+        }
     }
 }
 
