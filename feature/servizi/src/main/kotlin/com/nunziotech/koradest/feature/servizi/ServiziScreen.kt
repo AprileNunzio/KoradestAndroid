@@ -217,7 +217,13 @@ private fun ServiziContent(state: ServiziUiState, onEvent: (ServiziEvent) -> Uni
         Text(stringResource(R.string.servizi_first_band_note), style = MaterialTheme.typography.bodySmall)
         state.catalog?.let {
             Text(
-                stringResource(R.string.servizi_catalog_source, it.publisher, it.schoolYear, it.records, it.license),
+                stringResource(
+                    R.string.servizi_catalog_source,
+                    it.publisher,
+                    it.schoolYear,
+                    pluralStringResource(R.plurals.servizi_sites, it.records, it.records),
+                    it.license,
+                ),
                 style = MaterialTheme.typography.bodySmall,
             )
         }

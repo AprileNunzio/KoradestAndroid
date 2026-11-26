@@ -24,7 +24,7 @@
     <string name="servizi_sources">Sources and notes</string>
     <string name="servizi_rules_source">Scoring tables: %1$s, annexes A/1-A/6, checked against the official text. The result is indicative: the final ranking is the one published by the school.</string>
     <string name="servizi_first_band_note">First band (24 months) scoring is unavailable until the official evaluation table is verified.</string>
-    <string name="servizi_catalog_source">School list: %1$s, school year %2$s, %3$d sites, license %4$s.</string>
+    <string name="servizi_catalog_source">School list: %1$s, school year %2$s, %3$s, license %4$s.</string>
     <string name="servizi_service_kind">Service type</string>
     <string name="servizi_service_role">Profile in which you served</string>
     <string name="servizi_school_search">Search school</string>
@@ -62,5 +62,9 @@
     <plurals name="servizi_overlap">
         <item quantity="one">%1$d overlapping day not counted</item>
         <item quantity="other">%1$d overlapping days not counted</item>
+    </plurals>
+    <plurals name="servizi_sites">
+        <item quantity="one">%1$d site</item>
+        <item quantity="other">%1$d sites</item>
     </plurals>
 </resources>

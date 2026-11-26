@@ -24,7 +24,7 @@
     <string name="servizi_sources">Fonti e avvertenze</string>
     <string name="servizi_rules_source">Tabelle di valutazione: %1$s, allegati A/1-A/6, verificate sul testo ufficiale. Il risultato è indicativo: la graduatoria definitiva è quella pubblicata dalla scuola.</string>
     <string name="servizi_first_band_note">Il calcolo della prima fascia (24 mesi) non è disponibile finché non è verificata la tabella ufficiale di valutazione.</string>
-    <string name="servizi_catalog_source">Elenco scuole: %1$s, anno scolastico %2$s, %3$d sedi, licenza %4$s.</string>
+    <string name="servizi_catalog_source">Elenco scuole: %1$s, anno scolastico %2$s, %3$s, licenza %4$s.</string>
     <string name="servizi_service_kind">Tipo di servizio</string>
     <string name="servizi_service_role">Profilo in cui hai prestato servizio</string>
     <string name="servizi_school_search">Cerca scuola</string>
@@ -62,5 +62,9 @@
     <plurals name="servizi_overlap">
         <item quantity="one">%1$d giorno sovrapposto non conteggiato</item>
         <item quantity="other">%1$d giorni sovrapposti non conteggiati</item>
+    </plurals>
+    <plurals name="servizi_sites">
+        <item quantity="one">%1$d sede</item>
+        <item quantity="other">%1$d sedi</item>
     </plurals>
 </resources>
