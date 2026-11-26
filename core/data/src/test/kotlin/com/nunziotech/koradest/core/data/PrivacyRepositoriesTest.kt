@@ -26,11 +26,22 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Before
+import com.nunziotech.koradest.module.family.DefaultFamilyApi
+import com.nunziotech.koradest.module.family.SalaryReference
+import com.nunziotech.koradest.module.family.SalarySource
+import com.nunziotech.koradest.module.profile.DefaultProfileApi
+import com.nunziotech.koradest.module.profile.Identity
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+
+private object NoSalary : SalarySource {
+    override fun observeLatest(): Flow<SalaryReference?> = flowOf(null)
+}
 
 @RunWith(RobolectricTestRunner::class)
 class PrivacyRepositoriesTest {
@@ -53,6 +64,7 @@ class PrivacyRepositoriesTest {
     }
 
     private suspend fun seed() {
+        DefaultProfileApi(SecureProfileStore(env.preferences)).updateIdentity(Identity(firstName = "NomeSegreto", lastName = "Rossi"))
         RoomSchoolRepository(env.database.schoolDao()).save(
             SchoolProfile(
                 schoolName = "IC Riservato",
@@ -86,6 +98,8 @@ class PrivacyRepositoriesTest {
         consents = env.consents(env.noipa()),
         settings = SecureSettingsRepository(env.preferences),
         audit = env.audit,
+        profile = DefaultProfileApi(SecureProfileStore(env.preferences)),
+        family = DefaultFamilyApi(SecureFamilyStore(env.preferences), NoSalary),
         pdfWriter = ExportPdfWriter(org.robolectric.RuntimeEnvironment.getApplication()),
         cipher = cipher,
         clock = env.clock,
@@ -103,7 +117,8 @@ class PrivacyRepositoriesTest {
         assertTrue(json.contains("IC Riservato"))
         assertTrue(json.contains("PROT-SEGRETO"))
         assertTrue(json.contains("Affitto"))
-        assertTrue(json.contains("\"formatVersion\": 1"))
+        assertTrue(json.contains("NomeSegreto"))
+        assertTrue(json.contains("\"formatVersion\": 2"))
         assertThrows(GeneralSecurityException::class.java) { cipher.decrypt(container, "frase sbagliata!!".toCharArray()) }
     }
 

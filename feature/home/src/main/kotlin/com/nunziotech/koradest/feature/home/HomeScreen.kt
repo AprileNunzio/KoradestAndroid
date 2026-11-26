@@ -7,6 +7,8 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountBalanceWallet
 import androidx.compose.material.icons.filled.EventBusy
+import androidx.compose.material.icons.filled.FamilyRestroom
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Paid
 import androidx.compose.material.icons.filled.School
 import androidx.compose.material.icons.filled.Work
@@ -148,6 +150,22 @@ private fun HomeContent(dashboard: Dashboard, onOpen: (HomeShortcut) -> Unit) {
                 subtitle = stringResource(R.string.home_open_noipa_subtitle),
                 icon = Icons.Filled.Work,
                 onClick = { onOpen(HomeShortcut.NOIPA) },
+            )
+        }
+        item {
+            AppCard(
+                title = stringResource(R.string.home_open_profile),
+                subtitle = stringResource(R.string.home_open_profile_subtitle),
+                icon = Icons.Filled.Person,
+                onClick = { onOpen(HomeShortcut.PROFILE) },
+            )
+        }
+        item {
+            AppCard(
+                title = stringResource(R.string.home_open_family),
+                subtitle = stringResource(R.string.home_open_family_subtitle),
+                icon = Icons.Filled.FamilyRestroom,
+                onClick = { onOpen(HomeShortcut.FAMILY) },
             )
         }
     }

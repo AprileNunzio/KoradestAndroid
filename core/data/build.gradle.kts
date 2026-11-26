@@ -18,6 +18,8 @@ dependencies {
     implementation(projects.core.database)
     implementation(projects.core.network)
     implementation(projects.core.security)
+    api(projects.module.profile)
+    api(projects.module.family)
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.javax.inject)
     implementation(libs.kotlinx.serialization.json)
