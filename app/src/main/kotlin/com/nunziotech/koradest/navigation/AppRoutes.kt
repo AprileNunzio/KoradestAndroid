@@ -32,6 +32,15 @@ data object NoipaRoute
 data object SchoolRoute
 
 @Serializable
+data object ProfileRoute
+
+@Serializable
+data object FamilyRoute
+
+@Serializable
+data object ServicesRoute
+
+@Serializable
 data object PrivacyRoute
 
 enum class TopLevelDestination(

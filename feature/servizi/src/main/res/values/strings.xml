@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="servizi_title">Servizi e punteggi</string>
+    <string name="servizi_target">Profilo ATA</string>
+    <string name="servizi_total">Punteggio terza fascia</string>
+    <string name="servizi_total_split">Titoli di cultura %1$s · Servizio %2$s</string>
+    <string name="servizi_culture">Titoli di cultura</string>
+    <string name="servizi_grade">Votazione del titolo di accesso</string>
+    <string name="servizi_grade_scale">Scala</string>
+    <string name="servizi_scale">su %1$d</string>
+    <string name="servizi_save_grade">Salva votazione</string>
+    <string name="servizi_grade_hint">La votazione viene rapportata a 10 e arrotondata al centesimo. Il minimo accettato è la sufficienza.</string>
+    <string name="servizi_services">Servizi prestati</string>
+    <string name="servizi_add_service">Aggiungi servizio</string>
+    <string name="servizi_empty">Nessun servizio inserito.</string>
+    <string name="servizi_remove">Elimina servizio</string>
+    <string name="servizi_by_year">Punteggio per anno scolastico</string>
+    <string name="servizi_year_line">A.S. %1$d/%2$d: %3$s punti</string>
+    <string name="servizi_capped">massimale raggiunto</string>
+    <string name="servizi_what_if">Simulazione</string>
+    <string name="servizi_what_if_label">Se aggiungo servizio nel profilo</string>
+    <string name="servizi_what_if_none">Nessuna simulazione</string>
+    <string name="servizi_what_if_result">Nuovo punteggio %1$s (+%2$s)</string>
+    <string name="servizi_sources">Fonti e avvertenze</string>
+    <string name="servizi_rules_source">Tabelle di valutazione: %1$s, allegati A/1-A/6, verificate sul testo ufficiale. Il risultato è indicativo: la graduatoria definitiva è quella pubblicata dalla scuola.</string>
+    <string name="servizi_first_band_note">Il calcolo della prima fascia (24 mesi) non è disponibile finché non è verificata la tabella ufficiale di valutazione.</string>
+    <string name="servizi_catalog_source">Elenco scuole: %1$s, anno scolastico %2$s, %3$s, licenza %4$s.</string>
+    <string name="servizi_service_kind">Tipo di servizio</string>
+    <string name="servizi_service_role">Profilo in cui hai prestato servizio</string>
+    <string name="servizi_school_search">Cerca scuola</string>
+    <string name="servizi_school_search_hint">Nome, comune o codice meccanografico</string>
+    <string name="servizi_service_sector">Tipo di scuola</string>
+    <string name="servizi_service_start">Inizio</string>
+    <string name="servizi_service_end">Fine</string>
+    <string name="servizi_error_invalid">Valore non valido</string>
+    <string name="servizi_confirm">Conferma</string>
+    <string name="servizi_cancel">Annulla</string>
+    <string name="servizi_kind_specific">Servizio nel profilo</string>
+    <string name="servizi_kind_other">Altro servizio nelle scuole</string>
+    <string name="servizi_kind_administration">Servizio presso amministrazioni statali ed enti locali</string>
+    <string name="servizi_sector_state">Scuola statale</string>
+    <string name="servizi_sector_non_state">Scuola non statale paritaria</string>
+    <string name="servizi_profile_admin">Assistente amministrativo (A/1)</string>
+    <string name="servizi_profile_technical">Assistente tecnico (A/2)</string>
+    <string name="servizi_profile_cook">Cuoco (A/2)</string>
+    <string name="servizi_profile_nurse">Infermiere (A/2)</string>
+    <string name="servizi_profile_wardrobe">Guardarobiere (A/3)</string>
+    <string name="servizi_profile_farm">Operatore dei servizi agrari (A/4)</string>
+    <string name="servizi_profile_collaborator">Collaboratore scolastico (A/5)</string>
+    <string name="servizi_profile_operator">Operatore scolastico (A/6)</string>
+    <string name="servizi_culture_degree">Diploma di laurea</string>
+    <string name="servizi_culture_diploma">Diploma di maturità</string>
+    <string name="servizi_culture_office_qualification">Attestato di qualifica professionale (videoscrittura, gestione amministrativa)</string>
+    <string name="servizi_culture_typing">Attestato di dattilografia o servizi meccanografici</string>
+    <string name="servizi_culture_contest">Idoneità in concorso pubblico</string>
+    <string name="servizi_culture_social_care">Qualifica socio-assistenziale o socio-sanitaria</string>
+    <string name="servizi_culture_digital">Certificazione informatica e digitale</string>
+    <plurals name="servizi_months">
+        <item quantity="one">%1$d mese</item>
+        <item quantity="other">%1$d mesi</item>
+    </plurals>
+    <plurals name="servizi_overlap">
+        <item quantity="one">%1$d giorno sovrapposto non conteggiato</item>
+        <item quantity="other">%1$d giorni sovrapposti non conteggiati</item>
+    </plurals>
+    <plurals name="servizi_sites">
+        <item quantity="one">%1$d sede</item>
+        <item quantity="other">%1$d sedi</item>
+    </plurals>
+</resources>

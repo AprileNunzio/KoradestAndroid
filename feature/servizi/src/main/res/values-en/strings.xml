@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="servizi_title">Services and scores</string>
+    <string name="servizi_target">ATA profile</string>
+    <string name="servizi_total">Third band score</string>
+    <string name="servizi_total_split">Education %1$s · Service %2$s</string>
+    <string name="servizi_culture">Education and qualifications</string>
+    <string name="servizi_grade">Grade of the entry qualification</string>
+    <string name="servizi_grade_scale">Scale</string>
+    <string name="servizi_scale">out of %1$d</string>
+    <string name="servizi_save_grade">Save grade</string>
+    <string name="servizi_grade_hint">The grade is scaled to 10 and rounded to two decimals. The minimum accepted is a pass mark.</string>
+    <string name="servizi_services">Service history</string>
+    <string name="servizi_add_service">Add service</string>
+    <string name="servizi_empty">No service entered.</string>
+    <string name="servizi_remove">Delete service</string>
+    <string name="servizi_by_year">Score by school year</string>
+    <string name="servizi_year_line">School year %1$d/%2$d: %3$s points</string>
+    <string name="servizi_capped">cap reached</string>
+    <string name="servizi_what_if">Simulation</string>
+    <string name="servizi_what_if_label">If I add service in the profile</string>
+    <string name="servizi_what_if_none">No simulation</string>
+    <string name="servizi_what_if_result">New score %1$s (+%2$s)</string>
+    <string name="servizi_sources">Sources and notes</string>
+    <string name="servizi_rules_source">Scoring tables: %1$s, annexes A/1-A/6, checked against the official text. The result is indicative: the final ranking is the one published by the school.</string>
+    <string name="servizi_first_band_note">First band (24 months) scoring is unavailable until the official evaluation table is verified.</string>
+    <string name="servizi_catalog_source">School list: %1$s, school year %2$s, %3$s, license %4$s.</string>
+    <string name="servizi_service_kind">Service type</string>
+    <string name="servizi_service_role">Profile in which you served</string>
+    <string name="servizi_school_search">Search school</string>
+    <string name="servizi_school_search_hint">Name, municipality or school code</string>
+    <string name="servizi_service_sector">School type</string>
+    <string name="servizi_service_start">Start</string>
+    <string name="servizi_service_end">End</string>
+    <string name="servizi_error_invalid">Invalid value</string>
+    <string name="servizi_confirm">Confirm</string>
+    <string name="servizi_cancel">Cancel</string>
+    <string name="servizi_kind_specific">Service in the profile</string>
+    <string name="servizi_kind_other">Other service in schools</string>
+    <string name="servizi_kind_administration">Service with state administrations and local authorities</string>
+    <string name="servizi_sector_state">State school</string>
+    <string name="servizi_sector_non_state">Non-state equalized school</string>
+    <string name="servizi_profile_admin">Administrative assistant (A/1)</string>
+    <string name="servizi_profile_technical">Technical assistant (A/2)</string>
+    <string name="servizi_profile_cook">Cook (A/2)</string>
+    <string name="servizi_profile_nurse">Nurse (A/2)</string>
+    <string name="servizi_profile_wardrobe">Wardrobe keeper (A/3)</string>
+    <string name="servizi_profile_farm">Farm services operator (A/4)</string>
+    <string name="servizi_profile_collaborator">School collaborator (A/5)</string>
+    <string name="servizi_profile_operator">School operator (A/6)</string>
+    <string name="servizi_culture_degree">University degree</string>
+    <string name="servizi_culture_diploma">High school diploma</string>
+    <string name="servizi_culture_office_qualification">Professional qualification certificate (word processing, office administration)</string>
+    <string name="servizi_culture_typing">Typing or data processing certificate</string>
+    <string name="servizi_culture_contest">Eligibility in a public contest</string>
+    <string name="servizi_culture_social_care">Social care or health care qualification</string>
+    <string name="servizi_culture_digital">IT and digital certification</string>
+    <plurals name="servizi_months">
+        <item quantity="one">%1$d month</item>
+        <item quantity="other">%1$d months</item>
+    </plurals>
+    <plurals name="servizi_overlap">
+        <item quantity="one">%1$d overlapping day not counted</item>
+        <item quantity="other">%1$d overlapping days not counted</item>
+    </plurals>
+    <plurals name="servizi_sites">
+        <item quantity="one">%1$d site</item>
+        <item quantity="other">%1$d sites</item>
+    </plurals>
+</resources>

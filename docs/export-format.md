@@ -28,3 +28,7 @@ salt, nonce = data[8:24], data[24:36]
 key = pbkdf2_hmac("sha512", getpass.getpass().encode(), salt, iterations, 32)
 sys.stdout.buffer.write(AESGCM(key).decrypt(nonce, data[36:], data[:36]))
 ```
+
+## Versione del documento JSON
+
+La versione 2 aggiunge i campi opzionali `personalProfile` (dati personali) e `familyLedger` (bilancio familiare). La versione 3 aggiunge il campo opzionale `scoringProfile` (titoli e servizi per il calcolo dei punteggi). Le versioni precedenti non li contengono.

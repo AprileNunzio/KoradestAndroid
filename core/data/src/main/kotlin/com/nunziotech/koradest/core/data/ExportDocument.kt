@@ -11,6 +11,9 @@ import com.nunziotech.koradest.core.model.InstantSerializer
 import com.nunziotech.koradest.core.model.NoipaSnapshot
 import com.nunziotech.koradest.core.model.SalaryConfig
 import com.nunziotech.koradest.core.model.SchoolProfile
+import com.nunziotech.koradest.module.family.FamilyLedger
+import com.nunziotech.koradest.module.profile.PersonalProfile
+import com.nunziotech.koradest.module.scoring.ScoringProfile
 import java.time.Instant
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.UseSerializers
@@ -28,9 +31,12 @@ internal data class ExportDocument(
     val consents: List<ConsentRecord>,
     val settings: AppSettings,
     val auditLog: List<AuditLogEntry>,
+    val personalProfile: PersonalProfile? = null,
+    val familyLedger: FamilyLedger? = null,
+    val scoringProfile: ScoringProfile? = null,
 ) {
     companion object {
-        const val CurrentVersion = 1
+        const val CurrentVersion = 3
         val Format = Json {
             prettyPrint = true
             encodeDefaults = true

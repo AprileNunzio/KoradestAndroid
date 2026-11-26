@@ -23,6 +23,9 @@ import com.nunziotech.koradest.core.security.PassphraseCipher
 import com.nunziotech.koradest.core.security.SecureEraser
 import com.nunziotech.koradest.core.security.SecureFiles
 import com.nunziotech.koradest.core.security.SecurePreferences
+import com.nunziotech.koradest.module.family.FamilyApi
+import com.nunziotech.koradest.module.profile.ProfileApi
+import com.nunziotech.koradest.module.scoring.ScoringApi
 import java.io.File
 import java.io.IOException
 import java.io.OutputStream
@@ -60,6 +63,9 @@ internal class ExportRepositoryImpl @Inject constructor(
     private val consents: ConsentRepository,
     private val settings: SettingsRepository,
     private val audit: AuditRepository,
+    private val profile: ProfileApi,
+    private val family: FamilyApi,
+    private val scoring: ScoringApi,
     private val pdfWriter: ExportPdfWriter,
     private val cipher: PassphraseCipher,
     private val clock: Clock,
@@ -101,6 +107,9 @@ internal class ExportRepositoryImpl @Inject constructor(
         consents = consents.observeAll().first(),
         settings = settings.observe().first(),
         auditLog = audit.observeRecent(AuditLimit).first(),
+        personalProfile = profile.observe().first(),
+        familyLedger = family.observeLedger().first(),
+        scoringProfile = scoring.observe().first(),
     )
 
     private companion object {
