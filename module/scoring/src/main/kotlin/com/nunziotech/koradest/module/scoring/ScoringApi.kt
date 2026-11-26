@@ -1,0 +1,106 @@
+package com.nunziotech.koradest.module.scoring
+
+import com.nunziotech.koradest.core.model.AppError
+import com.nunziotech.koradest.core.model.Outcome
+import java.time.Clock
+import java.time.LocalDate
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.firstOrNull
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+
+interface ScoringStore {
+    fun observe(): Flow<ScoringProfile?>
+    suspend fun write(profile: ScoringProfile): Outcome<Unit>
+    suspend fun erase(): Outcome<Unit>
+}
+
+interface ScoringApi {
+    fun observe(): Flow<ScoringProfile>
+    fun observeThirdBand(profile: AtaProfile): Flow<ThirdBandResult>
+    fun rules(): RuleSource
+    suspend fun setGrade(grade: GradeFraction?): Outcome<Unit>
+    suspend fun setCulture(items: Set<CultureItem>): Outcome<Unit>
+    suspend fun upsertService(period: ServicePeriod): Outcome<Unit>
+    suspend fun removeService(id: String): Outcome<Unit>
+    suspend fun whatIf(profile: AtaProfile, extra: ScoringProfile): WhatIf
+    suspend fun erase(): Outcome<Unit>
+}
+
+object ScoringValidator {
+    const val MaxServices = 400
+    val EarliestService: LocalDate = LocalDate.of(1970, 1, 1)
+    private val SchoolCode = Regex("^[A-Z]{2}[A-Z0-9]{8}$")
+
+    fun grade(grade: GradeFraction?): AppError.Validation? = when {
+        grade == null -> null
+        grade.denominator !in 1..1000 -> AppError.Validation("grade")
+        grade.numerator < 0 || grade.numerator > grade.denominator -> AppError.Validation("grade")
+        grade.numerator.toLong() * 10 < grade.denominator.toLong() * 6 -> AppError.Validation("grade")
+        else -> null
+    }
+
+    fun service(period: ServicePeriod, today: LocalDate): AppError.Validation? = when {
+        period.id.isBlank() -> AppError.Validation("id")
+        period.end.isBefore(period.start) -> AppError.Validation("end")
+        period.start.isBefore(EarliestService) -> AppError.Validation("start")
+        period.end.isAfter(today) -> AppError.Validation("end")
+        period.kind == ServiceKind.PROFILE_SPECIFIC && period.role == null -> AppError.Validation("role")
+        period.schoolCode.isNotEmpty() && !SchoolCode.matches(period.schoolCode) -> AppError.Validation("schoolCode")
+        period.schoolName.length > 160 -> AppError.Validation("schoolName")
+        else -> null
+    }
+}
+
+class DefaultScoringApi(
+    private val store: ScoringStore,
+    private val clock: Clock = Clock.systemDefaultZone(),
+) : ScoringApi {
+    private val writeLock = Mutex()
+
+    override fun observe(): Flow<ScoringProfile> = store.observe().map { it ?: ScoringProfile() }
+
+    override fun observeThirdBand(profile: AtaProfile): Flow<ThirdBandResult> =
+        observe().map { ThirdBandEngine.evaluate(profile, it) }
+
+    override fun rules(): RuleSource = ThirdBandRules.source
+
+    override suspend fun setGrade(grade: GradeFraction?): Outcome<Unit> =
+        mutate(ScoringValidator.grade(grade)) { it.copy(grade = grade) }
+
+    override suspend fun setCulture(items: Set<CultureItem>): Outcome<Unit> =
+        mutate(null) { it.copy(culture = items) }
+
+    override suspend fun upsertService(period: ServicePeriod): Outcome<Unit> {
+        val error = ScoringValidator.service(period, LocalDate.now(clock))
+        return writeLock.withLock {
+            val current = currentFromStore()
+            val exists = current.services.any { it.id == period.id }
+            when {
+                error != null -> Outcome.Failure(error)
+                !exists && current.services.size >= ScoringValidator.MaxServices -> Outcome.Failure(AppError.Validation("services"))
+                else -> store.write(
+                    current.copy(
+                        services = if (exists) current.services.map { if (it.id == period.id) period else it } else current.services + period,
+                    ),
+                )
+            }
+        }
+    }
+
+    override suspend fun removeService(id: String): Outcome<Unit> =
+        mutate(null) { it.copy(services = it.services.filterNot { s -> s.id == id }) }
+
+    override suspend fun whatIf(profile: AtaProfile, extra: ScoringProfile): WhatIf =
+        ThirdBandEngine.whatIf(profile, currentFromStore(), extra)
+
+    override suspend fun erase(): Outcome<Unit> = writeLock.withLock { store.erase() }
+
+    private suspend fun mutate(error: AppError.Validation?, transform: (ScoringProfile) -> ScoringProfile): Outcome<Unit> {
+        if (error != null) return Outcome.Failure(error)
+        return writeLock.withLock { store.write(transform(currentFromStore())) }
+    }
+
+    private suspend fun currentFromStore(): ScoringProfile = store.observe().firstOrNull() ?: ScoringProfile()
+}

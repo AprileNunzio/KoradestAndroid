@@ -1,0 +1,20 @@
+{
+  "schoolYear": "202627",
+  "publishedOn": "2026-09-01",
+  "records": 62783,
+  "sourceRows": {
+    "SCUANAGRAFESTAT": 50273,
+    "SCUANAAUTSTAT": 1178,
+    "SCUANAGRAFEPAR": 11331,
+    "SCUANAAUTPAR": 68
+  },
+  "publisher": "Ministero dell'Istruzione e del Merito",
+  "portal": "https://dati.istruzione.it/opendata/opendata/catalogo/",
+  "license": "IODL 2.0 (Italian Open Data License 2.0)",
+  "datasets": {
+    "SCUANAGRAFESTAT": "Informazioni anagrafiche scuole statali",
+    "SCUANAAUTSTAT": "Anagrafica scuole province autonome di Aosta, Trento e Bolzano (statali)",
+    "SCUANAGRAFEPAR": "Informazioni anagrafiche scuole paritarie",
+    "SCUANAAUTPAR": "Informazioni anagrafiche scuole paritarie delle province autonome"
+  }
+}
