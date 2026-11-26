@@ -1,6 +1,7 @@
 plugins {
     alias(libs.plugins.koradest.android.library)
     alias(libs.plugins.koradest.android.hilt)
+    alias(libs.plugins.kotlin.serialization)
 }
 
 android {
@@ -19,6 +20,7 @@ dependencies {
     implementation(projects.core.security)
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.javax.inject)
+    implementation(libs.kotlinx.serialization.json)
     testImplementation(libs.robolectric)
     testImplementation(libs.androidx.test.core)
 }

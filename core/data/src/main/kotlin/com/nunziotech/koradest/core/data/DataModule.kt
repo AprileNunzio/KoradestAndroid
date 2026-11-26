@@ -5,6 +5,10 @@ import com.nunziotech.koradest.core.domain.repository.AuditRepository
 import com.nunziotech.koradest.core.domain.repository.BudgetRepository
 import com.nunziotech.koradest.core.domain.repository.ConsentRepository
 import com.nunziotech.koradest.core.domain.repository.NoipaRepository
+import com.nunziotech.koradest.core.domain.repository.OnboardingRepository
+import com.nunziotech.koradest.core.domain.repository.ExportRepository
+import com.nunziotech.koradest.core.domain.repository.ErasureRepository
+import com.nunziotech.koradest.core.domain.repository.RetentionRepository
 import com.nunziotech.koradest.core.domain.repository.SchoolRepository
 import com.nunziotech.koradest.core.domain.repository.SettingsRepository
 import dagger.Binds
@@ -22,4 +26,8 @@ internal abstract class DataModule {
     @Binds abstract fun consents(impl: RoomConsentRepository): ConsentRepository
     @Binds abstract fun audit(impl: RoomAuditRepository): AuditRepository
     @Binds abstract fun settings(impl: SecureSettingsRepository): SettingsRepository
+    @Binds abstract fun onboarding(impl: PreferencesOnboardingRepository): OnboardingRepository
+    @Binds abstract fun export(impl: ExportRepositoryImpl): ExportRepository
+    @Binds abstract fun erasure(impl: ErasureRepositoryImpl): ErasureRepository
+    @Binds abstract fun retention(impl: RetentionRepositoryImpl): RetentionRepository
 }

@@ -1,8 +1,8 @@
 package com.nunziotech.koradest
 
 import android.os.Bundle
+import android.os.Process
 import android.view.WindowManager
-import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
@@ -10,14 +10,23 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.nunziotech.koradest.core.designsystem.component.LoadingState
 import com.nunziotech.koradest.core.designsystem.theme.KoradestTheme
+import com.nunziotech.koradest.feature.privacy.OnboardingRoute
+import com.nunziotech.koradest.lock.DeviceAuthenticator
+import com.nunziotech.koradest.lock.LockScreen
 import dagger.hilt.android.AndroidEntryPoint
+import javax.inject.Inject
 
 @AndroidEntryPoint
-class MainActivity : ComponentActivity() {
+class MainActivity : FragmentActivity() {
 
     private val viewModel: MainViewModel by viewModels()
+
+    @Inject
+    lateinit var authenticator: DeviceAuthenticator
 
     override fun onCreate(savedInstanceState: Bundle?) {
         window.setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE)
@@ -25,11 +34,37 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         setContent {
             val theme by viewModel.themePreferences.collectAsStateWithLifecycle()
+            val gate by viewModel.gate.collectAsStateWithLifecycle()
+            val biometricAvailable by viewModel.biometricAvailable.collectAsStateWithLifecycle()
             KoradestTheme(preferences = theme) {
                 Surface(modifier = Modifier.fillMaxSize()) {
-                    KoradestApp()
+                    when (gate) {
+                        GateState.Loading -> LoadingState()
+                        GateState.Onboarding -> OnboardingRoute(onFinished = viewModel::onOnboardingFinished)
+                        GateState.Locked -> LockScreen(onAuthenticate = ::authenticate)
+                        GateState.Open -> KoradestApp(biometricAvailable = biometricAvailable, onErased = ::terminate)
+                    }
                 }
             }
         }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        viewModel.onForegrounded()
+    }
+
+    override fun onStop() {
+        viewModel.onBackgrounded()
+        super.onStop()
+    }
+
+    private fun authenticate() {
+        authenticator.authenticate(this, onSuccess = viewModel::onUnlocked, onFailure = {})
+    }
+
+    private fun terminate() {
+        finishAndRemoveTask()
+        Process.killProcess(Process.myPid())
     }
 }

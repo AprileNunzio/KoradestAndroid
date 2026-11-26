@@ -30,4 +30,6 @@
         <item quantity="one">%d voce</item>
         <item quantity="other">%d voci</item>
     </plurals>
+    <string name="home_open_school">Scuola</string>
+    <string name="home_open_school_subtitle">Dati del servizio e del contratto</string>
 </resources>

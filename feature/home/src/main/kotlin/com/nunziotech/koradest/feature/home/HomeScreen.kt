@@ -120,6 +120,14 @@ private fun HomeContent(dashboard: Dashboard, onOpen: (HomeShortcut) -> Unit) {
         item(span = { GridItemSpan(maxLineSpan) }) { SectionHeader(stringResource(R.string.home_shortcuts)) }
         item {
             AppCard(
+                title = stringResource(R.string.home_open_school),
+                subtitle = stringResource(R.string.home_open_school_subtitle),
+                icon = Icons.Filled.School,
+                onClick = { onOpen(HomeShortcut.SCHOOL) },
+            )
+        }
+        item {
+            AppCard(
                 title = stringResource(R.string.home_open_absences),
                 subtitle = pluralStringResource(R.plurals.home_records, dashboard.absenceCount, dashboard.absenceCount),
                 icon = Icons.Filled.EventBusy,

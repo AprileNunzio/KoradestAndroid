@@ -1,5 +1,9 @@
+@file:UseSerializers(LocalDateSerializer::class, YearMonthSerializer::class, InstantSerializer::class)
+
 package com.nunziotech.koradest.core.model
 
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.UseSerializers
 import java.time.LocalDate
 
 enum class StaffCategory { ATA, TEACHER }
@@ -11,6 +15,7 @@ enum class ContractType {
     SHORT_SUBSTITUTION,
 }
 
+@Serializable
 data class SchoolProfile(
     val schoolName: String,
     val mechanographicCode: String,

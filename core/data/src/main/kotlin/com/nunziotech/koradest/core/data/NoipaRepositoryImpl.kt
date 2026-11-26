@@ -20,7 +20,6 @@ import com.nunziotech.koradest.core.network.WebSession
 import com.nunziotech.koradest.core.security.SecureFiles
 import com.nunziotech.koradest.core.security.StreamingFileCipher
 import java.io.File
-import java.security.MessageDigest
 import java.time.Clock
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -113,7 +112,7 @@ internal class NoipaRepositoryImpl @Inject constructor(
     }
 
     override suspend fun payslipPdf(payslip: Payslip): Outcome<ByteArray> = withContext(Dispatchers.IO) {
-        val file = File(secureDirectory, "payslips/${fileKey(payslip.id)}.enc")
+        val file = PayslipFiles.file(secureDirectory, payslip.id)
         val associatedData = "payslip:${payslip.id}"
         if (file.exists()) {
             val cached = guardedStorage { cipher.readDecrypted(file, associatedData) }
@@ -149,9 +148,6 @@ internal class NoipaRepositoryImpl @Inject constructor(
             delay(TickMillis)
         }
     }
-
-    private fun fileKey(id: String): String =
-        MessageDigest.getInstance("SHA-256").digest(id.toByteArray(Charsets.UTF_8)).joinToString("") { "%02x".format(it) }
 
     private companion object {
         const val Subject = "noipa"

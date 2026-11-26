@@ -19,17 +19,24 @@ import com.nunziotech.koradest.feature.bilancio.BudgetRoute as BudgetScreenRoute
 import com.nunziotech.koradest.feature.home.HomeRoute as HomeScreenRoute
 import com.nunziotech.koradest.feature.home.HomeShortcut
 import com.nunziotech.koradest.feature.noipa.NoipaRoute as NoipaScreenRoute
+import com.nunziotech.koradest.feature.privacy.PrivacyRoute as PrivacyScreenRoute
 import com.nunziotech.koradest.feature.scuola.SchoolRoute as SchoolScreenRoute
 import com.nunziotech.koradest.navigation.AbsencesRoute
 import com.nunziotech.koradest.navigation.BudgetRoute
 import com.nunziotech.koradest.navigation.HomeRoute
 import com.nunziotech.koradest.navigation.NoipaRoute
+import com.nunziotech.koradest.navigation.PrivacyRoute
 import com.nunziotech.koradest.navigation.SchoolRoute
 import com.nunziotech.koradest.navigation.TopLevelDestination
 import kotlinx.collections.immutable.toImmutableList
 
 @Composable
-fun KoradestApp(modifier: Modifier = Modifier, navController: NavHostController = rememberNavController()) {
+fun KoradestApp(
+    biometricAvailable: Boolean,
+    onErased: () -> Unit,
+    modifier: Modifier = Modifier,
+    navController: NavHostController = rememberNavController(),
+) {
     val backStackEntry by navController.currentBackStackEntryAsState()
     val current = backStackEntry?.destination
     val selected = TopLevelDestination.entries.firstOrNull { top ->
@@ -49,21 +56,24 @@ fun KoradestApp(modifier: Modifier = Modifier, navController: NavHostController 
     ) {
         NavHost(navController = navController, startDestination = HomeRoute) {
             composable<HomeRoute> {
-                HomeScreenRoute(onOpen = { shortcut -> navController.navigateTopLevel(shortcut.toDestination()) })
+                HomeScreenRoute(onOpen = { shortcut -> navController.open(shortcut) })
             }
             composable<AbsencesRoute> { AbsencesScreenRoute() }
             composable<BudgetRoute> { BudgetScreenRoute() }
             composable<NoipaRoute> { NoipaScreenRoute() }
-            composable<SchoolRoute> { SchoolScreenRoute() }
+            composable<SchoolRoute> { SchoolScreenRoute(onBack = { navController.popBackStack() }) }
+            composable<PrivacyRoute> { PrivacyScreenRoute(biometricAvailable = biometricAvailable, onErased = onErased) }
         }
     }
 }
 
-private fun HomeShortcut.toDestination(): TopLevelDestination = when (this) {
-    HomeShortcut.SCHOOL -> TopLevelDestination.SCHOOL
-    HomeShortcut.ABSENCES -> TopLevelDestination.ABSENCES
-    HomeShortcut.BUDGET -> TopLevelDestination.BUDGET
-    HomeShortcut.NOIPA -> TopLevelDestination.NOIPA
+private fun NavHostController.open(shortcut: HomeShortcut) {
+    when (shortcut) {
+        HomeShortcut.SCHOOL -> navigate(SchoolRoute) { launchSingleTop = true }
+        HomeShortcut.ABSENCES -> navigateTopLevel(TopLevelDestination.ABSENCES)
+        HomeShortcut.BUDGET -> navigateTopLevel(TopLevelDestination.BUDGET)
+        HomeShortcut.NOIPA -> navigateTopLevel(TopLevelDestination.NOIPA)
+    }
 }
 
 private fun NavHostController.navigateTopLevel(destination: TopLevelDestination) {

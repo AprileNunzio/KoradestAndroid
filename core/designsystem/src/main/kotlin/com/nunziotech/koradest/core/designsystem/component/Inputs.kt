@@ -8,10 +8,15 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedSecureTextField
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -104,5 +109,36 @@ fun ConfirmDialog(
         text = { Text(message) },
         confirmButton = { TextButton(onClick = onConfirm) { Text(confirmLabel) } },
         dismissButton = { TextButton(onClick = onDismiss) { Text(dismissLabel) } },
+    )
+}
+
+@Composable
+fun KoradestPasswordField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    label: String,
+    modifier: Modifier = Modifier,
+    errorMessage: String? = null,
+    supportingText: String? = null,
+) {
+    val fieldState = rememberTextFieldState(value)
+    LaunchedEffect(Unit) {
+        snapshotFlow { fieldState.text.toString() }.collect { text -> if (text != value) onValueChange(text) }
+    }
+    LaunchedEffect(value) {
+        if (fieldState.text.toString() != value) fieldState.setTextAndPlaceCursorAtEnd(value)
+    }
+    OutlinedSecureTextField(
+        state = fieldState,
+        label = { Text(label) },
+        modifier = modifier
+            .fillMaxWidth()
+            .heightIn(min = Dimensions.MinTouchTarget + Spacing.Xs)
+            .semantics { if (errorMessage != null) error(errorMessage) },
+        isError = errorMessage != null,
+        supportingText = {
+            val text = errorMessage ?: supportingText
+            if (text != null) Text(text)
+        },
     )
 }

@@ -63,6 +63,10 @@ object SecurityModule {
 
     @Provides
     @Singleton
+    fun passphraseCipher(): PassphraseCipher = PassphraseCipher()
+
+    @Provides
+    @Singleton
     @SecureFiles
     fun secureFilesDirectory(@ApplicationContext context: Context): File =
         File(context.noBackupFilesDir, "secure_files")

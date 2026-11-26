@@ -1,9 +1,14 @@
+@file:UseSerializers(LocalDateSerializer::class, YearMonthSerializer::class, InstantSerializer::class)
+
 package com.nunziotech.koradest.core.model
 
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.UseSerializers
 import java.time.Instant
 
 enum class ConsentType { PAYROLL_SYNC, HEALTH_DATA }
 
+@Serializable
 data class ConsentRecord(
     val type: ConsentType,
     val granted: Boolean,
@@ -25,6 +30,7 @@ enum class AuditAction {
     PAYSLIP_PDF_OPENED,
 }
 
+@Serializable
 data class AuditLogEntry(
     val id: Long,
     val timestamp: Instant,
@@ -32,6 +38,7 @@ data class AuditLogEntry(
     val subject: String,
 )
 
+@Serializable
 data class RetentionPolicy(val years: Int?) {
     companion object {
         val Disabled = RetentionPolicy(null)
@@ -41,6 +48,7 @@ data class RetentionPolicy(val years: Int?) {
 
 enum class ThemeSetting { SYSTEM, LIGHT, DARK }
 
+@Serializable
 data class AppSettings(
     val theme: ThemeSetting = ThemeSetting.SYSTEM,
     val dynamicColor: Boolean = true,
@@ -53,3 +61,5 @@ data class AppSettings(
         val AllowedLockTimeouts = listOf(0, 30, 60, 300)
     }
 }
+
+enum class ExportFormat { JSON, PDF }

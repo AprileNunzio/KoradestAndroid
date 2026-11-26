@@ -1,0 +1,175 @@
+package com.nunziotech.koradest.core.data
+
+import com.nunziotech.koradest.core.model.Absence
+import com.nunziotech.koradest.core.model.AbsenceCategory
+import com.nunziotech.koradest.core.model.AppError
+import com.nunziotech.koradest.core.model.AuditAction
+import com.nunziotech.koradest.core.model.BudgetCategory
+import com.nunziotech.koradest.core.model.BudgetEntry
+import com.nunziotech.koradest.core.model.ContractType
+import com.nunziotech.koradest.core.model.ExportFormat
+import com.nunziotech.koradest.core.model.Outcome
+import com.nunziotech.koradest.core.model.SchoolProfile
+import com.nunziotech.koradest.core.model.StaffCategory
+import com.nunziotech.koradest.core.security.PassphraseCipher
+import com.nunziotech.koradest.core.security.SecureEraser
+import java.io.ByteArrayOutputStream
+import java.io.File
+import java.security.GeneralSecurityException
+import java.time.LocalDate
+import java.time.YearMonth
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+
+@RunWith(RobolectricTestRunner::class)
+class PrivacyRepositoriesTest {
+
+    @get:Rule
+    val folder = TemporaryFolder()
+
+    private lateinit var env: DataTestEnvironment
+    private val cipher = PassphraseCipher(iterations = PassphraseCipher.MinIterations)
+    private val passphrase = "una frase molto lunga".toCharArray()
+
+    @Before
+    fun setUp() {
+        env = DataTestEnvironment(folder.newFolder())
+    }
+
+    @After
+    fun tearDown() {
+        env.close()
+    }
+
+    private suspend fun seed() {
+        RoomSchoolRepository(env.database.schoolDao()).save(
+            SchoolProfile(
+                schoolName = "IC Riservato",
+                mechanographicCode = "RMIC8AB001",
+                city = "Roma",
+                province = "RM",
+                staffCategory = StaffCategory.ATA,
+                role = "Collaboratore",
+                contractType = ContractType.PERMANENT,
+                serviceStart = LocalDate.of(2026, 9, 14),
+                contractEnd = null,
+                weeklyHours = 36,
+                campus = "",
+                serviceProtocol = "",
+                notes = "",
+            ),
+        )
+        RoomAbsenceRepository(env.database.absenceDao()).save(
+            Absence("a1", AbsenceCategory.SICK_LEAVE, LocalDate.of(2026, 10, 1), LocalDate.of(2026, 10, 3), "PROT-SEGRETO", ""),
+        )
+        RoomBudgetRepository(env.database.budgetDao()).saveEntry(
+            BudgetEntry("b1", LocalDate.of(2026, 10, 5), "Affitto", 50_000L, BudgetCategory.HOUSING_UTILITIES, true, "", null),
+        )
+    }
+
+    private fun exporter() = ExportRepositoryImpl(
+        school = RoomSchoolRepository(env.database.schoolDao()),
+        absences = RoomAbsenceRepository(env.database.absenceDao()),
+        budget = RoomBudgetRepository(env.database.budgetDao()),
+        noipa = env.noipa(),
+        consents = env.consents(env.noipa()),
+        settings = SecureSettingsRepository(env.preferences),
+        audit = env.audit,
+        pdfWriter = ExportPdfWriter(org.robolectric.RuntimeEnvironment.getApplication()),
+        cipher = cipher,
+        clock = env.clock,
+    )
+
+    @Test
+    fun jsonExportIsEncryptedAndContainsAllData() = runBlocking<Unit> {
+        seed()
+        val sink = ByteArrayOutputStream()
+        val outcome = exporter().export(ExportFormat.JSON, passphrase.copyOf(), sink)
+        assertEquals(Outcome.Success(Unit), outcome)
+        val container = sink.toByteArray()
+        assertFalse(String(container, Charsets.ISO_8859_1).contains("IC Riservato"))
+        val json = String(cipher.decrypt(container, passphrase.copyOf()), Charsets.UTF_8)
+        assertTrue(json.contains("IC Riservato"))
+        assertTrue(json.contains("PROT-SEGRETO"))
+        assertTrue(json.contains("Affitto"))
+        assertTrue(json.contains("\"formatVersion\": 1"))
+        assertThrows(GeneralSecurityException::class.java) { cipher.decrypt(container, "frase sbagliata!!".toCharArray()) }
+    }
+
+    @Test
+    fun exportIsAuditedAndPassphraseIsWiped() = runBlocking<Unit> {
+        val key = passphrase.copyOf()
+        exporter().export(ExportFormat.JSON, key, ByteArrayOutputStream())
+        assertTrue(key.all { it == '\u0000' })
+        assertTrue(env.audit.observeRecent(10).first().any { it.action == AuditAction.DATA_EXPORT })
+    }
+
+    @Test
+    fun pdfExportDecryptsToPdfDocument() = runBlocking<Unit> {
+        seed()
+        val sink = ByteArrayOutputStream()
+        assertEquals(Outcome.Success(Unit), exporter().export(ExportFormat.PDF, passphrase.copyOf(), sink))
+        val pdf = cipher.decrypt(sink.toByteArray(), passphrase.copyOf())
+        assertEquals("%PDF", String(pdf.copyOf(4), Charsets.ISO_8859_1))
+    }
+
+    @Test
+    fun retentionRemovesOldRecordsAndTheirEncryptedPdf() = runBlocking<Unit> {
+        val noipa = env.noipa()
+        env.api.payslips = Outcome.Success(listOf(payslip("old", YearMonth.of(2019, 3)), payslip("new", YearMonth.of(2026, 9))))
+        env.api.pdf = Outcome.Success("%PDF-1.7 x".toByteArray())
+        noipa.sync()
+        noipa.payslipPdf(noipa.observeSnapshot().first().payslips.first { it.id == "old" })
+        val absences = RoomAbsenceRepository(env.database.absenceDao())
+        absences.save(Absence("oldA", AbsenceCategory.ANNUAL_LEAVE, LocalDate.of(2019, 1, 1), LocalDate.of(2019, 1, 2), "", ""))
+        absences.save(Absence("newA", AbsenceCategory.ANNUAL_LEAVE, LocalDate.of(2026, 9, 1), LocalDate.of(2026, 9, 2), "", ""))
+        assertEquals(1, File(env.secureDirectory, "payslips").listFiles().orEmpty().size)
+
+        val outcome = RetentionRepositoryImpl(env.database.retentionDao(), env.secureDirectory).purgeBefore(LocalDate.of(2021, 11, 25))
+
+        assertEquals(Outcome.Success(2), outcome)
+        assertEquals(listOf("new"), noipa.observeSnapshot().first().payslips.map { it.id })
+        assertEquals(listOf("newA"), absences.observeAll().first().map { it.id })
+        assertEquals(0, File(env.secureDirectory, "payslips").listFiles().orEmpty().size)
+    }
+
+    @Test
+    fun erasureOverwritesFilesClosesDatabaseAndClearsWebState() = runBlocking<Unit> {
+        val target = folder.newFolder("erasable")
+        val secret = File(target, "secret.bin").apply { writeText("riservato") }
+        var keyRemoved = false
+        val eraser = SecureEraser(targets = { listOf(target) }, keyRemovers = listOf({ keyRemoved = true }))
+        val outcome = ErasureRepositoryImpl(env.database, eraser, env.webSession).eraseAll()
+        assertEquals(Outcome.Success(Unit), outcome)
+        assertFalse(secret.exists())
+        assertTrue(keyRemoved)
+        assertFalse(env.database.isOpen)
+        assertEquals(1, env.webSession.cleared)
+    }
+
+    @Test
+    fun erasureReportsFailureWhenKeyRemovalFails() = runBlocking<Unit> {
+        val eraser = SecureEraser(targets = { emptyList() }, keyRemovers = listOf({ throw GeneralSecurityException("keystore") }))
+        val outcome = ErasureRepositoryImpl(env.database, eraser, env.webSession).eraseAll()
+        assertEquals(Outcome.Failure(AppError.Security), outcome)
+    }
+
+    @Test
+    fun onboardingFlagPersists() = runBlocking<Unit> {
+        val repository = PreferencesOnboardingRepository(env.preferences)
+        assertFalse(repository.observeCompleted().first())
+        assertEquals(Outcome.Success(Unit), repository.complete())
+        assertTrue(repository.observeCompleted().first())
+    }
+}

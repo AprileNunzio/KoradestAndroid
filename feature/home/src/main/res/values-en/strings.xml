@@ -30,4 +30,6 @@
         <item quantity="one">%d record</item>
         <item quantity="other">%d records</item>
     </plurals>
+    <string name="home_open_school">School</string>
+    <string name="home_open_school_subtitle">Service and contract details</string>
 </resources>

@@ -1,5 +1,9 @@
+@file:UseSerializers(LocalDateSerializer::class, YearMonthSerializer::class, InstantSerializer::class)
+
 package com.nunziotech.koradest.core.model
 
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.UseSerializers
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 
@@ -13,6 +17,7 @@ enum class AbsenceCategory(val isHealthData: Boolean, val countsTowardSickLeaveC
     TRAINING(isHealthData = false, countsTowardSickLeaveCeiling = false),
 }
 
+@Serializable
 data class Absence(
     val id: String,
     val category: AbsenceCategory,

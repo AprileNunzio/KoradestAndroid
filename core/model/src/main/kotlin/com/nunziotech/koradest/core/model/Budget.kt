@@ -1,5 +1,9 @@
+@file:UseSerializers(LocalDateSerializer::class, YearMonthSerializer::class, InstantSerializer::class)
+
 package com.nunziotech.koradest.core.model
 
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.UseSerializers
 import java.time.LocalDate
 
 enum class MovementType { INCOME, EXPENSE }
@@ -16,6 +20,7 @@ enum class BudgetCategory(val type: MovementType) {
     OTHER_EXPENSE(MovementType.EXPENSE),
 }
 
+@Serializable
 data class BudgetEntry(
     val id: String,
     val date: LocalDate,
@@ -41,6 +46,7 @@ data class BudgetEntry(
     }
 }
 
+@Serializable
 data class SalaryConfig(
     val grossAnnualCents: Long,
     val estimatedNetMonthlyCents: Long,

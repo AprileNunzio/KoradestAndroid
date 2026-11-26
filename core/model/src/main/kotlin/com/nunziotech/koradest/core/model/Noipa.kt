@@ -1,14 +1,20 @@
+@file:UseSerializers(LocalDateSerializer::class, YearMonthSerializer::class, InstantSerializer::class)
+
 package com.nunziotech.koradest.core.model
 
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.UseSerializers
 import java.time.LocalDate
 import java.time.YearMonth
 
+@Serializable
 data class PayslipLine(
     val code: String,
     val description: String,
     val amountCents: Long,
 )
 
+@Serializable
 data class Payslip(
     val id: String,
     val indexName: String,
@@ -25,6 +31,7 @@ data class Payslip(
     val pdfStored: Boolean,
 )
 
+@Serializable
 data class TaxCertificate(
     val id: String,
     val taxYear: Int,
@@ -38,6 +45,7 @@ data class TaxCertificate(
     val severanceCents: Long,
 )
 
+@Serializable
 data class UpcomingPayment(
     val installment: String,
     val period: YearMonth?,
@@ -49,6 +57,7 @@ data class UpcomingPayment(
     val status: String,
 )
 
+@Serializable
 data class NoipaProfile(
     val displayName: String,
     val qualification: String,
@@ -57,6 +66,7 @@ data class NoipaProfile(
     val ibanLastFour: String,
 )
 
+@Serializable
 data class NoipaSnapshot(
     val profile: NoipaProfile?,
     val payslips: List<Payslip>,

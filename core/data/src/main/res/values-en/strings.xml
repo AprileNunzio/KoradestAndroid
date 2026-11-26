@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="export_title">Koradest data export</string>
+    <string name="export_generated_at">Generated on %1$s</string>
+    <string name="export_school">School</string>
+    <string name="export_absences">Absences</string>
+    <string name="export_budget">Budget</string>
+    <string name="export_salary_config">Annual gross %1$s, estimated monthly net %2$s, loan installment %3$s</string>
+    <string name="export_payslips">Payslips</string>
+    <string name="export_certificates">Tax certificates</string>
+    <string name="export_consents">Consents</string>
+    <string name="export_audit">Data access log</string>
+</resources>

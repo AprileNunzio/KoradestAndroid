@@ -38,13 +38,22 @@ import com.nunziotech.koradest.core.model.ContractType
 import com.nunziotech.koradest.core.model.StaffCategory
 
 @Composable
-fun SchoolRoute(modifier: Modifier = Modifier, viewModel: SchoolViewModel = hiltViewModel()) {
+fun SchoolRoute(
+    modifier: Modifier = Modifier,
+    onBack: (() -> Unit)? = null,
+    viewModel: SchoolViewModel = hiltViewModel(),
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    SchoolScreen(state = state, onEvent = viewModel::onEvent, modifier = modifier)
+    SchoolScreen(state = state, onEvent = viewModel::onEvent, onBack = onBack, modifier = modifier)
 }
 
 @Composable
-fun SchoolScreen(state: SchoolUiState, onEvent: (SchoolEvent) -> Unit, modifier: Modifier = Modifier) {
+fun SchoolScreen(
+    state: SchoolUiState,
+    onEvent: (SchoolEvent) -> Unit,
+    modifier: Modifier = Modifier,
+    onBack: (() -> Unit)? = null,
+) {
     val snackbar = remember { SnackbarHostState() }
     val savedMessage = stringResource(R.string.school_saved)
     val failureMessage = state.failure?.message()
@@ -63,6 +72,7 @@ fun SchoolScreen(state: SchoolUiState, onEvent: (SchoolEvent) -> Unit, modifier:
     ScreenScaffold(
         title = stringResource(R.string.school_title),
         modifier = modifier,
+        onBack = onBack,
         snackbarHostState = snackbar,
     ) { padding ->
         if (state.loading) {
