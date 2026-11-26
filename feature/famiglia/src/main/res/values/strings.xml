@@ -14,7 +14,10 @@
     <string name="famiglia_forecast_detail">Entrate previste %1$s, uscite previste %2$s</string>
     <string name="famiglia_probability">Probabilità di restare entro il reddito</string>
     <string name="famiglia_percent">%1$d%%</string>
-    <string name="famiglia_probability_basis">Stima statistica su %1$d mesi, spesa media %2$s. Non è una garanzia.</string>
+    <plurals name="famiglia_probability_basis">
+        <item quantity="one">Stima statistica su %1$d mese, spesa media %2$s. Non è una garanzia.</item>
+        <item quantity="other">Stima statistica su %1$d mesi, spesa media %2$s. Non è una garanzia.</item>
+    </plurals>
     <string name="famiglia_probability_missing">Servono almeno tre mesi con spese registrate per stimare la probabilità.</string>
     <string name="famiglia_budgets">Budget per categoria</string>
     <string name="famiglia_budget_value">%1$s su %2$s, %3$s</string>

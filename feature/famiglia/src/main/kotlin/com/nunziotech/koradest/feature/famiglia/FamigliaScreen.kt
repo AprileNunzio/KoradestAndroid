@@ -173,8 +173,9 @@ private fun FamigliaContent(state: FamigliaUiState, dashboard: FamilyDashboard, 
                 progress = probability.toFloat(),
             )
             Text(
-                text = stringResource(
-                    R.string.famiglia_probability_basis,
+                text = pluralStringResource(
+                    R.plurals.famiglia_probability_basis,
+                    dashboard.solvency.monthsObserved,
                     dashboard.solvency.monthsObserved,
                     MoneyFormatter.format(dashboard.solvency.meanExpenseCents),
                 ),
