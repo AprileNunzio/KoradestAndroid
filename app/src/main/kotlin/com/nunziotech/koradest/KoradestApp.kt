@@ -18,6 +18,7 @@ import com.nunziotech.koradest.feature.anagrafica.AnagraficaRoute as ProfileScre
 import com.nunziotech.koradest.feature.assenze.AbsencesRoute as AbsencesScreenRoute
 import com.nunziotech.koradest.feature.bilancio.BudgetRoute as BudgetScreenRoute
 import com.nunziotech.koradest.feature.famiglia.FamigliaRoute as FamilyScreenRoute
+import com.nunziotech.koradest.feature.servizi.ServiziRoute as ServicesScreenRoute
 import com.nunziotech.koradest.feature.home.HomeRoute as HomeScreenRoute
 import com.nunziotech.koradest.feature.home.HomeShortcut
 import com.nunziotech.koradest.feature.noipa.NoipaRoute as NoipaScreenRoute
@@ -26,6 +27,7 @@ import com.nunziotech.koradest.feature.scuola.SchoolRoute as SchoolScreenRoute
 import com.nunziotech.koradest.navigation.AbsencesRoute
 import com.nunziotech.koradest.navigation.BudgetRoute
 import com.nunziotech.koradest.navigation.FamilyRoute
+import com.nunziotech.koradest.navigation.ServicesRoute
 import com.nunziotech.koradest.navigation.HomeRoute
 import com.nunziotech.koradest.navigation.NoipaRoute
 import com.nunziotech.koradest.navigation.PrivacyRoute
@@ -68,6 +70,7 @@ fun KoradestApp(
             composable<SchoolRoute> { SchoolScreenRoute(onBack = { navController.popBackStack() }) }
             composable<ProfileRoute> { ProfileScreenRoute(onBack = { navController.popBackStack() }) }
             composable<FamilyRoute> { FamilyScreenRoute(onBack = { navController.popBackStack() }) }
+            composable<ServicesRoute> { ServicesScreenRoute(onBack = { navController.popBackStack() }) }
             composable<PrivacyRoute> { PrivacyScreenRoute(biometricAvailable = biometricAvailable, onErased = onErased) }
         }
     }
@@ -81,6 +84,7 @@ private fun NavHostController.open(shortcut: HomeShortcut) {
         HomeShortcut.NOIPA -> navigateTopLevel(TopLevelDestination.NOIPA)
         HomeShortcut.PROFILE -> navigate(ProfileRoute) { launchSingleTop = true }
         HomeShortcut.FAMILY -> navigate(FamilyRoute) { launchSingleTop = true }
+        HomeShortcut.SERVICES -> navigate(ServicesRoute) { launchSingleTop = true }
     }
 }
 

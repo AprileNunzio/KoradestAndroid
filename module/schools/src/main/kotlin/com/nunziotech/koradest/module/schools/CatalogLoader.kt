@@ -71,3 +71,8 @@ object CatalogLoader {
         )
     }
 }
+
+fun CatalogLoader.bundledOrEmpty(): SchoolCatalog = when (val outcome = bundled()) {
+    is Outcome.Success -> outcome.value
+    is Outcome.Failure -> InMemorySchoolCatalog(emptyList(), CatalogInfo("", "", 0, "", "", ""))
+}

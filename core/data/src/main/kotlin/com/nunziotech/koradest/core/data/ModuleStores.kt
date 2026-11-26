@@ -13,6 +13,13 @@ import com.nunziotech.koradest.module.profile.DefaultProfileApi
 import com.nunziotech.koradest.module.profile.PersonalProfile
 import com.nunziotech.koradest.module.profile.ProfileApi
 import com.nunziotech.koradest.module.profile.ProfileStore
+import com.nunziotech.koradest.module.schools.CatalogLoader
+import com.nunziotech.koradest.module.schools.SchoolCatalog
+import com.nunziotech.koradest.module.schools.bundledOrEmpty
+import com.nunziotech.koradest.module.scoring.DefaultScoringApi
+import com.nunziotech.koradest.module.scoring.ScoringApi
+import com.nunziotech.koradest.module.scoring.ScoringProfile
+import com.nunziotech.koradest.module.scoring.ScoringStore
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -71,6 +78,26 @@ internal class SecureFamilyStore @Inject constructor(
 }
 
 @Singleton
+internal class SecureScoringStore @Inject constructor(
+    private val preferences: SecurePreferences,
+) : ScoringStore {
+
+    override fun observe(): Flow<ScoringProfile?> = preferences.observeString(Key).map { raw ->
+        raw?.let { decode<ScoringProfile>(it) }
+    }
+
+    override suspend fun write(profile: ScoringProfile): Outcome<Unit> = guardedStorage {
+        preferences.putString(Key, StoreJson.encodeToString(ScoringProfile.serializer(), profile))
+    }
+
+    override suspend fun erase(): Outcome<Unit> = guardedStorage { preferences.remove(Key) }
+
+    private companion object {
+        const val Key = "module.scoring.v1"
+    }
+}
+
+@Singleton
 internal class NoipaSalarySource @Inject constructor(
     private val noipa: NoipaRepository,
 ) : SalarySource {
@@ -116,5 +143,16 @@ internal object ModuleApisModule {
     @Singleton
     fun familyApi(store: FamilyStore, salary: SalarySource, clock: Clock): FamilyApi =
         DefaultFamilyApi(store, salary, clock)
-}
 
+    @Provides
+    @Singleton
+    fun scoringStore(impl: SecureScoringStore): ScoringStore = impl
+
+    @Provides
+    @Singleton
+    fun scoringApi(store: ScoringStore, clock: Clock): ScoringApi = DefaultScoringApi(store, clock)
+
+    @Provides
+    @Singleton
+    fun schoolCatalog(): SchoolCatalog = CatalogLoader.bundledOrEmpty()
+}

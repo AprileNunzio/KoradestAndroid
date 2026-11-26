@@ -49,6 +49,7 @@ data class ServicePeriod(
 
 @Serializable
 data class ScoringProfile(
+    val target: AtaProfile = AtaProfile.SCHOOL_COLLABORATOR,
     val grade: GradeFraction? = null,
     val culture: Set<CultureItem> = emptySet(),
     val services: List<ServicePeriod> = emptyList(),

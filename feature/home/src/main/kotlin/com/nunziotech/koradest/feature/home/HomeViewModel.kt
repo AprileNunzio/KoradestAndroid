@@ -16,7 +16,7 @@ sealed interface HomeUiState {
     data class Content(val dashboard: Dashboard) : HomeUiState
 }
 
-enum class HomeShortcut { SCHOOL, ABSENCES, BUDGET, NOIPA, PROFILE, FAMILY }
+enum class HomeShortcut { SCHOOL, ABSENCES, BUDGET, NOIPA, PROFILE, FAMILY, SERVICES }
 
 @HiltViewModel
 class HomeViewModel @Inject constructor(observeDashboard: ObserveDashboardUseCase) : ViewModel() {

@@ -22,6 +22,8 @@
     <string name="home_open_profile_subtitle">Anagrafica, documenti, titoli e familiari</string>
     <string name="home_open_family">Bilancio familiare</string>
     <string name="home_open_family_subtitle">Conti, budget, obiettivi e previsioni</string>
+    <string name="home_open_services">Servizi e punteggi</string>
+    <string name="home_open_services_subtitle">Scuole, servizi prestati e punteggio terza fascia</string>
     <plurals name="home_days">
         <item quantity="one">%d giorno</item>
         <item quantity="other">%d giorni</item>

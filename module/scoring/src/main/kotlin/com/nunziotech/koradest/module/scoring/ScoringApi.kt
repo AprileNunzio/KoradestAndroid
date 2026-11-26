@@ -20,6 +20,7 @@ interface ScoringApi {
     fun observe(): Flow<ScoringProfile>
     fun observeThirdBand(profile: AtaProfile): Flow<ThirdBandResult>
     fun rules(): RuleSource
+    suspend fun setTarget(profile: AtaProfile): Outcome<Unit>
     suspend fun setGrade(grade: GradeFraction?): Outcome<Unit>
     suspend fun setCulture(items: Set<CultureItem>): Outcome<Unit>
     suspend fun upsertService(period: ServicePeriod): Outcome<Unit>
@@ -35,7 +36,7 @@ object ScoringValidator {
 
     fun grade(grade: GradeFraction?): AppError.Validation? = when {
         grade == null -> null
-        grade.denominator !in 1..1000 -> AppError.Validation("grade")
+        grade.denominator !in 1..100_000 -> AppError.Validation("grade")
         grade.numerator < 0 || grade.numerator > grade.denominator -> AppError.Validation("grade")
         grade.numerator.toLong() * 10 < grade.denominator.toLong() * 6 -> AppError.Validation("grade")
         else -> null
@@ -65,6 +66,8 @@ class DefaultScoringApi(
         observe().map { ThirdBandEngine.evaluate(profile, it) }
 
     override fun rules(): RuleSource = ThirdBandRules.source
+
+    override suspend fun setTarget(profile: AtaProfile): Outcome<Unit> = mutate(null) { it.copy(target = profile) }
 
     override suspend fun setGrade(grade: GradeFraction?): Outcome<Unit> =
         mutate(ScoringValidator.grade(grade)) { it.copy(grade = grade) }

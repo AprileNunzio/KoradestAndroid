@@ -31,4 +31,4 @@ sys.stdout.buffer.write(AESGCM(key).decrypt(nonce, data[36:], data[:36]))
 
 ## Versione del documento JSON
 
-La versione 2 aggiunge i campi opzionali `personalProfile` (dati personali) e `familyLedger` (bilancio familiare). Le versioni precedenti non li contengono.
+La versione 2 aggiunge i campi opzionali `personalProfile` (dati personali) e `familyLedger` (bilancio familiare). La versione 3 aggiunge il campo opzionale `scoringProfile` (titoli e servizi per il calcolo dei punteggi). Le versioni precedenti non li contengono.

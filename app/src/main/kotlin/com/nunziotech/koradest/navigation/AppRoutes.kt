@@ -38,6 +38,9 @@ data object ProfileRoute
 data object FamilyRoute
 
 @Serializable
+data object ServicesRoute
+
+@Serializable
 data object PrivacyRoute
 
 enum class TopLevelDestination(

@@ -22,6 +22,8 @@
     <string name="home_open_profile_subtitle">Identity, documents, qualifications and family members</string>
     <string name="home_open_family">Family budget</string>
     <string name="home_open_family_subtitle">Accounts, budgets, goals and forecasts</string>
+    <string name="home_open_services">Services and scores</string>
+    <string name="home_open_services_subtitle">Schools, service history and third band score</string>
     <plurals name="home_days">
         <item quantity="one">%d day</item>
         <item quantity="other">%d days</item>

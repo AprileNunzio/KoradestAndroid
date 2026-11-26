@@ -30,6 +30,7 @@ import com.nunziotech.koradest.module.family.DefaultFamilyApi
 import com.nunziotech.koradest.module.family.SalaryReference
 import com.nunziotech.koradest.module.family.SalarySource
 import com.nunziotech.koradest.module.profile.DefaultProfileApi
+import com.nunziotech.koradest.module.scoring.DefaultScoringApi
 import com.nunziotech.koradest.module.profile.Identity
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
@@ -100,6 +101,7 @@ class PrivacyRepositoriesTest {
         audit = env.audit,
         profile = DefaultProfileApi(SecureProfileStore(env.preferences)),
         family = DefaultFamilyApi(SecureFamilyStore(env.preferences), NoSalary),
+        scoring = DefaultScoringApi(SecureScoringStore(env.preferences)),
         pdfWriter = ExportPdfWriter(org.robolectric.RuntimeEnvironment.getApplication()),
         cipher = cipher,
         clock = env.clock,
@@ -118,7 +120,7 @@ class PrivacyRepositoriesTest {
         assertTrue(json.contains("PROT-SEGRETO"))
         assertTrue(json.contains("Affitto"))
         assertTrue(json.contains("NomeSegreto"))
-        assertTrue(json.contains("\"formatVersion\": 2"))
+        assertTrue(json.contains("\"formatVersion\": 3"))
         assertThrows(GeneralSecurityException::class.java) { cipher.decrypt(container, "frase sbagliata!!".toCharArray()) }
     }
 

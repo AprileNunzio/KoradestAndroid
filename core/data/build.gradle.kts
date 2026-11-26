@@ -20,6 +20,8 @@ dependencies {
     implementation(projects.core.security)
     api(projects.module.profile)
     api(projects.module.family)
+    api(projects.module.schools)
+    api(projects.module.scoring)
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.javax.inject)
     implementation(libs.kotlinx.serialization.json)
