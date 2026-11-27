@@ -46,4 +46,30 @@
         <item quantity="one">%d cedolino</item>
         <item quantity="other">%d cedolini</item>
     </plurals>
+    <string name="noipa_salary_title">Retribuzione annuale</string>
+    <string name="noipa_salary_empty">Nessun dato di retribuzione per l\'anno selezionato</string>
+    <string name="noipa_salary_gross_year">Lordo %1$d</string>
+    <string name="noipa_salary_net_year">Netto %1$d</string>
+    <string name="noipa_salary_net_monthly">Media mensile netta %1$s</string>
+    <string name="noipa_salary_earnings">Competenze</string>
+    <string name="noipa_salary_withholdings">Ritenute</string>
+    <string name="noipa_salary_apply_budget">Usa per il bilancio</string>
+    <string name="noipa_salary_applied">Retribuzione collegata al bilancio</string>
+    <string name="noipa_salary_qualification">Qualifica e IIS</string>
+    <string name="noipa_salary_other_allowances">Altre indennità</string>
+    <string name="noipa_salary_overtime">Straordinario</string>
+    <string name="noipa_salary_other_accessory">Altre accessorie</string>
+    <string name="noipa_salary_arrears_credit">Arretrati a credito</string>
+    <string name="noipa_salary_adjustments_credit">Altri conguagli a credito</string>
+    <string name="noipa_salary_family_allowance">Assegno nucleo familiare</string>
+    <string name="noipa_salary_tax_relief">Detrazioni</string>
+    <string name="noipa_salary_social_security">Ritenute previdenziali</string>
+    <string name="noipa_salary_tax">Ritenute fiscali</string>
+    <string name="noipa_salary_surtaxes">Addizionali</string>
+    <string name="noipa_salary_loans">Prestiti</string>
+    <string name="noipa_salary_insurance">Assicurazioni</string>
+    <string name="noipa_salary_recoveries">Recuperi obbligatori</string>
+    <string name="noipa_salary_arrears_debit">Arretrati a debito</string>
+    <string name="noipa_salary_other_withholdings">Altre ritenute</string>
+    <string name="noipa_salary_adjustments_debit">Altri conguagli a debito</string>
 </resources>

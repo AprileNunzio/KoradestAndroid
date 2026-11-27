@@ -10,6 +10,7 @@ import com.nunziotech.koradest.core.model.ConsentType
 import com.nunziotech.koradest.core.model.NoipaSnapshot
 import com.nunziotech.koradest.core.model.Outcome
 import com.nunziotech.koradest.core.model.Payslip
+import com.nunziotech.koradest.core.model.AnnualSalary
 import com.nunziotech.koradest.core.model.SalaryConfig
 import com.nunziotech.koradest.core.model.SchoolProfile
 import java.time.Instant
@@ -46,6 +47,7 @@ interface NoipaRepository {
     suspend fun signOut(): Outcome<Unit>
     suspend fun sync(): Outcome<Unit>
     suspend fun payslipPdf(payslip: Payslip): Outcome<ByteArray>
+    suspend fun annualSalary(year: Int): Outcome<AnnualSalary>
 }
 
 interface ConsentRepository {

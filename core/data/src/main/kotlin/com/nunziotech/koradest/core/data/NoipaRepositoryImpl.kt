@@ -6,6 +6,7 @@ import com.nunziotech.koradest.core.database.toModel
 import com.nunziotech.koradest.core.domain.repository.AuditRepository
 import com.nunziotech.koradest.core.domain.repository.NoipaRepository
 import com.nunziotech.koradest.core.domain.repository.SessionState
+import com.nunziotech.koradest.core.model.AnnualSalary
 import com.nunziotech.koradest.core.model.AppError
 import com.nunziotech.koradest.core.model.AuditAction
 import com.nunziotech.koradest.core.model.NoipaSnapshot
@@ -109,6 +110,13 @@ internal class NoipaRepositoryImpl @Inject constructor(
         if (stored is Outcome.Failure) return stored
         audit.record(AuditAction.PAYROLL_SYNC, Subject)
         return Outcome.Success(Unit)
+    }
+
+    override suspend fun annualSalary(year: Int): Outcome<AnnualSalary> {
+        val outcome = api.annualSalary(year)
+        if (outcome is Outcome.Failure && outcome.error == AppError.Unauthorized) signOut()
+        if (outcome is Outcome.Success) audit.record(AuditAction.PAYROLL_SYNC, Subject)
+        return outcome
     }
 
     override suspend fun payslipPdf(payslip: Payslip): Outcome<ByteArray> = withContext(Dispatchers.IO) {

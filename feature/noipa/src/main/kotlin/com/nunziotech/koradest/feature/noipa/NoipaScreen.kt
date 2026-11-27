@@ -41,6 +41,7 @@ import com.nunziotech.koradest.core.designsystem.component.message
 import com.nunziotech.koradest.core.designsystem.theme.Dimensions
 import com.nunziotech.koradest.core.designsystem.theme.Spacing
 import com.nunziotech.koradest.core.domain.repository.SessionState
+import com.nunziotech.koradest.feature.noipa.salary.AnnualSalaryRoute
 
 @Composable
 fun NoipaRoute(modifier: Modifier = Modifier, viewModel: NoipaViewModel = hiltViewModel()) {
@@ -106,6 +107,10 @@ private fun HubScreen(state: NoipaUiState, onEvent: (NoipaEvent) -> Unit, modifi
             ) {
                 item(key = "connection") { ConnectionCard(state, onEvent) }
                 state.snapshot.profile?.let { profile -> item(key = "profile") { ProfileCard(profile) } }
+                if (state.session is SessionState.Active) {
+                    item(key = "salary-header") { SectionHeader(stringResource(R.string.noipa_salary_title)) }
+                    item(key = "salary") { AnnualSalaryRoute(snackbar) }
+                }
                 if (state.snapshot.payslips.isEmpty() && state.snapshot.certificates.isEmpty()) {
                     item(key = "empty") {
                         EmptyState(

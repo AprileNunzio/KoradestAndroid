@@ -2,6 +2,8 @@ package com.nunziotech.koradest.core.domain
 
 import com.nunziotech.koradest.core.model.Absence
 import com.nunziotech.koradest.core.model.AbsenceCategory
+import com.nunziotech.koradest.core.model.AnnualSalary
+import com.nunziotech.koradest.core.model.AppError
 import com.nunziotech.koradest.core.model.AuditAction
 import com.nunziotech.koradest.core.model.AuditLogEntry
 import com.nunziotech.koradest.core.model.BudgetCategory
@@ -156,6 +158,7 @@ class FakeNoipaRepository(var syncResult: Outcome<Unit> = Outcome.Success(Unit))
         return syncResult
     }
     override suspend fun payslipPdf(payslip: Payslip): Outcome<ByteArray> = Outcome.Success(ByteArray(0))
+    override suspend fun annualSalary(year: Int): Outcome<AnnualSalary> = Outcome.Failure(AppError.Parsing)
 }
 
 class FakeAuditRepository : AuditRepository {

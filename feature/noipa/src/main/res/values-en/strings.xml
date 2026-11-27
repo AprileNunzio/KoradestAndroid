@@ -46,4 +46,30 @@
         <item quantity="one">%d payslip</item>
         <item quantity="other">%d payslips</item>
     </plurals>
+    <string name="noipa_salary_title">Annual salary</string>
+    <string name="noipa_salary_empty">No salary data for the selected year</string>
+    <string name="noipa_salary_gross_year">Gross %1$d</string>
+    <string name="noipa_salary_net_year">Net %1$d</string>
+    <string name="noipa_salary_net_monthly">Average monthly net %1$s</string>
+    <string name="noipa_salary_earnings">Earnings</string>
+    <string name="noipa_salary_withholdings">Withholdings</string>
+    <string name="noipa_salary_apply_budget">Use for budget</string>
+    <string name="noipa_salary_applied">Salary linked to the budget</string>
+    <string name="noipa_salary_qualification">Qualification and IIS</string>
+    <string name="noipa_salary_other_allowances">Other allowances</string>
+    <string name="noipa_salary_overtime">Overtime</string>
+    <string name="noipa_salary_other_accessory">Other accessory pay</string>
+    <string name="noipa_salary_arrears_credit">Arrears (credit)</string>
+    <string name="noipa_salary_adjustments_credit">Other adjustments (credit)</string>
+    <string name="noipa_salary_family_allowance">Family allowance</string>
+    <string name="noipa_salary_tax_relief">Tax relief</string>
+    <string name="noipa_salary_social_security">Social security</string>
+    <string name="noipa_salary_tax">Income tax</string>
+    <string name="noipa_salary_surtaxes">Surtaxes</string>
+    <string name="noipa_salary_loans">Loans</string>
+    <string name="noipa_salary_insurance">Insurance</string>
+    <string name="noipa_salary_recoveries">Mandatory recoveries</string>
+    <string name="noipa_salary_arrears_debit">Arrears (debit)</string>
+    <string name="noipa_salary_other_withholdings">Other withholdings</string>
+    <string name="noipa_salary_adjustments_debit">Other adjustments (debit)</string>
 </resources>

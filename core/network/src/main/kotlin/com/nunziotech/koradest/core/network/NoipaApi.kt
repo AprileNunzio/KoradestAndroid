@@ -1,5 +1,6 @@
 package com.nunziotech.koradest.core.network
 
+import com.nunziotech.koradest.core.model.AnnualSalary
 import com.nunziotech.koradest.core.model.NoipaProfile
 import com.nunziotech.koradest.core.model.Outcome
 import com.nunziotech.koradest.core.model.Payslip
@@ -11,5 +12,6 @@ interface NoipaApi {
     suspend fun payslips(): Outcome<List<Payslip>>
     suspend fun certificates(): Outcome<List<TaxCertificate>>
     suspend fun upcomingPayments(): Outcome<List<UpcomingPayment>>
+    suspend fun annualSalary(year: Int): Outcome<AnnualSalary>
     suspend fun payslipPdf(indexName: String, payslipId: String): Outcome<ByteArray>
 }

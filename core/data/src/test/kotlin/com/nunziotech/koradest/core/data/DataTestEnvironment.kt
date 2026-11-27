@@ -11,6 +11,7 @@ import com.google.crypto.tink.aead.AeadConfig
 import com.google.crypto.tink.aead.PredefinedAeadParameters
 import com.nunziotech.koradest.core.database.KoradestDatabase
 import com.nunziotech.koradest.core.domain.repository.NoipaRepository
+import com.nunziotech.koradest.core.model.AnnualSalary
 import com.nunziotech.koradest.core.model.AppError
 import com.nunziotech.koradest.core.model.NoipaProfile
 import com.nunziotech.koradest.core.model.Outcome
@@ -45,6 +46,7 @@ internal class FakeNoipaApi : NoipaApi {
     override suspend fun payslips(): Outcome<List<Payslip>> = payslips
     override suspend fun certificates(): Outcome<List<TaxCertificate>> = Outcome.Success(emptyList())
     override suspend fun upcomingPayments(): Outcome<List<UpcomingPayment>> = Outcome.Success(emptyList())
+    override suspend fun annualSalary(year: Int): Outcome<AnnualSalary> = Outcome.Failure(AppError.Parsing)
     override suspend fun payslipPdf(indexName: String, payslipId: String): Outcome<ByteArray> {
         pdfDownloads++
         return pdf

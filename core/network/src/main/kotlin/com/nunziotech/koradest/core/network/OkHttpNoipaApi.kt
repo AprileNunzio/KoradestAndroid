@@ -1,5 +1,6 @@
 package com.nunziotech.koradest.core.network
 
+import com.nunziotech.koradest.core.model.AnnualSalary
 import com.nunziotech.koradest.core.model.AppError
 import com.nunziotech.koradest.core.model.NoipaProfile
 import com.nunziotech.koradest.core.model.Outcome
@@ -42,6 +43,16 @@ class OkHttpNoipaApi(
         getJson("getRiepilogoPagamentiAnnoInCorso") { body ->
             listFrom(body, "data", "list")?.let(NoipaMappers::upcomingPayments)
         }
+
+    override suspend fun annualSalary(year: Int): Outcome<AnnualSalary> {
+        if (year !in SupportedYears) return Outcome.Failure(AppError.Validation("year"))
+        val breakdown = postJson("getRipartizioneLordaAnnua", """{"anno":"$year"}""") { it }
+        val trend = getJson("getAndamentoRetribuzioneAnnua", "anno" to year.toString()) { it }
+        val failure = listOf(breakdown, trend).filterIsInstance<Outcome.Failure>().firstOrNull()
+        if (failure != null) return failure
+        val roots = listOf(breakdown, trend).map { (it as Outcome.Success).value }
+        return AnnualSalaryMapper.map(year, roots)?.let { Outcome.Success(it) } ?: Outcome.Failure(AppError.Parsing)
+    }
 
     override suspend fun payslipPdf(indexName: String, payslipId: String): Outcome<ByteArray> {
         val cookies = sessions.cookieHeader() ?: return Outcome.Failure(AppError.Unauthorized)
@@ -122,6 +133,7 @@ class OkHttpNoipaApi(
 
     companion object {
         const val DefaultBaseUrl = "https://noipa.mef.gov.it/spa/services/"
+        private val SupportedYears = 2000..2100
         private const val PayslipCount = 36
         private const val MaxJsonBytes = 5L * 1024 * 1024
         private const val MaxPdfBytes = 20L * 1024 * 1024
