@@ -7,14 +7,19 @@ import com.nunziotech.koradest.core.model.TaxCertificate
 import com.nunziotech.koradest.core.model.UpcomingPayment
 import java.time.YearMonth
 import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 
 internal object NoipaMappers {
 
     fun profile(root: JsonObject): NoipaProfile? {
-        val data = root.obj("data") ?: root
-        val name = listOfNotNull(data.text("nome"), data.text("cognome")).joinToString(" ")
+        val candidates = JsonSearch.objects(root)
+        val name = listOfNotNull(
+            candidates.firstNotNullOfOrNull { it.text("nome") },
+            candidates.firstNotNullOfOrNull { it.text("cognome") },
+        ).joinToString(" ")
         if (name.isBlank()) return null
+        val data = JsonObject(candidates.fold(emptyMap<String, JsonElement>()) { acc, item -> item + acc })
         val iban = data.text("iban").orEmpty().filter { it.isLetterOrDigit() }
         return NoipaProfile(
             displayName = name,
@@ -29,8 +34,10 @@ internal object NoipaMappers {
 
     private fun payslip(item: JsonObject): Payslip? {
         val id = item.text("id", "idCedolino") ?: return null
-        val year = item.int("anno", "annoRif") ?: return null
-        val month = item.int("mese", "meseRif")?.takeIf { it in 1..12 } ?: return null
+        val period = ReferencePeriod.parse(item.text("mensilitaRiferimento", "meseRiferimento"))
+        val year = item.int("anno", "annoRif") ?: period?.year ?: parseDate(item.text("dataProduzione"))?.year ?: return null
+        val month = (item.int("mese", "meseRif") ?: period?.monthValue ?: parseDate(item.text("dataProduzione"))?.monthValue)
+            ?.takeIf { it in 1..12 } ?: return null
         val net = item.cents("importoNetto", "netto") ?: return null
         val earnings = lines(item.array("competenze", "vociCompetenze"))
         val deductions = lines(item.array("ritenute", "vociRitenute"))
@@ -38,13 +45,13 @@ internal object NoipaMappers {
         val withheld = item.cents("totaleRitenute") ?: (gross - net).coerceAtLeast(0L)
         return Payslip(
             id = id,
-            indexName = item.text("indexName").orEmpty(),
+            indexName = item.text("indexName", "index").orEmpty(),
             referenceMonth = YearMonth.of(year, month),
             netCents = net,
             grossCents = gross,
             deductionsCents = withheld,
             issueType = item.text("tipologiaEmissione", "tipoEmissione").orEmpty(),
-            administration = item.text("amministrazione").orEmpty(),
+            administration = item.text("amministrazione", "amministrazioneTitolarePagamento").orEmpty(),
             producedOn = parseDate(item.text("dataProduzione")),
             payableOn = parseDate(item.text("dataEsigibilita")),
             earnings = earnings,

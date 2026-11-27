@@ -4,6 +4,7 @@ import com.nunziotech.koradest.core.model.AnnualSalary
 import com.nunziotech.koradest.core.model.AppError
 import com.nunziotech.koradest.core.model.NoipaProfile
 import com.nunziotech.koradest.core.model.Outcome
+import com.nunziotech.koradest.core.model.map
 import com.nunziotech.koradest.core.model.Payslip
 import com.nunziotech.koradest.core.model.SchoolPayrollRow
 import com.nunziotech.koradest.core.model.SchoolPayrollSection
@@ -32,7 +33,8 @@ class OkHttpNoipaApi(
 ) : NoipaApi {
 
     override suspend fun profile(): Outcome<NoipaProfile?> =
-        getJson("getProfiloUtente") { body -> (body as? JsonObject)?.let(NoipaMappers::profile) }
+        getJson("getProfiloUtente") { body -> listOfNotNull((body as? JsonObject)?.let(NoipaMappers::profile)) }
+            .map { it.firstOrNull() }
 
     override suspend fun payslips(): Outcome<List<Payslip>> =
         getJson("getUltimiCedolini", "numeroCedolini" to PayslipCount.toString()) { body ->
