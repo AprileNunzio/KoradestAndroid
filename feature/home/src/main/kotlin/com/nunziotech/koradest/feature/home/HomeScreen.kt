@@ -6,7 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.intl.Locale
+import androidx.compose.ui.platform.LocalLocale
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nunziotech.koradest.core.designsystem.component.AppTile
@@ -26,7 +26,7 @@ fun HomeRoute(
 
 @Composable
 fun HomeScreen(state: HomeUiState, onOpen: (HomeShortcut) -> Unit, modifier: Modifier = Modifier) {
-    val locale = Locale.current.platformLocale
+    val locale = LocalLocale.current.platformLocale
     val labelled = HomeApps.all.map { app -> app to stringResource(app.label) }
     val apps = labelled.sortedByLabel(locale) { it.second }
     ScreenScaffold(title = stringResource(R.string.home_title), modifier = modifier) { padding ->
