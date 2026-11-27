@@ -65,10 +65,10 @@ class SessionAndPinningTest {
     }
 
     @Test
-    fun pinnerCoversApexAndSubdomains() {
+    fun pinnerCoversOnlyNoipaHosts() {
         val pinner = MefPinning.certificatePinner()
-        assertEquals(setOf(MefPinning.SubdomainPattern, MefPinning.ApexDomain), pinner.pins.map { it.pattern }.toSet())
-        assertEquals(pins().size * 2, pinner.pins.size)
+        assertEquals(MefPinning.PinnedHosts.toSet(), pinner.pins.map { it.pattern }.toSet())
+        assertEquals(pins().size * MefPinning.PinnedHosts.size, pinner.pins.size)
     }
 
     private fun pins() = MefPinning.SpkiSha256Pins
