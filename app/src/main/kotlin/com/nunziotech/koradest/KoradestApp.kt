@@ -19,6 +19,8 @@ import com.nunziotech.koradest.feature.assenze.AbsencesRoute as AbsencesScreenRo
 import com.nunziotech.koradest.feature.bilancio.BudgetRoute as BudgetScreenRoute
 import com.nunziotech.koradest.feature.famiglia.FamigliaRoute as FamilyScreenRoute
 import com.nunziotech.koradest.feature.servizi.ServiziRoute as ServicesScreenRoute
+import com.nunziotech.koradest.feature.servizi.firstband.FirstBandRoute as FirstBandScreenRoute
+import com.nunziotech.koradest.feature.servizi.thirdband.ThirdBandRoute as ThirdBandScreenRoute
 import com.nunziotech.koradest.feature.home.HomeRoute as HomeScreenRoute
 import com.nunziotech.koradest.feature.home.HomeShortcut
 import com.nunziotech.koradest.feature.home.hub.HubKind
@@ -30,6 +32,8 @@ import com.nunziotech.koradest.navigation.AbsencesRoute
 import com.nunziotech.koradest.navigation.BudgetRoute
 import com.nunziotech.koradest.navigation.FamilyHubRoute
 import com.nunziotech.koradest.navigation.FamilyRoute
+import com.nunziotech.koradest.navigation.FirstBandRoute
+import com.nunziotech.koradest.navigation.ThirdBandRoute
 import com.nunziotech.koradest.navigation.ServicesHubRoute
 import com.nunziotech.koradest.navigation.ServicesRoute
 import com.nunziotech.koradest.navigation.HomeRoute
@@ -81,6 +85,8 @@ fun KoradestApp(
             composable<ProfileRoute> { ProfileScreenRoute(onBack = { navController.popBackStack() }) }
             composable<FamilyRoute> { FamilyScreenRoute(onBack = { navController.popBackStack() }) }
             composable<ServicesRoute> { ServicesScreenRoute(onBack = { navController.popBackStack() }) }
+            composable<FirstBandRoute> { FirstBandScreenRoute(onBack = { navController.popBackStack() }) }
+            composable<ThirdBandRoute> { ThirdBandScreenRoute(onBack = { navController.popBackStack() }) }
             composable<PrivacyRoute> { PrivacyScreenRoute(biometricAvailable = biometricAvailable, onErased = onErased) }
         }
     }
@@ -94,10 +100,9 @@ private fun NavHostController.open(shortcut: HomeShortcut) {
         HomeShortcut.NOIPA -> navigateTopLevel(TopLevelDestination.NOIPA)
         HomeShortcut.PROFILE -> navigate(ProfileRoute) { launchSingleTop = true }
         HomeShortcut.FAMILY -> navigate(FamilyRoute) { launchSingleTop = true }
-        HomeShortcut.SERVICES,
-        HomeShortcut.FIRST_BAND,
-        HomeShortcut.THIRD_BAND,
-        -> navigate(ServicesRoute) { launchSingleTop = true }
+        HomeShortcut.SERVICES -> navigate(ServicesRoute) { launchSingleTop = true }
+        HomeShortcut.FIRST_BAND -> navigate(FirstBandRoute) { launchSingleTop = true }
+        HomeShortcut.THIRD_BAND -> navigate(ThirdBandRoute) { launchSingleTop = true }
         HomeShortcut.FAMILY_HUB -> navigate(FamilyHubRoute) { launchSingleTop = true }
         HomeShortcut.SERVICES_HUB -> navigate(ServicesHubRoute) { launchSingleTop = true }
     }

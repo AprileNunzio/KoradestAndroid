@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="servizi_title">Services and scores</string>
+    <string name="servizi_title">Service history</string>
     <string name="servizi_target">ATA profile</string>
     <string name="servizi_total">Third band score</string>
     <string name="servizi_total_split">Education %1$s · Service %2$s</string>
@@ -67,4 +67,7 @@
         <item quantity="one">%1$d site</item>
         <item quantity="other">%1$d sites</item>
     </plurals>
+    <string name="third_band_title">3rd Band</string>
+    <string name="first_band_title">1st Band</string>
+    <string name="first_band_unavailable_title">Calculation unavailable</string>
 </resources>

@@ -35,6 +35,6 @@
     <string name="hub_budget_subtitle">Entrate, uscite e movimenti</string>
     <string name="hub_family_title">Conti e previsioni</string>
     <string name="hub_family_subtitle">Conti, budget, obiettivi e previsioni</string>
-    <string name="hub_services_title">Servizi e punteggi</string>
-    <string name="hub_services_subtitle">Servizi prestati e punteggio terza fascia</string>
+    <string name="hub_services_title">Servizi prestati</string>
+    <string name="hub_services_subtitle">Elenco dei servizi e nuovi periodi</string>
 </resources>

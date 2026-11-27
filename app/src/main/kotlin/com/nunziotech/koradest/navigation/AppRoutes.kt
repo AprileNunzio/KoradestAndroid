@@ -44,6 +44,12 @@ data object ServicesRoute
 data object PrivacyRoute
 
 @Serializable
+data object FirstBandRoute
+
+@Serializable
+data object ThirdBandRoute
+
+@Serializable
 data object FamilyHubRoute
 
 @Serializable

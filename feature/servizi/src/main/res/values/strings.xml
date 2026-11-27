@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="servizi_title">Servizi e punteggi</string>
+    <string name="servizi_title">Servizi prestati</string>
     <string name="servizi_target">Profilo ATA</string>
     <string name="servizi_total">Punteggio terza fascia</string>
     <string name="servizi_total_split">Titoli di cultura %1$s · Servizio %2$s</string>
@@ -67,4 +67,7 @@
         <item quantity="one">%1$d sede</item>
         <item quantity="other">%1$d sedi</item>
     </plurals>
+    <string name="third_band_title">3a Fascia</string>
+    <string name="first_band_title">1a Fascia</string>
+    <string name="first_band_unavailable_title">Calcolo non disponibile</string>
 </resources>

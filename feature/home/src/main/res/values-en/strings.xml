@@ -35,6 +35,6 @@
     <string name="hub_budget_subtitle">Income, expenses and transactions</string>
     <string name="hub_family_title">Accounts and forecasts</string>
     <string name="hub_family_subtitle">Accounts, budgets, goals and forecasts</string>
-    <string name="hub_services_title">Services and scores</string>
-    <string name="hub_services_subtitle">Service history and third band score</string>
+    <string name="hub_services_title">Service history</string>
+    <string name="hub_services_subtitle">Service list and new periods</string>
 </resources>
