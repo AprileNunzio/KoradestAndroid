@@ -9,7 +9,7 @@
 - Database Room cifrato con SQLCipher, passphrase protetta da Tink con chiave master nel Keystore (StrongBox se disponibile, dispositivo sbloccato richiesto).
 - Preferenze cifrate con AEAD legato al nome della chiave, PDF dei cedolini cifrati con Streaming AEAD, nessuna condivisione esterna.
 - Manifest: nessun backup, nessun traffico in chiaro, un solo componente esportato, nessun FileProvider, FLAG_SECURE globale, permessi solo INTERNET e USE_BIOMETRIC.
-- Rete: OkHttp con pinning su `*.mef.gov.it`, solo TLS 1.2 e 1.3, nessun redirect automatico. WebView di accesso con file e contenuti disabilitati, solo https, errori SSL rifiutati.
+- Rete: OkHttp con pinning su `noipa.mef.gov.it` e `accessnoipa.mef.gov.it`, solo TLS 1.2 e 1.3, nessun redirect automatico. WebView di accesso con file e contenuti disabilitati, solo https, errori SSL rifiutati.
 - Consensi separati per sincronizzazione NoiPA e dati sulla salute (art. 9). La revoca elimina i dati sanitari o chiude la sessione.
 - Esportazione JSON o PDF cifrata con frase segreta (PBKDF2-HMAC-SHA512 600000 iterazioni e AES-256-GCM), formato in `docs/export-format.md`.
 - Cancellazione irreversibile con sovrascrittura dei file e rimozione delle chiavi, retention configurabile da 1 a 10 anni, registro locale degli accessi.
@@ -26,7 +26,7 @@
 - Nessun emulatore disponibile: la UI è verificata con test Compose e screenshot Robolectric, non con Accessibility Scanner su dispositivo. Contrasti WCAG, dimensioni minime e semantica sono coperti da test.
 - Il wrapper del Keystore non è coperto da test JVM, solo la logica Tink sopra di esso.
 - La struttura JSON di NoiPA non è verificabile senza una sessione autenticata: il parsing usa chiavi alternative e fallisce in modo esplicito.
-- Il pinning copre `*.mef.gov.it`: altri sottodomini con CA diverse verrebbero rifiutati.
+- Il pinning copre solo `noipa.mef.gov.it` e `accessnoipa.mef.gov.it`; gli altri host del flusso di accesso, come `accessdag.mef.gov.it`, usano la validazione di sistema.
 - Il simulatore IRPEF è stato eliminato di proposito.
 - La Release firmata dipende dai quattro secrets descritti in `docs/release-setup.md`.
 - Senza biometria o blocco schermo sul dispositivo il blocco non può attivarsi: l'app lo segnala nel Centro privacy.

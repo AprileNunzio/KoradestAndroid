@@ -3,8 +3,7 @@ package com.nunziotech.koradest.core.network
 import okhttp3.CertificatePinner
 
 object MefPinning {
-    const val ApexDomain = "mef.gov.it"
-    const val SubdomainPattern = "*.mef.gov.it"
+    val PinnedHosts: List<String> = listOf("noipa.mef.gov.it", "accessnoipa.mef.gov.it")
 
     val SpkiSha256Pins: List<String> = listOf(
         "C5+lpZ7tcVwmwQIMcRtPbsQtWLABXhQzejna0wHFr8M=",
@@ -15,7 +14,6 @@ object MefPinning {
     fun certificatePinner(): CertificatePinner =
         CertificatePinner.Builder().apply {
             val pins = SpkiSha256Pins.map { "sha256/$it" }.toTypedArray()
-            add(SubdomainPattern, *pins)
-            add(ApexDomain, *pins)
+            PinnedHosts.forEach { add(it, *pins) }
         }.build()
 }

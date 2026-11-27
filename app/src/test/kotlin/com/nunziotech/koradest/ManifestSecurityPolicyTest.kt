@@ -52,12 +52,15 @@ class ManifestSecurityPolicyTest {
     }
 
     @Test
-    fun mefDomainsArePinnedWithBackup() {
+    fun noipaHostsArePinnedWithBackup() {
         val config = parse("src/main/res/xml/network_security_config.xml")
         val domains = config.getElementsByTagName("domain")
-        val mef = (0 until domains.length).map { domains.item(it) as Element }
-            .single { it.textContent.trim() == "mef.gov.it" }
-        assertEquals("true", mef.getAttribute("includeSubdomains"))
+        val pinned = (0 until domains.length).map { domains.item(it) as Element }
+        assertEquals(
+            setOf("noipa.mef.gov.it", "accessnoipa.mef.gov.it"),
+            pinned.map { it.textContent.trim() }.toSet(),
+        )
+        pinned.forEach { assertEquals("false", it.getAttribute("includeSubdomains")) }
         val pins = config.getElementsByTagName("pin")
         assertTrue(pins.length >= 2)
         val digests = (0 until pins.length).map { pins.item(it) as Element }.onEach {
