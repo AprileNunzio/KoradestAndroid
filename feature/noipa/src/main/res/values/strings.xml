@@ -72,4 +72,10 @@
     <string name="noipa_salary_arrears_debit">Arretrati a debito</string>
     <string name="noipa_salary_other_withholdings">Altre ritenute</string>
     <string name="noipa_salary_adjustments_debit">Altri conguagli a debito</string>
+    <string name="noipa_payroll_title">Rate, contratti, pagamenti e T.F.R.</string>
+    <string name="noipa_payroll_empty">Nessun dato per la sezione e l\'anno selezionati</string>
+    <string name="noipa_payroll_installments">Rate</string>
+    <string name="noipa_payroll_contracts">Contratti</string>
+    <string name="noipa_payroll_payments">Pagamenti</string>
+    <string name="noipa_payroll_severance">T.F.R.</string>
 </resources>

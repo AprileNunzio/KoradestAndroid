@@ -72,4 +72,10 @@
     <string name="noipa_salary_arrears_debit">Arrears (debit)</string>
     <string name="noipa_salary_other_withholdings">Other withholdings</string>
     <string name="noipa_salary_adjustments_debit">Other adjustments (debit)</string>
+    <string name="noipa_payroll_title">Installments, contracts, payments and severance</string>
+    <string name="noipa_payroll_empty">No data for the selected section and year</string>
+    <string name="noipa_payroll_installments">Installments</string>
+    <string name="noipa_payroll_contracts">Contracts</string>
+    <string name="noipa_payroll_payments">Payments</string>
+    <string name="noipa_payroll_severance">Severance (TFR)</string>
 </resources>

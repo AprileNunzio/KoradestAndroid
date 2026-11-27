@@ -5,9 +5,12 @@ import com.nunziotech.koradest.core.model.AppError
 import com.nunziotech.koradest.core.model.NoipaProfile
 import com.nunziotech.koradest.core.model.Outcome
 import com.nunziotech.koradest.core.model.Payslip
+import com.nunziotech.koradest.core.model.SchoolPayrollRow
+import com.nunziotech.koradest.core.model.SchoolPayrollSection
 import com.nunziotech.koradest.core.model.TaxCertificate
 import com.nunziotech.koradest.core.model.UpcomingPayment
 import java.io.IOException
+import java.time.Clock
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -24,6 +27,8 @@ class OkHttpNoipaApi(
     private val client: OkHttpClient,
     private val sessions: NoipaSessionStore,
     private val baseUrl: HttpUrl = DefaultBaseUrl.toHttpUrl(),
+    private val schoolBaseUrl: String = DefaultSchoolBaseUrl,
+    private val clock: Clock = Clock.systemUTC(),
 ) : NoipaApi {
 
     override suspend fun profile(): Outcome<NoipaProfile?> =
@@ -52,6 +57,34 @@ class OkHttpNoipaApi(
         if (failure != null) return failure
         val roots = listOf(breakdown, trend).map { (it as Outcome.Success).value }
         return AnnualSalaryMapper.map(year, roots)?.let { Outcome.Success(it) } ?: Outcome.Failure(AppError.Parsing)
+    }
+
+    override suspend fun schoolPayroll(section: SchoolPayrollSection, year: Int): Outcome<List<SchoolPayrollRow>> {
+        if (!SchoolPayrollRequests.isValidYear(year)) return Outcome.Failure(AppError.Validation("year"))
+        val cookies = sessions.cookieHeader() ?: return Outcome.Failure(AppError.Unauthorized)
+        val taxCode = when (val resolved = resolveTaxCode()) {
+            is Outcome.Failure -> return resolved
+            is Outcome.Success -> resolved.value
+        }
+        val url = SchoolPayrollRequests.url(section, year, taxCode, clock.millis(), schoolBaseUrl)
+        val request = Request.Builder()
+            .url(url)
+            .header("Cookie", cookies)
+            .header("Accept", "application/json, text/plain, */*")
+            .header("Referer", SchoolPayrollRequests.referrer(section))
+            .header("Origin", SchoolPayrollRequests.Origin)
+            .build()
+        return execute(request) { response -> parseBody(response) { SchoolPayrollParser.parse(section, it) } }
+    }
+
+    private suspend fun resolveTaxCode(): Outcome<String> =
+        getJson("getProfiloUtente") { body -> findText(body, "codiceFiscale")?.uppercase()?.takeIf(SchoolPayrollRequests::isValidTaxCode) }
+
+    private fun findText(element: kotlinx.serialization.json.JsonElement, key: String, depth: Int = 0): String? = when {
+        depth > MaxSearchDepth -> null
+        element is JsonObject -> element.text(key) ?: element.values.firstNotNullOfOrNull { findText(it, key, depth + 1) }
+        element is JsonArray -> element.firstNotNullOfOrNull { findText(it, key, depth + 1) }
+        else -> null
     }
 
     override suspend fun payslipPdf(indexName: String, payslipId: String): Outcome<ByteArray> {
@@ -134,6 +167,8 @@ class OkHttpNoipaApi(
     companion object {
         const val DefaultBaseUrl = "https://noipa.mef.gov.it/spa/services/"
         private val SupportedYears = 2000..2100
+        const val DefaultSchoolBaseUrl = "https://noipa.mef.gov.it/MonitoraggioContrattiScuola/"
+        private const val MaxSearchDepth = 6
         private const val PayslipCount = 36
         private const val MaxJsonBytes = 5L * 1024 * 1024
         private const val MaxPdfBytes = 20L * 1024 * 1024

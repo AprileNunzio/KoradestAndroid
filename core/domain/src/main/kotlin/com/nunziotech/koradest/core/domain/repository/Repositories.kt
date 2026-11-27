@@ -12,6 +12,8 @@ import com.nunziotech.koradest.core.model.Outcome
 import com.nunziotech.koradest.core.model.Payslip
 import com.nunziotech.koradest.core.model.AnnualSalary
 import com.nunziotech.koradest.core.model.SalaryConfig
+import com.nunziotech.koradest.core.model.SchoolPayrollRow
+import com.nunziotech.koradest.core.model.SchoolPayrollSection
 import com.nunziotech.koradest.core.model.SchoolProfile
 import java.time.Instant
 import kotlinx.coroutines.flow.Flow
@@ -48,6 +50,7 @@ interface NoipaRepository {
     suspend fun sync(): Outcome<Unit>
     suspend fun payslipPdf(payslip: Payslip): Outcome<ByteArray>
     suspend fun annualSalary(year: Int): Outcome<AnnualSalary>
+    suspend fun schoolPayroll(section: SchoolPayrollSection, year: Int): Outcome<List<SchoolPayrollRow>>
 }
 
 interface ConsentRepository {

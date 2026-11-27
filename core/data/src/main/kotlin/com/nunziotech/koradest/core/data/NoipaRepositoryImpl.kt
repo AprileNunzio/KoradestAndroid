@@ -8,6 +8,8 @@ import com.nunziotech.koradest.core.domain.repository.NoipaRepository
 import com.nunziotech.koradest.core.domain.repository.SessionState
 import com.nunziotech.koradest.core.model.AnnualSalary
 import com.nunziotech.koradest.core.model.AppError
+import com.nunziotech.koradest.core.model.SchoolPayrollRow
+import com.nunziotech.koradest.core.model.SchoolPayrollSection
 import com.nunziotech.koradest.core.model.AuditAction
 import com.nunziotech.koradest.core.model.NoipaSnapshot
 import com.nunziotech.koradest.core.model.Outcome
@@ -114,6 +116,13 @@ internal class NoipaRepositoryImpl @Inject constructor(
 
     override suspend fun annualSalary(year: Int): Outcome<AnnualSalary> {
         val outcome = api.annualSalary(year)
+        if (outcome is Outcome.Failure && outcome.error == AppError.Unauthorized) signOut()
+        if (outcome is Outcome.Success) audit.record(AuditAction.PAYROLL_SYNC, Subject)
+        return outcome
+    }
+
+    override suspend fun schoolPayroll(section: SchoolPayrollSection, year: Int): Outcome<List<SchoolPayrollRow>> {
+        val outcome = api.schoolPayroll(section, year)
         if (outcome is Outcome.Failure && outcome.error == AppError.Unauthorized) signOut()
         if (outcome is Outcome.Success) audit.record(AuditAction.PAYROLL_SYNC, Subject)
         return outcome
