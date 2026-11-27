@@ -13,17 +13,7 @@
     <string name="home_balance">Budget balance</string>
     <string name="home_balance_support">Income %1$s, expenses %2$s</string>
     <string name="home_next_payment">Next payment</string>
-    <string name="home_shortcuts">Sections</string>
-    <string name="home_open_absences">Absences</string>
     <string name="home_open_budget">Budget</string>
-    <string name="home_open_noipa">NoiPA</string>
-    <string name="home_open_noipa_subtitle">Payslips, tax certificates and payments</string>
-    <string name="home_open_profile">Personal data</string>
-    <string name="home_open_profile_subtitle">Identity, documents, qualifications and family members</string>
-    <string name="home_open_family">Family budget</string>
-    <string name="home_open_family_subtitle">Accounts, budgets, goals and forecasts</string>
-    <string name="home_open_services">Services and scores</string>
-    <string name="home_open_services_subtitle">Schools, service history and third band score</string>
     <plurals name="home_days">
         <item quantity="one">%d day</item>
         <item quantity="other">%d days</item>
@@ -32,10 +22,19 @@
         <item quantity="one">%d day left</item>
         <item quantity="other">%d days left</item>
     </plurals>
-    <plurals name="home_records">
-        <item quantity="one">%d record</item>
-        <item quantity="other">%d records</item>
-    </plurals>
     <string name="home_open_school">School</string>
     <string name="home_open_school_subtitle">Service and contract details</string>
+    <string name="home_summary">Summary</string>
+    <string name="home_app_first_band">1st Band</string>
+    <string name="home_app_third_band">3rd Band</string>
+    <string name="home_app_absences">Absences</string>
+    <string name="home_app_family_budget">Family budget</string>
+    <string name="home_app_noipa">NoiPA</string>
+    <string name="home_app_profile">Personal Profile</string>
+    <string name="home_app_services">Services</string>
+    <string name="hub_budget_subtitle">Income, expenses and transactions</string>
+    <string name="hub_family_title">Accounts and forecasts</string>
+    <string name="hub_family_subtitle">Accounts, budgets, goals and forecasts</string>
+    <string name="hub_services_title">Services and scores</string>
+    <string name="hub_services_subtitle">Service history and third band score</string>
 </resources>

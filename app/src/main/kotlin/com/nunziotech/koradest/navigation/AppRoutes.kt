@@ -43,6 +43,12 @@ data object ServicesRoute
 @Serializable
 data object PrivacyRoute
 
+@Serializable
+data object FamilyHubRoute
+
+@Serializable
+data object ServicesHubRoute
+
 enum class TopLevelDestination(
     val route: Any,
     @StringRes val label: Int,

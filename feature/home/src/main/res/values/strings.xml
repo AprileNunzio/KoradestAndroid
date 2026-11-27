@@ -13,17 +13,7 @@
     <string name="home_balance">Saldo del bilancio</string>
     <string name="home_balance_support">Entrate %1$s, uscite %2$s</string>
     <string name="home_next_payment">Prossimo pagamento</string>
-    <string name="home_shortcuts">Sezioni</string>
-    <string name="home_open_absences">Assenze</string>
     <string name="home_open_budget">Bilancio</string>
-    <string name="home_open_noipa">NoiPA</string>
-    <string name="home_open_noipa_subtitle">Cedolini, CU e pagamenti</string>
-    <string name="home_open_profile">Dati personali</string>
-    <string name="home_open_profile_subtitle">Anagrafica, documenti, titoli e familiari</string>
-    <string name="home_open_family">Bilancio familiare</string>
-    <string name="home_open_family_subtitle">Conti, budget, obiettivi e previsioni</string>
-    <string name="home_open_services">Servizi e punteggi</string>
-    <string name="home_open_services_subtitle">Scuole, servizi prestati e punteggio terza fascia</string>
     <plurals name="home_days">
         <item quantity="one">%d giorno</item>
         <item quantity="other">%d giorni</item>
@@ -32,10 +22,19 @@
         <item quantity="one">Resta %d giorno</item>
         <item quantity="other">Restano %d giorni</item>
     </plurals>
-    <plurals name="home_records">
-        <item quantity="one">%d voce</item>
-        <item quantity="other">%d voci</item>
-    </plurals>
     <string name="home_open_school">Scuola</string>
     <string name="home_open_school_subtitle">Dati del servizio e del contratto</string>
+    <string name="home_summary">Riepilogo</string>
+    <string name="home_app_first_band">1a Fascia</string>
+    <string name="home_app_third_band">3a Fascia</string>
+    <string name="home_app_absences">Assenze</string>
+    <string name="home_app_family_budget">Bilancio familiare</string>
+    <string name="home_app_noipa">NoiPA</string>
+    <string name="home_app_profile">Profilo Personale</string>
+    <string name="home_app_services">Servizi</string>
+    <string name="hub_budget_subtitle">Entrate, uscite e movimenti</string>
+    <string name="hub_family_title">Conti e previsioni</string>
+    <string name="hub_family_subtitle">Conti, budget, obiettivi e previsioni</string>
+    <string name="hub_services_title">Servizi e punteggi</string>
+    <string name="hub_services_subtitle">Servizi prestati e punteggio terza fascia</string>
 </resources>

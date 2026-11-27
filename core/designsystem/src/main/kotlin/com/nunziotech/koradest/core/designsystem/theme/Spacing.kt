@@ -17,4 +17,7 @@ object Dimensions {
     val MinTouchTarget: Dp = 48.dp
     val GridMinCellWidth: Dp = 320.dp
     val ContentMaxWidth: Dp = 840.dp
+    val TileBadge: Dp = 56.dp
+    val CompactWidthLimit: Dp = 600.dp
+    val MediumWidthLimit: Dp = 840.dp
 }

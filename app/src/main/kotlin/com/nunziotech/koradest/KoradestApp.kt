@@ -21,12 +21,16 @@ import com.nunziotech.koradest.feature.famiglia.FamigliaRoute as FamilyScreenRou
 import com.nunziotech.koradest.feature.servizi.ServiziRoute as ServicesScreenRoute
 import com.nunziotech.koradest.feature.home.HomeRoute as HomeScreenRoute
 import com.nunziotech.koradest.feature.home.HomeShortcut
+import com.nunziotech.koradest.feature.home.hub.HubKind
+import com.nunziotech.koradest.feature.home.hub.HubRoute as HubScreenRoute
 import com.nunziotech.koradest.feature.noipa.NoipaRoute as NoipaScreenRoute
 import com.nunziotech.koradest.feature.privacy.PrivacyRoute as PrivacyScreenRoute
 import com.nunziotech.koradest.feature.scuola.SchoolRoute as SchoolScreenRoute
 import com.nunziotech.koradest.navigation.AbsencesRoute
 import com.nunziotech.koradest.navigation.BudgetRoute
+import com.nunziotech.koradest.navigation.FamilyHubRoute
 import com.nunziotech.koradest.navigation.FamilyRoute
+import com.nunziotech.koradest.navigation.ServicesHubRoute
 import com.nunziotech.koradest.navigation.ServicesRoute
 import com.nunziotech.koradest.navigation.HomeRoute
 import com.nunziotech.koradest.navigation.NoipaRoute
@@ -64,6 +68,12 @@ fun KoradestApp(
             composable<HomeRoute> {
                 HomeScreenRoute(onOpen = { shortcut -> navController.open(shortcut) })
             }
+            composable<FamilyHubRoute> {
+                HubScreenRoute(kind = HubKind.FAMILY, onOpen = { navController.open(it) }, onBack = { navController.popBackStack() })
+            }
+            composable<ServicesHubRoute> {
+                HubScreenRoute(kind = HubKind.SERVICES, onOpen = { navController.open(it) }, onBack = { navController.popBackStack() })
+            }
             composable<AbsencesRoute> { AbsencesScreenRoute() }
             composable<BudgetRoute> { BudgetScreenRoute() }
             composable<NoipaRoute> { NoipaScreenRoute() }
@@ -84,7 +94,12 @@ private fun NavHostController.open(shortcut: HomeShortcut) {
         HomeShortcut.NOIPA -> navigateTopLevel(TopLevelDestination.NOIPA)
         HomeShortcut.PROFILE -> navigate(ProfileRoute) { launchSingleTop = true }
         HomeShortcut.FAMILY -> navigate(FamilyRoute) { launchSingleTop = true }
-        HomeShortcut.SERVICES -> navigate(ServicesRoute) { launchSingleTop = true }
+        HomeShortcut.SERVICES,
+        HomeShortcut.FIRST_BAND,
+        HomeShortcut.THIRD_BAND,
+        -> navigate(ServicesRoute) { launchSingleTop = true }
+        HomeShortcut.FAMILY_HUB -> navigate(FamilyHubRoute) { launchSingleTop = true }
+        HomeShortcut.SERVICES_HUB -> navigate(ServicesHubRoute) { launchSingleTop = true }
     }
 }
 
