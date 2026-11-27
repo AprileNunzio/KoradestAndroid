@@ -12,6 +12,7 @@ internal object SchoolPayrollParser {
 
     private val Tag = Regex("<[^>]*>")
     private val Blank = Regex("\\s+")
+    private val Action = Regex("onclick\\s*=\\s*\"[^\"(]{0,64}\\(([^)]{0,512})\\)", RegexOption.IGNORE_CASE)
     private val Quoted = Regex("'([^']{0,64})'")
     private const val MaxRows = 500
     private const val MaxCells = 16
@@ -35,7 +36,12 @@ internal object SchoolPayrollParser {
     private fun clean(value: String): String =
         value.replace(Tag, " ").replace("&nbsp;", " ").replace("&amp;", "&").replace(Blank, " ").trim().take(MaxCellLength)
 
-    private fun references(html: String): List<String> =
-        Quoted.findAll(html).map { it.groupValues[1] }.filter { it.all { c -> c.isLetterOrDigit() || c in "-_/." } }
-            .take(MaxRefs).toList()
+    private fun references(html: String): List<String> {
+        val arguments = Action.find(html)?.groupValues?.get(1).orEmpty()
+        return Quoted.findAll(arguments)
+            .map { it.groupValues[1] }
+            .filter { value -> value.all { it.isLetterOrDigit() || it in "-_/." } }
+            .take(MaxRefs)
+            .toList()
+    }
 }
