@@ -12,6 +12,7 @@ internal object SchoolPayrollParser {
 
     private val Tag = Regex("<[^>]*>")
     private val Blank = Regex("\\s+")
+    private val TaxCode = Regex("^[A-Z]{6}\\d{2}[A-Z]\\d{2}[A-Z]\\d{3}[A-Z]$")
     private val Action = Regex("onclick\\s*=\\s*\"[^\"(]{0,64}\\(([^)]{0,512})\\)", RegexOption.IGNORE_CASE)
     private val Quoted = Regex("'([^']{0,64})'")
     private const val MaxRows = 500
@@ -29,6 +30,7 @@ internal object SchoolPayrollParser {
         val refs = raw.firstOrNull { it.contains("onclick", ignoreCase = true) }?.let(::references).orEmpty()
         val cells = raw.filterNot { it.contains("<div", ignoreCase = true) && it.contains("onclick", ignoreCase = true) }
             .map(::clean)
+            .filterNot { TaxCode.matches(it) }
         if (cells.all { it.isEmpty() }) return null
         return SchoolPayrollRow(section, cells, refs)
     }

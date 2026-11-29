@@ -153,7 +153,7 @@ class PrivacyRepositoriesTest {
         absences.save(Absence("newA", AbsenceCategory.ANNUAL_LEAVE, LocalDate.of(2026, 9, 1), LocalDate.of(2026, 9, 2), "", ""))
         assertEquals(1, File(env.secureDirectory, "payslips").listFiles().orEmpty().size)
 
-        val outcome = RetentionRepositoryImpl(env.database.retentionDao(), env.secureDirectory).purgeBefore(LocalDate.of(2021, 11, 25))
+        val outcome = RetentionRepositoryImpl(env.database.retentionDao(), env.secureDirectory, env.archive).purgeBefore(LocalDate.of(2021, 11, 25))
 
         assertEquals(Outcome.Success(2), outcome)
         assertEquals(listOf("new"), noipa.observeSnapshot().first().payslips.map { it.id })

@@ -5,8 +5,14 @@ import java.security.MessageDigest
 
 internal object PayslipFiles {
     private const val Directory = "payslips"
+    private const val CertificateDirectory = "certificates"
 
     fun file(secureDirectory: File, payslipId: String): File = File(secureDirectory, "$Directory/${key(payslipId)}.enc")
+
+    fun certificate(secureDirectory: File, certificateId: String): File =
+        File(secureDirectory, "$CertificateDirectory/${key(certificateId)}.enc")
+
+    fun certificates(secureDirectory: File): File = File(secureDirectory, CertificateDirectory)
 
     fun key(payslipId: String): String =
         MessageDigest.getInstance("SHA-256").digest(payslipId.toByteArray(Charsets.UTF_8)).joinToString("") { "%02x".format(it) }

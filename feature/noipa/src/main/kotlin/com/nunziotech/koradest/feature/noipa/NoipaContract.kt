@@ -1,10 +1,13 @@
 package com.nunziotech.koradest.feature.noipa
 
 import com.nunziotech.koradest.core.domain.repository.SessionState
+import com.nunziotech.koradest.core.model.AnnualSalary
 import com.nunziotech.koradest.core.model.AppError
+import com.nunziotech.koradest.core.model.NoipaArchive
 import com.nunziotech.koradest.core.model.NoipaSnapshot
 import com.nunziotech.koradest.core.model.Payslip
 import com.nunziotech.koradest.core.model.TaxCertificate
+import java.time.LocalDate
 
 enum class NoipaPane { HUB, LOGIN }
 
@@ -15,27 +18,38 @@ enum class LoginProvider(val url: String) {
     CIE("https://noipa.mef.gov.it/mobilecie"),
 }
 
+enum class NoipaSection { PAYSLIPS, PAYMENTS, SALARY, CERTIFICATES, CONTRACTS, SEVERANCE, PERSONAL }
+
+enum class NoipaNotice { SYNCED, SALARY_APPLIED }
+
 data class NoipaUiState(
+    val today: LocalDate = LocalDate.EPOCH,
     val loading: Boolean = true,
     val snapshot: NoipaSnapshot = NoipaSnapshot(null, emptyList(), emptyList(), emptyList()),
+    val archive: NoipaArchive = NoipaArchive(),
     val session: SessionState = SessionState.SignedOut,
     val consentGranted: Boolean = false,
     val pane: NoipaPane = NoipaPane.HUB,
     val provider: LoginProvider = LoginProvider.SPID,
+    val section: NoipaSection? = null,
     val busy: Boolean = false,
     val consentPrompt: PendingAction? = null,
     val signOutPrompt: Boolean = false,
-    val selectedYear: Int? = null,
+    val loginChooser: Boolean = false,
     val selectedPayslipId: String? = null,
     val selectedCertificateId: String? = null,
+    val amountsHidden: Boolean = false,
     val failure: AppError? = null,
-    val syncedNotice: Boolean = false,
+    val notice: NoipaNotice? = null,
 ) {
     val selectedPayslip: Payslip?
         get() = snapshot.payslips.firstOrNull { it.id == selectedPayslipId }
 
     val selectedCertificate: TaxCertificate?
         get() = snapshot.certificates.firstOrNull { it.id == selectedCertificateId }
+
+    val hasData: Boolean
+        get() = snapshot.payslips.isNotEmpty() || snapshot.certificates.isNotEmpty() || archive.syncedAt != null
 }
 
 sealed interface NoipaEvent {
@@ -43,13 +57,16 @@ sealed interface NoipaEvent {
     data object LoginPageReached : NoipaEvent
     data object LoginCompleted : NoipaEvent
     data object LoginCancelled : NoipaEvent
-    data object SyncClicked : NoipaEvent
+    data object LoginChooserDismissed : NoipaEvent
+    data object RefreshClicked : NoipaEvent
     data object SignOutClicked : NoipaEvent
     data object SignOutConfirmed : NoipaEvent
     data object SignOutDismissed : NoipaEvent
     data class ConsentAnswered(val granted: Boolean) : NoipaEvent
-    data class YearSelected(val year: Int) : NoipaEvent
+    data class SectionSelected(val section: NoipaSection?) : NoipaEvent
     data class PayslipSelected(val id: String?) : NoipaEvent
     data class CertificateSelected(val id: String?) : NoipaEvent
+    data class SalaryApplied(val salary: AnnualSalary) : NoipaEvent
+    data object AmountsToggled : NoipaEvent
     data object FeedbackShown : NoipaEvent
 }

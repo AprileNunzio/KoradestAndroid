@@ -2,17 +2,23 @@ package com.nunziotech.koradest.feature.noipa
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.nunziotech.koradest.core.domain.repository.SessionState
+import com.nunziotech.koradest.core.domain.usecase.ApplyAnnualSalaryToBudgetUseCase
 import com.nunziotech.koradest.core.domain.usecase.CaptureNoipaSessionUseCase
 import com.nunziotech.koradest.core.domain.usecase.ObserveConsentsUseCase
+import com.nunziotech.koradest.core.domain.usecase.ObserveNoipaArchiveUseCase
 import com.nunziotech.koradest.core.domain.usecase.ObserveNoipaSessionUseCase
 import com.nunziotech.koradest.core.domain.usecase.ObserveNoipaUseCase
 import com.nunziotech.koradest.core.domain.usecase.SetConsentUseCase
 import com.nunziotech.koradest.core.domain.usecase.SignOutNoipaUseCase
 import com.nunziotech.koradest.core.domain.usecase.SyncNoipaUseCase
+import com.nunziotech.koradest.core.model.AnnualSalary
 import com.nunziotech.koradest.core.model.AppError
 import com.nunziotech.koradest.core.model.ConsentType
 import com.nunziotech.koradest.core.model.Outcome
 import dagger.hilt.android.lifecycle.HiltViewModel
+import java.time.Clock
+import java.time.LocalDate
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -23,29 +29,25 @@ import kotlinx.coroutines.launch
 @HiltViewModel
 class NoipaViewModel @Inject constructor(
     observeNoipa: ObserveNoipaUseCase,
+    observeArchive: ObserveNoipaArchiveUseCase,
     observeSession: ObserveNoipaSessionUseCase,
     observeConsents: ObserveConsentsUseCase,
     private val captureSession: CaptureNoipaSessionUseCase,
     private val sync: SyncNoipaUseCase,
     private val signOut: SignOutNoipaUseCase,
     private val setConsent: SetConsentUseCase,
+    private val applySalary: ApplyAnnualSalaryToBudgetUseCase,
+    clock: Clock,
 ) : ViewModel() {
 
-    private val mutableState = MutableStateFlow(NoipaUiState())
+    private val mutableState = MutableStateFlow(NoipaUiState(today = LocalDate.now(clock)))
     val state: StateFlow<NoipaUiState> = mutableState.asStateFlow()
 
     init {
         viewModelScope.launch {
-            observeNoipa().collect { snapshot ->
-                mutableState.update { current ->
-                    current.copy(
-                        loading = false,
-                        snapshot = snapshot,
-                        selectedYear = current.selectedYear ?: snapshot.payslips.maxOfOrNull { it.referenceMonth.year },
-                    )
-                }
-            }
+            observeNoipa().collect { snapshot -> mutableState.update { it.copy(loading = false, snapshot = snapshot) } }
         }
+        viewModelScope.launch { observeArchive().collect { archive -> mutableState.update { it.copy(archive = archive) } } }
         viewModelScope.launch { observeSession().collect { session -> mutableState.update { it.copy(session = session) } } }
         viewModelScope.launch {
             observeConsents().collect { records ->
@@ -58,21 +60,32 @@ class NoipaViewModel @Inject constructor(
     fun onEvent(event: NoipaEvent) {
         when (event) {
             is NoipaEvent.LoginClicked -> {
-                mutableState.update { it.copy(provider = event.provider) }
+                mutableState.update { it.copy(provider = event.provider, loginChooser = false) }
                 requestLogin()
             }
             NoipaEvent.LoginPageReached -> completeLogin(silent = true)
             NoipaEvent.LoginCompleted -> completeLogin(silent = false)
-            is NoipaEvent.CertificateSelected -> mutableState.update { it.copy(selectedCertificateId = event.id) }
             NoipaEvent.LoginCancelled -> mutableState.update { it.copy(pane = NoipaPane.HUB) }
-            NoipaEvent.SyncClicked -> synchronize()
+            NoipaEvent.LoginChooserDismissed -> mutableState.update { it.copy(loginChooser = false) }
+            NoipaEvent.RefreshClicked -> refresh()
             NoipaEvent.SignOutClicked -> mutableState.update { it.copy(signOutPrompt = true) }
             NoipaEvent.SignOutConfirmed -> performSignOut()
             NoipaEvent.SignOutDismissed -> mutableState.update { it.copy(signOutPrompt = false) }
             is NoipaEvent.ConsentAnswered -> answerConsent(event.granted)
-            is NoipaEvent.YearSelected -> mutableState.update { it.copy(selectedYear = event.year) }
+            is NoipaEvent.SectionSelected -> mutableState.update { it.copy(section = event.section) }
             is NoipaEvent.PayslipSelected -> mutableState.update { it.copy(selectedPayslipId = event.id) }
-            NoipaEvent.FeedbackShown -> mutableState.update { it.copy(failure = null, syncedNotice = false) }
+            is NoipaEvent.CertificateSelected -> mutableState.update { it.copy(selectedCertificateId = event.id) }
+            is NoipaEvent.SalaryApplied -> useForBudget(event.salary)
+            NoipaEvent.AmountsToggled -> mutableState.update { it.copy(amountsHidden = !it.amountsHidden) }
+            NoipaEvent.FeedbackShown -> mutableState.update { it.copy(failure = null, notice = null) }
+        }
+    }
+
+    private fun refresh() {
+        if (mutableState.value.session is SessionState.Active) {
+            synchronize()
+        } else {
+            mutableState.update { it.copy(loginChooser = true) }
         }
     }
 
@@ -95,7 +108,7 @@ class NoipaViewModel @Inject constructor(
                 }
                 is Outcome.Failure -> mutableState.update {
                     if (silent && outcome.error == AppError.Unauthorized) it.copy(busy = false)
-                    else it.fail(outcome.error, keepPane = true)
+                    else it.copy(busy = false, failure = outcome.error)
                 }
             }
         }
@@ -111,8 +124,24 @@ class NoipaViewModel @Inject constructor(
         mutableState.update { it.copy(busy = true) }
         viewModelScope.launch {
             when (val outcome = sync()) {
-                is Outcome.Success -> mutableState.update { it.copy(busy = false, syncedNotice = true) }
-                is Outcome.Failure -> mutableState.update { it.fail(outcome.error, keepPane = false) }
+                is Outcome.Success -> mutableState.update { it.copy(busy = false, notice = NoipaNotice.SYNCED) }
+                is Outcome.Failure -> mutableState.update {
+                    it.copy(
+                        busy = false,
+                        failure = outcome.error,
+                        pane = NoipaPane.HUB,
+                        loginChooser = outcome.error == AppError.Unauthorized,
+                    )
+                }
+            }
+        }
+    }
+
+    private fun useForBudget(salary: AnnualSalary) {
+        viewModelScope.launch {
+            when (val outcome = applySalary(salary)) {
+                is Outcome.Success -> mutableState.update { it.copy(notice = NoipaNotice.SALARY_APPLIED) }
+                is Outcome.Failure -> mutableState.update { it.copy(failure = outcome.error) }
             }
         }
     }
@@ -121,8 +150,8 @@ class NoipaViewModel @Inject constructor(
         mutableState.update { it.copy(signOutPrompt = false, busy = true) }
         viewModelScope.launch {
             when (val outcome = signOut()) {
-                is Outcome.Success -> mutableState.update { it.copy(busy = false, selectedPayslipId = null, selectedCertificateId = null) }
-                is Outcome.Failure -> mutableState.update { it.fail(outcome.error, keepPane = false) }
+                is Outcome.Success -> mutableState.update { it.copy(busy = false) }
+                is Outcome.Failure -> mutableState.update { it.copy(busy = false, failure = outcome.error) }
             }
         }
     }
@@ -140,14 +169,8 @@ class NoipaViewModel @Inject constructor(
                         PendingAction.SYNC -> synchronize()
                     }
                 }
-                is Outcome.Failure -> mutableState.update { it.fail(outcome.error, keepPane = false) }
+                is Outcome.Failure -> mutableState.update { it.copy(failure = outcome.error) }
             }
         }
     }
-
-    private fun NoipaUiState.fail(error: AppError, keepPane: Boolean): NoipaUiState = copy(
-        busy = false,
-        failure = error,
-        pane = if (keepPane) pane else NoipaPane.HUB,
-    )
 }

@@ -1,0 +1,222 @@
+package com.nunziotech.koradest.feature.noipa.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import com.nunziotech.koradest.core.designsystem.theme.Dimensions
+import com.nunziotech.koradest.core.designsystem.theme.Spacing
+import java.time.LocalDate
+import java.time.YearMonth
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
+import java.time.format.TextStyle
+import java.util.Locale
+
+internal enum class Accent { PRIMARY, SECONDARY, TERTIARY, NEUTRAL }
+
+@Composable
+internal fun Accent.container(): Color = when (this) {
+    Accent.PRIMARY -> MaterialTheme.colorScheme.primaryContainer
+    Accent.SECONDARY -> MaterialTheme.colorScheme.secondaryContainer
+    Accent.TERTIARY -> MaterialTheme.colorScheme.tertiaryContainer
+    Accent.NEUTRAL -> MaterialTheme.colorScheme.surfaceContainerHighest
+}
+
+@Composable
+internal fun Accent.content(): Color = when (this) {
+    Accent.PRIMARY -> MaterialTheme.colorScheme.onPrimaryContainer
+    Accent.SECONDARY -> MaterialTheme.colorScheme.onSecondaryContainer
+    Accent.TERTIARY -> MaterialTheme.colorScheme.onTertiaryContainer
+    Accent.NEUTRAL -> MaterialTheme.colorScheme.onSurface
+}
+
+@Composable
+internal fun IconBadge(icon: ImageVector, accent: Accent, modifier: Modifier = Modifier) {
+    Box(
+        modifier = modifier.size(48.dp).background(accent.container(), MaterialTheme.shapes.large),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(icon, contentDescription = null, tint = accent.content())
+    }
+}
+
+@Composable
+internal fun SurfaceCard(
+    modifier: Modifier = Modifier,
+    onClick: (() -> Unit)? = null,
+    color: Color = MaterialTheme.colorScheme.surfaceContainerHigh,
+    content: @Composable () -> Unit,
+) {
+    val colors = CardDefaults.cardColors(containerColor = color)
+    if (onClick == null) {
+        Card(
+            modifier = modifier.fillMaxWidth().semantics(mergeDescendants = true) {},
+            shape = MaterialTheme.shapes.extraLarge,
+            colors = colors,
+        ) { content() }
+    } else {
+        Card(
+            onClick = onClick,
+            modifier = modifier
+                .fillMaxWidth()
+                .heightIn(min = Dimensions.MinTouchTarget)
+                .semantics(mergeDescendants = true) { role = Role.Button },
+            shape = MaterialTheme.shapes.extraLarge,
+            colors = colors,
+        ) { content() }
+    }
+}
+
+@Composable
+internal fun ListRow(
+    icon: ImageVector,
+    accent: Accent,
+    title: String,
+    modifier: Modifier = Modifier,
+    subtitle: String? = null,
+    onClick: (() -> Unit)? = null,
+    trailing: @Composable RowScope.() -> Unit = {},
+) {
+    SurfaceCard(modifier = modifier, onClick = onClick) {
+        Row(
+            modifier = Modifier.padding(Spacing.M),
+            horizontalArrangement = Arrangement.spacedBy(Spacing.S),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            IconBadge(icon, accent)
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.Xxs)) {
+                Text(title, style = MaterialTheme.typography.titleMedium)
+                if (!subtitle.isNullOrBlank()) {
+                    Text(
+                        text = subtitle,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            trailing()
+        }
+    }
+}
+
+@Composable
+internal fun Pill(text: String, accent: Accent, modifier: Modifier = Modifier) {
+    Surface(modifier = modifier, shape = MaterialTheme.shapes.large, color = accent.container()) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.labelMedium,
+            color = accent.content(),
+            modifier = Modifier.padding(horizontal = Spacing.S, vertical = Spacing.Xxs),
+        )
+    }
+}
+
+@Composable
+internal fun SummaryCard(label: String, value: String, accent: Accent, modifier: Modifier = Modifier, supporting: String? = null) {
+    SurfaceCard(modifier = modifier, color = accent.container()) {
+        Column(modifier = Modifier.padding(Spacing.L), verticalArrangement = Arrangement.spacedBy(Spacing.Xxs)) {
+            Text(label, style = MaterialTheme.typography.labelLarge, color = accent.content())
+            Text(
+                text = value,
+                style = MaterialTheme.typography.displaySmall,
+                fontWeight = FontWeight.SemiBold,
+                color = accent.content(),
+            )
+            if (supporting != null) Text(supporting, style = MaterialTheme.typography.bodyMedium, color = accent.content())
+        }
+    }
+}
+
+@Composable
+internal fun Explanation(text: String, modifier: Modifier = Modifier) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = modifier.padding(horizontal = Spacing.Xxs),
+    )
+}
+
+@Composable
+internal fun GroupTitle(text: String, modifier: Modifier = Modifier, trailing: String? = null) {
+    Row(
+        modifier = modifier.fillMaxWidth().padding(top = Spacing.S, start = Spacing.Xxs, end = Spacing.Xxs),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(text, style = MaterialTheme.typography.titleLarge)
+        if (trailing != null) {
+            Text(trailing, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+        }
+    }
+}
+
+@Composable
+internal fun <T> ChoiceChips(options: List<T>, selected: T, label: @Composable (T) -> String, onSelected: (T) -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.Xs),
+    ) {
+        options.forEach { option ->
+            FilterChip(
+                selected = option == selected,
+                onClick = { onSelected(option) },
+                label = { Text(label(option)) },
+                modifier = Modifier.heightIn(min = Dimensions.MinTouchTarget),
+            )
+        }
+    }
+}
+
+@Composable
+internal fun LabelValue(label: String, value: String, modifier: Modifier = Modifier) {
+    Row(modifier = modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.S)) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.weight(1f),
+        )
+        Text(
+            text = value,
+            style = MaterialTheme.typography.bodyLarge,
+            textAlign = TextAlign.End,
+            modifier = Modifier.weight(1f),
+        )
+    }
+}
+
+internal fun monthTitle(month: YearMonth, locale: Locale = Locale.getDefault()): String =
+    month.month.getDisplayName(TextStyle.FULL_STANDALONE, locale).replaceFirstChar { it.titlecase(locale) } + " " + month.year
+
+internal fun shortMonth(month: YearMonth, locale: Locale = Locale.getDefault()): String =
+    month.month.getDisplayName(TextStyle.SHORT_STANDALONE, locale).take(3).replaceFirstChar { it.titlecase(locale) }
+
+internal fun shortDate(date: LocalDate): String = date.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM))

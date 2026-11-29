@@ -2,14 +2,16 @@ package com.nunziotech.koradest.core.data
 
 import com.nunziotech.koradest.core.domain.repository.SessionState
 import com.nunziotech.koradest.core.domain.usecase.UpdateSettingsUseCase
-import com.nunziotech.koradest.core.model.AppSettings
 import com.nunziotech.koradest.core.model.Absence
 import com.nunziotech.koradest.core.model.AbsenceCategory
 import com.nunziotech.koradest.core.model.AppError
+import com.nunziotech.koradest.core.model.AppSettings
 import com.nunziotech.koradest.core.model.AuditAction
 import com.nunziotech.koradest.core.model.ConsentType
 import com.nunziotech.koradest.core.model.Outcome
 import com.nunziotech.koradest.core.model.RetentionPolicy
+import com.nunziotech.koradest.core.model.SchoolPayrollRow
+import com.nunziotech.koradest.core.model.SchoolPayrollSection
 import com.nunziotech.koradest.core.model.ThemeSetting
 import java.io.File
 import java.time.LocalDate
@@ -137,6 +139,20 @@ class RepositoriesTest {
         assertEquals(1, stored.size)
         assertFalse(String(stored.single().readBytes(), Charsets.ISO_8859_1).contains("DATI-RISERVATI"))
         assertFalse(stored.single().name.contains("p1"))
+    }
+
+    @Test
+    fun schoolDataIsKeptEncryptedAndSurvivesEmptyAnswers() = runBlocking {
+        val noipa = env.noipa()
+        val row = SchoolPayrollRow(SchoolPayrollSection.CONTRACTS, listOf("SUPPLENZA-RISERVATA"), emptyList(), 2025)
+        env.api.school = listOf(row)
+        noipa.sync()
+        env.api.school = emptyList()
+        noipa.sync()
+        assertEquals(listOf(row), noipa.observeArchive().first().school)
+        val stored = File(env.secureDirectory, "noipa/archive.enc").readBytes()
+        assertFalse(String(stored, Charsets.ISO_8859_1).contains("SUPPLENZA-RISERVATA"))
+        assertEquals(listOf(row), NoipaArchiveStore(env.streamingCipher, env.secureDirectory).read().school)
     }
 
     @Test

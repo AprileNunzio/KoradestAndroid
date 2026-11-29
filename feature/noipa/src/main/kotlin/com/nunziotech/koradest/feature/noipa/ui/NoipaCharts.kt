@@ -1,0 +1,137 @@
+package com.nunziotech.koradest.feature.noipa.ui
+
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import com.nunziotech.koradest.core.designsystem.theme.Spacing
+
+private val ChartHeight = 140.dp
+private const val MinimumBar = 0.04f
+private const val FullCircle = 360f
+private const val TopAngle = -90f
+private const val SegmentGap = 2f
+
+internal data class Bar(
+    val key: String,
+    val label: String,
+    val spoken: String,
+    val value: Long,
+)
+
+@Composable
+internal fun BarChart(bars: List<Bar>, selectedKey: String?, onSelected: (String) -> Unit, modifier: Modifier = Modifier) {
+    val highest = bars.maxOfOrNull { it.value }?.coerceAtLeast(1L) ?: return
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.Xxs),
+        verticalAlignment = Alignment.Bottom,
+    ) {
+        bars.forEach { bar ->
+            val selected = bar.key == selectedKey
+            val fraction by animateFloatAsState(
+                targetValue = (bar.value.toFloat() / highest).coerceIn(MinimumBar, 1f),
+                label = "bar",
+            )
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .selectable(selected = selected, role = Role.Tab, onClick = { onSelected(bar.key) })
+                    .semantics { contentDescription = bar.spoken },
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(Spacing.Xxs),
+            ) {
+                Box(
+                    modifier = Modifier.height(ChartHeight).fillMaxWidth(),
+                    contentAlignment = Alignment.BottomCenter,
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .widthIn(max = 28.dp)
+                            .fillMaxWidth()
+                            .fillMaxHeight(fraction)
+                            .background(
+                                if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.primaryContainer,
+                                MaterialTheme.shapes.small,
+                            ),
+                    )
+                }
+                Text(
+                    text = bar.label,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    softWrap = false,
+                )
+            }
+        }
+    }
+}
+
+internal data class Slice(
+    val value: Long,
+    val color: Color,
+)
+
+@Composable
+internal fun DonutChart(slices: List<Slice>, description: String, modifier: Modifier = Modifier, center: @Composable () -> Unit) {
+    val total = slices.sumOf { it.value.coerceAtLeast(0L) }
+    val track = MaterialTheme.colorScheme.surfaceContainerHighest
+    Box(
+        modifier = modifier
+            .widthIn(max = 260.dp)
+            .fillMaxWidth()
+            .aspectRatio(1f)
+            .semantics(mergeDescendants = true) { contentDescription = description },
+        contentAlignment = Alignment.Center,
+    ) {
+        Canvas(modifier = Modifier.matchParentSize().padding(Spacing.S)) {
+            val width = size.minDimension / 8f
+            val arcSize = Size(size.width - width, size.height - width)
+            val corner = Offset(width / 2f, width / 2f)
+            drawArc(track, 0f, FullCircle, false, corner, arcSize, style = Stroke(width))
+            if (total > 0L) {
+                var start = TopAngle
+                slices.filter { it.value > 0L }.forEach { slice ->
+                    val sweep = FullCircle * slice.value / total
+                    drawArc(
+                        color = slice.color,
+                        startAngle = start,
+                        sweepAngle = (sweep - SegmentGap).coerceAtLeast(SegmentGap / 2f),
+                        useCenter = false,
+                        topLeft = corner,
+                        size = arcSize,
+                        style = Stroke(width, cap = StrokeCap.Butt),
+                    )
+                    start += sweep
+                }
+            }
+        }
+        center()
+    }
+}

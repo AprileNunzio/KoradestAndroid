@@ -19,7 +19,6 @@ import com.nunziotech.koradest.core.model.Outcome
 import com.nunziotech.koradest.core.model.Payslip
 import com.nunziotech.koradest.core.model.PayslipLine
 import com.nunziotech.koradest.core.model.SchoolPayrollRow
-import com.nunziotech.koradest.core.model.SchoolPayrollSection
 import com.nunziotech.koradest.core.model.TaxCertificate
 import com.nunziotech.koradest.core.network.NoipaApi
 import com.nunziotech.koradest.core.network.NoipaSessionStore
@@ -43,14 +42,15 @@ internal class FakeNoipaApi : NoipaApi {
     var payslips: Outcome<List<Payslip>> = Outcome.Success(emptyList())
     var pdf: Outcome<ByteArray> = Outcome.Success(ByteArray(0))
     var pdfDownloads = 0
+    var school: List<SchoolPayrollRow> = emptyList()
 
     override suspend fun profile(): Outcome<NoipaProfile?> = Outcome.Success(null)
     override suspend fun payslips(): Outcome<List<Payslip>> = payslips
     override suspend fun certificates(): Outcome<List<TaxCertificate>> = Outcome.Success(emptyList())
     override suspend fun personalRecords(): Outcome<List<NoipaRecord>> = Outcome.Success(emptyList())
     override suspend fun certificatePdf(certificateId: String): Outcome<ByteArray> = pdf
-    override suspend fun annualSalary(year: Int): Outcome<AnnualSalary> = Outcome.Failure(AppError.Parsing)
-    override suspend fun schoolPayroll(section: SchoolPayrollSection, year: Int): Outcome<List<SchoolPayrollRow>> = Outcome.Success(emptyList())
+    override suspend fun salaryHistory(): Outcome<List<AnnualSalary>> = Outcome.Success(emptyList())
+    override suspend fun schoolHistory(years: List<Int>): Outcome<List<SchoolPayrollRow>> = Outcome.Success(school)
     override suspend fun payslipPdf(payslipId: String): Outcome<ByteArray> {
         pdfDownloads++
         return pdf
@@ -80,6 +80,7 @@ internal class DataTestEnvironment(root: File) {
     val webSession = FakeWebSession()
     val sessions: NoipaSessionStore
     val audit: RoomAuditRepository
+    val archive: NoipaArchiveStore
 
     init {
         AeadConfig.register()
@@ -96,9 +97,10 @@ internal class DataTestEnvironment(root: File) {
         )
         sessions = NoipaSessionStore(preferences, clock)
         audit = RoomAuditRepository(database.auditLogDao(), clock)
+        archive = NoipaArchiveStore(streamingCipher, secureDirectory)
     }
 
-    fun noipa() = NoipaRepositoryImpl(api, sessions, webSession, database.noipaDao(), streamingCipher, secureDirectory, audit, clock)
+    fun noipa() = NoipaRepositoryImpl(api, sessions, webSession, database.noipaDao(), streamingCipher, secureDirectory, audit, clock, archive)
 
     fun consents(noipaRepository: NoipaRepository) = RoomConsentRepository(
         database.consentDao(),

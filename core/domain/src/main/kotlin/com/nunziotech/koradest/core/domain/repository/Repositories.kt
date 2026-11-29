@@ -1,20 +1,17 @@
 package com.nunziotech.koradest.core.domain.repository
 
 import com.nunziotech.koradest.core.model.Absence
-import com.nunziotech.koradest.core.model.AnnualSalary
 import com.nunziotech.koradest.core.model.AppSettings
 import com.nunziotech.koradest.core.model.AuditAction
 import com.nunziotech.koradest.core.model.AuditLogEntry
 import com.nunziotech.koradest.core.model.BudgetEntry
 import com.nunziotech.koradest.core.model.ConsentRecord
 import com.nunziotech.koradest.core.model.ConsentType
-import com.nunziotech.koradest.core.model.NoipaRecord
+import com.nunziotech.koradest.core.model.NoipaArchive
 import com.nunziotech.koradest.core.model.NoipaSnapshot
 import com.nunziotech.koradest.core.model.Outcome
 import com.nunziotech.koradest.core.model.Payslip
 import com.nunziotech.koradest.core.model.SalaryConfig
-import com.nunziotech.koradest.core.model.SchoolPayrollRow
-import com.nunziotech.koradest.core.model.SchoolPayrollSection
 import com.nunziotech.koradest.core.model.SchoolProfile
 import com.nunziotech.koradest.core.model.TaxCertificate
 import java.time.Instant
@@ -46,15 +43,13 @@ sealed interface SessionState {
 
 interface NoipaRepository {
     fun observeSnapshot(): Flow<NoipaSnapshot>
+    fun observeArchive(): Flow<NoipaArchive>
     fun observeSession(): Flow<SessionState>
     suspend fun captureSession(): Outcome<Unit>
     suspend fun signOut(): Outcome<Unit>
     suspend fun sync(): Outcome<Unit>
     suspend fun payslipPdf(payslip: Payslip): Outcome<ByteArray>
     suspend fun certificatePdf(certificate: TaxCertificate): Outcome<ByteArray>
-    suspend fun personalRecords(): Outcome<List<NoipaRecord>>
-    suspend fun annualSalary(year: Int): Outcome<AnnualSalary>
-    suspend fun schoolPayroll(section: SchoolPayrollSection, year: Int): Outcome<List<SchoolPayrollRow>>
 }
 
 interface ConsentRepository {

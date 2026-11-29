@@ -8,6 +8,7 @@ import com.nunziotech.koradest.core.model.AuditLogEntry
 import com.nunziotech.koradest.core.model.BudgetEntry
 import com.nunziotech.koradest.core.model.ConsentRecord
 import com.nunziotech.koradest.core.model.InstantSerializer
+import com.nunziotech.koradest.core.model.NoipaArchive
 import com.nunziotech.koradest.core.model.NoipaSnapshot
 import com.nunziotech.koradest.core.model.SalaryConfig
 import com.nunziotech.koradest.core.model.SchoolProfile
@@ -28,6 +29,7 @@ internal data class ExportDocument(
     val budgetEntries: List<BudgetEntry>,
     val salaryConfig: SalaryConfig?,
     val noipa: NoipaSnapshot,
+    val noipaArchive: NoipaArchive,
     val consents: List<ConsentRecord>,
     val settings: AppSettings,
     val auditLog: List<AuditLogEntry>,

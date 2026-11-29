@@ -108,7 +108,7 @@ class NoipaApiTest {
                 {"id":"C","mensilitaRiferimento":"Maggio 2026","importoNetto":"10.00"}]""",
             ),
         )
-        assertEquals(listOf(1_000L), (api.payslips() as Outcome.Success).value.map { it.netCents })
+        assertEquals(listOf(0L, 1_000L), (api.payslips() as Outcome.Success).value.map { it.netCents })
     }
 
     @Test
@@ -202,7 +202,7 @@ class NoipaApiTest {
         server.enqueue(payslipList("remote-c"))
         server.enqueue(MockResponse().setBody("<html>" + "x".repeat(200) + "</html>"))
         assertEquals(Outcome.Failure(AppError.Parsing), api.payslipPdf(id))
-        server.enqueue(ok("[]"))
+        repeat(4) { server.enqueue(ok("[]")) }
         assertEquals(Outcome.Failure(AppError.Unavailable), api.payslipPdf(id))
     }
 }

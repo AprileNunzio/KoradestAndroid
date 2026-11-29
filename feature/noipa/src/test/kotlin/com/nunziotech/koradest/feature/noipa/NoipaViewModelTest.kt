@@ -1,8 +1,10 @@
 package com.nunziotech.koradest.feature.noipa
 
 import com.nunziotech.koradest.core.domain.repository.SessionState
+import com.nunziotech.koradest.core.domain.usecase.ApplyAnnualSalaryToBudgetUseCase
 import com.nunziotech.koradest.core.domain.usecase.CaptureNoipaSessionUseCase
 import com.nunziotech.koradest.core.domain.usecase.ObserveConsentsUseCase
+import com.nunziotech.koradest.core.domain.usecase.ObserveNoipaArchiveUseCase
 import com.nunziotech.koradest.core.domain.usecase.ObserveNoipaSessionUseCase
 import com.nunziotech.koradest.core.domain.usecase.ObserveNoipaUseCase
 import com.nunziotech.koradest.core.domain.usecase.SetConsentUseCase
@@ -11,13 +13,16 @@ import com.nunziotech.koradest.core.domain.usecase.SyncNoipaUseCase
 import com.nunziotech.koradest.core.model.AppError
 import com.nunziotech.koradest.core.model.ConsentRecord
 import com.nunziotech.koradest.core.model.ConsentType
+import com.nunziotech.koradest.core.model.NoipaArchive
 import com.nunziotech.koradest.core.model.NoipaSnapshot
 import com.nunziotech.koradest.core.model.Outcome
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
+import java.time.Clock
 import java.time.Instant
+import java.time.ZoneOffset
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -43,6 +48,8 @@ class NoipaViewModelTest {
     private val setConsent = mockk<SetConsentUseCase>()
     private val consents = MutableStateFlow(emptyList<ConsentRecord>())
     private val session = MutableStateFlow<SessionState>(SessionState.SignedOut)
+    private val applySalary = mockk<ApplyAnnualSalaryToBudgetUseCase>()
+    private val clock = Clock.fixed(Instant.parse("2026-11-25T10:00:00Z"), ZoneOffset.UTC)
 
     @Before
     fun setUp() {
@@ -61,7 +68,12 @@ class NoipaViewModelTest {
         every { observeSession() } returns session
         val observeConsents = mockk<ObserveConsentsUseCase>()
         every { observeConsents() } returns consents
-        return NoipaViewModel(observeNoipa, observeSession, observeConsents, capture, sync, signOut, setConsent)
+        val observeArchive = mockk<ObserveNoipaArchiveUseCase>()
+        every { observeArchive() } returns flowOf(NoipaArchive())
+        return NoipaViewModel(
+            observeNoipa, observeArchive, observeSession, observeConsents,
+            capture, sync, signOut, setConsent, applySalary, clock,
+        )
     }
 
     private fun grant() {
@@ -104,7 +116,7 @@ class NoipaViewModelTest {
         assertEquals(NoipaPane.LOGIN, model.state.value.pane)
         model.onEvent(NoipaEvent.LoginCompleted)
         assertEquals(NoipaPane.HUB, model.state.value.pane)
-        assertTrue(model.state.value.syncedNotice)
+        assertEquals(NoipaNotice.SYNCED, model.state.value.notice)
         assertFalse(model.state.value.busy)
         coVerify(exactly = 1) { sync() }
     }
@@ -147,11 +159,24 @@ class NoipaViewModelTest {
     @Test
     fun syncFailureIsSurfaced() = runTest {
         grant()
+        session.value = SessionState.Active(Instant.parse("2026-11-25T11:00:00Z"))
         coEvery { sync() } returns Outcome.Failure(AppError.Network)
         val model = viewModel()
-        model.onEvent(NoipaEvent.SyncClicked)
+        model.onEvent(NoipaEvent.RefreshClicked)
         assertEquals(AppError.Network, model.state.value.failure)
         assertFalse(model.state.value.busy)
+    }
+
+    @Test
+    fun updatingWithoutSessionOffersTheLogin() = runTest {
+        grant()
+        val model = viewModel()
+        model.onEvent(NoipaEvent.RefreshClicked)
+        assertTrue(model.state.value.loginChooser)
+        coVerify(exactly = 0) { sync() }
+        model.onEvent(NoipaEvent.LoginClicked(LoginProvider.SPID))
+        assertFalse(model.state.value.loginChooser)
+        assertEquals(NoipaPane.LOGIN, model.state.value.pane)
     }
 
     @Test

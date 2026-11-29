@@ -42,14 +42,7 @@ class AnnualSalaryApiTest {
 
     @Test
     fun withoutSessionNoRequestIsSent() = runBlocking {
-        assertEquals(Outcome.Failure(AppError.Unauthorized), api.annualSalary(2026))
-        assertEquals(0, server.requestCount)
-    }
-
-    @Test
-    fun yearOutsideSupportedRangeIsRejectedBeforeAnyRequest() = runBlocking {
-        sessions.save("JSESSIONID=abc")
-        assertEquals(Outcome.Failure(AppError.Validation("year")), api.annualSalary(1800))
+        assertEquals(Outcome.Failure(AppError.Unauthorized), api.salaryHistory())
         assertEquals(0, server.requestCount)
     }
 
@@ -61,23 +54,7 @@ class AnnualSalaryApiTest {
         {"lordoTotale":4500,"importNetto":3000,"lordoQualificaIis":2000.5}]}"""
 
     @Test
-    fun currentYearIsSummedFromThePaymentSummary() = runBlocking {
-        sessions.save("JSESSIONID=abc")
-        server.enqueue(ok(summary))
-        val salary = (api.annualSalary(2026) as Outcome.Success).value
-        assertEquals(2_450_050L, salary.grossCents)
-        assertEquals(1_800_040L, salary.netCents)
-        assertEquals(LocalDate.of(2026, 1, 1), salary.from)
-        assertEquals(LocalDate.of(2026, 11, 30), salary.to)
-        assertEquals(2_000_050L, salary.components.first { it.key == SalaryComponentKey.QUALIFICATION }.amountCents)
-        assertTrue(salary.earnings.all { it.key.isEarning })
-        assertTrue(salary.withholdings.none { it.key.isEarning })
-        assertEquals("POST", server.takeRequest().method)
-        assertEquals(1, server.requestCount)
-    }
-
-    @Test
-    fun previousYearsComeFromTheYearlyBreakdown() = runBlocking {
+    fun historyCombinesTheSummaryWithPreviousYears() = runBlocking {
         sessions.save("JSESSIONID=abc")
         server.enqueue(ok(summary))
         server.enqueue(
@@ -86,27 +63,24 @@ class AnnualSalaryApiTest {
                 {"ripartizioneLorda":"Ritenute Fiscali","valore":"4000.00"}]}]""",
             ),
         )
-        val salary = (api.annualSalary(2025) as Outcome.Success).value
-        assertEquals(2_000_000L, salary.grossCents)
-        assertEquals(1_600_000L, salary.netCents)
-        server.takeRequest()
-        val request = server.takeRequest()
-        assertEquals("GET", request.method)
-        assertEquals("/spa/services/getRipartizioneLordaAnnua", request.path)
-    }
-
-    @Test
-    fun yearWithoutDataIsUnavailable() = runBlocking {
-        sessions.save("JSESSIONID=abc")
-        server.enqueue(ok(summary))
-        server.enqueue(ok("[]"))
-        assertEquals(Outcome.Failure(AppError.Unavailable), api.annualSalary(2020))
+        val (current, previous) = (api.salaryHistory() as Outcome.Success).value
+        assertEquals(2026, current.year)
+        assertEquals(2_450_050L, current.grossCents)
+        assertEquals(1_800_040L, current.netCents)
+        assertEquals(LocalDate.of(2026, 1, 1), current.from)
+        assertEquals(LocalDate.of(2026, 11, 30), current.to)
+        assertEquals(2_000_050L, current.components.first { it.key == SalaryComponentKey.QUALIFICATION }.amountCents)
+        assertTrue(current.withholdings.none { it.key.isEarning })
+        assertEquals(2025, previous.year)
+        assertEquals(1_600_000L, previous.netCents)
+        assertEquals("POST", server.takeRequest().method)
+        assertEquals("GET", server.takeRequest().method)
     }
 
     @Test
     fun expiredSessionRedirectIsUnauthorized() = runBlocking {
         sessions.save("JSESSIONID=abc")
         server.enqueue(MockResponse().setResponseCode(302).setHeader("Location", "https://accessnoipa.mef.gov.it/"))
-        assertEquals(Outcome.Failure(AppError.Unauthorized), api.annualSalary(2026))
+        assertEquals(Outcome.Failure(AppError.Unauthorized), api.salaryHistory())
     }
 }

@@ -6,15 +6,12 @@ import com.nunziotech.koradest.core.database.toModel
 import com.nunziotech.koradest.core.domain.repository.AuditRepository
 import com.nunziotech.koradest.core.domain.repository.NoipaRepository
 import com.nunziotech.koradest.core.domain.repository.SessionState
-import com.nunziotech.koradest.core.model.AnnualSalary
 import com.nunziotech.koradest.core.model.AppError
 import com.nunziotech.koradest.core.model.AuditAction
-import com.nunziotech.koradest.core.model.NoipaRecord
+import com.nunziotech.koradest.core.model.NoipaArchive
 import com.nunziotech.koradest.core.model.NoipaSnapshot
 import com.nunziotech.koradest.core.model.Outcome
 import com.nunziotech.koradest.core.model.Payslip
-import com.nunziotech.koradest.core.model.SchoolPayrollRow
-import com.nunziotech.koradest.core.model.SchoolPayrollSection
 import com.nunziotech.koradest.core.model.TaxCertificate
 import com.nunziotech.koradest.core.model.getOrNull
 import com.nunziotech.koradest.core.network.NoipaApi
@@ -24,6 +21,7 @@ import com.nunziotech.koradest.core.security.SecureFiles
 import com.nunziotech.koradest.core.security.StreamingFileCipher
 import java.io.File
 import java.time.Clock
+import java.time.LocalDate
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.Dispatchers
@@ -46,6 +44,7 @@ internal class NoipaRepositoryImpl @Inject constructor(
     @SecureFiles private val secureDirectory: File,
     private val audit: AuditRepository,
     private val clock: Clock,
+    private val archive: NoipaArchiveStore,
 ) : NoipaRepository {
 
     override fun observeSnapshot(): Flow<NoipaSnapshot> = combine(
@@ -61,6 +60,8 @@ internal class NoipaRepositoryImpl @Inject constructor(
             upcomingPayments = upcoming.map { it.toModel() },
         )
     }
+
+    override fun observeArchive(): Flow<NoipaArchive> = archive.observe()
 
     override fun observeSession(): Flow<SessionState> = combine(sessions.observeExpiry(), ticker()) { expiry, _ ->
         if (expiry != null && clock.instant().isBefore(expiry)) SessionState.Active(expiry) else SessionState.SignedOut
@@ -88,12 +89,18 @@ internal class NoipaRepositoryImpl @Inject constructor(
 
     override suspend fun sync(): Outcome<Unit> = coroutineScope {
         val profileRequest = async { api.profile() }
-        val payslipsRequest = async { api.payslips() }
+        val payslipsRequest = async { payslipHistory() }
         val certificatesRequest = async { api.certificates() }
+        val recordsRequest = async { api.personalRecords() }
+        val salariesRequest = async { api.salaryHistory() }
+        val schoolRequest = async { api.schoolHistory(schoolYears()) }
         val profile = profileRequest.await()
         val payslips = payslipsRequest.await()
         val certificates = certificatesRequest.await()
-        val results = listOf(profile, payslips, certificates)
+        val records = recordsRequest.await()
+        val salaries = salariesRequest.await()
+        val school = schoolRequest.await()
+        val results = listOf(profile, payslips, certificates, records, salaries, school)
         val failures = results.filterIsInstance<Outcome.Failure>()
         val unauthorized = failures.firstOrNull { it.error == AppError.Unauthorized }
         when {
@@ -110,57 +117,78 @@ internal class NoipaRepositoryImpl @Inject constructor(
                         certificates = certificates.getOrNull().orEmpty().map { it.toEntity() },
                         upcoming = emptyList(),
                     )
+                    archive.update { current ->
+                        current.merged(
+                            newRecords = records.getOrNull().orEmpty(),
+                            newSalaries = salaries.getOrNull().orEmpty(),
+                            newSchool = school.getOrNull().orEmpty(),
+                            at = clock.instant(),
+                        )
+                    }
                 }
                 if (stored is Outcome.Failure) {
                     stored
                 } else {
                     audit.record(AuditAction.PAYROLL_SYNC, Subject)
-                    failures.firstOrNull() ?: Outcome.Success(Unit)
+                    failures.firstOrNull { it.error != AppError.Unavailable } ?: Outcome.Success(Unit)
                 }
             }
         }
     }
 
-    override suspend fun personalRecords(): Outcome<List<NoipaRecord>> {
-        val outcome = api.personalRecords()
-        if (outcome is Outcome.Failure && outcome.error == AppError.Unauthorized) signOut()
-        if (outcome is Outcome.Success) audit.record(AuditAction.PAYROLL_SYNC, Subject)
-        return outcome
+    private suspend fun payslipHistory(): Outcome<List<Payslip>> {
+        val collected = LinkedHashMap<String, Payslip>()
+        var attempt = 0
+        while (attempt < HistoryAttempts && collected.values.distinctBy { it.referenceMonth.year }.size < 2) {
+            when (val outcome = api.payslips()) {
+                is Outcome.Failure -> return if (collected.isEmpty()) outcome else Outcome.Success(collected.values.toList())
+                is Outcome.Success -> outcome.value.forEach { collected[it.id] = it }
+            }
+            attempt++
+        }
+        return Outcome.Success(collected.values.toList())
     }
 
-    override suspend fun certificatePdf(certificate: TaxCertificate): Outcome<ByteArray> {
-        val outcome = api.certificatePdf(certificate.id)
-        if (outcome is Outcome.Failure && outcome.error == AppError.Unauthorized) signOut()
-        if (outcome is Outcome.Success) audit.record(AuditAction.PAYSLIP_PDF_OPENED, certificate.id)
-        return outcome
+    private fun schoolYears(): List<Int> {
+        val current = LocalDate.now(clock).year
+        return (current downTo current - SchoolHistoryYears).toList()
     }
 
-    override suspend fun annualSalary(year: Int): Outcome<AnnualSalary> {
-        val outcome = api.annualSalary(year)
-        if (outcome is Outcome.Failure && outcome.error == AppError.Unauthorized) signOut()
-        if (outcome is Outcome.Success) audit.record(AuditAction.PAYROLL_SYNC, Subject)
-        return outcome
-    }
-
-    override suspend fun schoolPayroll(section: SchoolPayrollSection, year: Int): Outcome<List<SchoolPayrollRow>> {
-        val outcome = api.schoolPayroll(section, year)
-        if (outcome is Outcome.Failure && outcome.error == AppError.Unauthorized) signOut()
-        if (outcome is Outcome.Success) audit.record(AuditAction.PAYROLL_SYNC, Subject)
-        return outcome
+    override suspend fun certificatePdf(certificate: TaxCertificate): Outcome<ByteArray> = withContext(Dispatchers.IO) {
+        cachedPdf(
+            file = PayslipFiles.certificate(secureDirectory, certificate.id),
+            associatedData = "certificate:${certificate.id}",
+            subject = certificate.id,
+            download = { api.certificatePdf(certificate.id) },
+        )
     }
 
     override suspend fun payslipPdf(payslip: Payslip): Outcome<ByteArray> = withContext(Dispatchers.IO) {
-        val file = PayslipFiles.file(secureDirectory, payslip.id)
-        val associatedData = "payslip:${payslip.id}"
+        cachedPdf(
+            file = PayslipFiles.file(secureDirectory, payslip.id),
+            associatedData = "payslip:${payslip.id}",
+            subject = payslip.id,
+            download = { api.payslipPdf(payslip.id) },
+            stored = { dao.setPdfStored(payslip.id, true) },
+        )
+    }
+
+    private suspend fun cachedPdf(
+        file: File,
+        associatedData: String,
+        subject: String,
+        download: suspend () -> Outcome<ByteArray>,
+        stored: suspend () -> Unit = {},
+    ): Outcome<ByteArray> {
         if (file.exists()) {
             val cached = guardedStorage { cipher.readDecrypted(file, associatedData) }
             if (cached is Outcome.Success) {
-                audit.record(AuditAction.PAYSLIP_PDF_OPENED, payslip.id)
-                return@withContext cached
+                audit.record(AuditAction.PAYSLIP_PDF_OPENED, subject)
+                return cached
             }
             file.delete()
         }
-        when (val downloaded = api.payslipPdf(payslip.id)) {
+        return when (val downloaded = download()) {
             is Outcome.Failure -> {
                 if (downloaded.error == AppError.Unauthorized) signOut()
                 downloaded
@@ -168,12 +196,12 @@ internal class NoipaRepositoryImpl @Inject constructor(
             is Outcome.Success -> {
                 val saved = guardedStorage {
                     cipher.encrypt(downloaded.value.inputStream(), file, associatedData)
-                    dao.setPdfStored(payslip.id, true)
+                    stored()
                 }
                 if (saved is Outcome.Failure) {
                     saved
                 } else {
-                    audit.record(AuditAction.PAYSLIP_PDF_OPENED, payslip.id)
+                    audit.record(AuditAction.PAYSLIP_PDF_OPENED, subject)
                     downloaded
                 }
             }
@@ -190,5 +218,7 @@ internal class NoipaRepositoryImpl @Inject constructor(
     private companion object {
         const val Subject = "noipa"
         const val TickMillis = 15_000L
+        const val HistoryAttempts = 3
+        const val SchoolHistoryYears = 11
     }
 }

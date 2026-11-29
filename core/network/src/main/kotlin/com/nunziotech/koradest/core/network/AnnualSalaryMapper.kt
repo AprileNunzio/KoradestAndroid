@@ -41,10 +41,9 @@ internal object AnnualSalaryMapper {
 
     private val MonthYear = Regex("^(\\d{2})/(\\d{4})$")
 
-    fun summary(year: Int, payload: JsonElement): AnnualSalary? {
+    fun summary(payload: JsonElement): AnnualSalary? {
         val root = payload as? JsonObject ?: return null
         val to = month(root.text("dataA")) ?: return null
-        if (to.year != year) return null
         val entries = root.array("datiEconomici").orEmpty().mapNotNull { it.asObject }
         if (entries.none { it.cents("lordoTotale") != null }) return null
         val components = summaryBindings.mapNotNull { (key, name) ->
@@ -52,7 +51,7 @@ internal object AnnualSalaryMapper {
             if (values.isEmpty()) null else SalaryComponent(key, values.sum())
         }
         return AnnualSalary(
-            year = year,
+            year = to.year,
             grossCents = entries.sumOf { it.cents("lordoTotale") ?: 0L },
             netCents = entries.sumOf { it.cents("importNetto") ?: 0L },
             from = month(root.text("dataDa"))?.atDay(1),
@@ -61,9 +60,11 @@ internal object AnnualSalaryMapper {
         )
     }
 
-    fun breakdown(year: Int, payload: JsonElement): AnnualSalary? {
-        val entry = (payload as? JsonArray).orEmpty().mapNotNull { it.asObject }
-            .firstOrNull { it.int("anno") == year } ?: return null
+    fun breakdowns(payload: JsonElement): List<AnnualSalary> =
+        (payload as? JsonArray).orEmpty().mapNotNull { element -> element.asObject?.let(::breakdown) }
+
+    private fun breakdown(entry: JsonObject): AnnualSalary? {
+        val year = entry.int("anno") ?: return null
         val components = entry.array("chartInfo").orEmpty().mapNotNull { element ->
             val item = element.asObject ?: return@mapNotNull null
             val key = breakdownBindings[item.text("ripartizioneLorda")?.lowercase()] ?: return@mapNotNull null

@@ -1,5 +1,7 @@
 package com.nunziotech.koradest.core.model
 
+import kotlinx.serialization.Serializable
+
 enum class NoipaRecordKind { EMPLOYMENT, RESIDENCE, DOMICILE, CONTACTS, WITHHOLDINGS }
 
 enum class NoipaFieldKey {
@@ -27,12 +29,14 @@ enum class NoipaFieldKey {
     LOANS,
 }
 
+@Serializable
 data class NoipaField(
     val key: NoipaFieldKey,
     val value: String = "",
     val amountCents: Long? = null,
 )
 
+@Serializable
 data class NoipaRecord(
     val kind: NoipaRecordKind,
     val title: String,

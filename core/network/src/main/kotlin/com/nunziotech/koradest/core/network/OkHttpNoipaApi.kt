@@ -87,35 +87,56 @@ class OkHttpNoipaApi(
         }
     }
 
-    override suspend fun annualSalary(year: Int): Outcome<AnnualSalary> {
-        if (year !in SupportedYears) return Outcome.Failure(AppError.Validation("year"))
-        when (val summary = postService("getRiepilogoPagamentiAnnoInCorso", "") { it }) {
-            is Outcome.Success -> AnnualSalaryMapper.summary(year, summary.value)?.let { return Outcome.Success(it) }
-            is Outcome.Failure -> if (summary.error != AppError.Unavailable) return summary
-        }
+    override suspend fun salaryHistory(): Outcome<List<AnnualSalary>> {
+        val summary = postService("getRiepilogoPagamentiAnnoInCorso", "") { it }
+        if (summary is Outcome.Failure && summary.error != AppError.Unavailable) return summary
+        val current = summary.getOrNull()?.let(AnnualSalaryMapper::summary)
         return when (val breakdown = getService("getRipartizioneLordaAnnua") { it }) {
-            is Outcome.Failure -> breakdown
-            is Outcome.Success -> AnnualSalaryMapper.breakdown(year, breakdown.value)
-                ?.let { Outcome.Success(it) } ?: Outcome.Failure(AppError.Unavailable)
+            is Outcome.Failure -> current?.let { Outcome.Success(listOf(it)) } ?: breakdown
+            is Outcome.Success -> {
+                val previous = AnnualSalaryMapper.breakdowns(breakdown.value).filterNot { it.year == current?.year }
+                Outcome.Success((listOfNotNull(current) + previous).sortedByDescending { it.year })
+            }
         }
     }
 
-    override suspend fun schoolPayroll(section: SchoolPayrollSection, year: Int): Outcome<List<SchoolPayrollRow>> {
-        if (!SchoolPayrollRequests.isValidYear(year)) return Outcome.Failure(AppError.Validation("year"))
+    override suspend fun schoolHistory(years: List<Int>): Outcome<List<SchoolPayrollRow>> {
+        if (!years.all(SchoolPayrollRequests::isValidYear)) return Outcome.Failure(AppError.Validation("year"))
         val cookies = sessions.cookieHeader() ?: return Outcome.Failure(AppError.Unauthorized)
         val taxCode = when (val resolved = resolveTaxCode()) {
             is Outcome.Failure -> return resolved
             is Outcome.Success -> resolved.value
         }
-        val url = SchoolPayrollRequests.url(section, year, taxCode, clock.millis(), schoolBaseUrl)
+        val results = coroutineScope {
+            SchoolPayrollSection.entries.map { section ->
+                async { years.map { year -> schoolRows(section, year, taxCode, cookies) } }
+            }.awaitAll().flatten()
+        }
+        val failures = results.filterIsInstance<Outcome.Failure>()
+        val unauthorized = failures.firstOrNull { it.error == AppError.Unauthorized }
+        return when {
+            unauthorized != null -> unauthorized
+            results.isNotEmpty() && failures.size == results.size -> failures.first()
+            else -> Outcome.Success(results.flatMap { it.getOrNull().orEmpty() })
+        }
+    }
+
+    private suspend fun schoolRows(
+        section: SchoolPayrollSection,
+        year: Int,
+        taxCode: String,
+        cookies: String,
+    ): Outcome<List<SchoolPayrollRow>> {
         val request = Request.Builder()
-            .url(url)
+            .url(SchoolPayrollRequests.url(section, year, taxCode, clock.millis(), schoolBaseUrl))
             .header("Cookie", cookies)
             .header("Accept", "application/json, text/plain, */*")
             .header("Referer", SchoolPayrollRequests.referrer(section))
             .header("Origin", SchoolPayrollRequests.Origin)
             .build()
-        return execute(request) { response -> parseBody(response) { SchoolPayrollParser.parse(section, it) } }
+        return execute(request) { response ->
+            parseBody(response) { body -> SchoolPayrollParser.parse(section, body)?.map { it.copy(year = year) } }
+        }
     }
 
     private suspend fun resolveTaxCode(): Outcome<String> =
@@ -126,13 +147,21 @@ class OkHttpNoipaApi(
                 .firstOrNull(SchoolPayrollRequests::isValidTaxCode)
         }
 
-    override suspend fun payslipPdf(payslipId: String): Outcome<ByteArray> =
-        when (val listed = remotePayslips()) {
-            is Outcome.Failure -> listed
-            is Outcome.Success -> listed.value.firstOrNull { it.payslip.id == payslipId }?.let { match ->
-                downloadPdf("downloadPDFCedolino", "indexName" to match.payslip.indexName, "idCedolino" to match.remoteId)
-            } ?: Outcome.Failure(AppError.Unavailable)
+    override suspend fun payslipPdf(payslipId: String): Outcome<ByteArray> {
+        repeat(ListAttempts) {
+            when (val listed = remotePayslips()) {
+                is Outcome.Failure -> return listed
+                is Outcome.Success -> listed.value.firstOrNull { it.payslip.id == payslipId }?.let { match ->
+                    return downloadPdf(
+                        "downloadPDFCedolino",
+                        "indexName" to match.payslip.indexName,
+                        "idCedolino" to match.remoteId,
+                    )
+                }
+            }
         }
+        return Outcome.Failure(AppError.Unavailable)
+    }
 
     override suspend fun certificatePdf(certificateId: String): Outcome<ByteArray> =
         when (val listed = remoteCertificates()) {
@@ -247,6 +276,7 @@ class OkHttpNoipaApi(
         private const val SpaReferrer = "https://noipa.mef.gov.it/spa/"
         private val SupportedYears = 2000..2100
         const val DefaultSchoolBaseUrl = "https://noipa.mef.gov.it/MonitoraggioContrattiScuola/"
+        private const val ListAttempts = 4
         private const val PayslipCount = 500
         private const val MaxJsonBytes = 5L * 1024 * 1024
         private const val MaxPdfBytes = 20L * 1024 * 1024

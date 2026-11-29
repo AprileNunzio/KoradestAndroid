@@ -104,6 +104,7 @@ internal class ExportRepositoryImpl @Inject constructor(
         budgetEntries = budget.observeEntries().first(),
         salaryConfig = budget.observeSalaryConfig().first(),
         noipa = noipa.observeSnapshot().first(),
+        noipaArchive = noipa.observeArchive().first(),
         consents = consents.observeAll().first(),
         settings = settings.observe().first(),
         auditLog = audit.observeRecent(AuditLimit).first(),
@@ -136,11 +137,14 @@ internal class ErasureRepositoryImpl @Inject constructor(
 internal class RetentionRepositoryImpl @Inject constructor(
     private val dao: RetentionDao,
     @SecureFiles private val secureDirectory: File,
+    private val archive: NoipaArchiveStore,
 ) : RetentionRepository {
 
     override suspend fun purgeBefore(cutoff: LocalDate): Outcome<Int> = guardedStorage {
         val referenceKey = YearMonth.from(cutoff).toKey()
         dao.payslipIdsBefore(referenceKey).forEach { id -> PayslipFiles.file(secureDirectory, id).delete() }
+        PayslipFiles.certificates(secureDirectory).deleteRecursively()
+        archive.update { it.since(cutoff.year) }
         dao.purgeBefore(cutoff.toEpochDay(), referenceKey, cutoff.year)
     }
 }

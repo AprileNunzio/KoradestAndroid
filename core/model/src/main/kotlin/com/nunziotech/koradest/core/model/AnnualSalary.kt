@@ -1,6 +1,10 @@
+@file:UseSerializers(LocalDateSerializer::class)
+
 package com.nunziotech.koradest.core.model
 
 import java.time.LocalDate
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.UseSerializers
 
 enum class SalaryComponentKey(val isEarning: Boolean) {
     QUALIFICATION(true),
@@ -22,11 +26,13 @@ enum class SalaryComponentKey(val isEarning: Boolean) {
     OTHER_ADJUSTMENTS_DEBIT(false),
 }
 
+@Serializable
 data class SalaryComponent(
     val key: SalaryComponentKey,
     val amountCents: Long,
 )
 
+@Serializable
 data class AnnualSalary(
     val year: Int,
     val grossCents: Long,

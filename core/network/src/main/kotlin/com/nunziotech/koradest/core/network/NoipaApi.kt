@@ -6,7 +6,6 @@ import com.nunziotech.koradest.core.model.NoipaRecord
 import com.nunziotech.koradest.core.model.Outcome
 import com.nunziotech.koradest.core.model.Payslip
 import com.nunziotech.koradest.core.model.SchoolPayrollRow
-import com.nunziotech.koradest.core.model.SchoolPayrollSection
 import com.nunziotech.koradest.core.model.TaxCertificate
 
 interface NoipaApi {
@@ -14,8 +13,8 @@ interface NoipaApi {
     suspend fun payslips(): Outcome<List<Payslip>>
     suspend fun certificates(): Outcome<List<TaxCertificate>>
     suspend fun personalRecords(): Outcome<List<NoipaRecord>>
-    suspend fun annualSalary(year: Int): Outcome<AnnualSalary>
-    suspend fun schoolPayroll(section: SchoolPayrollSection, year: Int): Outcome<List<SchoolPayrollRow>>
+    suspend fun salaryHistory(): Outcome<List<AnnualSalary>>
+    suspend fun schoolHistory(years: List<Int>): Outcome<List<SchoolPayrollRow>>
     suspend fun payslipPdf(payslipId: String): Outcome<ByteArray>
     suspend fun certificatePdf(certificateId: String): Outcome<ByteArray>
 }

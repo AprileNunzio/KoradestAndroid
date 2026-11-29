@@ -43,7 +43,7 @@ internal object NoipaMappers {
         val remoteId = item.text("id") ?: return null
         val produced = item.text("dataProduzione")
         val period = ReferencePeriod.parse(item.text("mensilitaRiferimento")) ?: ReferencePeriod.parse(produced) ?: return null
-        val net = item.cents("importoNetto") ?: return null
+        val net = item.cents("importoNetto") ?: 0L
         val issueType = item.text("tipologiaEmissione").orEmpty()
         val administration = item.text("amministrazioneTitolarePagamento").orEmpty()
         val key = stableId(
