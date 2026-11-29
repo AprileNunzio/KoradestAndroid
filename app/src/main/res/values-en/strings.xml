@@ -14,4 +14,11 @@
     <string name="boot_author">App created by Nunzio Aprile</string>
     <string name="boot_company">NunzioTech</string>
     <string name="boot_skip">Tap to continue</string>
+    <string name="app_description">School, NoiPA and family budget in a private, encrypted app.</string>
+    <string name="reminder_channel">Reminders</string>
+    <string name="reminder_channel_description">Alerts for due dates and payment days</string>
+    <string name="reminder_due_title">Payment coming up</string>
+    <string name="reminder_due_text">You have a payment planned tomorrow. Open Koradest for details.</string>
+    <string name="reminder_credit_title">Payment day</string>
+    <string name="reminder_credit_text">A payment is expected today. Open Koradest for details.</string>
 </resources>

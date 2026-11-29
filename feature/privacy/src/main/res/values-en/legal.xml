@@ -117,5 +117,5 @@
     <string name="legal_data_h4">Family budget</string>
     <string name="legal_data_b4">What: income, expenses, notes, accounts, last card digits, mortgages, loans, rent. Why: to run your budget. Basis: Art. 6.1.b. Duration: movements until deletion or chosen expiry, the rest until you delete it. Never enter full card numbers or codes.</string>
     <string name="legal_data_h5">Settings and log</string>
-    <string name="legal_data_b5">What: preferences, consents with date and version, log of data operations. Why: to run the app and record choices. Basis: Arts. 6.1.b and 7. Duration: until full deletion.</string>
+    <string name="legal_data_b5">What: preferences, consents with date and version, log of data operations. Why: to run the app and record choices. Basis: Arts. 6.1.b and 7. Duration: until full deletion. If you turn reminders on, the phone keeps only the date and type of each alert, with no amounts or descriptions.</string>
 </resources>

@@ -22,6 +22,7 @@ import com.nunziotech.koradest.core.designsystem.theme.KoradestTheme
 import com.nunziotech.koradest.feature.privacy.OnboardingRoute
 import com.nunziotech.koradest.lock.DeviceAuthenticator
 import com.nunziotech.koradest.lock.LockScreen
+import com.nunziotech.koradest.reminders.ReminderScheduler
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
@@ -32,6 +33,9 @@ class MainActivity : FragmentActivity() {
 
     @Inject
     lateinit var authenticator: DeviceAuthenticator
+
+    @Inject
+    lateinit var reminders: ReminderScheduler
 
     override fun onCreate(savedInstanceState: Bundle?) {
         window.setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE)
@@ -76,6 +80,7 @@ class MainActivity : FragmentActivity() {
     }
 
     private fun terminate() {
+        reminders.cancelAll()
         finishAndRemoveTask()
         Process.killProcess(Process.myPid())
     }

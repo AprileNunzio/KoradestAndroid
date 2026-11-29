@@ -5,6 +5,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
@@ -42,6 +43,7 @@ import com.nunziotech.koradest.navigation.PrivacyRoute
 import com.nunziotech.koradest.navigation.ProfileRoute
 import com.nunziotech.koradest.navigation.SchoolRoute
 import com.nunziotech.koradest.navigation.TopLevelDestination
+import com.nunziotech.koradest.reminders.ReminderViewModel
 import kotlinx.collections.immutable.toImmutableList
 
 @Composable
@@ -51,6 +53,7 @@ fun KoradestApp(
     modifier: Modifier = Modifier,
     navController: NavHostController = rememberNavController(),
 ) {
+    hiltViewModel<ReminderViewModel>()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val current = backStackEntry?.destination
     val selected = TopLevelDestination.entries.firstOrNull { top ->

@@ -39,6 +39,7 @@ sealed interface PrivacySettingsEvent {
     data class BiometricLockChanged(val enabled: Boolean) : PrivacySettingsEvent
     data class LockTimeoutSelected(val seconds: Int) : PrivacySettingsEvent
     data class RetentionSelected(val years: Int?) : PrivacySettingsEvent
+    data class RemindersChanged(val enabled: Boolean) : PrivacySettingsEvent
     data class ConsentChanged(val type: ConsentType, val granted: Boolean) : PrivacySettingsEvent
     data object RevokeConfirmed : PrivacySettingsEvent
     data object RevokeDismissed : PrivacySettingsEvent
@@ -83,6 +84,7 @@ class PrivacySettingsViewModel @Inject constructor(
             is PrivacySettingsEvent.LockTimeoutSelected -> change { it.copy(lockTimeoutSeconds = event.seconds) }
             is PrivacySettingsEvent.RetentionSelected -> changeRetention(event.years)
             is PrivacySettingsEvent.ConsentChanged -> changeConsent(event)
+            is PrivacySettingsEvent.RemindersChanged -> change { it.copy(reminders = event.enabled) }
             PrivacySettingsEvent.RevokeConfirmed -> revoke()
             PrivacySettingsEvent.RevokeDismissed -> mutableState.update { it.copy(pendingRevoke = null) }
             PrivacySettingsEvent.FailureShown -> mutableState.update { it.copy(failure = null) }

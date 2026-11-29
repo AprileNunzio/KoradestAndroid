@@ -27,6 +27,7 @@ import androidx.compose.material.icons.filled.Gavel
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Policy
 import androidx.compose.material.icons.filled.Security
@@ -89,6 +90,10 @@ internal enum class SettingsPage(
 ) {
     SECURITY(R.string.settings_security, R.string.settings_security_hint, Icons.Filled.Lock, Gradients.Emerald),
     APPEARANCE(R.string.settings_appearance, R.string.settings_appearance_hint, Icons.Filled.Palette, Gradients.Berry),
+    PERMISSIONS(
+        R.string.settings_permissions, R.string.settings_permissions_hint, Icons.Filled.NotificationsActive,
+        Gradients.Ocean,
+    ),
     CONSENTS(R.string.settings_consents, R.string.settings_consents_hint, Icons.Filled.ToggleOn, Gradients.Ocean),
     DATA(R.string.legal_data_title, R.string.legal_data_subtitle, Icons.Filled.Storage, Gradients.Berry, LegalDocument.DATA),
     RIGHTS(R.string.legal_rights_title, R.string.legal_rights_subtitle, Icons.Filled.Gavel, Gradients.Violet, LegalDocument.RIGHTS),
@@ -105,7 +110,9 @@ internal enum class SettingsPage(
 }
 
 private val Groups = listOf(
-    R.string.settings_group_app to listOf(SettingsPage.SECURITY, SettingsPage.APPEARANCE),
+    R.string.settings_group_app to listOf(
+        SettingsPage.SECURITY, SettingsPage.PERMISSIONS, SettingsPage.APPEARANCE,
+    ),
     R.string.settings_group_privacy to listOf(
         SettingsPage.CONSENTS, SettingsPage.DATA, SettingsPage.RIGHTS, SettingsPage.RETENTION, SettingsPage.EXPORT,
         SettingsPage.AUDIT, SettingsPage.ERASURE,
@@ -171,6 +178,9 @@ fun PrivacyRoute(
                                             SecuritySection(state.settings, biometricAvailable, settingsViewModel::onEvent)
                                         SettingsPage.APPEARANCE ->
                                             AppearanceSection(state.settings, settingsViewModel::onEvent)
+                                        SettingsPage.PERMISSIONS -> PermissionsPage(state.settings.reminders) {
+                                            settingsViewModel.onEvent(PrivacySettingsEvent.RemindersChanged(it))
+                                        }
                                         SettingsPage.CONSENTS -> ConsentSection(state, settingsViewModel::onEvent)
                                         SettingsPage.RETENTION ->
                                             RetentionSection(state.settings, settingsViewModel::onEvent)

@@ -56,6 +56,7 @@ data class AppSettings(
     val biometricLockEnabled: Boolean = true,
     val lockTimeoutSeconds: Int = 30,
     val retention: RetentionPolicy = RetentionPolicy.Disabled,
+    val reminders: Boolean = false,
 ) {
     companion object {
         val AllowedLockTimeouts = listOf(0, 30, 60, 300)

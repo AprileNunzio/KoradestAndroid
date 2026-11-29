@@ -25,6 +25,7 @@ internal class SecureSettingsRepository @Inject constructor(
             preferences.observeBoolean(Lock, defaults.biometricLockEnabled),
             preferences.observeLong(LockTimeout),
             preferences.observeLong(Retention),
+            preferences.observeBoolean(Reminders, defaults.reminders),
         )
         return combine(sources) { values ->
             AppSettings(
@@ -34,6 +35,7 @@ internal class SecureSettingsRepository @Inject constructor(
                 biometricLockEnabled = values[3] as Boolean,
                 lockTimeoutSeconds = (values[4] as Long?)?.toInt() ?: defaults.lockTimeoutSeconds,
                 retention = RetentionPolicy((values[5] as Long?)?.toInt()?.takeIf { it > 0 }),
+                reminders = values[6] as Boolean,
             )
         }
     }
@@ -46,6 +48,7 @@ internal class SecureSettingsRepository @Inject constructor(
             biometricLockEnabled = preferences.getBoolean(Lock, AppSettings().biometricLockEnabled),
             lockTimeoutSeconds = preferences.getLong(LockTimeout)?.toInt() ?: AppSettings().lockTimeoutSeconds,
             retention = RetentionPolicy(preferences.getLong(Retention)?.toInt()?.takeIf { it > 0 }),
+            reminders = preferences.getBoolean(Reminders, AppSettings().reminders),
         )
         val next = transform(current)
         preferences.putString(Theme, next.theme.name)
@@ -54,6 +57,7 @@ internal class SecureSettingsRepository @Inject constructor(
         preferences.putBoolean(Lock, next.biometricLockEnabled)
         preferences.putLong(LockTimeout, next.lockTimeoutSeconds.toLong())
         preferences.putLong(Retention, (next.retention.years ?: 0).toLong())
+        preferences.putBoolean(Reminders, next.reminders)
     }
 
     private companion object {
@@ -63,5 +67,6 @@ internal class SecureSettingsRepository @Inject constructor(
         const val Lock = "settings.biometric_lock"
         const val LockTimeout = "settings.lock_timeout"
         const val Retention = "settings.retention_years"
+        const val Reminders = "settings.reminders"
     }
 }

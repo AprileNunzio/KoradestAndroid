@@ -1,6 +1,10 @@
 package com.nunziotech.koradest.feature.privacy
 
+import android.content.Intent
+import android.os.Build
+import android.provider.Settings
 import androidx.compose.foundation.layout.Arrangement
+import androidx.core.net.toUri
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -63,6 +67,45 @@ internal fun LazyListScope.legalDocument(document: LegalDocument) {
     if (document == LegalDocument.RIGHTS || document == LegalDocument.PRIVACY) {
         item(key = "garante") { GaranteButton() }
     }
+}
+
+@Composable
+private fun AppDetails() {
+    val context = LocalContext.current
+    val info = context.applicationInfo
+    Text(
+        stringResource(R.string.about_package, context.packageName),
+        style = MaterialTheme.typography.bodyMedium,
+        color = OnGradient,
+    )
+    Text(
+        stringResource(R.string.about_android, androidName(info.minSdkVersion), androidName(info.targetSdkVersion)),
+        style = MaterialTheme.typography.bodyMedium,
+        color = OnGradient,
+    )
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        FilledTonalButton(
+            onClick = {
+                runCatching {
+                    context.startActivity(
+                        Intent(Settings.ACTION_APP_LOCALE_SETTINGS, "package:${context.packageName}".toUri()),
+                    )
+                }
+            },
+            modifier = Modifier.heightIn(min = Dimensions.MinTouchTarget),
+        ) { Text(stringResource(R.string.about_language)) }
+    }
+}
+
+private fun androidName(sdk: Int): String = when (sdk) {
+    30 -> "11"
+    31, 32 -> "12"
+    33 -> "13"
+    34 -> "14"
+    35 -> "15"
+    36 -> "16"
+    37 -> "17"
+    else -> "API $sdk"
 }
 
 @Composable
@@ -143,6 +186,7 @@ internal fun LazyListScope.aboutPage(version: String) {
                     style = MaterialTheme.typography.bodyMedium,
                     color = OnGradient,
                 )
+                AppDetails()
             }
         }
     }

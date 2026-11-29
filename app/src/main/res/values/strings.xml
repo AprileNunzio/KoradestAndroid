@@ -15,4 +15,11 @@
     <string name="boot_author">Applicazione creata da Nunzio Aprile</string>
     <string name="boot_company">NunzioTech</string>
     <string name="boot_skip">Tocca per continuare</string>
+    <string name="app_description">Scuola, NoiPA e bilancio familiare in un\'app privata e cifrata.</string>
+    <string name="reminder_channel">Promemoria</string>
+    <string name="reminder_channel_description">Avvisi per scadenze e giorni di accredito</string>
+    <string name="reminder_due_title">Scadenza in arrivo</string>
+    <string name="reminder_due_text">Domani hai un pagamento in programma. Apri Koradest per i dettagli.</string>
+    <string name="reminder_credit_title">Giorno di accredito</string>
+    <string name="reminder_credit_text">Oggi è previsto un accredito. Apri Koradest per i dettagli.</string>
 </resources>
