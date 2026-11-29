@@ -7,6 +7,7 @@ import com.nunziotech.koradest.module.schools.School
 import com.nunziotech.koradest.module.scoring.AtaProfile
 import com.nunziotech.koradest.module.scoring.GradeFraction
 import com.nunziotech.koradest.module.scoring.PermanentRequirement
+import com.nunziotech.koradest.module.scoring.PermanentScore
 import com.nunziotech.koradest.module.scoring.RuleSource
 import com.nunziotech.koradest.module.scoring.SchoolSector
 import com.nunziotech.koradest.module.scoring.ScorePoint
@@ -148,6 +149,7 @@ data class CareerUiState(
     val scoring: ScoringProfile = ScoringProfile(),
     val requirement: PermanentRequirement? = null,
     val scoreToday: ThirdBandResult? = null,
+    val permanentToday: PermanentScore? = null,
     val scoreEndOfYear: ThirdBandResult? = null,
     val endOfYear: LocalDate = today,
     val projection: List<ScorePoint> = emptyList(),

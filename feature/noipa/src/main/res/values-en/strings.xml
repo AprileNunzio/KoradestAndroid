@@ -311,4 +311,24 @@
     <string name="noipa_cie_unregistered">Your CIE is not registered in the CieID app: set it up there and try again.</string>
     <string name="noipa_cie_insecure">CieID requires a phone with a secure screen lock.</string>
     <string name="noipa_cie_failed">CIE sign in failed. Try again.</string>
+    <string name="noipa_seniority_title">Seniority step</string>
+    <string name="noipa_seniority_none">Available for permanent staff: record your permanent service in Career, or set the start date.</string>
+    <string name="noipa_seniority_top">You reached the highest salary bracket.</string>
+    <string name="noipa_seniority_next">Next step: bracket %1$d, estimated on %2$s</string>
+    <string name="noipa_seniority_what">Permanent school staff salaries grow by seniority brackets: 0, 9, 15, 21, 28 and 35 years. Here you see where you are and when the next one is estimated.</string>
+    <string name="noipa_seniority_current">Current bracket: %1$d</string>
+    <string name="noipa_seniority_matured">Useful seniority: years %1$d, months %2$d · tenure since %3$s</string>
+    <string name="noipa_seniority_steps">All brackets</string>
+    <string name="noipa_seniority_step">Bracket %1$d</string>
+    <string name="noipa_seniority_settings">Adjust with your documents</string>
+    <string name="noipa_seniority_start">Tenure start date</string>
+    <string name="noipa_seniority_recognised">Recognised earlier months</string>
+    <string name="noipa_seniority_2013">Exclude year 2013</string>
+    <string name="noipa_seniority_2013_hint">Year 2013 did not count for progression. Turn off if your decree counts it.</string>
+    <string name="noipa_seniority_save">Save and recalculate</string>
+    <string name="noipa_seniority_notes">This is an estimate: your career reconstruction decree and payslip prevail. Recognised months are in the decree. Recorded absences without seniority push dates forward.</string>
+    <plurals name="noipa_seniority_days">
+        <item quantity="one">%d day to go</item>
+        <item quantity="other">%d days to go</item>
+    </plurals>
 </resources>

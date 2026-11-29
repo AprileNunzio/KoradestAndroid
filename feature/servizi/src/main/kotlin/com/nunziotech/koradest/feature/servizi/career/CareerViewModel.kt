@@ -17,6 +17,7 @@ import com.nunziotech.koradest.module.scoring.CareerEngine
 import com.nunziotech.koradest.module.scoring.Interval
 import com.nunziotech.koradest.module.scoring.SchoolSector
 import com.nunziotech.koradest.module.scoring.ScorePoint
+import com.nunziotech.koradest.module.scoring.PermanentRanking
 import com.nunziotech.koradest.module.scoring.ScoringApi
 import com.nunziotech.koradest.module.scoring.ScoringProfile
 import com.nunziotech.koradest.module.scoring.ServiceKind
@@ -90,6 +91,7 @@ class CareerViewModel @Inject constructor(
             scoring = scoring,
             requirement = CareerEngine.requirement(target, scoring, today, unpaid),
             scoreToday = CareerEngine.score(target, scoring, today, unpaid),
+            permanentToday = PermanentRanking.score(target, scoring, today, unpaid),
             scoreEndOfYear = CareerEngine.score(target, scoring, endOfYear, unpaid),
             projection = CareerEngine.projection(target, scoring, today, unpaid),
             profiles = AtaProfile.entries.map { profile ->

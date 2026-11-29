@@ -23,7 +23,7 @@ enum class NoipaSection { PAYSLIPS, PAYMENTS, SALARY, CERTIFICATES, CONTRACTS, S
 
 enum class NoipaTab { TODAY, PAY, DOCUMENTS, PROFILE }
 
-enum class NoipaAnalysis { ADVICE, PAY, PAYMENTS, SALARY, CONTRACTS }
+enum class NoipaAnalysis { ADVICE, PAY, PAYMENTS, SALARY, CONTRACTS, SENIORITY }
 
 enum class NoipaNotice { SYNCED, SALARY_APPLIED }
 

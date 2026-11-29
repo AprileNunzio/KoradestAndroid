@@ -97,4 +97,38 @@
         <item quantity="one">%d item filled in</item>
         <item quantity="other">%d items filled in</item>
     </plurals>
+    <string name="journey_title">My career path</string>
+    <string name="journey_hint">Stages, tenure, 24 months and scores</string>
+    <string name="journey_empty">Add service periods in Career, or use Fill in automatically: the path is built from them.</string>
+    <string name="journey_scores">24-month ranking score today</string>
+    <string name="journey_scores_note">Computed with tables A/1-A/5 of O.M. 21/2009. Always check your provincial call, which may update titles and certificates.</string>
+    <string name="journey_score_detail">Titles %1$s · Service %2$s</string>
+    <string name="journey_grade_missing">(add your access diploma grade in Career)</string>
+    <string name="journey_started">First service</string>
+    <string name="journey_planned">planned</string>
+    <string name="journey_requirement">24 months reached: %1$s</string>
+    <string name="journey_requirement_planned">24 months coming up: %1$s</string>
+    <string name="journey_tenure">Tenure: %1$s</string>
+    <string name="journey_tenure_from">moved from %1$s</string>
+    <string name="journey_permanent">permanent</string>
+    <string name="journey_temporary">fixed term</string>
+    <string name="journey_kept">keeping tenure as %1$s</string>
+    <string name="journey_role_aa">Administrative assistant</string>
+    <string name="journey_role_at">Technical assistant</string>
+    <string name="journey_role_cu">Cook</string>
+    <string name="journey_role_if">Nurse</string>
+    <string name="journey_role_gu">Wardrobe keeper</string>
+    <string name="journey_role_cr">Farm operator</string>
+    <string name="journey_role_cs">School collaborator</string>
+    <string name="journey_role_os">School operator</string>
+    <string name="journey_role_public">Public administration</string>
+    <string name="journey_role_teacher">Teacher or other service</string>
+    <plurals name="journey_months">
+        <item quantity="one">%d month</item>
+        <item quantity="other">%d months</item>
+    </plurals>
+    <plurals name="journey_contracts">
+        <item quantity="one">%d contract</item>
+        <item quantity="other">%d contracts</item>
+    </plurals>
 </resources>

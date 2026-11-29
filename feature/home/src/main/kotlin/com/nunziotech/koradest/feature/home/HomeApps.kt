@@ -4,6 +4,7 @@ import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountBalanceWallet
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Timeline
 import androidx.compose.material.icons.filled.Work
 import androidx.compose.material.icons.filled.WorkspacePremium
 import androidx.compose.ui.graphics.Color
@@ -25,6 +26,10 @@ object HomeApps {
         HomeApp(
             HomeShortcut.CAREER, R.string.home_app_career, R.string.home_app_career_hint,
             Icons.Filled.WorkspacePremium, Gradients.Violet,
+        ),
+        HomeApp(
+            HomeShortcut.JOURNEY, R.string.journey_title, R.string.journey_hint,
+            Icons.Filled.Timeline, Gradients.Forest,
         ),
         HomeApp(
             HomeShortcut.FAMILY_HUB, R.string.home_app_family_budget, R.string.home_app_family_budget_hint,

@@ -311,4 +311,24 @@
     <string name="noipa_cie_unregistered">La CIE non è registrata nell\'app CieID: configurala lì e riprova.</string>
     <string name="noipa_cie_insecure">CieID richiede un telefono con blocco schermo sicuro.</string>
     <string name="noipa_cie_failed">Accesso con CIE non riuscito. Riprova.</string>
+    <string name="noipa_seniority_title">Scatto di anzianità</string>
+    <string name="noipa_seniority_none">Disponibile per il personale di ruolo: registra in Carriera il servizio a tempo indeterminato, o indica la decorrenza.</string>
+    <string name="noipa_seniority_top">Hai raggiunto l\'ultima fascia stipendiale.</string>
+    <string name="noipa_seniority_next">Prossimo scatto: fascia %1$d, stimato il %2$s</string>
+    <string name="noipa_seniority_what">Lo stipendio del personale di ruolo della scuola cresce per fasce di anzianità: 0, 9, 15, 21, 28 e 35 anni. Qui vedi dove sei e quando è stimato il passaggio successivo.</string>
+    <string name="noipa_seniority_current">Fascia attuale: %1$d</string>
+    <string name="noipa_seniority_matured">Anzianità utile: anni %1$d, mesi %2$d · ruolo dal %3$s</string>
+    <string name="noipa_seniority_steps">Tutte le fasce</string>
+    <string name="noipa_seniority_step">Fascia %1$d</string>
+    <string name="noipa_seniority_settings">Correggi con i tuoi documenti</string>
+    <string name="noipa_seniority_start">Decorrenza del ruolo</string>
+    <string name="noipa_seniority_recognised">Mesi di pre-ruolo riconosciuti</string>
+    <string name="noipa_seniority_2013">Escludi l\'anno 2013</string>
+    <string name="noipa_seniority_2013_hint">Il 2013 non è stato utile per la progressione. Disattiva se il tuo decreto lo conteggia.</string>
+    <string name="noipa_seniority_save">Salva e ricalcola</string>
+    <string name="noipa_seniority_notes">È una stima: fanno fede il decreto di ricostruzione di carriera e il cedolino. I mesi riconosciuti si leggono nel decreto. Le assenze senza anzianità registrate spostano le date in avanti.</string>
+    <plurals name="noipa_seniority_days">
+        <item quantity="one">Manca %d giorno</item>
+        <item quantity="other">Mancano %d giorni</item>
+    </plurals>
 </resources>

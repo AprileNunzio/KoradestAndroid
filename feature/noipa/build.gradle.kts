@@ -7,6 +7,7 @@ android {
 }
 
 dependencies {
+    implementation(projects.module.scoring)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.core.ktx)
 }

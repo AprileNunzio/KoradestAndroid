@@ -219,6 +219,21 @@ private fun ScoreCard(state: CareerUiState, onEvent: (CareerEvent) -> Unit) {
 internal fun LazyListScope.summaryPage(state: CareerUiState, onEvent: (CareerEvent) -> Unit) {
     val requirement = state.requirement ?: return
     item(key = "requirement") { RequirementCard(requirement) }
+    state.permanentToday?.let { permanent ->
+        item(key = "permanent") {
+            ListRow(
+                icon = Icons.Filled.WorkspacePremium,
+                accent = Accent.SECONDARY,
+                title = stringResource(R.string.career_permanent_score),
+                subtitle = stringResource(
+                    R.string.career_permanent_detail,
+                    PointsFormatter.format(permanent.cultureMilli),
+                    PointsFormatter.format(permanent.serviceMilli),
+                ),
+                highlight = PointsFormatter.format(permanent.totalMilli),
+            )
+        }
+    }
     item(key = "score") { ScoreCard(state, onEvent) }
     val missing = buildList {
         if (state.scoring.services.isEmpty()) add(R.string.career_missing_services to CareerTab.SERVICES)

@@ -12,4 +12,10 @@
     <string name="guide_home_autofill_how">Niente viene sovrascritto. Togli la spunta a ciò che non vuoi, poi tocca Compila. I servizi arrivano con contratto, orario e scuola ricavati: controllali in Carriera.</string>
     <string name="guide_home_autofill_todo">Aggiorna prima NoiPA. Dopo la compilazione verifica nome e cognome, profilo del servizio e saldo del conto.</string>
     <string name="guide_home_autofill_words">Proposta: un dato suggerito. Domicilio: dove abiti di fatto. Residenza: l\'indirizzo registrato in Comune.</string>
+    <string name="guide_home_journey_title">Come leggere il percorso</string>
+    <string name="guide_home_journey_summary">La tua storia lavorativa in ordine di data.</string>
+    <string name="guide_home_journey_what">Le tappe nascono dai servizi, dai titoli e dalle assenze che hai registrato.</string>
+    <string name="guide_home_journey_how">Vedi quando hai iniziato, i 24 mesi per ogni profilo, le immissioni in ruolo, i passaggi tra profili e gli incarichi a tempo determinato mantenendo il ruolo.</string>
+    <string name="guide_home_journey_todo">Se manca una tappa, completa i servizi: per il ruolo scegli il contratto a tempo indeterminato.</string>
+    <string name="guide_home_journey_words">Ruolo: posto a tempo indeterminato. 24 mesi: requisito per la graduatoria permanente.</string>
 </resources>

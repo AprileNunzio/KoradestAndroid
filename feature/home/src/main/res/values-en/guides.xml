@@ -12,4 +12,10 @@
     <string name="guide_home_autofill_how">Nothing is overwritten. Untick what you do not want, then tap Fill in. Service periods come with contract, hours and school: check them in Career.</string>
     <string name="guide_home_autofill_todo">Update NoiPA first. Afterwards verify name and surname, service profile and account balance.</string>
     <string name="guide_home_autofill_words">Proposal: a suggested value. Domicile: where you actually live. Residence: your registered address.</string>
+    <string name="guide_home_journey_title">How to read your path</string>
+    <string name="guide_home_journey_summary">Your working history by date.</string>
+    <string name="guide_home_journey_what">Stages come from the services, titles and absences you recorded.</string>
+    <string name="guide_home_journey_how">See when you started, the 24 months for each profile, tenure dates, profile changes and fixed-term posts taken while keeping tenure.</string>
+    <string name="guide_home_journey_todo">If a stage is missing, complete your services: pick a permanent contract for tenure.</string>
+    <string name="guide_home_journey_words">Tenure: a permanent post. 24 months: requirement for the permanent ranking.</string>
 </resources>

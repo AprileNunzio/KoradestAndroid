@@ -1,6 +1,7 @@
 package com.nunziotech.koradest.feature.noipa.ui
 
 import com.nunziotech.koradest.feature.noipa.Guides
+import com.nunziotech.koradest.feature.noipa.seniority.SeniorityCard
 import com.nunziotech.koradest.core.designsystem.rich.GuideCard
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
@@ -209,6 +210,9 @@ private fun NoipaTab.label(): Int = when (this) {
 
 private fun LazyListScope.todayPage(state: NoipaUiState, onEvent: (NoipaEvent) -> Unit) {
     item(key = "hero") { Hero(state, onEvent) }
+    item(key = "seniority") {
+        SeniorityCard(onClick = { onEvent(NoipaEvent.AnalysisSelected(NoipaAnalysis.SENIORITY)) })
+    }
     val details = state.archive.payments.associateBy { it.reference }
     val next = SchoolRecords.payments(state.archive.school)
         .filter { it.isUpcoming(state.today, details[it.reference]) }

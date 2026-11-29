@@ -97,4 +97,38 @@
         <item quantity="one">%d voce compilata</item>
         <item quantity="other">%d voci compilate</item>
     </plurals>
+    <string name="journey_title">Il mio percorso</string>
+    <string name="journey_hint">Tappe, passaggi di ruolo, 24 mesi e punteggi</string>
+    <string name="journey_empty">Inserisci i servizi in Carriera, o usa Compila automaticamente: il percorso si costruisce da lì.</string>
+    <string name="journey_scores">Punteggio graduatoria 24 mesi a oggi</string>
+    <string name="journey_scores_note">Calcolo secondo le tabelle A/1-A/5 dell\'O.M. 21/2009. Verifica sempre il bando della tua provincia, che può aggiornare titoli e certificazioni.</string>
+    <string name="journey_score_detail">Titoli %1$s · Servizio %2$s</string>
+    <string name="journey_grade_missing">(inserisci il voto del titolo di accesso in Carriera)</string>
+    <string name="journey_started">Primo servizio</string>
+    <string name="journey_planned">previsto</string>
+    <string name="journey_requirement">24 mesi raggiunti: %1$s</string>
+    <string name="journey_requirement_planned">24 mesi in arrivo: %1$s</string>
+    <string name="journey_tenure">Immissione in ruolo: %1$s</string>
+    <string name="journey_tenure_from">passaggio da %1$s</string>
+    <string name="journey_permanent">di ruolo</string>
+    <string name="journey_temporary">a tempo determinato</string>
+    <string name="journey_kept">conservando il ruolo di %1$s</string>
+    <string name="journey_role_aa">Assistente amministrativo</string>
+    <string name="journey_role_at">Assistente tecnico</string>
+    <string name="journey_role_cu">Cuoco</string>
+    <string name="journey_role_if">Infermiere</string>
+    <string name="journey_role_gu">Guardarobiere</string>
+    <string name="journey_role_cr">Addetto aziende agrarie</string>
+    <string name="journey_role_cs">Collaboratore scolastico</string>
+    <string name="journey_role_os">Operatore scolastico</string>
+    <string name="journey_role_public">Pubblica amministrazione</string>
+    <string name="journey_role_teacher">Docente o altro servizio</string>
+    <plurals name="journey_months">
+        <item quantity="one">%d mese</item>
+        <item quantity="other">%d mesi</item>
+    </plurals>
+    <plurals name="journey_contracts">
+        <item quantity="one">%d contratto</item>
+        <item quantity="other">%d contratti</item>
+    </plurals>
 </resources>

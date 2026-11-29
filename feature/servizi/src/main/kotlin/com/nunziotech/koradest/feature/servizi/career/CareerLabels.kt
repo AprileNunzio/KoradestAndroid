@@ -44,6 +44,7 @@ internal fun CultureItem.labelRes(): Int = when (this) {
 internal fun TitleKind.labelRes(): Int = when (this) {
     TitleKind.ACCESS_DIPLOMA -> R.string.career_title_access
     TitleKind.DEGREE -> R.string.career_title_degree
+    TitleKind.SHORT_DEGREE -> R.string.career_title_short_degree
     TitleKind.DIPLOMA -> R.string.career_title_diploma
     TitleKind.OFFICE_QUALIFICATION -> R.string.career_title_office
     TitleKind.TYPING -> R.string.career_title_typing
@@ -57,7 +58,7 @@ internal fun TitleKind.labelRes(): Int = when (this) {
 }
 
 internal fun TitleKind.icon(): ImageVector = when (this) {
-    TitleKind.ACCESS_DIPLOMA, TitleKind.DIPLOMA, TitleKind.DEGREE -> Icons.Filled.School
+    TitleKind.ACCESS_DIPLOMA, TitleKind.DIPLOMA, TitleKind.DEGREE, TitleKind.SHORT_DEGREE -> Icons.Filled.School
     TitleKind.OFFICE_QUALIFICATION, TitleKind.OTHER -> Icons.Filled.WorkspacePremium
     TitleKind.TYPING -> Icons.Filled.Keyboard
     TitleKind.CONTEST -> Icons.Filled.EmojiEvents

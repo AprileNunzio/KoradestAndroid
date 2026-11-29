@@ -20,6 +20,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nunziotech.koradest.core.designsystem.component.ConfirmDialog
 import com.nunziotech.koradest.core.designsystem.component.message
 import com.nunziotech.koradest.core.domain.calc.SchoolRecords
+import com.nunziotech.koradest.feature.noipa.seniority.SeniorityRoute
 import com.nunziotech.koradest.feature.noipa.ui.AnalysisScreen
 import com.nunziotech.koradest.feature.noipa.ui.LoginChooserSheet
 import com.nunziotech.koradest.feature.noipa.ui.NoipaHome
@@ -80,6 +81,10 @@ internal fun NoipaScreen(state: NoipaUiState, onEvent: (NoipaEvent) -> Unit, mod
                 onEvent = onEvent,
                 modifier = modifier,
             )
+        }
+        state.analysis == NoipaAnalysis.SENIORITY -> {
+            BackHandler { onEvent(NoipaEvent.AnalysisSelected(null)) }
+            SeniorityRoute(onBack = { onEvent(NoipaEvent.AnalysisSelected(null)) }, modifier = modifier)
         }
         state.analysis != null -> {
             BackHandler { onEvent(NoipaEvent.AnalysisSelected(null)) }

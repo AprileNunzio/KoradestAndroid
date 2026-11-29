@@ -173,4 +173,7 @@
         <item quantity="one">%d altra sede collegata</item>
         <item quantity="other">%d altre sedi collegate</item>
     </plurals>
+    <string name="career_title_short_degree">Laurea triennale</string>
+    <string name="career_permanent_score">Graduatoria 24 mesi (O.M. 21/2009)</string>
+    <string name="career_permanent_detail">Titoli %1$s · Servizio %2$s. Verifica il bando provinciale.</string>
 </resources>

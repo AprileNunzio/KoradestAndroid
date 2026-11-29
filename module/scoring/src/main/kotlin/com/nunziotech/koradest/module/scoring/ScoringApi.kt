@@ -29,6 +29,7 @@ interface ScoringApi {
     suspend fun removeTitle(id: String): Outcome<Unit>
     suspend fun addServices(periods: List<ServicePeriod>): Outcome<Int>
     suspend fun whatIf(profile: AtaProfile, extra: ScoringProfile): WhatIf
+    suspend fun setSeniority(settings: SenioritySettings): Outcome<Unit>
     suspend fun erase(): Outcome<Unit>
 }
 
@@ -108,6 +109,13 @@ class DefaultScoringApi(
             }
         }
     }
+
+    override suspend fun setSeniority(settings: SenioritySettings): Outcome<Unit> = mutate(
+        AppError.Validation("seniority").takeIf {
+            settings.recognisedMonths !in 0..Seniority.MaxRecognisedMonths ||
+                settings.tenureStart?.isBefore(ScoringValidator.EarliestService) == true
+        },
+    ) { it.copy(seniority = settings) }
 
     override suspend fun removeService(id: String): Outcome<Unit> =
         mutate(null) { it.copy(services = it.services.filterNot { s -> s.id == id }) }
