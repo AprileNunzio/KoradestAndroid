@@ -5,6 +5,10 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -61,7 +65,7 @@ fun Accent.content(): Color = when (this) {
 @Composable
 fun IconBadge(icon: ImageVector, accent: Accent, modifier: Modifier = Modifier) {
     Box(
-        modifier = modifier.size(48.dp).background(accent.container(), MaterialTheme.shapes.large),
+        modifier = modifier.size(40.dp).background(accent.container(), MaterialTheme.shapes.medium),
         contentAlignment = Alignment.Center,
     ) {
         Icon(icon, contentDescription = null, tint = accent.content())
@@ -79,7 +83,7 @@ fun SurfaceCard(
     if (onClick == null) {
         Card(
             modifier = modifier.fillMaxWidth().semantics(mergeDescendants = true) {},
-            shape = MaterialTheme.shapes.extraLarge,
+            shape = MaterialTheme.shapes.large,
             colors = colors,
         ) { content() }
     } else {
@@ -89,7 +93,7 @@ fun SurfaceCard(
                 .fillMaxWidth()
                 .heightIn(min = Dimensions.MinTouchTarget)
                 .semantics(mergeDescendants = true) { role = Role.Button },
-            shape = MaterialTheme.shapes.extraLarge,
+            shape = MaterialTheme.shapes.large,
             colors = colors,
         ) { content() }
     }
@@ -109,20 +113,20 @@ fun ListRow(
 ) {
     SurfaceCard(modifier = modifier, onClick = onClick) {
         Row(
-            modifier = Modifier.padding(Spacing.M),
+            modifier = Modifier.padding(horizontal = Spacing.S, vertical = Spacing.Xs),
             horizontalArrangement = Arrangement.spacedBy(Spacing.S),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (leading != null) leading() else IconBadge(icon, accent)
-            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.Xxs)) {
-                Text(title, style = MaterialTheme.typography.titleMedium)
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(title, style = MaterialTheme.typography.titleSmall)
                 if (highlight != null) {
                     Pill(highlight, Accent.PRIMARY)
                 }
                 if (!subtitle.isNullOrBlank()) {
                     Text(
                         text = subtitle,
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
@@ -154,11 +158,11 @@ fun SummaryCard(
     supporting: String? = null,
 ) {
     GradientCard(colors = colors, modifier = modifier.appear(1), watermark = icon) {
-        Column(modifier = Modifier.padding(Spacing.L), verticalArrangement = Arrangement.spacedBy(Spacing.Xxs)) {
+        Column(modifier = Modifier.padding(Spacing.M), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(label, style = MaterialTheme.typography.labelLarge, color = OnGradient)
             Text(
                 text = value,
-                style = MaterialTheme.typography.displaySmall,
+                style = MaterialTheme.typography.headlineLarge,
                 fontWeight = FontWeight.Bold,
                 color = OnGradient,
             )
@@ -171,7 +175,7 @@ fun SummaryCard(
 fun MonthBadge(month: YearMonth, colors: List<Color>, modifier: Modifier = Modifier) {
     Column(
         modifier = modifier
-            .size(56.dp)
+            .size(48.dp)
             .background(Brush.linearGradient(colors), MaterialTheme.shapes.large),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
@@ -200,11 +204,11 @@ fun Explanation(text: String, modifier: Modifier = Modifier) {
 @Composable
 fun GroupTitle(text: String, modifier: Modifier = Modifier, trailing: String? = null) {
     Row(
-        modifier = modifier.fillMaxWidth().padding(top = Spacing.S, start = Spacing.Xxs, end = Spacing.Xxs),
+        modifier = modifier.fillMaxWidth().padding(top = Spacing.Xxs, start = Spacing.Xxs, end = Spacing.Xxs),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(text, style = MaterialTheme.typography.titleLarge)
+        Text(text, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
         if (trailing != null) {
             Text(trailing, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
         }
@@ -239,7 +243,8 @@ fun LabelValue(label: String, value: String, modifier: Modifier = Modifier) {
         )
         Text(
             text = value,
-            style = MaterialTheme.typography.bodyLarge,
+            style = MaterialTheme.typography.bodyMedium,
+            fontWeight = FontWeight.Bold,
             textAlign = TextAlign.End,
             modifier = Modifier.weight(1f),
         )
@@ -253,3 +258,37 @@ fun shortMonth(month: YearMonth, locale: Locale = Locale.getDefault()): String =
     month.month.getDisplayName(TextStyle.SHORT_STANDALONE, locale).take(3).replaceFirstChar { it.titlecase(locale) }
 
 fun shortDate(date: LocalDate): String = date.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM))
+
+data class Stat(val label: String, val value: String)
+
+@Composable
+fun StatGrid(stats: List<Stat>, modifier: Modifier = Modifier) {
+    Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Spacing.Xxs)) {
+        stats.chunked(StatColumns).forEach { row ->
+            Row(
+                modifier = Modifier.height(IntrinsicSize.Max),
+                horizontalArrangement = Arrangement.spacedBy(Spacing.Xxs),
+            ) {
+                row.forEach { stat ->
+                    Surface(
+                        modifier = Modifier.weight(1f).fillMaxHeight().semantics(mergeDescendants = true) {},
+                        shape = MaterialTheme.shapes.medium,
+                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    ) {
+                        Column(modifier = Modifier.padding(Spacing.Xs)) {
+                            Text(stat.value, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                            Text(
+                                stat.label,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
+                }
+                repeat(StatColumns - row.size) { Spacer(Modifier.weight(1f)) }
+            }
+        }
+    }
+}
+
+private const val StatColumns = 2

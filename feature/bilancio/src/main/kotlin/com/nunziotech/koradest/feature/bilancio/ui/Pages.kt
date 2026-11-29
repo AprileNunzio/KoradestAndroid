@@ -120,7 +120,7 @@ private fun Hero(picture: MonthPicture, current: Boolean, liquid: Long?) {
         modifier = Modifier.appear(0),
         watermark = Icons.Filled.AccountBalanceWallet,
     ) {
-        Column(modifier = Modifier.fillMaxWidth().padding(Spacing.L), verticalArrangement = Arrangement.spacedBy(Spacing.S)) {
+        Column(modifier = Modifier.fillMaxWidth().padding(Spacing.S), verticalArrangement = Arrangement.spacedBy(Spacing.Xs)) {
             Row(horizontalArrangement = Arrangement.spacedBy(Spacing.S), verticalAlignment = Alignment.CenterVertically) {
                 GlassBadge(Icons.Filled.AccountBalanceWallet)
                 Text(
@@ -134,7 +134,7 @@ private fun Hero(picture: MonthPicture, current: Boolean, liquid: Long?) {
             }
             Text(
                 text = MoneyFormatter.format(countingCents(kotlin.math.abs(picture.availableCents))),
-                style = MaterialTheme.typography.displayMedium,
+                style = MaterialTheme.typography.headlineLarge,
                 fontWeight = FontWeight.ExtraBold,
                 color = OnGradient,
             )

@@ -1,5 +1,9 @@
 package com.nunziotech.koradest.feature.bilancio.ui
 
+import androidx.compose.ui.Alignment
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -97,13 +101,24 @@ private fun ActionButton(text: String, icon: ImageVector, onClick: () -> Unit) {
 
 @Composable
 private fun Amount(text: String) {
-    Text(text, style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold, color = OnGradient)
+    Text(text, style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold, color = OnGradient)
 }
 
 @Composable
 private fun Header(icon: ImageVector, title: String) {
-    GlassBadge(icon)
-    Text(title, style = MaterialTheme.typography.titleMedium, color = OnGradient)
+    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.Xs), verticalAlignment = Alignment.CenterVertically) {
+        GlassBadge(icon)
+        Text(title, style = MaterialTheme.typography.titleMedium, color = OnGradient)
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun Pills(content: @Composable () -> Unit) {
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(Spacing.Xxs),
+        verticalArrangement = Arrangement.spacedBy(Spacing.Xxs),
+    ) { content() }
 }
 
 @Composable
@@ -115,10 +130,10 @@ private fun Hero(
     pills: List<String>,
 ) {
     GradientCard(colors = colors, modifier = Modifier.appear(0), watermark = icon) {
-        Column(modifier = Modifier.padding(Spacing.L), verticalArrangement = Arrangement.spacedBy(Spacing.Xs)) {
+        Column(modifier = Modifier.padding(Spacing.S), verticalArrangement = Arrangement.spacedBy(Spacing.Xxs)) {
             Header(icon, title)
             Amount(MoneyFormatter.format(countingCents(cents)))
-            pills.forEach { GlassPill(it) }
+            Pills { pills.forEach { GlassPill(it) } }
         }
     }
 }
@@ -234,7 +249,7 @@ private fun CreditCardView(status: CardStatus, onEvent: (BudgetEvent) -> Unit) {
         watermark = Icons.Filled.CreditCard,
         onClick = { onEvent(BudgetEvent.EditItem(card.id)) },
     ) {
-        Column(modifier = Modifier.padding(Spacing.L), verticalArrangement = Arrangement.spacedBy(Spacing.Xs)) {
+        Column(modifier = Modifier.padding(Spacing.S), verticalArrangement = Arrangement.spacedBy(Spacing.Xxs)) {
             Header(
                 Icons.Filled.CreditCard,
                 listOfNotNull(card.name, card.lastFour.takeIf { it.isNotBlank() }?.let { "•••• $it" })
@@ -327,10 +342,11 @@ private fun LeaseView(lease: Lease, state: BudgetUiState, onEvent: (BudgetEvent)
         watermark = Icons.Filled.Home,
         onClick = { onEvent(BudgetEvent.EditItem(lease.id)) },
     ) {
-        Column(modifier = Modifier.padding(Spacing.L), verticalArrangement = Arrangement.spacedBy(Spacing.Xs)) {
+        Column(modifier = Modifier.padding(Spacing.S), verticalArrangement = Arrangement.spacedBy(Spacing.Xxs)) {
             Header(Icons.Filled.Home, lease.name)
             Amount(MoneyFormatter.format(lease.monthlyCents))
             val active = lease.endsOn?.let { !lease.nextDue.isAfter(it) } != false
+            Pills {
             if (active) {
                 GlassPill(
                     stringResource(
@@ -346,6 +362,7 @@ private fun LeaseView(lease: Lease, state: BudgetUiState, onEvent: (BudgetEvent)
             lease.endsOn?.let { GlassPill(stringResource(R.string.budget_lease_ends, shortDate(it))) }
             if (lease.depositCents > 0L) {
                 GlassPill(stringResource(R.string.budget_lease_deposit, MoneyFormatter.format(lease.depositCents)))
+            }
             }
             if (active) {
                 ActionButton(stringResource(R.string.budget_mark_paid), Icons.Filled.Check) {
@@ -364,7 +381,7 @@ private fun LoanView(plan: LoanPlan, onEvent: (BudgetEvent) -> Unit) {
         watermark = Icons.Filled.Payments,
         onClick = { onEvent(BudgetEvent.LoanOpened(loan.id)) },
     ) {
-        Column(modifier = Modifier.padding(Spacing.L), verticalArrangement = Arrangement.spacedBy(Spacing.Xs)) {
+        Column(modifier = Modifier.padding(Spacing.S), verticalArrangement = Arrangement.spacedBy(Spacing.Xxs)) {
             Header(Icons.Filled.Payments, loan.name)
             Amount(MoneyFormatter.format(loan.residualCents))
             LinearProgressIndicator(
@@ -374,6 +391,7 @@ private fun LoanView(plan: LoanPlan, onEvent: (BudgetEvent) -> Unit) {
                 drawStopIndicator = {},
                 modifier = Modifier.fillMaxWidth().heightIn(min = 8.dp),
             )
+            Pills {
             GlassPill(stringResource(R.string.budget_loan_paid, plan.paidPercent))
             GlassPill(
                 stringResource(
@@ -384,6 +402,7 @@ private fun LoanView(plan: LoanPlan, onEvent: (BudgetEvent) -> Unit) {
             )
             plan.endsOn?.let { GlassPill(stringResource(R.string.budget_loan_ends, monthTitle(YearMonth.from(it)))) }
             if (loan.withheldFromPay) GlassPill(stringResource(R.string.budget_loan_withheld))
+            }
             if (plan.neverEnds) {
                 Text(
                     stringResource(R.string.budget_loan_never),
@@ -414,7 +433,7 @@ private fun LazyListScope.payoffSection(state: BudgetUiState, onEvent: (BudgetEv
     }
     item(key = "payoff-result") {
         SurfaceCard {
-            Column(modifier = Modifier.padding(Spacing.M), verticalArrangement = Arrangement.spacedBy(Spacing.Xs)) {
+            Column(modifier = Modifier.padding(Spacing.S), verticalArrangement = Arrangement.spacedBy(Spacing.Xxs)) {
                 val outcome = strategy.with
                 LabelValue(
                     stringResource(R.string.budget_payoff_free),
@@ -491,7 +510,7 @@ internal fun LazyListScope.loanDetail(plan: LoanPlan, onEvent: (BudgetEvent) -> 
     item(key = "loan-card") { LoanView(plan, onEvent) }
     item(key = "loan-summary") {
         SurfaceCard {
-            Column(modifier = Modifier.padding(Spacing.M), verticalArrangement = Arrangement.spacedBy(Spacing.Xs)) {
+            Column(modifier = Modifier.padding(Spacing.S), verticalArrangement = Arrangement.spacedBy(Spacing.Xxs)) {
                 LabelValue(stringResource(R.string.budget_field_type), stringResource(plan.loan.kind.label()))
                 LabelValue(stringResource(R.string.budget_field_original), MoneyFormatter.format(plan.loan.originalCents))
                 LabelValue(stringResource(R.string.budget_loan_remaining), plan.installments.size.toString())

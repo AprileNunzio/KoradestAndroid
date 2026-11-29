@@ -56,6 +56,8 @@ import com.nunziotech.koradest.core.designsystem.rich.GroupTitle
 import com.nunziotech.koradest.core.designsystem.rich.LabelValue
 import com.nunziotech.koradest.core.designsystem.rich.ListRow
 import com.nunziotech.koradest.core.designsystem.rich.OnGradient
+import com.nunziotech.koradest.core.designsystem.rich.Stat
+import com.nunziotech.koradest.core.designsystem.rich.StatGrid
 import com.nunziotech.koradest.core.designsystem.rich.SurfaceCard
 import com.nunziotech.koradest.core.designsystem.rich.appear
 import com.nunziotech.koradest.core.designsystem.rich.entranceProgress
@@ -102,7 +104,7 @@ private fun duration(days: Int): String {
 
 @Composable
 private fun Big(text: String) {
-    Text(text, style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.ExtraBold, color = OnGradient)
+    Text(text, style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.ExtraBold, color = OnGradient)
 }
 
 @Composable
@@ -121,9 +123,9 @@ private fun Header(icon: ImageVector, text: String) {
 @Composable
 private fun Ring(progress: Float, label: String) {
     val entrance = entranceProgress(progress)
-    Box(modifier = Modifier.size(120.dp), contentAlignment = Alignment.Center) {
-        Canvas(Modifier.size(120.dp)) {
-            val width = 12.dp.toPx()
+    Box(modifier = Modifier.size(88.dp), contentAlignment = Alignment.Center) {
+        Canvas(Modifier.size(88.dp)) {
+            val width = 9.dp.toPx()
             val box = Size(size.width - width, size.height - width)
             val corner = Offset(width / 2f, width / 2f)
             drawArc(Color.White.copy(alpha = 0.22f), 0f, FullCircle, false, corner, box, style = Stroke(width))
@@ -144,7 +146,7 @@ private fun RequirementCard(requirement: PermanentRequirement) {
         modifier = Modifier.appear(0),
         watermark = Icons.Filled.WorkspacePremium,
     ) {
-        Column(modifier = Modifier.padding(Spacing.L), verticalArrangement = Arrangement.spacedBy(Spacing.S)) {
+        Column(modifier = Modifier.padding(Spacing.S), verticalArrangement = Arrangement.spacedBy(Spacing.Xs)) {
             Header(Icons.Filled.WorkspacePremium, stringResource(R.string.career_requirement))
             Row(
                 horizontalArrangement = Arrangement.spacedBy(Spacing.M),
@@ -192,7 +194,7 @@ private fun ScoreCard(state: CareerUiState, onEvent: (CareerEvent) -> Unit) {
         watermark = Icons.Filled.EmojiEvents,
         onClick = { onEvent(CareerEvent.TabSelected(CareerTab.SCORES)) },
     ) {
-        Column(modifier = Modifier.padding(Spacing.L), verticalArrangement = Arrangement.spacedBy(Spacing.Xs)) {
+        Column(modifier = Modifier.padding(Spacing.S), verticalArrangement = Arrangement.spacedBy(Spacing.Xxs)) {
             Header(Icons.Filled.EmojiEvents, stringResource(R.string.career_score_today))
             Big(PointsFormatter.format(now.totalMilli))
             Body(
@@ -244,20 +246,25 @@ internal fun LazyListScope.summaryPage(state: CareerUiState, onEvent: (CareerEve
     }
     title("numbers-title", R.string.career_numbers)
     item(key = "numbers") {
-        SurfaceCard {
-            Column(modifier = Modifier.padding(Spacing.M), verticalArrangement = Arrangement.spacedBy(Spacing.Xs)) {
-                val served = state.scoring.services.flatMap { CareerEngine.pieces(it.start, minOf(it.end, state.today), emptyList()) }
-                LabelValue(stringResource(R.string.career_total_service), duration(CareerEngine.merge(served).sumOf(CareerEngine::commercialDays)))
-                LabelValue(stringResource(R.string.career_contracts), state.scoring.services.size.toString())
-                LabelValue(
+        val served = state.scoring.services.flatMap {
+            CareerEngine.pieces(it.start, minOf(it.end, state.today), emptyList())
+        }
+        StatGrid(
+            listOf(
+                Stat(
+                    stringResource(R.string.career_total_service),
+                    duration(CareerEngine.merge(served).sumOf(CareerEngine::commercialDays)),
+                ),
+                Stat(stringResource(R.string.career_unpaid), duration(state.unpaidDays)),
+                Stat(stringResource(R.string.career_contracts), state.scoring.services.size.toString()),
+                Stat(
                     stringResource(R.string.career_planned_contracts),
                     state.scoring.services.count { it.end.isAfter(state.today) }.toString(),
-                )
-                LabelValue(stringResource(R.string.career_titles_count), state.scoring.titles.size.toString())
-                LabelValue(stringResource(R.string.career_unpaid), duration(state.unpaidDays))
-                LabelValue(stringResource(R.string.career_planned_absences), state.plannedAbsences.toString())
-            }
-        }
+                ),
+                Stat(stringResource(R.string.career_titles_count), state.scoring.titles.size.toString()),
+                Stat(stringResource(R.string.career_planned_absences), state.plannedAbsences.toString()),
+            ),
+        )
     }
     title("projection-title", R.string.career_projection)
     projectionRows(state)
@@ -269,7 +276,7 @@ private fun LazyListScope.projectionRows(state: CareerUiState) {
     items(state.projection.size, key = { "point-$it" }) { index ->
         val point = state.projection[index]
         SurfaceCard {
-            Column(modifier = Modifier.padding(Spacing.M), verticalArrangement = Arrangement.spacedBy(Spacing.Xs)) {
+            Column(modifier = Modifier.padding(Spacing.S), verticalArrangement = Arrangement.spacedBy(Spacing.Xxs)) {
                 LabelValue(
                     if (point.date == state.today) stringResource(R.string.career_today) else shortDate(point.date),
                     stringResource(R.string.career_points, PointsFormatter.format(point.result.totalMilli)),
@@ -354,7 +361,7 @@ internal fun LazyListScope.titlesPage(state: CareerUiState, onEvent: (CareerEven
     title("grade-title", R.string.career_grade)
     item(key = "grade") {
         SurfaceCard {
-            Column(modifier = Modifier.padding(Spacing.M), verticalArrangement = Arrangement.spacedBy(Spacing.Xs)) {
+            Column(modifier = Modifier.padding(Spacing.S), verticalArrangement = Arrangement.spacedBy(Spacing.Xxs)) {
                 Explanation(stringResource(R.string.career_grade_hint))
                 ChoiceChips(
                     options = GradeParser.Scales,
@@ -453,7 +460,7 @@ internal fun LazyListScope.scoresPage(state: CareerUiState, onEvent: (CareerEven
         title("rules-title", R.string.career_rules)
         item(key = "rules") {
             SurfaceCard {
-                Column(modifier = Modifier.padding(Spacing.M), verticalArrangement = Arrangement.spacedBy(Spacing.Xs)) {
+                Column(modifier = Modifier.padding(Spacing.S), verticalArrangement = Arrangement.spacedBy(Spacing.Xxs)) {
                     Text("${rules.reference} · ${rules.title}", style = MaterialTheme.typography.titleSmall)
                     rules.notes.forEach { Explanation("• $it") }
                     Explanation("• " + stringResource(R.string.career_rule_requirement))
@@ -467,7 +474,7 @@ internal fun LazyListScope.scoresPage(state: CareerUiState, onEvent: (CareerEven
 @Composable
 private fun Breakdown(result: ThirdBandResult) {
     SurfaceCard {
-        Column(modifier = Modifier.padding(Spacing.M), verticalArrangement = Arrangement.spacedBy(Spacing.Xs)) {
+        Column(modifier = Modifier.padding(Spacing.S), verticalArrangement = Arrangement.spacedBy(Spacing.Xxs)) {
             LabelValue(stringResource(R.string.career_grade), PointsFormatter.format(result.gradeMilli))
             result.culture.forEach {
                 LabelValue(stringResource(it.item.labelRes()), PointsFormatter.format(it.milli))
@@ -514,7 +521,7 @@ internal fun LazyListScope.futurePage(state: CareerUiState, onEvent: (CareerEven
     }
     item(key = "future") {
         GradientCard(colors = Gradients.Berry, watermark = Icons.Filled.AutoGraph) {
-            Column(modifier = Modifier.padding(Spacing.L), verticalArrangement = Arrangement.spacedBy(Spacing.Xs)) {
+            Column(modifier = Modifier.padding(Spacing.S), verticalArrangement = Arrangement.spacedBy(Spacing.Xxs)) {
                 Header(Icons.Filled.AutoGraph, stringResource(R.string.career_future_at, shortDate(point.date)))
                 Big(stringResource(R.string.career_points, PointsFormatter.format(point.result.totalMilli)))
                 val now = state.scoreToday?.totalMilli ?: 0

@@ -1,5 +1,7 @@
 package com.nunziotech.koradest.feature.servizi.career
 
+import com.nunziotech.koradest.feature.servizi.Guides
+import com.nunziotech.koradest.core.designsystem.rich.GuideCard
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -7,14 +9,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AutoGraph
-import androidx.compose.material.icons.filled.Dashboard
-import androidx.compose.material.icons.filled.EmojiEvents
-import androidx.compose.material.icons.filled.EventBusy
-import androidx.compose.material.icons.filled.Work
-import androidx.compose.material.icons.filled.WorkspacePremium
-import androidx.compose.material3.Icon
 import androidx.compose.material3.PrimaryScrollableTabRow
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Tab
@@ -25,7 +19,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -49,14 +42,6 @@ fun CareerRoute(
     CareerScreen(state, viewModel::onEvent, absences, modifier)
 }
 
-private fun CareerTab.icon(): ImageVector = when (this) {
-    CareerTab.SUMMARY -> Icons.Filled.Dashboard
-    CareerTab.SERVICES -> Icons.Filled.Work
-    CareerTab.TITLES -> Icons.Filled.WorkspacePremium
-    CareerTab.ABSENCES -> Icons.Filled.EventBusy
-    CareerTab.SCORES -> Icons.Filled.EmojiEvents
-    CareerTab.FUTURE -> Icons.Filled.AutoGraph
-}
 
 private fun CareerTab.label(): Int = when (this) {
     CareerTab.SUMMARY -> R.string.career_tab_summary
@@ -120,7 +105,6 @@ private fun Pages(
                         Tab(
                             selected = tab == state.tab,
                             onClick = { onEvent(CareerEvent.TabSelected(tab)) },
-                            icon = { Icon(tab.icon(), contentDescription = null) },
                             text = { Text(stringResource(tab.label()), maxLines = 1) },
                         )
                     }
@@ -131,7 +115,7 @@ private fun Pages(
                     } else {
                         LazyColumn(
                             modifier = Modifier.fillMaxSize(),
-                            contentPadding = PaddingValues(Spacing.M),
+                            contentPadding = PaddingValues(Spacing.S),
                             verticalArrangement = Arrangement.spacedBy(Spacing.S),
                         ) {
                             if (state.tab != CareerTab.SERVICES && state.tab != CareerTab.TITLES) {
@@ -144,6 +128,17 @@ private fun Pages(
                                         label = stringResource(R.string.career_target),
                                     )
                                 }
+                            }
+                            item(key = "guide") {
+                                GuideCard(
+                                    when (state.tab) {
+                                        CareerTab.SERVICES -> Guides.SERVICES
+                                        CareerTab.TITLES -> Guides.TITLES
+                                        CareerTab.SCORES -> Guides.SCORES
+                                        CareerTab.FUTURE -> Guides.FUTURE
+                                        else -> Guides.SUMMARY
+                                    },
+                                )
                             }
                             when (state.tab) {
                                 CareerTab.SUMMARY -> summaryPage(state, onEvent)

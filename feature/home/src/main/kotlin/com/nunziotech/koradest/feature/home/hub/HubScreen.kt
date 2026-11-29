@@ -65,7 +65,7 @@ fun HubRoute(
 @Composable
 private fun HubCard(entry: HubEntry, index: Int, onClick: () -> Unit) {
     GradientCard(colors = entry.colors, modifier = Modifier.appear(index), watermark = entry.icon, onClick = onClick) {
-        Column(modifier = Modifier.padding(Spacing.L), verticalArrangement = Arrangement.spacedBy(Spacing.Xs)) {
+        Column(modifier = Modifier.padding(Spacing.S), verticalArrangement = Arrangement.spacedBy(Spacing.Xxs)) {
             GlassBadge(entry.icon)
             Text(
                 text = stringResource(entry.title),

@@ -140,7 +140,7 @@ internal fun AdviceCard(advice: Advice, hidden: Boolean, modifier: Modifier = Mo
 internal fun MentorHeader(count: Int, modifier: Modifier = Modifier, onClick: () -> Unit) {
     GradientCard(colors = Gradients.Violet, modifier = modifier, watermark = Icons.Filled.Lightbulb, onClick = onClick) {
         Row(
-            modifier = Modifier.padding(Spacing.L),
+            modifier = Modifier.padding(Spacing.S),
             horizontalArrangement = Arrangement.spacedBy(Spacing.M),
             verticalAlignment = Alignment.CenterVertically,
         ) {

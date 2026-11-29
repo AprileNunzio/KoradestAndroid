@@ -71,11 +71,11 @@ internal fun UpcomingPaymentCard(
         else -> stringResource(R.string.noipa_due_on, shortDate(due))
     }
     GradientCard(colors = Gradients.Ocean, modifier = modifier, watermark = Icons.Filled.Schedule, onClick = onClick) {
-        Column(modifier = Modifier.padding(Spacing.L), verticalArrangement = Arrangement.spacedBy(Spacing.Xs)) {
+        Column(modifier = Modifier.padding(Spacing.S), verticalArrangement = Arrangement.spacedBy(Spacing.Xxs)) {
             Text(stringResource(R.string.noipa_upcoming_title), style = MaterialTheme.typography.labelLarge, color = OnGradient)
             Text(
                 text = if (hidden) "•••••" else MoneyFormatter.format(payment.amountCents),
-                style = MaterialTheme.typography.displaySmall,
+                style = MaterialTheme.typography.headlineLarge,
                 color = OnGradient,
             )
             GlassPill(whenText, icon = Icons.Filled.Schedule)
@@ -266,7 +266,7 @@ private fun Timeline(payment: SchoolPayment, detail: PaymentDetail?, today: Loca
     val due = detail?.payableOn
     val collected = detail?.collectedOn
     SurfaceCard {
-        Column(modifier = Modifier.padding(Spacing.M), verticalArrangement = Arrangement.spacedBy(Spacing.M)) {
+        Column(modifier = Modifier.padding(Spacing.S), verticalArrangement = Arrangement.spacedBy(Spacing.Xs)) {
             Text(stringResource(R.string.noipa_when), style = MaterialTheme.typography.titleMedium)
             Step(
                 done = true,
@@ -309,7 +309,7 @@ private fun DetailCard(title: String, rows: List<Pair<Int, String>>, hint: Strin
     val shown = rows.filter { it.second.isNotBlank() }
     if (shown.isEmpty()) return
     SurfaceCard {
-        Column(modifier = Modifier.padding(Spacing.M), verticalArrangement = Arrangement.spacedBy(Spacing.S)) {
+        Column(modifier = Modifier.padding(Spacing.S), verticalArrangement = Arrangement.spacedBy(Spacing.Xs)) {
             Text(title, style = MaterialTheme.typography.titleMedium)
             if (hint != null) Explanation(hint)
             shown.forEach { (label, value) -> LabelValue(stringResource(label), value) }
@@ -320,7 +320,7 @@ private fun DetailCard(title: String, rows: List<Pair<Int, String>>, hint: Strin
 @Composable
 private fun TableCard(title: String, rows: List<String>) {
     SurfaceCard {
-        Column(modifier = Modifier.padding(Spacing.M), verticalArrangement = Arrangement.spacedBy(Spacing.S)) {
+        Column(modifier = Modifier.padding(Spacing.S), verticalArrangement = Arrangement.spacedBy(Spacing.Xs)) {
             Text(title, style = MaterialTheme.typography.titleMedium)
             rows.forEach { Text(it, style = MaterialTheme.typography.bodyLarge) }
         }

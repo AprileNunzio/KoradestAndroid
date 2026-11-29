@@ -303,7 +303,7 @@ private fun ComponentCard(titleRes: Int, hintRes: Int, components: List<SalaryCo
     val highest = shown.maxOfOrNull { it.amountCents }?.coerceAtLeast(1L) ?: 1L
     val color = if (positive) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
     SurfaceCard {
-        Column(modifier = Modifier.padding(Spacing.M), verticalArrangement = Arrangement.spacedBy(Spacing.S)) {
+        Column(modifier = Modifier.padding(Spacing.S), verticalArrangement = Arrangement.spacedBy(Spacing.Xs)) {
             Text(stringResource(titleRes), style = MaterialTheme.typography.titleMedium)
             Explanation(stringResource(hintRes))
             shown.forEach { component ->

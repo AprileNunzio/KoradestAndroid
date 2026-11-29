@@ -1,5 +1,6 @@
 package com.nunziotech.koradest.feature.home
 
+import com.nunziotech.koradest.core.designsystem.rich.GuideCard
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -50,17 +51,18 @@ fun HomeScreen(state: HomeUiState, onOpen: (HomeShortcut) -> Unit, modifier: Mod
             contentAlignment = Alignment.TopCenter,
         ) {
             val columns = when {
-                maxWidth < Dimensions.CompactWidthLimit -> 2
-                maxWidth < Dimensions.MediumWidthLimit -> 3
-                else -> 4
+                maxWidth < Dimensions.CompactWidthLimit -> 3
+                maxWidth < Dimensions.MediumWidthLimit -> 4
+                else -> 5
             }
             val rows = apps.chunked(columns)
             LazyColumn(
                 modifier = Modifier.widthIn(max = Dimensions.ContentMaxWidth),
-                contentPadding = PaddingValues(Spacing.M),
-                verticalArrangement = Arrangement.spacedBy(Spacing.S),
+                contentPadding = PaddingValues(Spacing.S),
+                verticalArrangement = Arrangement.spacedBy(Spacing.Xs),
             ) {
                 item(key = "hero") { HeroCard(dashboard) }
+                item(key = "guide") { GuideCard(Guides.HOME) }
                 if (dashboard != null) {
                     item(key = "credit") { CreditCard(dashboard, onOpen) }
                     item(key = "budget") { BudgetCard(dashboard, onOpen) }

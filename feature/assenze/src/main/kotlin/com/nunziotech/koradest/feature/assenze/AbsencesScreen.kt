@@ -1,5 +1,6 @@
 package com.nunziotech.koradest.feature.assenze
 
+import com.nunziotech.koradest.core.designsystem.rich.GuideCard
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -136,6 +137,7 @@ private fun AbsencesContent(state: AbsencesUiState, onEvent: (AbsencesEvent) -> 
         contentPadding = PaddingValues(Spacing.M),
         verticalArrangement = Arrangement.spacedBy(Spacing.S),
     ) {
+        item(key = "guide") { GuideCard(Guides.ABSENCES) }
         state.stats?.let { stats ->
             item(key = "stats") { SickLeaveCard(stats) }
         }
@@ -168,7 +170,7 @@ private fun SickLeaveCard(stats: SickLeaveStats) {
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
     ) {
-        Column(modifier = Modifier.padding(Spacing.M), verticalArrangement = Arrangement.spacedBy(Spacing.S)) {
+        Column(modifier = Modifier.padding(Spacing.S), verticalArrangement = Arrangement.spacedBy(Spacing.Xs)) {
             Text(stringResource(R.string.absences_sick_title), style = MaterialTheme.typography.titleMedium)
             if (!stats.tiersApplicable) {
                 Text(

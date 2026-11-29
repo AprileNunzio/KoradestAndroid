@@ -94,7 +94,7 @@ fun OnboardingScreen(state: OnboardingUiState, onEvent: (OnboardingEvent) -> Uni
                 .verticalScroll(rememberScrollState())
                 .widthIn(max = Dimensions.ContentMaxWidth)
                 .padding(Spacing.M),
-            verticalArrangement = Arrangement.spacedBy(Spacing.M),
+            verticalArrangement = Arrangement.spacedBy(Spacing.Xs),
         ) {
             Text(stringResource(R.string.onboarding_intro), style = MaterialTheme.typography.bodyLarge)
             NoticeSection(R.string.notice_controller_title, R.string.notice_controller_body)

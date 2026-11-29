@@ -115,13 +115,13 @@ fun GradientCard(
                     imageVector = watermark,
                     contentDescription = null,
                     tint = Color.White.copy(alpha = WatermarkAlpha),
-                    modifier = Modifier.align(Alignment.BottomEnd).offset(14.dp, 14.dp).size(96.dp),
+                    modifier = Modifier.align(Alignment.BottomEnd).offset(12.dp, 12.dp).size(64.dp),
                 )
             }
             content()
         }
     }
-    val shape = MaterialTheme.shapes.extraLarge
+    val shape = MaterialTheme.shapes.large
     val elevation = CardDefaults.cardElevation(defaultElevation = 6.dp)
     val cardColors = CardDefaults.cardColors(containerColor = colors.first(), contentColor = OnGradient)
     if (onClick == null) {
@@ -147,9 +147,9 @@ fun GradientCard(
 
 @Composable
 fun GlassBadge(icon: ImageVector, modifier: Modifier = Modifier) {
-    Surface(modifier = modifier.size(48.dp), shape = MaterialTheme.shapes.large, color = Color.White.copy(alpha = 0.2f)) {
+    Surface(modifier = modifier.size(36.dp), shape = MaterialTheme.shapes.medium, color = Color.White.copy(alpha = 0.2f)) {
         Box(contentAlignment = Alignment.Center) {
-            Icon(icon, contentDescription = null, tint = OnGradient)
+            Icon(icon, contentDescription = null, tint = OnGradient, modifier = Modifier.size(20.dp))
         }
     }
 }
@@ -158,7 +158,7 @@ fun GlassBadge(icon: ImageVector, modifier: Modifier = Modifier) {
 fun GlassPill(text: String, modifier: Modifier = Modifier, icon: ImageVector? = null) {
     Surface(modifier = modifier, shape = MaterialTheme.shapes.large, color = Color.White.copy(alpha = 0.2f)) {
         Row(
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {

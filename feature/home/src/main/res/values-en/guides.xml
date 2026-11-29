@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="guide_home_home_title">Welcome to Koradest</string>
+    <string name="guide_home_home_summary">Your day on one page: tap for the guide.</string>
+    <string name="guide_home_home_what">Home gathers what matters: incoming money, budget, services and due dates.</string>
+    <string name="guide_home_home_how">Cards update with your data and NoiPA. Everything stays on the phone.</string>
+    <string name="guide_home_home_todo">Tap a card or tile to open it. The five main areas are at the bottom.</string>
+    <string name="guide_home_home_words">Payment date: money reaching your account. Career: service and scores. Settings: privacy and security.</string>
+</resources>

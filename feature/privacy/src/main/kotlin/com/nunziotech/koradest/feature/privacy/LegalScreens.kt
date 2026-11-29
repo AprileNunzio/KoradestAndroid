@@ -46,7 +46,7 @@ private val Licences = listOf("licenses/sqlcipher.txt", "licenses/apache-2.0.txt
 internal fun LazyListScope.legalDocument(document: LegalDocument) {
     item(key = "legal-hero") {
         GradientCard(colors = document.colors, modifier = Modifier.appear(0), watermark = document.icon) {
-            Column(modifier = Modifier.padding(Spacing.L), verticalArrangement = Arrangement.spacedBy(Spacing.Xs)) {
+            Column(modifier = Modifier.padding(Spacing.S), verticalArrangement = Arrangement.spacedBy(Spacing.Xxs)) {
                 GlassBadge(document.icon)
                 Text(
                     stringResource(document.title),
@@ -111,7 +111,7 @@ private fun androidName(sdk: Int): String = when (sdk) {
 @Composable
 private fun TextBlock(title: String, body: String, modifier: Modifier = Modifier) {
     SurfaceCard(modifier = modifier) {
-        Column(modifier = Modifier.padding(Spacing.M), verticalArrangement = Arrangement.spacedBy(Spacing.Xs)) {
+        Column(modifier = Modifier.padding(Spacing.S), verticalArrangement = Arrangement.spacedBy(Spacing.Xxs)) {
             Text(
                 title,
                 style = MaterialTheme.typography.titleMedium,
@@ -167,11 +167,11 @@ private fun LicenceText(path: String) {
 internal fun LazyListScope.aboutPage(version: String) {
     item(key = "about") {
         GradientCard(colors = Gradients.Hero, modifier = Modifier.appear(0), watermark = Icons.Filled.Hub) {
-            Column(modifier = Modifier.padding(Spacing.L), verticalArrangement = Arrangement.spacedBy(Spacing.S)) {
+            Column(modifier = Modifier.padding(Spacing.S), verticalArrangement = Arrangement.spacedBy(Spacing.Xs)) {
                 GlassBadge(Icons.Filled.Hub)
                 Text(
                     "KORADEST",
-                    style = MaterialTheme.typography.displaySmall,
+                    style = MaterialTheme.typography.headlineLarge,
                     fontWeight = FontWeight.Black,
                     color = OnGradient,
                 )

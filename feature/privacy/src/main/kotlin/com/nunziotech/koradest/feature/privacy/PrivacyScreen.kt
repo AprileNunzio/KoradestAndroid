@@ -210,7 +210,7 @@ fun PrivacyRoute(
 private fun LazyListScope.settingsHome(onOpen: (SettingsPage) -> Unit) {
     item(key = "hero") {
         GradientCard(colors = Gradients.Hero, modifier = Modifier.appear(0), watermark = Icons.Filled.Security) {
-            Column(modifier = Modifier.padding(Spacing.L), verticalArrangement = Arrangement.spacedBy(Spacing.Xs)) {
+            Column(modifier = Modifier.padding(Spacing.S), verticalArrangement = Arrangement.spacedBy(Spacing.Xxs)) {
                 GlassBadge(Icons.Filled.Security)
                 Text(
                     stringResource(R.string.settings_hero_title),

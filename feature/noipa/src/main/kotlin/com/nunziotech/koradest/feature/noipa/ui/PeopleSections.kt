@@ -94,7 +94,7 @@ private fun ContractCard(contract: SchoolContract, today: LocalDate) {
     val active = contract.isActive(today)
     val days = ChronoUnit.DAYS.between(contract.start, contract.end) + 1
     SurfaceCard {
-        Column(modifier = Modifier.padding(Spacing.M), verticalArrangement = Arrangement.spacedBy(Spacing.Xs)) {
+        Column(modifier = Modifier.padding(Spacing.S), verticalArrangement = Arrangement.spacedBy(Spacing.Xxs)) {
             Row(
                 horizontalArrangement = Arrangement.spacedBy(Spacing.S),
                 verticalAlignment = Alignment.CenterVertically,
@@ -160,7 +160,7 @@ internal fun severanceContent(state: NoipaUiState): LazyListScope.() -> Unit = {
 @Composable
 private fun SeveranceCard(file: SeveranceFile) {
     SurfaceCard {
-        Column(modifier = Modifier.padding(Spacing.M), verticalArrangement = Arrangement.spacedBy(Spacing.Xs)) {
+        Column(modifier = Modifier.padding(Spacing.S), verticalArrangement = Arrangement.spacedBy(Spacing.Xxs)) {
             Row(
                 horizontalArrangement = Arrangement.spacedBy(Spacing.S),
                 verticalAlignment = Alignment.CenterVertically,
@@ -219,7 +219,7 @@ internal fun personalContent(state: NoipaUiState, onEvent: (NoipaEvent) -> Unit)
 private fun RecordCard(record: NoipaRecord) {
     val kind = stringResource(record.kind.label())
     SurfaceCard {
-        Column(modifier = Modifier.padding(Spacing.M), verticalArrangement = Arrangement.spacedBy(Spacing.Xs)) {
+        Column(modifier = Modifier.padding(Spacing.S), verticalArrangement = Arrangement.spacedBy(Spacing.Xxs)) {
             Row(
                 horizontalArrangement = Arrangement.spacedBy(Spacing.S),
                 verticalAlignment = Alignment.CenterVertically,

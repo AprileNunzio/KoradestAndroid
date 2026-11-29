@@ -161,7 +161,7 @@ internal fun BudgetAdviceCard(advice: BudgetAdvice, modifier: Modifier = Modifie
 @Composable
 private fun ChartCard(title: String, hint: String, content: @Composable () -> Unit) {
     SurfaceCard {
-        Column(modifier = Modifier.padding(Spacing.M), verticalArrangement = Arrangement.spacedBy(Spacing.S)) {
+        Column(modifier = Modifier.padding(Spacing.S), verticalArrangement = Arrangement.spacedBy(Spacing.Xs)) {
             Text(title, style = MaterialTheme.typography.titleMedium)
             Explanation(hint)
             content()

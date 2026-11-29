@@ -1,5 +1,6 @@
 package com.nunziotech.koradest.feature.bilancio
 
+import com.nunziotech.koradest.core.designsystem.rich.GuideCard
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
@@ -13,13 +14,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ReceiptLong
-import androidx.compose.material.icons.filled.AccountBalance
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.RealEstateAgent
-import androidx.compose.material.icons.filled.DonutLarge
-import androidx.compose.material.icons.filled.EventRepeat
-import androidx.compose.material.icons.filled.Home
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.PrimaryScrollableTabRow
@@ -33,7 +28,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -84,7 +78,7 @@ fun BudgetScreen(state: BudgetUiState, onEvent: (BudgetEvent) -> Unit, modifier:
         ) { padding ->
             LazyColumn(
                 modifier = Modifier.padding(padding).fillMaxSize(),
-                contentPadding = PaddingValues(Spacing.M),
+                contentPadding = PaddingValues(Spacing.S),
                 verticalArrangement = Arrangement.spacedBy(Spacing.S),
             ) { loanDetail(loan, onEvent) }
         }
@@ -130,14 +124,6 @@ private fun Feedback(state: BudgetUiState, snackbar: SnackbarHostState, onEvent:
     }
 }
 
-private fun BudgetTab.icon(): ImageVector = when (this) {
-    BudgetTab.TODAY -> Icons.Filled.Home
-    BudgetTab.MOVEMENTS -> Icons.AutoMirrored.Filled.ReceiptLong
-    BudgetTab.ACCOUNTS -> Icons.Filled.AccountBalance
-    BudgetTab.DEBTS -> Icons.Filled.RealEstateAgent
-    BudgetTab.ANALYSIS -> Icons.Filled.DonutLarge
-    BudgetTab.PLAN -> Icons.Filled.EventRepeat
-}
 
 private fun BudgetTab.label(): Int = when (this) {
     BudgetTab.TODAY -> R.string.budget_tab_today
@@ -163,7 +149,6 @@ private fun Pages(state: BudgetUiState, snackbar: SnackbarHostState, onEvent: (B
                             Tab(
                                 selected = tab == state.tab,
                                 onClick = { onEvent(BudgetEvent.TabSelected(tab)) },
-                                icon = { Icon(tab.icon(), contentDescription = null) },
                                 text = { Text(stringResource(tab.label()), maxLines = 1) },
                             )
                         }
@@ -178,10 +163,22 @@ private fun Pages(state: BudgetUiState, snackbar: SnackbarHostState, onEvent: (B
                             LazyColumn(
                                 modifier = Modifier.fillMaxSize(),
                                 contentPadding = PaddingValues(
-                                    start = Spacing.M, end = Spacing.M, top = Spacing.M, bottom = FabClearance,
+                                    start = Spacing.S, end = Spacing.S, top = Spacing.Xs, bottom = FabClearance,
                                 ),
-                                verticalArrangement = Arrangement.spacedBy(Spacing.M),
+                                verticalArrangement = Arrangement.spacedBy(Spacing.Xs),
                             ) {
+                                item(key = "guide") {
+                                    GuideCard(
+                                        when (tab) {
+                                            BudgetTab.TODAY -> Guides.TODAY
+                                            BudgetTab.MOVEMENTS -> Guides.MOVEMENTS
+                                            BudgetTab.ACCOUNTS -> Guides.ACCOUNTS
+                                            BudgetTab.DEBTS -> Guides.DEBTS
+                                            BudgetTab.ANALYSIS -> Guides.ANALYSIS
+                                            BudgetTab.PLAN -> Guides.PLAN
+                                        },
+                                    )
+                                }
                                 when (tab) {
                                     BudgetTab.TODAY -> todayPage(state, onEvent)
                                     BudgetTab.MOVEMENTS -> movementsPage(state, onEvent)

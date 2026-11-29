@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="guide_servizi_summary_title">A che punto sei</string>
+    <string name="guide_servizi_summary_summary">Quanto ti manca ai 24 mesi e quanti punti hai.</string>
+    <string name="guide_servizi_summary_what">La carriera nella scuola si misura in servizio svolto e in punti. Più punti hai, più in alto sei in graduatoria.</string>
+    <string name="guide_servizi_summary_how">Il requisito dei 24 mesi (23 mesi e 16 giorni) permette di partecipare al concorso per la graduatoria permanente. Il punteggio di terza fascia somma voto del titolo, altri titoli e mesi di servizio. Le previsioni usano i contratti e i titoli futuri che inserisci.</string>
+    <string name="guide_servizi_summary_todo">Segui \"Completa il fascicolo\": servizi, voto del diploma e titoli. Scegli in alto il profilo che ti interessa.</string>
+    <string name="guide_servizi_summary_words">ATA: personale non docente. Terza fascia: graduatoria di istituto per supplenze. Prima fascia o 24 mesi: graduatoria permanente provinciale. Profilo: il tipo di lavoro.</string>
+    <string name="guide_servizi_services_title">Come inserire i servizi</string>
+    <string name="guide_servizi_services_summary">Ogni contratto con data di inizio e fine, anche futuri.</string>
+    <string name="guide_servizi_services_what">Il servizio è il periodo in cui hai lavorato (o lavorerai) con un contratto.</string>
+    <string name="guide_servizi_services_how">Un mese di servizio vale punti; una frazione oltre 15 giorni conta come mese. Periodi sovrapposti contano una volta sola. Nel tuo profilo si vale di più che in un altro profilo o in una scuola paritaria.</string>
+    <string name="guide_servizi_services_todo">Importa da NoiPA e controlla il profilo di ogni contratto, poi aggiungi a mano quelli mancanti. Per un contratto in corso scrivi la data di fine prevista.</string>
+    <string name="guide_servizi_services_words">Statale: scuola pubblica. Paritaria: scuola privata riconosciuta. Supplenza: contratto a tempo determinato.</string>
+    <string name="guide_servizi_titles_title">Titoli e certificazioni</string>
+    <string name="guide_servizi_titles_summary">Diplomi, lauree e attestati che possono darti punti.</string>
+    <string name="guide_servizi_titles_what">Un titolo è un documento che prova uno studio o una competenza.</string>
+    <string name="guide_servizi_titles_how">Il voto del titolo di accesso diventa punti in decimi. Gli altri titoli valgono solo per alcuni profili e una sola volta per tipo. Contano dalla data di conseguimento.</string>
+    <string name="guide_servizi_titles_todo">Scrivi il voto del diploma, poi aggiungi ogni attestato con la data. Se lo conseguirai, metti la data prevista.</string>
+    <string name="guide_servizi_titles_words">Titolo di accesso: il diploma richiesto per quel profilo. Idoneità: concorso superato. CIAD: certificazione digitale richiesta come requisito, non dà punti.</string>
+    <string name="guide_servizi_scores_title">Come nasce il punteggio</string>
+    <string name="guide_servizi_scores_summary">Il dettaglio di ogni punto, anno per anno e per ogni profilo.</string>
+    <string name="guide_servizi_scores_what">La somma che determina la tua posizione nella graduatoria di terza fascia.</string>
+    <string name="guide_servizi_scores_how">Punti = voto del titolo di accesso + titoli culturali + servizio. Per ogni anno scolastico c\'è un massimo. La tabella \"Tutti i profili\" confronta quanto varresti in ciascuno.</string>
+    <string name="guide_servizi_scores_todo">Controlla che ogni anno risulti come ti aspetti. Tocca un profilo per vederne il dettaglio.</string>
+    <string name="guide_servizi_scores_words">A.S.: anno scolastico, da settembre ad agosto. Massimale: il tetto di punti di un anno. DM 89/2024: il decreto con le tabelle usate.</string>
+    <string name="guide_servizi_future_title">Guardare avanti</string>
+    <string name="guide_servizi_future_summary">Quanti punti avrai a una data e cosa conviene fare.</string>
+    <string name="guide_servizi_future_what">Una previsione: mostra la situazione in un giorno futuro scelto da te.</string>
+    <string name="guide_servizi_future_how">Conta contratti, titoli e assenze inseriti fino a quella data. Le simulazioni aggiungono un periodo o un titolo e mostrano il guadagno.</string>
+    <string name="guide_servizi_future_todo">Scegli la data (di solito il 31 agosto o la scadenza della domanda) e confronta le simulazioni.</string>
+    <string name="guide_servizi_future_words">Previsione: stima, non certezza. Simulazione: prova \"cosa succede se\".</string>
+</resources>

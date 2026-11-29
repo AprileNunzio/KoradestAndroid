@@ -79,12 +79,11 @@ internal fun displayName(raw: String, locale: Locale): String = raw.trim().split
 internal fun HeroCard(dashboard: Dashboard?, modifier: Modifier = Modifier) {
     val locale = LocalLocale.current.platformLocale
     GradientCard(colors = Gradients.Hero, modifier = modifier.appear(0), watermark = Icons.Filled.Hub) {
-        Column(modifier = Modifier.padding(Spacing.L), verticalArrangement = Arrangement.spacedBy(Spacing.Xs)) {
-            GlassPill(stringResource(R.string.home_title).uppercase(locale))
+        Column(modifier = Modifier.padding(Spacing.S), verticalArrangement = Arrangement.spacedBy(Spacing.Xxs)) {
             Text(
                 text = dashboard?.let { stringResource(greetingFor(it.now.hour)) }
                     ?: stringResource(R.string.home_welcome),
-                style = MaterialTheme.typography.headlineMedium,
+                style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Bold,
                 color = OnGradient,
             )
@@ -122,7 +121,7 @@ private fun CardHeader(icon: ImageVector, title: String) {
 private fun Amount(cents: Long) {
     Text(
         text = MoneyFormatter.format(countingCents(cents)),
-        style = MaterialTheme.typography.displaySmall,
+        style = MaterialTheme.typography.headlineLarge,
         fontWeight = FontWeight.Bold,
         color = OnGradient,
     )
@@ -146,7 +145,7 @@ internal fun CreditCard(dashboard: Dashboard, onOpen: (HomeShortcut) -> Unit, mo
         watermark = Icons.Filled.Paid,
         onClick = { onOpen(HomeShortcut.NOIPA) },
     ) {
-        Column(modifier = Modifier.padding(Spacing.L), verticalArrangement = Arrangement.spacedBy(Spacing.Xs)) {
+        Column(modifier = Modifier.padding(Spacing.S), verticalArrangement = Arrangement.spacedBy(Spacing.Xxs)) {
             when {
                 next != null -> {
                     CardHeader(Icons.Filled.CalendarMonth, stringResource(R.string.home_next_credit))
@@ -231,7 +230,7 @@ internal fun BudgetCard(dashboard: Dashboard, onOpen: (HomeShortcut) -> Unit, mo
         watermark = Icons.Filled.AccountBalanceWallet,
         onClick = { onOpen(HomeShortcut.BUDGET) },
     ) {
-        Column(modifier = Modifier.padding(Spacing.L), verticalArrangement = Arrangement.spacedBy(Spacing.Xs)) {
+        Column(modifier = Modifier.padding(Spacing.S), verticalArrangement = Arrangement.spacedBy(Spacing.Xxs)) {
             if (!dashboard.budgetStarted) {
                 CardHeader(Icons.Filled.AccountBalanceWallet, stringResource(R.string.home_budget_start_title))
                 Text(
@@ -334,7 +333,7 @@ internal fun SchoolCard(dashboard: Dashboard, onOpen: (HomeShortcut) -> Unit, mo
         onClick = { onOpen(HomeShortcut.SCHOOL) },
     ) {
         if (school == null) {
-            Column(modifier = Modifier.padding(Spacing.L), verticalArrangement = Arrangement.spacedBy(Spacing.Xs)) {
+            Column(modifier = Modifier.padding(Spacing.S), verticalArrangement = Arrangement.spacedBy(Spacing.Xxs)) {
                 CardHeader(Icons.Filled.School, stringResource(R.string.home_no_school_title))
                 Text(
                     text = stringResource(R.string.home_no_school_message),
@@ -345,7 +344,7 @@ internal fun SchoolCard(dashboard: Dashboard, onOpen: (HomeShortcut) -> Unit, mo
             }
         } else {
             Row(
-                modifier = Modifier.fillMaxWidth().padding(Spacing.L),
+                modifier = Modifier.fillMaxWidth().padding(Spacing.S),
                 horizontalArrangement = Arrangement.spacedBy(Spacing.M),
                 verticalAlignment = Alignment.CenterVertically,
             ) {

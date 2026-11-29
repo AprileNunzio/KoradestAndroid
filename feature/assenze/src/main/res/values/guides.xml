@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="guide_assenze_absences_title">Registrare le assenze</string>
+    <string name="guide_assenze_absences_summary">Ferie, permessi e malattia, anche programmati in futuro.</string>
+    <string name="guide_assenze_absences_what">Il registro dei giorni in cui non lavori. Serve per il comporto e per il calcolo del servizio.</string>
+    <string name="guide_assenze_absences_how">Il comporto è il limite di giorni di malattia con diritto al posto, calcolato sugli ultimi 3 anni. Solo le assenze non retribuite vengono tolte dal servizio utile ai punteggi. I dati sulla salute richiedono il tuo consenso.</string>
+    <string name="guide_assenze_absences_todo">Aggiungi ogni assenza con le date. Per la malattia indica il protocollo del certificato.</string>
+    <string name="guide_assenze_absences_words">Comporto: periodo massimo di malattia conservando il posto. Aspettativa non retribuita: assenza senza stipendio. Legge 104: permessi per assistenza.</string>
+</resources>

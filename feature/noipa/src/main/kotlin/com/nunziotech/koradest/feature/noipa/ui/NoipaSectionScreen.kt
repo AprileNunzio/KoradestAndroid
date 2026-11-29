@@ -120,7 +120,7 @@ internal fun NoipaSectionScreen(
 private fun SectionBanner(style: SectionStyle) {
     GradientCard(colors = style.gradient, modifier = Modifier.appear(0), watermark = style.icon) {
         Row(
-            modifier = Modifier.padding(Spacing.L),
+            modifier = Modifier.padding(Spacing.S),
             horizontalArrangement = Arrangement.spacedBy(Spacing.M),
             verticalAlignment = Alignment.CenterVertically,
         ) {

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="guide_servizi_summary_title">Where you stand</string>
+    <string name="guide_servizi_summary_summary">How far you are from 24 months and how many points you have.</string>
+    <string name="guide_servizi_summary_what">A school career is measured in service and points. More points place you higher in the ranking.</string>
+    <string name="guide_servizi_summary_how">The 24 month requirement (23 months and 16 days) lets you apply for the permanent ranking. The third band score adds diploma grade, other qualifications and months of service. Forecasts use the future contracts and qualifications you enter.</string>
+    <string name="guide_servizi_summary_todo">Follow \"Complete your record\": service, diploma grade and qualifications. Choose the profile at the top.</string>
+    <string name="guide_servizi_summary_words">ATA: non-teaching staff. Third band: school ranking for substitutions. First band or 24 months: provincial permanent ranking. Profile: the job type.</string>
+    <string name="guide_servizi_services_title">How to add service</string>
+    <string name="guide_servizi_services_summary">Every contract with start and end dates, future ones too.</string>
+    <string name="guide_servizi_services_what">Service is the period you worked, or will work, under a contract.</string>
+    <string name="guide_servizi_services_how">A month of service earns points; more than 15 days counts as a month. Overlapping periods count once. Your own profile earns more than another profile or a private school.</string>
+    <string name="guide_servizi_services_todo">Import from NoiPA and check each contract profile, then add missing ones. For ongoing contracts enter the expected end date.</string>
+    <string name="guide_servizi_services_words">State: public school. Equalised: recognised private school. Substitution: fixed-term contract.</string>
+    <string name="guide_servizi_titles_title">Qualifications</string>
+    <string name="guide_servizi_titles_summary">Diplomas, degrees and certificates that may give points.</string>
+    <string name="guide_servizi_titles_what">A qualification is proof of study or skill.</string>
+    <string name="guide_servizi_titles_how">Your access diploma grade becomes points out of ten. Other qualifications count only for some profiles, once per type, from the date obtained.</string>
+    <string name="guide_servizi_titles_todo">Enter the diploma grade, then add each certificate with its date. For future ones use the expected date.</string>
+    <string name="guide_servizi_titles_words">Access qualification: required diploma. Eligibility: passed public competition. Digital literacy: a requirement that gives no points.</string>
+    <string name="guide_servizi_scores_title">How the score is built</string>
+    <string name="guide_servizi_scores_summary">Every point, year by year and profile by profile.</string>
+    <string name="guide_servizi_scores_what">The total that sets your place in the third band ranking.</string>
+    <string name="guide_servizi_scores_how">Points = access grade + qualifications + service. Each school year has a cap. \"All profiles\" compares your value in each.</string>
+    <string name="guide_servizi_scores_todo">Check each year looks right. Tap a profile for its details.</string>
+    <string name="guide_servizi_scores_words">School year: September to August. Cap: yearly point limit. DM 89/2024: the decree with the tables used.</string>
+    <string name="guide_servizi_future_title">Looking ahead</string>
+    <string name="guide_servizi_future_summary">Your points on a date and what is worth doing.</string>
+    <string name="guide_servizi_future_what">A forecast of your situation on a future day you choose.</string>
+    <string name="guide_servizi_future_how">Counts contracts, qualifications and absences entered up to that date. Scenarios add a period or qualification and show the gain.</string>
+    <string name="guide_servizi_future_todo">Pick the date, usually 31 August or the application deadline, and compare scenarios.</string>
+    <string name="guide_servizi_future_words">Forecast: an estimate, not a promise. Scenario: a \"what if\" test.</string>
+</resources>

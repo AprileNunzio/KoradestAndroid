@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="guide_home_home_title">Benvenuto in Koradest</string>
+    <string name="guide_home_home_summary">La tua giornata in un\'unica pagina: tocca qui per la guida.</string>
+    <string name="guide_home_home_what">La Home raccoglie le cose più importanti: soldi in arrivo, bilancio, servizi e scadenze.</string>
+    <string name="guide_home_home_how">Le schede si aggiornano con i dati che inserisci e con NoiPA. Tutto resta sul telefono.</string>
+    <string name="guide_home_home_todo">Tocca una scheda o una tessera per entrare. In basso trovi le cinque aree principali.</string>
+    <string name="guide_home_home_words">Accredito: arrivo dei soldi sul conto. Carriera: servizi e punteggi. Impostazioni: privacy e sicurezza.</string>
+</resources>

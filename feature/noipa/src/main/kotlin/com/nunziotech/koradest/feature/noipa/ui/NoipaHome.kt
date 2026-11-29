@@ -1,5 +1,7 @@
 package com.nunziotech.koradest.feature.noipa.ui
 
+import com.nunziotech.koradest.feature.noipa.Guides
+import com.nunziotech.koradest.core.designsystem.rich.GuideCard
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
@@ -30,10 +32,6 @@ import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.CloudDownload
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Fingerprint
-import androidx.compose.material.icons.filled.Folder
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Payments
-import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Savings
 import androidx.compose.material.icons.filled.School
 import androidx.compose.material.icons.filled.Sync
@@ -158,7 +156,6 @@ private fun Dashboard(state: NoipaUiState, onEvent: (NoipaEvent) -> Unit) {
                 Tab(
                     selected = tab == state.tab,
                     onClick = { onEvent(NoipaEvent.TabSelected(tab)) },
-                    icon = { Icon(tab.icon(), contentDescription = null) },
                     text = { Text(stringResource(tab.label()), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 )
             }
@@ -173,9 +170,19 @@ private fun Dashboard(state: NoipaUiState, onEvent: (NoipaEvent) -> Unit) {
             saved.SaveableStateProvider(tab.name) {
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(Spacing.M),
-                    verticalArrangement = Arrangement.spacedBy(Spacing.M),
+                    contentPadding = PaddingValues(Spacing.S),
+                    verticalArrangement = Arrangement.spacedBy(Spacing.Xs),
                 ) {
+                    item(key = "guide") {
+                        GuideCard(
+                            when (tab) {
+                                NoipaTab.TODAY -> Guides.TODAY
+                                NoipaTab.PAY -> Guides.PAY
+                                NoipaTab.DOCUMENTS -> Guides.DOCUMENTS
+                                NoipaTab.PROFILE -> Guides.PROFILE
+                            },
+                        )
+                    }
                     when (tab) {
                         NoipaTab.TODAY -> todayPage(state, onEvent)
                         NoipaTab.PAY -> payPage(state, onEvent)
@@ -192,12 +199,6 @@ private fun Dashboard(state: NoipaUiState, onEvent: (NoipaEvent) -> Unit) {
     }
 }
 
-private fun NoipaTab.icon(): ImageVector = when (this) {
-    NoipaTab.TODAY -> Icons.Filled.Home
-    NoipaTab.PAY -> Icons.Filled.Payments
-    NoipaTab.DOCUMENTS -> Icons.Filled.Folder
-    NoipaTab.PROFILE -> Icons.Filled.Person
-}
 
 private fun NoipaTab.label(): Int = when (this) {
     NoipaTab.TODAY -> R.string.noipa_tab_today
@@ -251,7 +252,7 @@ private fun CurrentContract(contract: SchoolContract, today: LocalDate, onClick:
     val elapsed = ChronoUnit.DAYS.between(contract.start, today) + 1
     val entrance = entranceProgress(contract.start)
     SurfaceCard(modifier = Modifier.appear(1), onClick = onClick) {
-        Column(modifier = Modifier.padding(Spacing.M), verticalArrangement = Arrangement.spacedBy(Spacing.S)) {
+        Column(modifier = Modifier.padding(Spacing.S), verticalArrangement = Arrangement.spacedBy(Spacing.Xs)) {
             Row(
                 horizontalArrangement = Arrangement.spacedBy(Spacing.S),
                 verticalAlignment = Alignment.CenterVertically,
@@ -313,7 +314,7 @@ private fun Hero(state: NoipaUiState, onEvent: (NoipaEvent) -> Unit) {
         onClick = latest?.let { { onEvent(NoipaEvent.PayslipSelected(it.id)) } },
     ) {
         Column(
-            modifier = Modifier.fillMaxWidth().padding(Spacing.L),
+            modifier = Modifier.fillMaxWidth().padding(Spacing.S),
             verticalArrangement = Arrangement.spacedBy(Spacing.S),
         ) {
             val name = state.snapshot.profile?.displayName.orEmpty()
@@ -342,7 +343,7 @@ private fun Hero(state: NoipaUiState, onEvent: (NoipaEvent) -> Unit) {
                 val shown = countingCents(latest.netCents)
                 Text(
                     text = if (state.amountsHidden) HiddenAmount else MoneyFormatter.format(shown),
-                    style = MaterialTheme.typography.displayMedium,
+                    style = MaterialTheme.typography.headlineLarge,
                     fontWeight = FontWeight.ExtraBold,
                     color = OnGradient,
                 )
@@ -407,7 +408,7 @@ private fun QuickStats(state: NoipaUiState) {
 @Composable
 private fun StatCard(icon: ImageVector, accent: Accent, label: String, value: String, modifier: Modifier = Modifier) {
     SurfaceCard(modifier = modifier) {
-        Column(modifier = Modifier.padding(Spacing.M), verticalArrangement = Arrangement.spacedBy(Spacing.Xs)) {
+        Column(modifier = Modifier.padding(Spacing.S), verticalArrangement = Arrangement.spacedBy(Spacing.Xxs)) {
             IconBadge(icon, accent)
             Text(label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Text(value, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
@@ -424,7 +425,7 @@ private fun SyncCard(state: NoipaUiState, onEvent: (NoipaEvent) -> Unit) {
             .format(it)
     }
     SurfaceCard {
-        Column(modifier = Modifier.padding(Spacing.M), verticalArrangement = Arrangement.spacedBy(Spacing.S)) {
+        Column(modifier = Modifier.padding(Spacing.S), verticalArrangement = Arrangement.spacedBy(Spacing.Xs)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.S)) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
@@ -473,7 +474,7 @@ private fun Trend(state: NoipaUiState) {
     var selected by rememberSaveable { mutableStateOf<String?>(null) }
     val current = bars.firstOrNull { it.first.toString() == selected } ?: bars.lastOrNull() ?: return
     SurfaceCard {
-        Column(modifier = Modifier.padding(Spacing.M), verticalArrangement = Arrangement.spacedBy(Spacing.S)) {
+        Column(modifier = Modifier.padding(Spacing.S), verticalArrangement = Arrangement.spacedBy(Spacing.Xs)) {
             Text(stringResource(R.string.noipa_trend), style = MaterialTheme.typography.titleMedium)
             Text(
                 text = stringResource(R.string.noipa_trend_value, monthTitle(current.first), MoneyFormatter.format(current.second)),
@@ -501,7 +502,7 @@ private fun SectionTile(section: NoipaSection, count: Int, modifier: Modifier = 
     val style = section.style()
     GradientCard(colors = style.gradient, modifier = modifier, watermark = style.icon, onClick = onClick) {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(Spacing.L),
+            modifier = Modifier.fillMaxWidth().padding(Spacing.S),
             horizontalArrangement = Arrangement.spacedBy(Spacing.M),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -540,7 +541,7 @@ private fun Welcome(state: NoipaUiState, onEvent: (NoipaEvent) -> Unit) {
         columns = GridCells.Fixed(1),
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(Spacing.L),
-        verticalArrangement = Arrangement.spacedBy(Spacing.M),
+        verticalArrangement = Arrangement.spacedBy(Spacing.Xs),
     ) {
         item(key = "icon") {
             Column(
@@ -598,7 +599,7 @@ internal fun LoginChooserSheet(onSelected: (LoginProvider) -> Unit, onDismiss: (
     ModalBottomSheet(onDismissRequest = onDismiss) {
         Column(
             modifier = Modifier.padding(horizontal = Spacing.L).padding(bottom = Spacing.Xl),
-            verticalArrangement = Arrangement.spacedBy(Spacing.M),
+            verticalArrangement = Arrangement.spacedBy(Spacing.Xs),
         ) {
             Text(
                 text = stringResource(R.string.noipa_chooser_title),

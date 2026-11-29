@@ -43,13 +43,13 @@ internal fun AppTileRow(
                 onClick = { onOpen(app.shortcut) },
             ) {
                 Column(
-                    modifier = Modifier.padding(Spacing.M),
+                    modifier = Modifier.padding(Spacing.Xs),
                     verticalArrangement = Arrangement.spacedBy(Spacing.Xs),
                 ) {
                     GlassBadge(app.icon)
                     Text(
                         text = label,
-                        style = MaterialTheme.typography.titleMedium,
+                        style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.Bold,
                         color = OnGradient,
                     )

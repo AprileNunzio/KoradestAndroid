@@ -25,4 +25,8 @@
     <string name="ds_err_server">Il servizio non ha risposto correttamente. Riprova più tardi.</string>
     <string name="ds_explain_show">Mostra la spiegazione</string>
     <string name="ds_explain_hide">Nascondi la spiegazione</string>
+    <string name="ds_guide_what">Che cos\'è</string>
+    <string name="ds_guide_how">Come funziona</string>
+    <string name="ds_guide_todo">Cosa fare</string>
+    <string name="ds_guide_words">Parole difficili</string>
 </resources>
