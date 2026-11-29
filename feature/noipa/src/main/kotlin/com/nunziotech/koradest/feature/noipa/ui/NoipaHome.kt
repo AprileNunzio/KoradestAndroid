@@ -76,10 +76,12 @@ import com.nunziotech.koradest.core.designsystem.component.ScreenScaffold
 import com.nunziotech.koradest.core.designsystem.format.MoneyFormatter
 import com.nunziotech.koradest.core.designsystem.theme.Dimensions
 import com.nunziotech.koradest.core.designsystem.theme.Spacing
+import com.nunziotech.koradest.core.domain.calc.AdviceKind
 import com.nunziotech.koradest.core.domain.calc.SchoolContract
 import com.nunziotech.koradest.core.domain.calc.SchoolRecords
 import com.nunziotech.koradest.core.domain.repository.SessionState
 import com.nunziotech.koradest.feature.noipa.LoginProvider
+import com.nunziotech.koradest.feature.noipa.NoipaAnalysis
 import com.nunziotech.koradest.feature.noipa.NoipaEvent
 import com.nunziotech.koradest.feature.noipa.NoipaSection
 import com.nunziotech.koradest.feature.noipa.NoipaTab
@@ -215,6 +217,13 @@ private fun LazyListScope.todayPage(state: NoipaUiState, onEvent: (NoipaEvent) -
             ) { Icon(Icons.Filled.ChevronRight, contentDescription = null) }
         }
     }
+    val advice = adviceFor(state).filterNot { it.kind == AdviceKind.NEXT_PAYMENT }
+    if (advice.isNotEmpty()) {
+        item(key = "mentor") {
+            MentorHeader(advice.size, Modifier.appear(3)) { onEvent(NoipaEvent.AnalysisSelected(NoipaAnalysis.ADVICE)) }
+        }
+        item(key = "top-advice") { AdviceCard(advice.first(), state.amountsHidden, Modifier.appear(4)) }
+    }
     item(key = "sync") { SyncCard(state, onEvent) }
 }
 
@@ -256,6 +265,7 @@ private fun CurrentContract(contract: SchoolContract, today: LocalDate, onClick:
 private fun LazyListScope.payPage(state: NoipaUiState, onEvent: (NoipaEvent) -> Unit) {
     sectionTiles(listOf(NoipaSection.PAYSLIPS, NoipaSection.PAYMENTS, NoipaSection.SALARY), state, onEvent)
     if (state.snapshot.payslips.any { it.netCents > 0L }) {
+        item(key = "analysis") { AnalysisButton { onEvent(NoipaEvent.AnalysisSelected(NoipaAnalysis.PAY)) } }
         item(key = "stats") { QuickStats(state) }
         if (!state.amountsHidden) item(key = "trend") { Trend(state) }
     }

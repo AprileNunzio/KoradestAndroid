@@ -76,6 +76,7 @@ class NoipaViewModel @Inject constructor(
             NoipaEvent.SignOutDismissed -> mutableState.update { it.copy(signOutPrompt = false) }
             is NoipaEvent.ConsentAnswered -> answerConsent(event.granted)
             is NoipaEvent.TabSelected -> mutableState.update { it.copy(tab = event.tab) }
+            is NoipaEvent.AnalysisSelected -> mutableState.update { it.copy(analysis = event.analysis) }
             is NoipaEvent.SectionSelected -> mutableState.update { it.copy(section = event.section) }
             is NoipaEvent.PayslipSelected -> mutableState.update { it.copy(selectedPayslipId = event.id) }
             is NoipaEvent.CertificateSelected -> mutableState.update { it.copy(selectedCertificateId = event.id) }

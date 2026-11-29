@@ -13,6 +13,7 @@ import androidx.compose.material.icons.automirrored.filled.ReceiptLong
 import androidx.compose.material.icons.filled.AddCard
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.EventRepeat
+import androidx.compose.material.icons.filled.Lightbulb
 import androidx.compose.material.icons.filled.Payments
 import androidx.compose.material.icons.filled.PictureAsPdf
 import androidx.compose.material3.Button
@@ -32,6 +33,7 @@ import com.nunziotech.koradest.core.domain.calc.SchoolRecords
 import com.nunziotech.koradest.core.model.AnnualSalary
 import com.nunziotech.koradest.core.model.Payslip
 import com.nunziotech.koradest.core.model.SalaryComponent
+import com.nunziotech.koradest.feature.noipa.NoipaAnalysis
 import com.nunziotech.koradest.feature.noipa.NoipaEvent
 import com.nunziotech.koradest.feature.noipa.NoipaSection
 import com.nunziotech.koradest.feature.noipa.NoipaUiState
@@ -50,6 +52,7 @@ internal fun payslipsContent(
     } else {
         val year = choice.takeIf { it in years } ?: years.first()
         val selected = state.snapshot.payslips.filter { it.referenceMonth.year == year }
+        item(key = "analysis") { AnalysisButton { onEvent(NoipaEvent.AnalysisSelected(NoipaAnalysis.PAY)) } }
         item(key = "years") { ChoiceChips(years, year, { it.toString() }, onChoice) }
         item(key = "total") {
             SummaryCard(
@@ -114,6 +117,7 @@ internal fun paymentsContent(
                 modifier = Modifier.appear(index),
             ) { onEvent(NoipaEvent.PaymentSelected(payment.reference)) }
         }
+        item(key = "analysis") { AnalysisButton { onEvent(NoipaEvent.AnalysisSelected(NoipaAnalysis.PAYMENTS)) } }
         item(key = "tabs") {
             ChoiceChips(
                 options = listOf(PaymentsTab, InstallmentsTab),
@@ -186,6 +190,15 @@ internal fun certificatesContent(state: NoipaUiState, onEvent: (NoipaEvent) -> U
     if (certificates.isEmpty()) {
         emptySection(NoipaSection.CERTIFICATES)
     } else {
+        item(key = "help") {
+            ExplainCard(
+                icon = Icons.Filled.Lightbulb,
+                accent = Accent.SECONDARY,
+                title = stringResource(R.string.noipa_help_cu_title),
+                message = stringResource(R.string.noipa_help_cu),
+                more = stringResource(R.string.noipa_advice_cu_more),
+            )
+        }
         items(certificates, key = { it.id }) { certificate ->
             ListRow(
                 icon = Icons.Filled.PictureAsPdf,
@@ -213,6 +226,7 @@ internal fun salaryContent(
         val salary = salaries.firstOrNull { it.year == choice } ?: salaries.first()
         item(key = "years") { ChoiceChips(salaries.map { it.year }, salary.year, { it.toString() }, onChoice) }
         item(key = "chart") { SalaryOverview(salary) }
+        item(key = "analysis") { AnalysisButton { onEvent(NoipaEvent.AnalysisSelected(NoipaAnalysis.SALARY)) } }
         if (salary.earnings.isNotEmpty()) {
             item(key = "earnings") {
                 ComponentCard(R.string.noipa_salary_earnings, R.string.noipa_earnings_hint, salary.earnings, true)

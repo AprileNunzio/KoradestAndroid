@@ -20,6 +20,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nunziotech.koradest.core.designsystem.component.ConfirmDialog
 import com.nunziotech.koradest.core.designsystem.component.message
 import com.nunziotech.koradest.core.domain.calc.SchoolRecords
+import com.nunziotech.koradest.feature.noipa.ui.AnalysisScreen
 import com.nunziotech.koradest.feature.noipa.ui.LoginChooserSheet
 import com.nunziotech.koradest.feature.noipa.ui.NoipaHome
 import com.nunziotech.koradest.feature.noipa.ui.NoipaSectionScreen
@@ -78,6 +79,10 @@ internal fun NoipaScreen(state: NoipaUiState, onEvent: (NoipaEvent) -> Unit, mod
                 onEvent = onEvent,
                 modifier = modifier,
             )
+        }
+        state.analysis != null -> {
+            BackHandler { onEvent(NoipaEvent.AnalysisSelected(null)) }
+            AnalysisScreen(analysis = state.analysis, state = state, onEvent = onEvent, modifier = modifier)
         }
         else -> {
             Feedback(state, snackbar, onEvent)

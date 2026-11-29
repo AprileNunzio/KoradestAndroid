@@ -12,6 +12,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.ContactMail
 import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Lightbulb
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Percent
 import androidx.compose.material.icons.filled.Savings
@@ -37,6 +38,7 @@ import com.nunziotech.koradest.core.domain.calc.SeveranceFile
 import com.nunziotech.koradest.core.domain.repository.SessionState
 import com.nunziotech.koradest.core.model.NoipaRecord
 import com.nunziotech.koradest.core.model.NoipaRecordKind
+import com.nunziotech.koradest.feature.noipa.NoipaAnalysis
 import com.nunziotech.koradest.feature.noipa.NoipaEvent
 import com.nunziotech.koradest.feature.noipa.NoipaSection
 import com.nunziotech.koradest.feature.noipa.NoipaUiState
@@ -51,7 +53,7 @@ private fun schoolYear(date: LocalDate): String {
     return "$first/${first + 1}"
 }
 
-internal fun contractsContent(state: NoipaUiState): LazyListScope.() -> Unit = {
+internal fun contractsContent(state: NoipaUiState, onEvent: (NoipaEvent) -> Unit): LazyListScope.() -> Unit = {
     val contracts = SchoolRecords.contracts(state.archive.school)
     if (contracts.isEmpty()) {
         emptySection(NoipaSection.CONTRACTS)
@@ -66,6 +68,7 @@ internal fun contractsContent(state: NoipaUiState): LazyListScope.() -> Unit = {
                 supporting = stringResource(R.string.noipa_contracts_active, active),
             )
         }
+        item(key = "analysis") { AnalysisButton { onEvent(NoipaEvent.AnalysisSelected(NoipaAnalysis.CONTRACTS)) } }
         contracts.groupBy { schoolYear(it.start) }.forEach { (year, entries) ->
             item(key = "year-$year") { GroupTitle(stringResource(R.string.noipa_school_year, year)) }
             items(entries.size, key = { "contract-$year-$it" }) { index -> ContractCard(entries[index], state.today) }
@@ -128,6 +131,15 @@ internal fun severanceContent(state: NoipaUiState): LazyListScope.() -> Unit = {
     if (files.isEmpty()) {
         emptySection(NoipaSection.SEVERANCE)
     } else {
+        item(key = "help") {
+            ExplainCard(
+                icon = Icons.Filled.Lightbulb,
+                accent = Accent.SECONDARY,
+                title = stringResource(R.string.noipa_help_tfr_title),
+                message = stringResource(R.string.noipa_help_tfr),
+                more = stringResource(R.string.noipa_help_tfr_more),
+            )
+        }
         items(files.size, key = { "severance-$it" }) { index -> SeveranceCard(files[index]) }
     }
 }

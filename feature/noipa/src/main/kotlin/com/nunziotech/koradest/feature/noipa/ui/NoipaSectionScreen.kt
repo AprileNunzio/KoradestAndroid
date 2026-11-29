@@ -90,7 +90,7 @@ internal fun NoipaSectionScreen(
         NoipaSection.PAYMENTS -> paymentsContent(state, choice, { choice = it }, onEvent)
         NoipaSection.SALARY -> salaryContent(state, choice, { choice = it }, onEvent)
         NoipaSection.CERTIFICATES -> certificatesContent(state, onEvent)
-        NoipaSection.CONTRACTS -> contractsContent(state)
+        NoipaSection.CONTRACTS -> contractsContent(state, onEvent)
         NoipaSection.SEVERANCE -> severanceContent(state)
         NoipaSection.PERSONAL -> personalContent(state, onEvent)
     }
