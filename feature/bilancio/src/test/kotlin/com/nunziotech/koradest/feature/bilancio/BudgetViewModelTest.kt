@@ -1,25 +1,32 @@
 package com.nunziotech.koradest.feature.bilancio
 
-import com.nunziotech.koradest.core.domain.calc.BudgetCalculator
-import com.nunziotech.koradest.core.domain.usecase.BudgetOverview
 import com.nunziotech.koradest.core.domain.usecase.DeleteBudgetEntryUseCase
-import com.nunziotech.koradest.core.domain.usecase.ObserveBudgetUseCase
+import com.nunziotech.koradest.core.domain.usecase.DeletePlannedItemUseCase
+import com.nunziotech.koradest.core.domain.usecase.FamilyBudgetData
+import com.nunziotech.koradest.core.domain.usecase.ObserveFamilyBudgetUseCase
 import com.nunziotech.koradest.core.domain.usecase.SaveBudgetEntryUseCase
-import com.nunziotech.koradest.core.domain.usecase.SaveSalaryConfigUseCase
-import com.nunziotech.koradest.core.model.AppError
+import com.nunziotech.koradest.core.domain.usecase.SavePlannedItemUseCase
+import com.nunziotech.koradest.core.domain.usecase.SetNoipaIncomeUseCase
+import com.nunziotech.koradest.core.domain.usecase.SetSpendingLimitUseCase
+import com.nunziotech.koradest.core.domain.usecase.SettlePlannedItemUseCase
 import com.nunziotech.koradest.core.model.BudgetCategory
 import com.nunziotech.koradest.core.model.BudgetEntry
+import com.nunziotech.koradest.core.model.FamilyPlan
+import com.nunziotech.koradest.core.model.Frequency
+import com.nunziotech.koradest.core.model.MovementType
+import com.nunziotech.koradest.core.model.NoipaArchive
+import com.nunziotech.koradest.core.model.NoipaSnapshot
 import com.nunziotech.koradest.core.model.Outcome
+import com.nunziotech.koradest.core.model.PlannedItem
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.slot
 import java.time.Clock
 import java.time.Instant
 import java.time.LocalDate
-import java.time.YearMonth
 import java.time.ZoneOffset
-import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.flowOf
@@ -29,6 +36,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Test
@@ -36,110 +44,87 @@ import org.junit.Test
 @OptIn(ExperimentalCoroutinesApi::class)
 class BudgetViewModelTest {
 
-    private val observe = mockk<ObserveBudgetUseCase>()
     private val saveEntry = mockk<SaveBudgetEntryUseCase>()
-    private val deleteEntry = mockk<DeleteBudgetEntryUseCase>()
-    private val saveSalary = mockk<SaveSalaryConfigUseCase>()
-    private val clock = Clock.fixed(Instant.parse("2026-10-15T10:00:00Z"), ZoneOffset.UTC)
-
-    private val salary = BudgetEntry("s1", LocalDate.of(2026, 10, 27), "Stipendio", 150_000L, BudgetCategory.SALARY, true, "", null)
-    private val rent = BudgetEntry("r1", LocalDate.of(2026, 10, 1), "Affitto", 50_000L, BudgetCategory.HOUSING_UTILITIES, true, "", null)
-    private val older = BudgetEntry("o1", LocalDate.of(2026, 9, 3), "Spesa", 10_000L, BudgetCategory.GROCERIES, false, "", null)
-
-    private val originalLocale = Locale.getDefault()
+    private val savePlanned = mockk<SavePlannedItemUseCase>()
+    private val clock = Clock.fixed(Instant.parse("2026-11-20T10:00:00Z"), ZoneOffset.UTC)
 
     @Before
     fun setUp() {
-        Locale.setDefault(Locale.ITALY)
         Dispatchers.setMain(UnconfinedTestDispatcher())
-        val entries = listOf(salary, rent, older)
-        every { observe() } returns flowOf(BudgetOverview(entries, BudgetCalculator.summarize(entries), null))
     }
 
     @After
     fun tearDown() {
-        Locale.setDefault(originalLocale)
         Dispatchers.resetMain()
     }
 
-    private fun viewModel() = BudgetViewModel(observe, saveEntry, deleteEntry, saveSalary, clock)
+    private fun viewModel(): BudgetViewModel {
+        val observe = mockk<ObserveFamilyBudgetUseCase>()
+        every { observe() } returns flowOf(
+            FamilyBudgetData(
+                emptyList(), FamilyPlan(), NoipaSnapshot(null, emptyList(), emptyList(), emptyList()), NoipaArchive(),
+            ),
+        )
+        return BudgetViewModel(
+            observe, saveEntry, mockk<DeleteBudgetEntryUseCase>(), savePlanned, mockk<DeletePlannedItemUseCase>(),
+            mockk<SettlePlannedItemUseCase>(), mockk<SetSpendingLimitUseCase>(), mockk<SetNoipaIncomeUseCase>(), clock,
+        )
+    }
 
-    @Test
-    fun summarizesCurrentMonthOnly() = runTest {
-        val state = viewModel().state.value
-        assertEquals(YearMonth.of(2026, 10), state.month)
-        assertEquals(2, state.entries.size)
-        assertEquals(150_000L, state.summary.incomeCents)
-        assertEquals(50_000L, state.summary.expenseCents)
-        assertEquals(100_000L, state.summary.balanceCents)
+    private fun BudgetViewModel.type(keys: String) {
+        keys.forEach { key -> onEvent(BudgetEvent.DraftChanged(state.value.draft!!.press(key))) }
+    }
+
+    private fun BudgetViewModel.choose(category: BudgetCategory, frequency: Frequency = Frequency.ONCE) {
+        onEvent(BudgetEvent.DraftChanged(state.value.draft!!.copy(category = category, frequency = frequency)))
     }
 
     @Test
-    fun switchingMonthReprojectsEntries() = runTest {
+    fun keypadBuildsExactCentsAndLimitsDecimals() = runTest {
         val model = viewModel()
-        model.onEvent(BudgetEvent.PreviousMonth)
-        assertEquals(YearMonth.of(2026, 9), model.state.value.month)
-        assertEquals(listOf(older), model.state.value.entries)
-        model.onEvent(BudgetEvent.NextMonth)
-        assertEquals(2, model.state.value.entries.size)
+        model.onEvent(BudgetEvent.NewEntry(MovementType.EXPENSE))
+        model.type("12,505")
+        assertEquals("12,50", model.state.value.draft!!.amount)
+        assertEquals(1_250L, model.state.value.draft!!.amountCents)
+        model.type("<<<,")
+        assertEquals("12,", model.state.value.draft!!.amount)
+        assertFalse(model.state.value.draft!!.isReady)
     }
 
     @Test
-    fun newEntryDefaultsToTodayInCurrentMonth() = runTest {
-        val model = viewModel()
-        model.onEvent(BudgetEvent.AddEntry)
-        assertEquals(LocalDate.of(2026, 10, 15), model.state.value.entryEditor?.date)
-    }
-
-    @Test
-    fun invalidAmountIsFlaggedWithoutSaving() = runTest {
-        val model = viewModel()
-        model.onEvent(BudgetEvent.AddEntry)
-        model.onEvent(BudgetEvent.EntryChanged(model.state.value.entryEditor!!.copy(description = "Caffè", amount = "abc")))
-        model.onEvent(BudgetEvent.SaveEntry)
-        assertEquals(setOf("amountCents"), model.state.value.invalidFields)
-        coVerify(exactly = 0) { saveEntry(any()) }
-    }
-
-    @Test
-    fun savesEntryWithParsedCents() = runTest {
-        val saved = mutableListOf<BudgetEntry>()
+    fun savingAOneOffExpenseClosesTheForm() = runTest {
+        val saved = slot<BudgetEntry>()
         coEvery { saveEntry(capture(saved)) } returns Outcome.Success(Unit)
         val model = viewModel()
-        model.onEvent(BudgetEvent.AddEntry)
-        model.onEvent(BudgetEvent.EntryChanged(model.state.value.entryEditor!!.copy(description = "Caffè", amount = "1,50")))
-        model.onEvent(BudgetEvent.SaveEntry)
-        assertEquals(150L, saved.single().amountCents)
-        assertNull(model.state.value.entryEditor)
+        model.onEvent(BudgetEvent.NewEntry(MovementType.EXPENSE))
+        model.type("20")
+        model.choose(BudgetCategory.GROCERIES)
+        model.onEvent(BudgetEvent.SaveDraft)
+        assertEquals(2_000L, saved.captured.amountCents)
+        assertEquals(LocalDate.of(2026, 11, 20), saved.captured.date)
+        assertNull(model.state.value.draft)
+        assertEquals(BudgetNotice.SAVED, model.state.value.notice)
     }
 
     @Test
-    fun validationFailureFromDomainMarksField() = runTest {
-        coEvery { saveEntry(any()) } returns Outcome.Failure(AppError.Validation("description"))
+    fun repeatingExpenseIsRecordedOnceAndPlannedFromTheNextDate() = runTest {
+        val planned = slot<PlannedItem>()
+        coEvery { saveEntry(any()) } returns Outcome.Success(Unit)
+        coEvery { savePlanned(capture(planned)) } returns Outcome.Success(Unit)
         val model = viewModel()
-        model.onEvent(BudgetEvent.AddEntry)
-        model.onEvent(BudgetEvent.EntryChanged(model.state.value.entryEditor!!.copy(amount = "2,00")))
-        model.onEvent(BudgetEvent.SaveEntry)
-        assertEquals(setOf("description"), model.state.value.invalidFields)
+        model.onEvent(BudgetEvent.NewEntry(MovementType.EXPENSE))
+        model.type("500")
+        model.choose(BudgetCategory.RENT_MORTGAGE, Frequency.MONTHLY)
+        model.onEvent(BudgetEvent.SaveDraft)
+        coVerify(exactly = 1) { saveEntry(any()) }
+        assertEquals(LocalDate.of(2026, 12, 20), planned.captured.nextDue)
     }
 
     @Test
-    fun deleteNeedsConfirmation() = runTest {
-        coEvery { deleteEntry("r1") } returns Outcome.Success(Unit)
+    fun incompleteDraftIsNotSaved() = runTest {
         val model = viewModel()
-        model.onEvent(BudgetEvent.DeleteRequested(rent))
-        coVerify(exactly = 0) { deleteEntry(any()) }
-        model.onEvent(BudgetEvent.DeleteConfirmed)
-        coVerify(exactly = 1) { deleteEntry("r1") }
-    }
-
-    @Test
-    fun salaryFormConvertsPercentToBasisPoints() = runTest {
-        val form = SalaryForm(grossAnnual = "30000,00", estimatedNetMonthly = "1500,00", loanInstallment = "300,00", tan = "4,50", taeg = "5,10", payDay = "27")
-        val config = form.toConfig()!!
-        assertEquals(3_000_000L, config.grossAnnualCents)
-        assertEquals(450, config.tanBasisPoints)
-        assertEquals(510, config.taegBasisPoints)
-        assertEquals(120_000L, config.availableNetMonthlyCents)
+        model.onEvent(BudgetEvent.NewEntry(MovementType.INCOME))
+        model.onEvent(BudgetEvent.SaveDraft)
+        coVerify(exactly = 0) { saveEntry(any()) }
     }
 }

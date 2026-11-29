@@ -1,4 +1,4 @@
-package com.nunziotech.koradest.feature.noipa.ui
+package com.nunziotech.koradest.core.designsystem.rich
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
@@ -25,7 +25,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
@@ -34,7 +33,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.nunziotech.koradest.core.designsystem.theme.Dimensions
 import com.nunziotech.koradest.core.designsystem.theme.Spacing
-import com.nunziotech.koradest.feature.noipa.R
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.format.DateTimeFormatter
@@ -42,10 +40,10 @@ import java.time.format.FormatStyle
 import java.time.format.TextStyle
 import java.util.Locale
 
-internal enum class Accent { PRIMARY, SECONDARY, TERTIARY, NEUTRAL }
+enum class Accent { PRIMARY, SECONDARY, TERTIARY, NEUTRAL }
 
 @Composable
-internal fun Accent.container(): Color = when (this) {
+fun Accent.container(): Color = when (this) {
     Accent.PRIMARY -> MaterialTheme.colorScheme.primaryContainer
     Accent.SECONDARY -> MaterialTheme.colorScheme.secondaryContainer
     Accent.TERTIARY -> MaterialTheme.colorScheme.tertiaryContainer
@@ -53,7 +51,7 @@ internal fun Accent.container(): Color = when (this) {
 }
 
 @Composable
-internal fun Accent.content(): Color = when (this) {
+fun Accent.content(): Color = when (this) {
     Accent.PRIMARY -> MaterialTheme.colorScheme.onPrimaryContainer
     Accent.SECONDARY -> MaterialTheme.colorScheme.onSecondaryContainer
     Accent.TERTIARY -> MaterialTheme.colorScheme.onTertiaryContainer
@@ -61,7 +59,7 @@ internal fun Accent.content(): Color = when (this) {
 }
 
 @Composable
-internal fun IconBadge(icon: ImageVector, accent: Accent, modifier: Modifier = Modifier) {
+fun IconBadge(icon: ImageVector, accent: Accent, modifier: Modifier = Modifier) {
     Box(
         modifier = modifier.size(48.dp).background(accent.container(), MaterialTheme.shapes.large),
         contentAlignment = Alignment.Center,
@@ -71,7 +69,7 @@ internal fun IconBadge(icon: ImageVector, accent: Accent, modifier: Modifier = M
 }
 
 @Composable
-internal fun SurfaceCard(
+fun SurfaceCard(
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
     color: Color = MaterialTheme.colorScheme.surfaceContainerHigh,
@@ -98,7 +96,7 @@ internal fun SurfaceCard(
 }
 
 @Composable
-internal fun ListRow(
+fun ListRow(
     icon: ImageVector,
     accent: Accent,
     title: String,
@@ -135,7 +133,7 @@ internal fun ListRow(
 }
 
 @Composable
-internal fun Pill(text: String, accent: Accent, modifier: Modifier = Modifier) {
+fun Pill(text: String, accent: Accent, modifier: Modifier = Modifier) {
     Surface(modifier = modifier, shape = MaterialTheme.shapes.large, color = accent.container()) {
         Text(
             text = text,
@@ -147,7 +145,7 @@ internal fun Pill(text: String, accent: Accent, modifier: Modifier = Modifier) {
 }
 
 @Composable
-internal fun SummaryCard(
+fun SummaryCard(
     label: String,
     value: String,
     colors: List<Color>,
@@ -170,7 +168,7 @@ internal fun SummaryCard(
 }
 
 @Composable
-internal fun MonthBadge(month: YearMonth, colors: List<Color>, modifier: Modifier = Modifier) {
+fun MonthBadge(month: YearMonth, colors: List<Color>, modifier: Modifier = Modifier) {
     Column(
         modifier = modifier
             .size(56.dp)
@@ -190,7 +188,7 @@ internal fun MonthBadge(month: YearMonth, colors: List<Color>, modifier: Modifie
 }
 
 @Composable
-internal fun Explanation(text: String, modifier: Modifier = Modifier) {
+fun Explanation(text: String, modifier: Modifier = Modifier) {
     Text(
         text = text,
         style = MaterialTheme.typography.bodyMedium,
@@ -200,7 +198,7 @@ internal fun Explanation(text: String, modifier: Modifier = Modifier) {
 }
 
 @Composable
-internal fun GroupTitle(text: String, modifier: Modifier = Modifier, trailing: String? = null) {
+fun GroupTitle(text: String, modifier: Modifier = Modifier, trailing: String? = null) {
     Row(
         modifier = modifier.fillMaxWidth().padding(top = Spacing.S, start = Spacing.Xxs, end = Spacing.Xxs),
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -214,7 +212,7 @@ internal fun GroupTitle(text: String, modifier: Modifier = Modifier, trailing: S
 }
 
 @Composable
-internal fun <T> ChoiceChips(options: List<T>, selected: T, label: @Composable (T) -> String, onSelected: (T) -> Unit) {
+fun <T> ChoiceChips(options: List<T>, selected: T, label: @Composable (T) -> String, onSelected: (T) -> Unit) {
     Row(
         modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
         horizontalArrangement = Arrangement.spacedBy(Spacing.Xs),
@@ -231,7 +229,7 @@ internal fun <T> ChoiceChips(options: List<T>, selected: T, label: @Composable (
 }
 
 @Composable
-internal fun LabelValue(label: String, value: String, modifier: Modifier = Modifier) {
+fun LabelValue(label: String, value: String, modifier: Modifier = Modifier) {
     Row(modifier = modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.S)) {
         Text(
             text = label,
@@ -248,16 +246,10 @@ internal fun LabelValue(label: String, value: String, modifier: Modifier = Modif
     }
 }
 
-internal fun monthTitle(month: YearMonth, locale: Locale = Locale.getDefault()): String =
+fun monthTitle(month: YearMonth, locale: Locale = Locale.getDefault()): String =
     month.month.getDisplayName(TextStyle.FULL_STANDALONE, locale).replaceFirstChar { it.titlecase(locale) } + " " + month.year
 
-internal fun shortMonth(month: YearMonth, locale: Locale = Locale.getDefault()): String =
+fun shortMonth(month: YearMonth, locale: Locale = Locale.getDefault()): String =
     month.month.getDisplayName(TextStyle.SHORT_STANDALONE, locale).take(3).replaceFirstChar { it.titlecase(locale) }
 
-@Composable
-internal fun creditLabel(date: LocalDate, today: LocalDate): String = stringResource(
-    if (date.isAfter(today)) R.string.noipa_credit_expected else R.string.noipa_credit_date,
-    shortDate(date),
-)
-
-internal fun shortDate(date: LocalDate): String = date.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM))
+fun shortDate(date: LocalDate): String = date.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM))

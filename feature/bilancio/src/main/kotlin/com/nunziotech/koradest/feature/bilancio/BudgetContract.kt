@@ -1,113 +1,112 @@
 package com.nunziotech.koradest.feature.bilancio
 
-import com.nunziotech.koradest.core.designsystem.format.MoneyFormatter
-import com.nunziotech.koradest.core.domain.calc.BudgetSummary
+import com.nunziotech.koradest.core.domain.calc.BudgetAdvice
+import com.nunziotech.koradest.core.domain.calc.DueItem
+import com.nunziotech.koradest.core.domain.calc.LedgerEntry
+import com.nunziotech.koradest.core.domain.calc.MonthFlow
+import com.nunziotech.koradest.core.domain.calc.MonthPicture
 import com.nunziotech.koradest.core.model.AppError
 import com.nunziotech.koradest.core.model.BudgetCategory
-import com.nunziotech.koradest.core.model.BudgetEntry
-import com.nunziotech.koradest.core.model.SalaryConfig
+import com.nunziotech.koradest.core.model.FamilyPlan
+import com.nunziotech.koradest.core.model.Frequency
+import com.nunziotech.koradest.core.model.MovementType
 import java.time.LocalDate
 import java.time.YearMonth
-import kotlinx.collections.immutable.ImmutableList
-import kotlinx.collections.immutable.persistentListOf
 
-data class EntryForm(
+enum class BudgetTab { TODAY, MOVEMENTS, ANALYSIS, PLAN }
+
+enum class DraftTarget { ENTRY, PLANNED }
+
+data class EntryDraft(
     val id: String,
-    val date: LocalDate,
-    val description: String = "",
+    val target: DraftTarget,
+    val isNew: Boolean,
+    val type: MovementType,
     val amount: String = "",
-    val category: BudgetCategory = BudgetCategory.GROCERIES,
-    val recurring: Boolean = false,
-    val notes: String = "",
-    val sourcePayslipId: String? = null,
+    val category: BudgetCategory? = null,
+    val date: LocalDate,
+    val note: String = "",
+    val frequency: Frequency = Frequency.ONCE,
 ) {
-    fun toEntry(): BudgetEntry = BudgetEntry(
-        id = id,
-        date = date,
-        description = description.trim(),
-        amountCents = MoneyFormatter.parseToCents(amount) ?: 0L,
-        category = category,
-        recurring = recurring,
-        notes = notes.trim(),
-        sourcePayslipId = sourcePayslipId,
-    )
-}
+    val amountCents: Long
+        get() {
+            val whole = amount.substringBefore(Separator).toLongOrNull() ?: 0L
+            val decimals = amount.substringAfter(Separator, "").padEnd(Decimals, '0').take(Decimals).toLongOrNull() ?: 0L
+            return whole * 100L + decimals
+        }
 
-internal fun BudgetEntry.toForm() = EntryForm(
-    id = id,
-    date = date,
-    description = description,
-    amount = MoneyFormatter.formatNumber(amountCents),
-    category = category,
-    recurring = recurring,
-    notes = notes,
-    sourcePayslipId = sourcePayslipId,
-)
+    val isReady: Boolean
+        get() = amountCents > 0L && category != null
 
-data class SalaryForm(
-    val grossAnnual: String = "",
-    val estimatedNetMonthly: String = "",
-    val loanInstallment: String = "",
-    val tan: String = "",
-    val taeg: String = "",
-    val payDay: String = "27",
-) {
-    fun toConfig(): SalaryConfig? {
-        val gross = parseOrZero(grossAnnual) ?: return null
-        val net = parseOrZero(estimatedNetMonthly) ?: return null
-        val loan = parseOrZero(loanInstallment) ?: return null
-        val tanBp = parseOrZero(tan) ?: return null
-        val taegBp = parseOrZero(taeg) ?: return null
-        return SalaryConfig(
-            grossAnnualCents = gross,
-            estimatedNetMonthlyCents = net,
-            loanInstallmentCents = loan,
-            tanBasisPoints = tanBp.toInt(),
-            taegBasisPoints = taegBp.toInt(),
-            payDayOfMonth = payDay.trim().toIntOrNull() ?: 0,
-        )
+    fun press(key: Char): EntryDraft {
+        val next = when {
+            key == Erase -> amount.dropLast(1)
+            key == Separator && Separator in amount -> amount
+            key == Separator -> amount.ifEmpty { "0" } + Separator
+            !key.isDigit() -> amount
+            amount == "0" -> key.toString()
+            Separator in amount && amount.substringAfter(Separator).length >= Decimals -> amount
+            Separator !in amount && amount.length >= WholeDigits -> amount
+            else -> amount + key
+        }
+        return copy(amount = next)
     }
 
-    private fun parseOrZero(text: String): Long? =
-        if (text.isBlank()) 0L else MoneyFormatter.parseToCents(text)
+    companion object {
+        const val Separator = ','
+        const val Erase = '<'
+        private const val Decimals = 2
+        private const val WholeDigits = 7
+
+        fun amountText(cents: Long): String {
+            val decimals = cents % 100L
+            return if (decimals == 0L) (cents / 100L).toString()
+            else "${cents / 100L}$Separator${decimals.toString().padStart(Decimals, '0')}"
+        }
+    }
 }
 
-internal fun SalaryConfig.toForm() = SalaryForm(
-    grossAnnual = MoneyFormatter.formatNumber(grossAnnualCents),
-    estimatedNetMonthly = MoneyFormatter.formatNumber(estimatedNetMonthlyCents),
-    loanInstallment = MoneyFormatter.formatNumber(loanInstallmentCents),
-    tan = MoneyFormatter.formatNumber(tanBasisPoints.toLong()),
-    taeg = MoneyFormatter.formatNumber(taegBasisPoints.toLong()),
-    payDay = payDayOfMonth.toString(),
-)
+enum class BudgetNotice { SAVED, DELETED, SETTLED, FROM_NOIPA }
 
 data class BudgetUiState(
+    val today: LocalDate,
+    val month: YearMonth,
     val loading: Boolean = true,
-    val month: YearMonth = YearMonth.now(),
-    val entries: ImmutableList<BudgetEntry> = persistentListOf(),
-    val summary: BudgetSummary = BudgetSummary(0L, 0L, 0L, null, emptyMap()),
-    val salaryConfig: SalaryConfig? = null,
-    val entryEditor: EntryForm? = null,
-    val salaryEditor: SalaryForm? = null,
-    val invalidFields: Set<String> = emptySet(),
-    val deleteCandidate: BudgetEntry? = null,
+    val tab: BudgetTab = BudgetTab.TODAY,
+    val ledger: List<LedgerEntry> = emptyList(),
+    val plan: FamilyPlan = FamilyPlan(),
+    val picture: MonthPicture? = null,
+    val history: List<MonthFlow> = emptyList(),
+    val advice: List<BudgetAdvice> = emptyList(),
+    val upcoming: List<DueItem> = emptyList(),
+    val filter: MovementType? = null,
+    val draft: EntryDraft? = null,
+    val limitEditor: BudgetCategory? = null,
+    val deletePrompt: Boolean = false,
     val failure: AppError? = null,
-)
+    val notice: BudgetNotice? = null,
+) {
+    val monthEntries: List<LedgerEntry>
+        get() = ledger.filter { YearMonth.from(it.entry.date) == month && (filter == null || it.entry.type == filter) }
+}
 
 sealed interface BudgetEvent {
-    data object PreviousMonth : BudgetEvent
-    data object NextMonth : BudgetEvent
-    data object AddEntry : BudgetEvent
-    data class EditEntry(val entry: BudgetEntry) : BudgetEvent
-    data class EntryChanged(val form: EntryForm) : BudgetEvent
-    data object SaveEntry : BudgetEvent
-    data object EntryEditorDismissed : BudgetEvent
-    data object EditSalary : BudgetEvent
-    data class SalaryChanged(val form: SalaryForm) : BudgetEvent
-    data object SaveSalary : BudgetEvent
-    data object SalaryEditorDismissed : BudgetEvent
-    data class DeleteRequested(val entry: BudgetEntry) : BudgetEvent
+    data class TabSelected(val tab: BudgetTab) : BudgetEvent
+    data class MonthShifted(val months: Long) : BudgetEvent
+    data class FilterSelected(val type: MovementType?) : BudgetEvent
+    data class NewEntry(val type: MovementType, val target: DraftTarget = DraftTarget.ENTRY) : BudgetEvent
+    data class EditEntry(val id: String) : BudgetEvent
+    data class EditPlanned(val id: String) : BudgetEvent
+    data class DraftChanged(val draft: EntryDraft) : BudgetEvent
+    data object SaveDraft : BudgetEvent
+    data object DraftDismissed : BudgetEvent
+    data object DeleteRequested : BudgetEvent
     data object DeleteConfirmed : BudgetEvent
     data object DeleteDismissed : BudgetEvent
-    data object FailureShown : BudgetEvent
+    data class Settle(val plannedId: String) : BudgetEvent
+    data class LimitRequested(val category: BudgetCategory) : BudgetEvent
+    data class LimitSaved(val monthlyCents: Long) : BudgetEvent
+    data object LimitDismissed : BudgetEvent
+    data class NoipaIncomeToggled(val enabled: Boolean) : BudgetEvent
+    data object FeedbackShown : BudgetEvent
 }

@@ -213,8 +213,6 @@
     <string name="noipa_mentor">Your mentor</string>
     <string name="noipa_mentor_hint">Tips and dates from your data: %1$d</string>
     <string name="noipa_mentor_disclaimer">This is general information calculated from your saved data. For tax, pension or credit decisions check with NoiPA, INPS or an adviser.</string>
-    <string name="noipa_more">Show explanation</string>
-    <string name="noipa_less">Hide explanation</string>
     <string name="noipa_analysis_open">Charts, comparisons and explanations</string>
     <string name="noipa_analysis_pay">Pay analysis</string>
     <string name="noipa_analysis_payments">Payment analysis</string>

@@ -23,4 +23,6 @@
     <string name="ds_err_consent">Serve il tuo consenso per questa operazione.</string>
     <string name="ds_err_validation">Controlla i dati inseriti.</string>
     <string name="ds_err_server">Il servizio non ha risposto correttamente. Riprova più tardi.</string>
+    <string name="ds_explain_show">Mostra la spiegazione</string>
+    <string name="ds_explain_hide">Nascondi la spiegazione</string>
 </resources>

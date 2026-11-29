@@ -96,6 +96,7 @@ class PrivacyRepositoriesTest {
         absences = RoomAbsenceRepository(env.database.absenceDao()),
         budget = RoomBudgetRepository(env.database.budgetDao()),
         noipa = env.noipa(),
+        familyPlan = FamilyPlanRepositoryImpl(env.streamingCipher, env.secureDirectory),
         consents = env.consents(env.noipa()),
         settings = SecureSettingsRepository(env.preferences),
         audit = env.audit,

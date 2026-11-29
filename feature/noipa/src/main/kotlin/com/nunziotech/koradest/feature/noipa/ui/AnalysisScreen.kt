@@ -26,6 +26,21 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.nunziotech.koradest.core.designsystem.component.ScreenScaffold
 import com.nunziotech.koradest.core.designsystem.format.MoneyFormatter
+import com.nunziotech.koradest.core.designsystem.rich.Accent
+import com.nunziotech.koradest.core.designsystem.rich.ChoiceChips
+import com.nunziotech.koradest.core.designsystem.rich.ExplainCard
+import com.nunziotech.koradest.core.designsystem.rich.Explanation
+import com.nunziotech.koradest.core.designsystem.rich.FlowChart
+import com.nunziotech.koradest.core.designsystem.rich.Gradients
+import com.nunziotech.koradest.core.designsystem.rich.HiddenAmount
+import com.nunziotech.koradest.core.designsystem.rich.LabelValue
+import com.nunziotech.koradest.core.designsystem.rich.PairedBars
+import com.nunziotech.koradest.core.designsystem.rich.PairedValue
+import com.nunziotech.koradest.core.designsystem.rich.SummaryCard
+import com.nunziotech.koradest.core.designsystem.rich.SurfaceCard
+import com.nunziotech.koradest.core.designsystem.rich.appear
+import com.nunziotech.koradest.core.designsystem.rich.entranceProgress
+import com.nunziotech.koradest.core.designsystem.rich.shortMonth
 import com.nunziotech.koradest.core.designsystem.theme.Spacing
 import com.nunziotech.koradest.core.domain.calc.NoipaInsights
 import com.nunziotech.koradest.core.domain.calc.PaymentKind
@@ -96,7 +111,7 @@ private fun monthName(month: Int): String =
     Month.of(month).getDisplayName(TextStyle.FULL_STANDALONE, Locale.getDefault()).replaceFirstChar { it.titlecase() }
 
 @Composable
-private fun money(cents: Long, hidden: Boolean): String = if (hidden) Hidden else MoneyFormatter.format(cents)
+private fun money(cents: Long, hidden: Boolean): String = if (hidden) HiddenAmount else MoneyFormatter.format(cents)
 
 @Composable
 private fun ChartCard(title: String, hint: String, content: @Composable () -> Unit) {

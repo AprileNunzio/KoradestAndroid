@@ -1,4 +1,4 @@
-package com.nunziotech.koradest.feature.noipa.ui
+package com.nunziotech.koradest.core.designsystem.rich
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Canvas
@@ -38,7 +38,7 @@ private const val FullCircle = 360f
 private const val TopAngle = -90f
 private const val SegmentGap = 2f
 
-internal data class Bar(
+data class Bar(
     val key: String,
     val label: String,
     val spoken: String,
@@ -46,7 +46,7 @@ internal data class Bar(
 )
 
 @Composable
-internal fun BarChart(bars: List<Bar>, selectedKey: String?, onSelected: (String) -> Unit, modifier: Modifier = Modifier) {
+fun BarChart(bars: List<Bar>, selectedKey: String?, onSelected: (String) -> Unit, modifier: Modifier = Modifier) {
     val highest = bars.maxOfOrNull { it.value }?.coerceAtLeast(1L) ?: return
     val entrance = entranceProgress(bars.size)
     Row(
@@ -101,13 +101,13 @@ internal fun BarChart(bars: List<Bar>, selectedKey: String?, onSelected: (String
     }
 }
 
-internal data class Slice(
+data class Slice(
     val value: Long,
     val color: Color,
 )
 
 @Composable
-internal fun DonutChart(slices: List<Slice>, description: String, modifier: Modifier = Modifier, center: @Composable () -> Unit) {
+fun DonutChart(slices: List<Slice>, description: String, modifier: Modifier = Modifier, center: @Composable () -> Unit) {
     val total = slices.sumOf { it.value.coerceAtLeast(0L) }
     val track = MaterialTheme.colorScheme.surfaceContainerHighest
     val entrance = entranceProgress(total)

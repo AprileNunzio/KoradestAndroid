@@ -213,8 +213,6 @@
     <string name="noipa_mentor">Il tuo mentore</string>
     <string name="noipa_mentor_hint">Consigli e scadenze dai tuoi dati: %1$d</string>
     <string name="noipa_mentor_disclaimer">Sono indicazioni informative calcolate sui dati salvati. Per decisioni fiscali, previdenziali o di credito verifica con NoiPA, INPS, un CAF o un consulente.</string>
-    <string name="noipa_more">Mostra la spiegazione</string>
-    <string name="noipa_less">Nascondi la spiegazione</string>
     <string name="noipa_analysis_open">Grafici, confronti e spiegazioni</string>
     <string name="noipa_analysis_pay">Analisi stipendi</string>
     <string name="noipa_analysis_payments">Analisi pagamenti</string>

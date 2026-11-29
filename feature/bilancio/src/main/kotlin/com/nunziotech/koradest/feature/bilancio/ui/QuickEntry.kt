@@ -1,0 +1,289 @@
+package com.nunziotech.koradest.feature.bilancio.ui
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Backspace
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material3.Button
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import com.nunziotech.koradest.core.designsystem.component.DateField
+import com.nunziotech.koradest.core.designsystem.component.ScreenScaffold
+import com.nunziotech.koradest.core.designsystem.rich.ChoiceChips
+import com.nunziotech.koradest.core.designsystem.rich.GradientCard
+import com.nunziotech.koradest.core.designsystem.rich.Gradients
+import com.nunziotech.koradest.core.designsystem.rich.OnGradient
+import com.nunziotech.koradest.core.designsystem.theme.Dimensions
+import com.nunziotech.koradest.core.designsystem.theme.Spacing
+import com.nunziotech.koradest.core.model.BudgetCategory
+import com.nunziotech.koradest.core.model.Frequency
+import com.nunziotech.koradest.core.model.MovementType
+import com.nunziotech.koradest.feature.bilancio.BudgetEvent
+import com.nunziotech.koradest.feature.bilancio.DraftTarget
+import com.nunziotech.koradest.feature.bilancio.EntryDraft
+import com.nunziotech.koradest.feature.bilancio.R
+import java.time.LocalDate
+
+private val TileWidth = 108.dp
+private val KeyHeight = 56.dp
+private val KeyRows = listOf("123", "456", "789", "${EntryDraft.Separator}0${EntryDraft.Erase}")
+
+@Composable
+internal fun QuickEntryScreen(
+    draft: EntryDraft,
+    today: LocalDate,
+    snackbar: SnackbarHostState,
+    onEvent: (BudgetEvent) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    BackHandler { onEvent(BudgetEvent.DraftDismissed) }
+    val change: (EntryDraft) -> Unit = { onEvent(BudgetEvent.DraftChanged(it)) }
+    val title = when {
+        !draft.isNew -> R.string.budget_edit
+        draft.target == DraftTarget.PLANNED -> R.string.budget_new_recurring
+        draft.type == MovementType.INCOME -> R.string.budget_new_income
+        else -> R.string.budget_new_expense
+    }
+    ScreenScaffold(
+        title = stringResource(title),
+        modifier = modifier,
+        onBack = { onEvent(BudgetEvent.DraftDismissed) },
+        snackbarHostState = snackbar,
+        actions = {
+            if (!draft.isNew) {
+                IconButton(onClick = { onEvent(BudgetEvent.DeleteRequested) }) {
+                    Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.budget_delete))
+                }
+            }
+        },
+    ) { padding ->
+        Column(modifier = Modifier.padding(padding).fillMaxSize()) {
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .verticalScroll(rememberScrollState())
+                    .padding(Spacing.M),
+                verticalArrangement = Arrangement.spacedBy(Spacing.M),
+            ) {
+                TypeSwitch(draft.type) { change(draft.copy(type = it, category = null)) }
+                AmountDisplay(draft)
+                Keypad { change(draft.press(it)) }
+                Text(stringResource(R.string.budget_pick_category), style = MaterialTheme.typography.titleMedium)
+                CategoryGrid(draft.type, draft.category) { change(draft.copy(category = it)) }
+                When(draft, today, change)
+                OutlinedTextField(
+                    value = draft.note,
+                    onValueChange = { change(draft.copy(note = it.take(NoteLength))) },
+                    label = { Text(stringResource(R.string.budget_note)) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+            SaveBar(draft.isReady) { onEvent(BudgetEvent.SaveDraft) }
+        }
+    }
+}
+
+@Composable
+private fun SaveBar(ready: Boolean, onSave: () -> Unit) {
+    Surface(color = MaterialTheme.colorScheme.surfaceContainer) {
+        Column(modifier = Modifier.padding(Spacing.M), verticalArrangement = Arrangement.spacedBy(Spacing.Xxs)) {
+            if (!ready) {
+                Text(
+                    stringResource(R.string.budget_save_hint),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Button(onClick = onSave, enabled = ready, modifier = Modifier.fillMaxWidth().heightIn(min = KeyHeight)) {
+                Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.padding(end = Spacing.Xs))
+                Text(stringResource(R.string.budget_save))
+            }
+        }
+    }
+}
+
+private const val NoteLength = 80
+
+@Composable
+private fun TypeSwitch(selected: MovementType, onSelected: (MovementType) -> Unit) {
+    val options = listOf(MovementType.EXPENSE, MovementType.INCOME)
+    SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+        options.forEachIndexed { index, type ->
+            SegmentedButton(
+                selected = type == selected,
+                onClick = { if (type != selected) onSelected(type) },
+                shape = SegmentedButtonDefaults.itemShape(index, options.size),
+                modifier = Modifier.heightIn(min = Dimensions.MinTouchTarget),
+            ) {
+                Text(stringResource(if (type == MovementType.INCOME) R.string.budget_income else R.string.budget_expense))
+            }
+        }
+    }
+}
+
+@Composable
+private fun AmountDisplay(draft: EntryDraft) {
+    val colors = if (draft.type == MovementType.INCOME) Gradients.Emerald else Gradients.Berry
+    GradientCard(colors = colors) {
+        Text(
+            text = draft.amount.ifEmpty { "0" } + " €",
+            style = MaterialTheme.typography.displayLarge,
+            fontWeight = FontWeight.ExtraBold,
+            color = OnGradient,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth().padding(Spacing.L),
+        )
+    }
+}
+
+@Composable
+private fun Keypad(onKey: (Char) -> Unit) {
+    val erase = stringResource(R.string.budget_erase)
+    Column(verticalArrangement = Arrangement.spacedBy(Spacing.Xs)) {
+        KeyRows.forEach { row ->
+            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.Xs)) {
+                row.forEach { key ->
+                    FilledTonalButton(
+                        onClick = { onKey(key) },
+                        shape = MaterialTheme.shapes.large,
+                        modifier = Modifier
+                            .weight(1f)
+                            .heightIn(min = KeyHeight)
+                            .semantics { if (key == EntryDraft.Erase) contentDescription = erase },
+                    ) {
+                        if (key == EntryDraft.Erase) {
+                            Icon(Icons.AutoMirrored.Filled.Backspace, contentDescription = null)
+                        } else {
+                            Text(key.toString(), style = MaterialTheme.typography.headlineSmall)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun CategoryGrid(type: MovementType, selected: BudgetCategory?, onSelected: (BudgetCategory) -> Unit) {
+    FlowRow(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.Xs, Alignment.CenterHorizontally),
+        verticalArrangement = Arrangement.spacedBy(Spacing.Xs),
+    ) {
+        BudgetCategory.entries.filter { it.type == type }.forEach { category ->
+            val style = category.style()
+            val chosen = category == selected
+            Surface(
+                shape = MaterialTheme.shapes.large,
+                color = if (chosen) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
+                modifier = Modifier
+                    .width(TileWidth)
+                    .selectable(selected = chosen, role = Role.RadioButton, onClick = { onSelected(category) }),
+            ) {
+                Column(
+                    modifier = Modifier.padding(Spacing.Xs),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(Spacing.Xxs),
+                ) {
+                    Surface(shape = MaterialTheme.shapes.large, color = style.gradient.last()) {
+                        Icon(
+                            style.icon,
+                            contentDescription = null,
+                            tint = OnGradient,
+                            modifier = Modifier.background(Brush.linearGradient(style.gradient)).padding(Spacing.S),
+                        )
+                    }
+                    Text(
+                        stringResource(style.label),
+                        style = MaterialTheme.typography.labelMedium,
+                        textAlign = TextAlign.Center,
+                        minLines = 2,
+                        maxLines = 2,
+                    )
+                }
+            }
+        }
+    }
+}
+
+private fun Frequency.label(): Int = when (this) {
+    Frequency.ONCE -> R.string.budget_freq_once
+    Frequency.WEEKLY -> R.string.budget_freq_weekly
+    Frequency.MONTHLY -> R.string.budget_freq_monthly
+    Frequency.BIMONTHLY -> R.string.budget_freq_bimonthly
+    Frequency.QUARTERLY -> R.string.budget_freq_quarterly
+    Frequency.SEMIANNUAL -> R.string.budget_freq_semiannual
+    Frequency.ANNUAL -> R.string.budget_freq_annual
+}
+
+@Composable
+private fun When(draft: EntryDraft, today: LocalDate, change: (EntryDraft) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(Spacing.Xs)) {
+        ChoiceChips(
+            options = listOf(today, today.minusDays(1), today.plusDays(1)),
+            selected = draft.date,
+            label = {
+                stringResource(
+                    when (it) {
+                        today -> R.string.budget_today
+                        today.minusDays(1) -> R.string.budget_yesterday
+                        else -> R.string.budget_tomorrow
+                    },
+                )
+            },
+            onSelected = { change(draft.copy(date = it)) },
+        )
+        DateField(
+            value = draft.date,
+            onValueChange = { change(draft.copy(date = it)) },
+            label = stringResource(R.string.budget_date),
+            modifier = Modifier.fillMaxWidth(),
+        )
+        if (draft.isNew || draft.target == DraftTarget.PLANNED) {
+            Text(stringResource(R.string.budget_repeat), style = MaterialTheme.typography.titleMedium)
+            ChoiceChips(
+                options = Frequency.entries.filter { draft.target == DraftTarget.ENTRY || it != Frequency.ONCE },
+                selected = draft.frequency,
+                label = { stringResource(it.label()) },
+                onSelected = { change(draft.copy(frequency = it)) },
+            )
+        }
+    }
+}

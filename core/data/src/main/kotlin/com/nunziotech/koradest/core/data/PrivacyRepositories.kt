@@ -9,6 +9,7 @@ import com.nunziotech.koradest.core.domain.repository.BudgetRepository
 import com.nunziotech.koradest.core.domain.repository.ConsentRepository
 import com.nunziotech.koradest.core.domain.repository.ErasureRepository
 import com.nunziotech.koradest.core.domain.repository.ExportRepository
+import com.nunziotech.koradest.core.domain.repository.FamilyPlanRepository
 import com.nunziotech.koradest.core.domain.repository.NoipaRepository
 import com.nunziotech.koradest.core.domain.repository.OnboardingRepository
 import com.nunziotech.koradest.core.domain.repository.RetentionRepository
@@ -60,6 +61,7 @@ internal class ExportRepositoryImpl @Inject constructor(
     private val absences: AbsenceRepository,
     private val budget: BudgetRepository,
     private val noipa: NoipaRepository,
+    private val familyPlan: FamilyPlanRepository,
     private val consents: ConsentRepository,
     private val settings: SettingsRepository,
     private val audit: AuditRepository,
@@ -105,6 +107,7 @@ internal class ExportRepositoryImpl @Inject constructor(
         salaryConfig = budget.observeSalaryConfig().first(),
         noipa = noipa.observeSnapshot().first(),
         noipaArchive = noipa.observeArchive().first(),
+        familyPlan = familyPlan.observe().first(),
         consents = consents.observeAll().first(),
         settings = settings.observe().first(),
         auditLog = audit.observeRecent(AuditLimit).first(),

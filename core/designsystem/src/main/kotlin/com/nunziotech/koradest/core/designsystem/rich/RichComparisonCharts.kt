@@ -1,4 +1,4 @@
-package com.nunziotech.koradest.feature.noipa.ui
+package com.nunziotech.koradest.core.designsystem.rich
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -29,7 +29,7 @@ import com.nunziotech.koradest.core.designsystem.theme.Spacing
 
 private val PairHeight = 140.dp
 
-internal data class PairedValue(
+data class PairedValue(
     val label: String,
     val spoken: String,
     val first: Long,
@@ -37,7 +37,7 @@ internal data class PairedValue(
 )
 
 @Composable
-internal fun PairedBars(values: List<PairedValue>, firstName: String, secondName: String, modifier: Modifier = Modifier) {
+fun PairedBars(values: List<PairedValue>, firstName: String, secondName: String, modifier: Modifier = Modifier) {
     val highest = values.maxOfOrNull { maxOf(it.first, it.second) }?.coerceAtLeast(1L) ?: return
     val entrance = entranceProgress(values.size)
     val firstColor = MaterialTheme.colorScheme.outlineVariant
@@ -78,7 +78,7 @@ internal fun PairedBars(values: List<PairedValue>, firstName: String, secondName
 }
 
 @Composable
-internal fun Legend(label: String, color: Color, modifier: Modifier = Modifier) {
+fun Legend(label: String, color: Color, modifier: Modifier = Modifier) {
     Row(
         modifier = modifier,
         horizontalArrangement = Arrangement.spacedBy(Spacing.Xxs),
@@ -90,7 +90,7 @@ internal fun Legend(label: String, color: Color, modifier: Modifier = Modifier) 
 }
 
 @Composable
-internal fun FlowChart(points: List<Long>, description: String, modifier: Modifier = Modifier) {
+fun FlowChart(points: List<Long>, description: String, modifier: Modifier = Modifier) {
     if (points.size < 2) return
     val highest = points.max().coerceAtLeast(1L)
     val line = MaterialTheme.colorScheme.primary

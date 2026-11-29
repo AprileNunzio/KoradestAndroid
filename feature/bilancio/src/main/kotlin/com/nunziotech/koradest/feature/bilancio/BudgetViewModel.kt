@@ -2,134 +2,232 @@ package com.nunziotech.koradest.feature.bilancio
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.nunziotech.koradest.core.designsystem.format.MoneyFormatter
-import com.nunziotech.koradest.core.domain.calc.BudgetCalculator
-import com.nunziotech.koradest.core.domain.usecase.BudgetOverview
+import com.nunziotech.koradest.core.domain.calc.DueItem
+import com.nunziotech.koradest.core.domain.calc.FamilyBudget
+import com.nunziotech.koradest.core.domain.calc.LedgerOrigin
 import com.nunziotech.koradest.core.domain.usecase.DeleteBudgetEntryUseCase
-import com.nunziotech.koradest.core.domain.usecase.ObserveBudgetUseCase
+import com.nunziotech.koradest.core.domain.usecase.DeletePlannedItemUseCase
+import com.nunziotech.koradest.core.domain.usecase.FamilyBudgetData
+import com.nunziotech.koradest.core.domain.usecase.ObserveFamilyBudgetUseCase
 import com.nunziotech.koradest.core.domain.usecase.SaveBudgetEntryUseCase
-import com.nunziotech.koradest.core.domain.usecase.SaveSalaryConfigUseCase
-import com.nunziotech.koradest.core.model.AppError
+import com.nunziotech.koradest.core.domain.usecase.SavePlannedItemUseCase
+import com.nunziotech.koradest.core.domain.usecase.SetNoipaIncomeUseCase
+import com.nunziotech.koradest.core.domain.usecase.SetSpendingLimitUseCase
+import com.nunziotech.koradest.core.domain.usecase.SettlePlannedItemUseCase
+import com.nunziotech.koradest.core.model.BudgetCategory
+import com.nunziotech.koradest.core.model.BudgetEntry
+import com.nunziotech.koradest.core.model.Frequency
+import com.nunziotech.koradest.core.model.MovementType
 import com.nunziotech.koradest.core.model.Outcome
+import com.nunziotech.koradest.core.model.PlannedItem
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.Clock
 import java.time.LocalDate
 import java.time.YearMonth
 import java.util.UUID
 import javax.inject.Inject
-import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
+private const val UpcomingDays = 45L
+
 @HiltViewModel
 class BudgetViewModel @Inject constructor(
-    observeBudget: ObserveBudgetUseCase,
+    observeBudget: ObserveFamilyBudgetUseCase,
     private val saveEntry: SaveBudgetEntryUseCase,
     private val deleteEntry: DeleteBudgetEntryUseCase,
-    private val saveSalary: SaveSalaryConfigUseCase,
-    private val clock: Clock,
+    private val savePlanned: SavePlannedItemUseCase,
+    private val deletePlanned: DeletePlannedItemUseCase,
+    private val settlePlanned: SettlePlannedItemUseCase,
+    private val setLimit: SetSpendingLimitUseCase,
+    private val setNoipaIncome: SetNoipaIncomeUseCase,
+    clock: Clock,
 ) : ViewModel() {
 
-    private val mutableState = MutableStateFlow(BudgetUiState(month = YearMonth.now(clock)))
+    private val today = LocalDate.now(clock)
+    private val mutableState = MutableStateFlow(BudgetUiState(today = today, month = YearMonth.from(today)))
     val state: StateFlow<BudgetUiState> = mutableState.asStateFlow()
-    private var overview: BudgetOverview? = null
+    private var data: FamilyBudgetData? = null
 
     init {
         viewModelScope.launch {
             observeBudget().collect { latest ->
-                overview = latest
+                data = latest
                 mutableState.update { project(it, latest) }
             }
         }
     }
 
-    private fun project(current: BudgetUiState, latest: BudgetOverview): BudgetUiState {
-        val monthEntries = BudgetCalculator.forMonth(latest.entries, current.month)
+    private fun project(current: BudgetUiState, latest: FamilyBudgetData): BudgetUiState {
+        val ledger = FamilyBudget.ledger(latest.entries, latest.noipa, latest.archive, latest.plan, today)
+        val picture = FamilyBudget.picture(ledger, latest.plan, current.month, today)
+        val history = FamilyBudget.history(ledger, today)
+        val thisMonth = FamilyBudget.picture(ledger, latest.plan, YearMonth.from(today), today)
+        val limit = today.plusDays(UpcomingDays)
+        val expected = ledger
+            .filter { it.expected && !it.entry.date.isAfter(limit) }
+            .map {
+                DueItem(it.entry.date, it.entry.description, it.entry.amountCents, it.entry.category, null, false)
+            }
         return current.copy(
             loading = false,
-            entries = monthEntries.toImmutableList(),
-            summary = BudgetCalculator.summarize(monthEntries),
-            salaryConfig = latest.salaryConfig,
+            ledger = ledger,
+            plan = latest.plan,
+            picture = picture,
+            history = history,
+            advice = FamilyBudget.advice(thisMonth, history, latest.plan, today),
+            upcoming = (FamilyBudget.dueItems(latest.plan, limit) + expected).sortedBy { it.date },
         )
-    }
-
-    private fun shiftMonth(delta: Long) {
-        mutableState.update { current ->
-            val moved = current.copy(month = current.month.plusMonths(delta))
-            overview?.let { project(moved, it) } ?: moved
-        }
     }
 
     fun onEvent(event: BudgetEvent) {
         when (event) {
-            BudgetEvent.PreviousMonth -> shiftMonth(-1)
-            BudgetEvent.NextMonth -> shiftMonth(1)
-            BudgetEvent.AddEntry -> mutableState.update {
-                it.copy(entryEditor = EntryForm(id = UUID.randomUUID().toString(), date = defaultDate(it.month)), invalidFields = emptySet())
+            is BudgetEvent.TabSelected -> mutableState.update { it.copy(tab = event.tab) }
+            is BudgetEvent.MonthShifted -> mutableState.update { current ->
+                val moved = current.copy(month = current.month.plusMonths(event.months))
+                data?.let { project(moved, it) } ?: moved
             }
-            is BudgetEvent.EditEntry -> mutableState.update { it.copy(entryEditor = event.entry.toForm(), invalidFields = emptySet()) }
-            is BudgetEvent.EntryChanged -> mutableState.update { it.copy(entryEditor = event.form, invalidFields = emptySet()) }
-            BudgetEvent.SaveEntry -> persistEntry()
-            BudgetEvent.EntryEditorDismissed -> mutableState.update { it.copy(entryEditor = null, invalidFields = emptySet()) }
-            BudgetEvent.EditSalary -> mutableState.update {
-                it.copy(salaryEditor = it.salaryConfig?.toForm() ?: SalaryForm(), invalidFields = emptySet())
-            }
-            is BudgetEvent.SalaryChanged -> mutableState.update { it.copy(salaryEditor = event.form, invalidFields = emptySet()) }
-            BudgetEvent.SaveSalary -> persistSalary()
-            BudgetEvent.SalaryEditorDismissed -> mutableState.update { it.copy(salaryEditor = null, invalidFields = emptySet()) }
-            is BudgetEvent.DeleteRequested -> mutableState.update { it.copy(deleteCandidate = event.entry) }
-            BudgetEvent.DeleteConfirmed -> removeEntry()
-            BudgetEvent.DeleteDismissed -> mutableState.update { it.copy(deleteCandidate = null) }
-            BudgetEvent.FailureShown -> mutableState.update { it.copy(failure = null) }
+            is BudgetEvent.FilterSelected -> mutableState.update { it.copy(filter = event.type) }
+            is BudgetEvent.NewEntry -> newDraft(event.type, event.target)
+            is BudgetEvent.EditEntry -> editEntry(event.id)
+            is BudgetEvent.EditPlanned -> editPlanned(event.id)
+            is BudgetEvent.DraftChanged -> mutableState.update { it.copy(draft = event.draft) }
+            BudgetEvent.SaveDraft -> persist()
+            BudgetEvent.DraftDismissed -> mutableState.update { it.copy(draft = null, deletePrompt = false) }
+            BudgetEvent.DeleteRequested -> mutableState.update { it.copy(deletePrompt = true) }
+            BudgetEvent.DeleteConfirmed -> delete()
+            BudgetEvent.DeleteDismissed -> mutableState.update { it.copy(deletePrompt = false) }
+            is BudgetEvent.Settle -> perform(BudgetNotice.SETTLED) { settlePlanned(event.plannedId, today) }
+            is BudgetEvent.LimitRequested -> mutableState.update { it.copy(limitEditor = event.category) }
+            is BudgetEvent.LimitSaved -> saveLimit(event.monthlyCents)
+            BudgetEvent.LimitDismissed -> mutableState.update { it.copy(limitEditor = null) }
+            is BudgetEvent.NoipaIncomeToggled -> perform(BudgetNotice.SAVED) { setNoipaIncome(event.enabled) }
+            BudgetEvent.FeedbackShown -> mutableState.update { it.copy(failure = null, notice = null) }
         }
     }
 
-    private fun defaultDate(month: YearMonth): LocalDate {
-        val today = LocalDate.now(clock)
-        return if (YearMonth.from(today) == month) today else month.atDay(1)
+    private fun newDraft(type: MovementType, target: DraftTarget) {
+        mutableState.update {
+            it.copy(
+                draft = EntryDraft(
+                    id = UUID.randomUUID().toString(),
+                    target = target,
+                    isNew = true,
+                    type = type,
+                    date = today,
+                    frequency = if (target == DraftTarget.PLANNED) Frequency.MONTHLY else Frequency.ONCE,
+                ),
+            )
+        }
     }
 
-    private fun persistEntry() {
-        val form = mutableState.value.entryEditor ?: return
-        if (MoneyFormatter.parseToCents(form.amount) == null) {
-            mutableState.update { it.copy(invalidFields = setOf("amountCents")) }
+    private fun editEntry(id: String) {
+        val found = mutableState.value.ledger.firstOrNull { it.entry.id == id } ?: return
+        if (found.origin == LedgerOrigin.NOIPA) {
+            mutableState.update { it.copy(notice = BudgetNotice.FROM_NOIPA) }
             return
         }
-        viewModelScope.launch {
-            when (val outcome = saveEntry(form.toEntry())) {
-                is Outcome.Success -> mutableState.update { it.copy(entryEditor = null, invalidFields = emptySet()) }
-                is Outcome.Failure -> mutableState.update { it.withFailure(outcome.error) }
+        val entry = found.entry
+        mutableState.update {
+            it.copy(
+                draft = EntryDraft(
+                    id = entry.id,
+                    target = DraftTarget.ENTRY,
+                    isNew = false,
+                    type = entry.type,
+                    amount = EntryDraft.amountText(entry.amountCents),
+                    category = entry.category,
+                    date = entry.date,
+                    note = entry.description,
+                ),
+            )
+        }
+    }
+
+    private fun editPlanned(id: String) {
+        val item = mutableState.value.plan.items.firstOrNull { it.id == id } ?: return
+        mutableState.update {
+            it.copy(
+                draft = EntryDraft(
+                    id = item.id,
+                    target = DraftTarget.PLANNED,
+                    isNew = false,
+                    type = item.type,
+                    amount = EntryDraft.amountText(item.amountCents),
+                    category = item.category,
+                    date = item.nextDue ?: item.anchor,
+                    note = item.description,
+                    frequency = item.frequency,
+                ),
+            )
+        }
+    }
+
+    private fun persist() {
+        val draft = mutableState.value.draft ?: return
+        val category = draft.category ?: return
+        if (!draft.isReady) return
+        val description = draft.note.trim().ifEmpty { category.name }
+        perform(BudgetNotice.SAVED) {
+            when {
+                draft.target == DraftTarget.PLANNED -> savePlanned(planned(draft, category, description, 0))
+                draft.frequency == Frequency.ONCE -> saveEntry(entry(draft, category, description, false))
+                draft.date.isAfter(today) -> savePlanned(planned(draft, category, description, 0))
+                else -> {
+                    val recorded = saveEntry(entry(draft, category, description, true))
+                    if (recorded is Outcome.Failure) recorded else savePlanned(planned(draft, category, description, 1))
+                }
             }
         }
     }
 
-    private fun persistSalary() {
-        val form = mutableState.value.salaryEditor ?: return
-        val config = form.toConfig()
-        if (config == null) {
-            mutableState.update { it.copy(invalidFields = setOf("amountCents")) }
-            return
+    private fun entry(draft: EntryDraft, category: BudgetCategory, description: String, recurring: Boolean): BudgetEntry {
+        val previous = mutableState.value.ledger.firstOrNull { it.entry.id == draft.id }?.entry
+        return BudgetEntry(
+            id = draft.id,
+            date = draft.date,
+            description = description,
+            amountCents = draft.amountCents,
+            category = category,
+            recurring = previous?.recurring ?: recurring,
+            notes = previous?.notes.orEmpty(),
+            sourcePayslipId = previous?.sourcePayslipId,
+        )
+    }
+
+    private fun planned(draft: EntryDraft, category: BudgetCategory, description: String, settled: Int): PlannedItem =
+        PlannedItem(
+            id = draft.id,
+            description = description,
+            amountCents = draft.amountCents,
+            category = category,
+            frequency = draft.frequency,
+            anchor = draft.date,
+            settled = settled,
+        )
+
+    private fun delete() {
+        val draft = mutableState.value.draft ?: return
+        perform(BudgetNotice.DELETED) {
+            if (draft.target == DraftTarget.PLANNED) deletePlanned(draft.id) else deleteEntry(draft.id)
         }
+    }
+
+    private fun saveLimit(monthlyCents: Long) {
+        val category = mutableState.value.limitEditor ?: return
+        mutableState.update { it.copy(limitEditor = null) }
+        perform(BudgetNotice.SAVED) { setLimit(category, monthlyCents) }
+    }
+
+    private fun perform(notice: BudgetNotice, action: suspend () -> Outcome<Unit>) {
         viewModelScope.launch {
-            when (val outcome = saveSalary(config)) {
-                is Outcome.Success -> mutableState.update { it.copy(salaryEditor = null, invalidFields = emptySet()) }
-                is Outcome.Failure -> mutableState.update { it.withFailure(outcome.error) }
+            when (val outcome = action()) {
+                is Outcome.Success -> mutableState.update { it.copy(draft = null, deletePrompt = false, notice = notice) }
+                is Outcome.Failure -> mutableState.update { it.copy(deletePrompt = false, failure = outcome.error) }
             }
         }
     }
-
-    private fun removeEntry() {
-        val candidate = mutableState.value.deleteCandidate ?: return
-        mutableState.update { it.copy(deleteCandidate = null) }
-        viewModelScope.launch {
-            val outcome = deleteEntry(candidate.id)
-            if (outcome is Outcome.Failure) mutableState.update { it.copy(failure = outcome.error) }
-        }
-    }
-
-    private fun BudgetUiState.withFailure(error: AppError): BudgetUiState =
-        if (error is AppError.Validation) copy(invalidFields = setOf(error.field)) else copy(failure = error)
 }

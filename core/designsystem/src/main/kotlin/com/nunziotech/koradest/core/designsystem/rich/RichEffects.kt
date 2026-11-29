@@ -1,4 +1,4 @@
-package com.nunziotech.koradest.feature.noipa.ui
+package com.nunziotech.koradest.core.designsystem.rich
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -48,9 +48,9 @@ private const val CountMillis = 900
 private const val GlowAlpha = 0.12f
 private const val WatermarkAlpha = 0.16f
 
-internal val OnGradient = Color.White
+val OnGradient = Color.White
 
-internal object Gradients {
+object Gradients {
     val Hero = listOf(Color(0xFF00382F), Color(0xFF00695C), Color(0xFF1456A8))
     val Emerald = listOf(Color(0xFF004D40), Color(0xFF00796B))
     val Ocean = listOf(Color(0xFF0D3C7A), Color(0xFF1E66C1))
@@ -62,7 +62,7 @@ internal object Gradients {
 }
 
 @Composable
-internal fun Modifier.appear(index: Int): Modifier {
+fun Modifier.appear(index: Int): Modifier {
     val reduce = LocalReduceMotion.current
     var shown by rememberSaveable { mutableStateOf(false) }
     val progress = remember { Animatable(if (shown || reduce) 1f else 0f) }
@@ -79,7 +79,7 @@ internal fun Modifier.appear(index: Int): Modifier {
 }
 
 @Composable
-internal fun entranceProgress(key: Any): Float {
+fun entranceProgress(key: Any): Float {
     val reduce = LocalReduceMotion.current
     val progress = remember(key) { Animatable(if (reduce) 1f else 0f) }
     LaunchedEffect(key) { progress.animateTo(1f, tween(CountMillis, easing = FastOutSlowInEasing)) }
@@ -87,13 +87,13 @@ internal fun entranceProgress(key: Any): Float {
 }
 
 @Composable
-internal fun countingCents(target: Long): Long {
+fun countingCents(target: Long): Long {
     val progress = entranceProgress(target)
     return if (progress >= 1f) target else (target * progress.toDouble()).toLong()
 }
 
 @Composable
-internal fun GradientCard(
+fun GradientCard(
     colors: List<Color>,
     modifier: Modifier = Modifier,
     watermark: ImageVector? = null,
@@ -146,7 +146,7 @@ internal fun GradientCard(
 }
 
 @Composable
-internal fun GlassBadge(icon: ImageVector, modifier: Modifier = Modifier) {
+fun GlassBadge(icon: ImageVector, modifier: Modifier = Modifier) {
     Surface(modifier = modifier.size(48.dp), shape = MaterialTheme.shapes.large, color = Color.White.copy(alpha = 0.2f)) {
         Box(contentAlignment = Alignment.Center) {
             Icon(icon, contentDescription = null, tint = OnGradient)
@@ -155,7 +155,7 @@ internal fun GlassBadge(icon: ImageVector, modifier: Modifier = Modifier) {
 }
 
 @Composable
-internal fun GlassPill(text: String, modifier: Modifier = Modifier, icon: ImageVector? = null) {
+fun GlassPill(text: String, modifier: Modifier = Modifier, icon: ImageVector? = null) {
     Surface(modifier = modifier, shape = MaterialTheme.shapes.large, color = Color.White.copy(alpha = 0.2f)) {
         Row(
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),

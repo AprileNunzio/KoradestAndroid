@@ -36,6 +36,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import com.nunziotech.koradest.core.designsystem.format.MoneyFormatter
+import com.nunziotech.koradest.core.designsystem.rich.Accent
+import com.nunziotech.koradest.core.designsystem.rich.ExplainCard
+import com.nunziotech.koradest.core.designsystem.rich.GlassBadge
+import com.nunziotech.koradest.core.designsystem.rich.GradientCard
+import com.nunziotech.koradest.core.designsystem.rich.Gradients
+import com.nunziotech.koradest.core.designsystem.rich.OnGradient
+import com.nunziotech.koradest.core.designsystem.rich.shortDate
 import com.nunziotech.koradest.core.designsystem.theme.Dimensions
 import com.nunziotech.koradest.core.designsystem.theme.Spacing
 import com.nunziotech.koradest.core.domain.calc.Advice
@@ -46,7 +53,7 @@ import com.nunziotech.koradest.core.domain.calc.SchoolRecords
 import com.nunziotech.koradest.feature.noipa.NoipaUiState
 import com.nunziotech.koradest.feature.noipa.R
 
-internal const val Hidden = "•••••"
+internal const val HiddenAmount = "•••••"
 
 internal fun adviceFor(state: NoipaUiState): List<Advice> = NoipaInsights.advice(
     AdviceInput(
@@ -70,7 +77,7 @@ private data class AdviceText(
 
 @Composable
 private fun Advice.text(hidden: Boolean): AdviceText {
-    val money = if (hidden) Hidden else MoneyFormatter.format(amountCents)
+    val money = if (hidden) HiddenAmount else MoneyFormatter.format(amountCents)
     val day = date?.let(::shortDate).orEmpty()
     return when (kind) {
         AdviceKind.NEXT_PAYMENT -> AdviceText(
@@ -126,37 +133,6 @@ private fun Advice.text(hidden: Boolean): AdviceText {
 internal fun AdviceCard(advice: Advice, hidden: Boolean, modifier: Modifier = Modifier) {
     val text = advice.text(hidden)
     ExplainCard(text.icon, text.accent, text.title, text.message, text.more, modifier)
-}
-
-@Composable
-internal fun ExplainCard(
-    icon: ImageVector,
-    accent: Accent,
-    title: String,
-    message: String,
-    more: String,
-    modifier: Modifier = Modifier,
-) {
-    var open by rememberSaveable(title) { mutableStateOf(false) }
-    SurfaceCard(modifier = modifier, onClick = { open = !open }) {
-        Column(modifier = Modifier.padding(Spacing.M), verticalArrangement = Arrangement.spacedBy(Spacing.S)) {
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(Spacing.S),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                IconBadge(icon, accent)
-                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.Xxs)) {
-                    Text(title, style = MaterialTheme.typography.titleMedium)
-                    Text(message, style = MaterialTheme.typography.bodyMedium)
-                }
-                Icon(
-                    imageVector = if (open) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
-                    contentDescription = stringResource(if (open) R.string.noipa_less else R.string.noipa_more),
-                )
-            }
-            AnimatedVisibility(visible = open) { Explanation(more) }
-        }
-    }
 }
 
 @Composable

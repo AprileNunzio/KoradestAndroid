@@ -23,4 +23,6 @@
     <string name="ds_err_consent">Your consent is required for this operation.</string>
     <string name="ds_err_validation">Check the data you entered.</string>
     <string name="ds_err_server">The service did not respond correctly. Try again later.</string>
+    <string name="ds_explain_show">Show explanation</string>
+    <string name="ds_explain_hide">Hide explanation</string>
 </resources>

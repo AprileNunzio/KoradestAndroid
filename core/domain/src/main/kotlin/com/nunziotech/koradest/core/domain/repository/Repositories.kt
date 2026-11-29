@@ -7,6 +7,7 @@ import com.nunziotech.koradest.core.model.AuditLogEntry
 import com.nunziotech.koradest.core.model.BudgetEntry
 import com.nunziotech.koradest.core.model.ConsentRecord
 import com.nunziotech.koradest.core.model.ConsentType
+import com.nunziotech.koradest.core.model.FamilyPlan
 import com.nunziotech.koradest.core.model.NoipaArchive
 import com.nunziotech.koradest.core.model.NoipaSnapshot
 import com.nunziotech.koradest.core.model.Outcome
@@ -35,6 +36,11 @@ interface BudgetRepository {
     suspend fun saveEntry(entry: BudgetEntry): Outcome<Unit>
     suspend fun deleteEntry(id: String): Outcome<Unit>
     suspend fun saveSalaryConfig(config: SalaryConfig): Outcome<Unit>
+}
+
+interface FamilyPlanRepository {
+    fun observe(): Flow<FamilyPlan>
+    suspend fun update(transform: (FamilyPlan) -> FamilyPlan): Outcome<Unit>
 }
 
 sealed interface SessionState {

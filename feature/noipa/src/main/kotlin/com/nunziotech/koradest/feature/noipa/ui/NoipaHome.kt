@@ -74,6 +74,25 @@ import androidx.compose.ui.unit.dp
 import com.nunziotech.koradest.core.designsystem.component.LoadingState
 import com.nunziotech.koradest.core.designsystem.component.ScreenScaffold
 import com.nunziotech.koradest.core.designsystem.format.MoneyFormatter
+import com.nunziotech.koradest.core.designsystem.rich.Accent
+import com.nunziotech.koradest.core.designsystem.rich.Bar
+import com.nunziotech.koradest.core.designsystem.rich.BarChart
+import com.nunziotech.koradest.core.designsystem.rich.GlassBadge
+import com.nunziotech.koradest.core.designsystem.rich.GlassPill
+import com.nunziotech.koradest.core.designsystem.rich.GradientCard
+import com.nunziotech.koradest.core.designsystem.rich.Gradients
+import com.nunziotech.koradest.core.designsystem.rich.HiddenAmount
+import com.nunziotech.koradest.core.designsystem.rich.IconBadge
+import com.nunziotech.koradest.core.designsystem.rich.ListRow
+import com.nunziotech.koradest.core.designsystem.rich.OnGradient
+import com.nunziotech.koradest.core.designsystem.rich.Pill
+import com.nunziotech.koradest.core.designsystem.rich.SurfaceCard
+import com.nunziotech.koradest.core.designsystem.rich.appear
+import com.nunziotech.koradest.core.designsystem.rich.countingCents
+import com.nunziotech.koradest.core.designsystem.rich.entranceProgress
+import com.nunziotech.koradest.core.designsystem.rich.monthTitle
+import com.nunziotech.koradest.core.designsystem.rich.shortDate
+import com.nunziotech.koradest.core.designsystem.rich.shortMonth
 import com.nunziotech.koradest.core.designsystem.theme.Dimensions
 import com.nunziotech.koradest.core.designsystem.theme.Spacing
 import com.nunziotech.koradest.core.domain.calc.AdviceKind
@@ -94,7 +113,6 @@ import java.time.format.FormatStyle
 import java.time.temporal.ChronoUnit
 import kotlin.math.abs
 
-private const val HiddenAmount = "•••••"
 private const val ChartMonths = 12
 
 @OptIn(ExperimentalMaterial3Api::class)
