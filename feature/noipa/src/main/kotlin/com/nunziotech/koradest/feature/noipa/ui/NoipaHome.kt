@@ -1,5 +1,10 @@
 package com.nunziotech.koradest.feature.noipa.ui
 
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -12,19 +17,26 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.TrendingDown
 import androidx.compose.material.icons.automirrored.filled.TrendingUp
 import androidx.compose.material.icons.filled.AccountBalanceWallet
 import androidx.compose.material.icons.filled.CalendarMonth
+import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.CloudDownload
+import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Fingerprint
+import androidx.compose.material.icons.filled.Folder
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Payments
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Savings
 import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material.icons.filled.School
 import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
@@ -39,7 +51,9 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
@@ -47,6 +61,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -55,26 +70,30 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.nunziotech.koradest.core.designsystem.component.LoadingState
 import com.nunziotech.koradest.core.designsystem.component.ScreenScaffold
 import com.nunziotech.koradest.core.designsystem.format.MoneyFormatter
 import com.nunziotech.koradest.core.designsystem.theme.Dimensions
 import com.nunziotech.koradest.core.designsystem.theme.Spacing
+import com.nunziotech.koradest.core.domain.calc.SchoolContract
 import com.nunziotech.koradest.core.domain.calc.SchoolRecords
 import com.nunziotech.koradest.core.domain.repository.SessionState
 import com.nunziotech.koradest.feature.noipa.LoginProvider
 import com.nunziotech.koradest.feature.noipa.NoipaEvent
 import com.nunziotech.koradest.feature.noipa.NoipaSection
+import com.nunziotech.koradest.feature.noipa.NoipaTab
 import com.nunziotech.koradest.feature.noipa.NoipaUiState
 import com.nunziotech.koradest.feature.noipa.R
+import java.time.LocalDate
 import java.time.YearMonth
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
+import java.time.temporal.ChronoUnit
 import kotlin.math.abs
 
-private val TileMinWidth = 156.dp
 private const val HiddenAmount = "•••••"
 private const val ChartMonths = 12
 
@@ -113,32 +132,131 @@ internal fun NoipaHome(state: NoipaUiState, snackbar: SnackbarHostState, onEvent
 
 @Composable
 private fun Dashboard(state: NoipaUiState, onEvent: (NoipaEvent) -> Unit) {
-    LazyVerticalGrid(
-        columns = GridCells.Adaptive(TileMinWidth),
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(Spacing.M),
-        verticalArrangement = Arrangement.spacedBy(Spacing.S),
-        horizontalArrangement = Arrangement.spacedBy(Spacing.S),
-    ) {
-        item(key = "hero", span = { GridItemSpan(maxLineSpan) }) { Hero(state, onEvent) }
-        if (state.snapshot.payslips.any { it.netCents > 0L }) {
-            item(key = "stats", span = { GridItemSpan(maxLineSpan) }) { QuickStats(state) }
-        }
-        item(key = "sync", span = { GridItemSpan(maxLineSpan) }) { SyncCard(state, onEvent) }
-        if (!state.amountsHidden && state.snapshot.payslips.any { it.netCents > 0L }) {
-            item(key = "trend", span = { GridItemSpan(maxLineSpan) }) { Trend(state) }
-        }
-        item(key = "sections", span = { GridItemSpan(maxLineSpan) }) {
-            GroupTitle(stringResource(R.string.noipa_explore), Modifier.semantics { heading() })
-        }
-        items(
-            items = NoipaSection.entries,
-            key = { it.name },
-            span = { GridItemSpan(if (it == NoipaSection.PERSONAL) maxLineSpan else 1) },
-        ) { section ->
-            SectionTile(section, count(section, state), Modifier.appear(section.ordinal)) {
-                onEvent(NoipaEvent.SectionSelected(section))
+    val saved = rememberSaveableStateHolder()
+    BackHandler(enabled = state.tab != NoipaTab.TODAY) { onEvent(NoipaEvent.TabSelected(NoipaTab.TODAY)) }
+    Column(modifier = Modifier.fillMaxSize()) {
+        PrimaryTabRow(selectedTabIndex = state.tab.ordinal) {
+            NoipaTab.entries.forEach { tab ->
+                Tab(
+                    selected = tab == state.tab,
+                    onClick = { onEvent(NoipaEvent.TabSelected(tab)) },
+                    icon = { Icon(tab.icon(), contentDescription = null) },
+                    text = { Text(stringResource(tab.label()), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                )
             }
+        }
+        if (state.busy) LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+        AnimatedContent(
+            targetState = state.tab,
+            transitionSpec = { fadeIn() togetherWith fadeOut() },
+            modifier = Modifier.weight(1f),
+            label = "noipa-tab",
+        ) { tab ->
+            saved.SaveableStateProvider(tab.name) {
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(Spacing.M),
+                    verticalArrangement = Arrangement.spacedBy(Spacing.M),
+                ) {
+                    when (tab) {
+                        NoipaTab.TODAY -> todayPage(state, onEvent)
+                        NoipaTab.PAY -> payPage(state, onEvent)
+                        NoipaTab.DOCUMENTS -> sectionTiles(
+                            listOf(NoipaSection.CERTIFICATES, NoipaSection.CONTRACTS, NoipaSection.SEVERANCE),
+                            state,
+                            onEvent,
+                        )
+                        NoipaTab.PROFILE -> personalContent(state, onEvent)()
+                    }
+                }
+            }
+        }
+    }
+}
+
+private fun NoipaTab.icon(): ImageVector = when (this) {
+    NoipaTab.TODAY -> Icons.Filled.Home
+    NoipaTab.PAY -> Icons.Filled.Payments
+    NoipaTab.DOCUMENTS -> Icons.Filled.Folder
+    NoipaTab.PROFILE -> Icons.Filled.Person
+}
+
+private fun NoipaTab.label(): Int = when (this) {
+    NoipaTab.TODAY -> R.string.noipa_tab_today
+    NoipaTab.PAY -> R.string.noipa_tab_pay
+    NoipaTab.DOCUMENTS -> R.string.noipa_tab_documents
+    NoipaTab.PROFILE -> R.string.noipa_tab_profile
+}
+
+private fun LazyListScope.todayPage(state: NoipaUiState, onEvent: (NoipaEvent) -> Unit) {
+    item(key = "hero") { Hero(state, onEvent) }
+    val active = SchoolRecords.contracts(state.archive.school).firstOrNull { it.isActive(state.today) }
+    if (active != null) {
+        item(key = "contract") { CurrentContract(active, state.today) { onEvent(NoipaEvent.SectionSelected(NoipaSection.CONTRACTS)) } }
+    }
+    state.snapshot.certificates.maxByOrNull { it.taxYear }?.let { certificate ->
+        item(key = "certificate") {
+            ListRow(
+                icon = Icons.Filled.Description,
+                accent = Accent.TERTIARY,
+                title = stringResource(R.string.noipa_cu_title, certificate.taxYear),
+                subtitle = stringResource(R.string.noipa_open_certificate),
+                modifier = Modifier.appear(2),
+                onClick = { onEvent(NoipaEvent.CertificateSelected(certificate.id)) },
+            ) { Icon(Icons.Filled.ChevronRight, contentDescription = null) }
+        }
+    }
+    item(key = "sync") { SyncCard(state, onEvent) }
+}
+
+@Composable
+private fun CurrentContract(contract: SchoolContract, today: LocalDate, onClick: () -> Unit) {
+    val total = ChronoUnit.DAYS.between(contract.start, contract.end) + 1
+    val elapsed = ChronoUnit.DAYS.between(contract.start, today) + 1
+    val entrance = entranceProgress(contract.start)
+    SurfaceCard(modifier = Modifier.appear(1), onClick = onClick) {
+        Column(modifier = Modifier.padding(Spacing.M), verticalArrangement = Arrangement.spacedBy(Spacing.S)) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(Spacing.S),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                IconBadge(Icons.Filled.School, Accent.SECONDARY)
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(stringResource(R.string.noipa_current_contract), style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        text = stringResource(R.string.noipa_period, shortDate(contract.start), shortDate(contract.end)),
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                }
+                Icon(Icons.Filled.ChevronRight, contentDescription = null)
+            }
+            LinearProgressIndicator(
+                progress = { (elapsed.toFloat() / total).coerceIn(0f, 1f) * entrance },
+                modifier = Modifier.fillMaxWidth().height(10.dp),
+                drawStopIndicator = {},
+            )
+            Text(
+                text = stringResource(R.string.noipa_days_left, (total - elapsed).toInt()),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.primary,
+            )
+        }
+    }
+}
+
+private fun LazyListScope.payPage(state: NoipaUiState, onEvent: (NoipaEvent) -> Unit) {
+    sectionTiles(listOf(NoipaSection.PAYSLIPS, NoipaSection.PAYMENTS, NoipaSection.SALARY), state, onEvent)
+    if (state.snapshot.payslips.any { it.netCents > 0L }) {
+        item(key = "stats") { QuickStats(state) }
+        if (!state.amountsHidden) item(key = "trend") { Trend(state) }
+    }
+}
+
+private fun LazyListScope.sectionTiles(sections: List<NoipaSection>, state: NoipaUiState, onEvent: (NoipaEvent) -> Unit) {
+    items(sections.size, key = { sections[it].name }) { index ->
+        val section = sections[index]
+        SectionTile(section, count(section, state), Modifier.appear(index)) {
+            onEvent(NoipaEvent.SectionSelected(section))
         }
     }
 }
@@ -301,7 +419,6 @@ private fun SyncCard(state: NoipaUiState, onEvent: (NoipaEvent) -> Unit) {
                 }
             }
             if (state.busy) {
-                LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
                 Text(stringResource(R.string.noipa_sync_wait), style = MaterialTheme.typography.bodySmall)
             }
             if (connected && !state.busy) {
@@ -354,23 +471,26 @@ private fun Trend(state: NoipaUiState) {
 private fun SectionTile(section: NoipaSection, count: Int, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val style = section.style()
     GradientCard(colors = style.gradient, modifier = modifier, watermark = style.icon, onClick = onClick) {
-        Column(modifier = Modifier.padding(Spacing.M), verticalArrangement = Arrangement.spacedBy(Spacing.Xs)) {
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                GlassBadge(style.icon)
-                if (count > 0) GlassPill(count.toString())
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(Spacing.L),
+            horizontalArrangement = Arrangement.spacedBy(Spacing.M),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            GlassBadge(style.icon)
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.Xxs)) {
+                Text(
+                    text = stringResource(style.title),
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = OnGradient,
+                )
+                Text(
+                    text = stringResource(style.description),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = OnGradient,
+                )
             }
-            Text(
-                text = stringResource(style.title),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                color = OnGradient,
-            )
-            Text(
-                text = stringResource(style.description),
-                style = MaterialTheme.typography.bodySmall,
-                color = OnGradient,
-                minLines = 3,
-            )
+            if (count > 0) GlassPill(count.toString())
         }
     }
 }

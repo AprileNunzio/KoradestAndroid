@@ -99,7 +99,6 @@
     <string name="noipa_update">Aggiorna</string>
     <string name="noipa_trend">Netto degli ultimi mesi</string>
     <string name="noipa_trend_value">%1$s: %2$s</string>
-    <string name="noipa_explore">Cosa vuoi vedere?</string>
     <string name="noipa_payslips_hint">I tuoi stipendi mese per mese, con il documento PDF.</string>
     <string name="noipa_payments">Pagamenti</string>
     <string name="noipa_payments_hint">Quanto ti è stato pagato e quando.</string>
@@ -147,4 +146,10 @@
     <string name="noipa_stat_year">Incassato nel %1$d</string>
     <string name="noipa_stat_average">Media al mese</string>
     <string name="noipa_days_left">Giorni alla scadenza: %1$d</string>
+    <string name="noipa_tab_today">Oggi</string>
+    <string name="noipa_tab_pay">Stipendi</string>
+    <string name="noipa_tab_documents">Documenti</string>
+    <string name="noipa_tab_profile">Profilo</string>
+    <string name="noipa_current_contract">Contratto in corso</string>
+    <string name="noipa_open_certificate">Apri la Certificazione Unica più recente</string>
 </resources>

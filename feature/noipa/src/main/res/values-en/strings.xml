@@ -99,7 +99,6 @@
     <string name="noipa_update">Update</string>
     <string name="noipa_trend">Net pay in recent months</string>
     <string name="noipa_trend_value">%1$s: %2$s</string>
-    <string name="noipa_explore">What would you like to see?</string>
     <string name="noipa_payslips_hint">Your pay month by month, with the PDF document.</string>
     <string name="noipa_payments">Payments</string>
     <string name="noipa_payments_hint">How much you were paid and when.</string>
@@ -147,4 +146,10 @@
     <string name="noipa_stat_year">Received in %1$d</string>
     <string name="noipa_stat_average">Monthly average</string>
     <string name="noipa_days_left">Days left: %1$d</string>
+    <string name="noipa_tab_today">Today</string>
+    <string name="noipa_tab_pay">Pay</string>
+    <string name="noipa_tab_documents">Files</string>
+    <string name="noipa_tab_profile">Profile</string>
+    <string name="noipa_current_contract">Current contract</string>
+    <string name="noipa_open_certificate">Open your latest tax certificate</string>
 </resources>

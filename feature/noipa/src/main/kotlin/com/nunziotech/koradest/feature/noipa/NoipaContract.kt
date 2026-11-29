@@ -20,6 +20,8 @@ enum class LoginProvider(val url: String) {
 
 enum class NoipaSection { PAYSLIPS, PAYMENTS, SALARY, CERTIFICATES, CONTRACTS, SEVERANCE, PERSONAL }
 
+enum class NoipaTab { TODAY, PAY, DOCUMENTS, PROFILE }
+
 enum class NoipaNotice { SYNCED, SALARY_APPLIED }
 
 data class NoipaUiState(
@@ -31,6 +33,7 @@ data class NoipaUiState(
     val consentGranted: Boolean = false,
     val pane: NoipaPane = NoipaPane.HUB,
     val provider: LoginProvider = LoginProvider.SPID,
+    val tab: NoipaTab = NoipaTab.TODAY,
     val section: NoipaSection? = null,
     val busy: Boolean = false,
     val consentPrompt: PendingAction? = null,
@@ -63,6 +66,7 @@ sealed interface NoipaEvent {
     data object SignOutConfirmed : NoipaEvent
     data object SignOutDismissed : NoipaEvent
     data class ConsentAnswered(val granted: Boolean) : NoipaEvent
+    data class TabSelected(val tab: NoipaTab) : NoipaEvent
     data class SectionSelected(val section: NoipaSection?) : NoipaEvent
     data class PayslipSelected(val id: String?) : NoipaEvent
     data class CertificateSelected(val id: String?) : NoipaEvent

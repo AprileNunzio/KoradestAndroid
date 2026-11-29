@@ -180,6 +180,16 @@ class NoipaViewModelTest {
     }
 
     @Test
+    fun returningFromASectionKeepsTheChosenPage() = runTest {
+        val model = viewModel()
+        assertEquals(NoipaTab.TODAY, model.state.value.tab)
+        model.onEvent(NoipaEvent.TabSelected(NoipaTab.DOCUMENTS))
+        model.onEvent(NoipaEvent.SectionSelected(NoipaSection.CONTRACTS))
+        model.onEvent(NoipaEvent.SectionSelected(null))
+        assertEquals(NoipaTab.DOCUMENTS, model.state.value.tab)
+    }
+
+    @Test
     fun signOutNeedsConfirmation() = runTest {
         coEvery { signOut() } returns Outcome.Success(Unit)
         val model = viewModel()
