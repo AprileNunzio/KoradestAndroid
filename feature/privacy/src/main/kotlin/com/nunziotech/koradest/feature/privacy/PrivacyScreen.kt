@@ -1,17 +1,39 @@
 package com.nunziotech.koradest.feature.privacy
 
 import androidx.activity.compose.BackHandler
+import androidx.annotation.StringRes
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AutoDelete
+import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.filled.Code
+import androidx.compose.material.icons.filled.Cookie
+import androidx.compose.material.icons.filled.DeleteForever
+import androidx.compose.material.icons.filled.Description
+import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.Gavel
+import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Palette
+import androidx.compose.material.icons.filled.Policy
+import androidx.compose.material.icons.filled.Security
+import androidx.compose.material.icons.filled.Storage
+import androidx.compose.material.icons.filled.ToggleOn
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -20,24 +42,79 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nunziotech.koradest.core.designsystem.component.ChoiceField
 import com.nunziotech.koradest.core.designsystem.component.ConfirmDialog
 import com.nunziotech.koradest.core.designsystem.component.LoadingState
 import com.nunziotech.koradest.core.designsystem.component.ScreenScaffold
-import com.nunziotech.koradest.core.designsystem.component.SectionHeader
 import com.nunziotech.koradest.core.designsystem.component.message
+import com.nunziotech.koradest.core.designsystem.rich.Accent
+import com.nunziotech.koradest.core.designsystem.rich.GlassBadge
+import com.nunziotech.koradest.core.designsystem.rich.GradientCard
+import com.nunziotech.koradest.core.designsystem.rich.Gradients
+import com.nunziotech.koradest.core.designsystem.rich.GroupTitle
+import com.nunziotech.koradest.core.designsystem.rich.ListRow
+import com.nunziotech.koradest.core.designsystem.rich.OnGradient
+import com.nunziotech.koradest.core.designsystem.rich.appear
 import com.nunziotech.koradest.core.designsystem.theme.Dimensions
 import com.nunziotech.koradest.core.designsystem.theme.Spacing
 import com.nunziotech.koradest.core.model.AppSettings
 import com.nunziotech.koradest.core.model.ConsentType
 import com.nunziotech.koradest.core.model.RetentionPolicy
 import com.nunziotech.koradest.core.model.ThemeSetting
+
+private const val HomeKey = "home"
+
+internal enum class SettingsPage(
+    @StringRes val title: Int,
+    @StringRes val hint: Int,
+    val icon: ImageVector,
+    val colors: List<Color>,
+    val document: LegalDocument? = null,
+) {
+    SECURITY(R.string.settings_security, R.string.settings_security_hint, Icons.Filled.Lock, Gradients.Emerald),
+    APPEARANCE(R.string.settings_appearance, R.string.settings_appearance_hint, Icons.Filled.Palette, Gradients.Berry),
+    CONSENTS(R.string.settings_consents, R.string.settings_consents_hint, Icons.Filled.ToggleOn, Gradients.Ocean),
+    DATA(R.string.legal_data_title, R.string.legal_data_subtitle, Icons.Filled.Storage, Gradients.Berry, LegalDocument.DATA),
+    RIGHTS(R.string.legal_rights_title, R.string.legal_rights_subtitle, Icons.Filled.Gavel, Gradients.Violet, LegalDocument.RIGHTS),
+    RETENTION(R.string.settings_retention, R.string.settings_retention_hint, Icons.Filled.AutoDelete, Gradients.Sunset),
+    EXPORT(R.string.settings_export, R.string.settings_export_hint, Icons.Filled.Download, Gradients.Forest),
+    AUDIT(R.string.settings_audit, R.string.settings_audit_hint, Icons.Filled.History, Gradients.Slate),
+    ERASURE(R.string.settings_erasure, R.string.settings_erasure_hint, Icons.Filled.DeleteForever, Gradients.Sunset),
+    PRIVACY(R.string.legal_privacy_title, R.string.legal_privacy_subtitle, Icons.Filled.Policy, Gradients.Ocean, LegalDocument.PRIVACY),
+    TERMS(R.string.legal_terms_title, R.string.legal_terms_subtitle, Icons.Filled.Description, Gradients.Slate, LegalDocument.TERMS),
+    COOKIES(R.string.legal_cookies_title, R.string.legal_cookies_subtitle, Icons.Filled.Cookie, Gradients.Sunset, LegalDocument.COOKIES),
+    PROTECTION(R.string.legal_security_title, R.string.legal_security_subtitle, Icons.Filled.Security, Gradients.Emerald, LegalDocument.SECURITY),
+    LICENCES(R.string.settings_licenses, R.string.settings_licenses_hint, Icons.Filled.Code, Gradients.Violet),
+    ABOUT(R.string.settings_about, R.string.settings_about_hint, Icons.Filled.Info, Gradients.Emerald),
+}
+
+private val Groups = listOf(
+    R.string.settings_group_app to listOf(SettingsPage.SECURITY, SettingsPage.APPEARANCE),
+    R.string.settings_group_privacy to listOf(
+        SettingsPage.CONSENTS, SettingsPage.DATA, SettingsPage.RIGHTS, SettingsPage.RETENTION, SettingsPage.EXPORT,
+        SettingsPage.AUDIT, SettingsPage.ERASURE,
+    ),
+    R.string.settings_group_legal to listOf(
+        SettingsPage.PRIVACY, SettingsPage.TERMS, SettingsPage.COOKIES, SettingsPage.PROTECTION,
+        SettingsPage.LICENCES, SettingsPage.ABOUT,
+    ),
+)
 
 @Composable
 fun PrivacyRoute(
@@ -46,10 +123,11 @@ fun PrivacyRoute(
     modifier: Modifier = Modifier,
     settingsViewModel: PrivacySettingsViewModel = hiltViewModel(),
 ) {
-    var showAudit by rememberSaveable { mutableStateOf(false) }
-    if (showAudit) {
-        BackHandler { showAudit = false }
-        AuditRoute(onBack = { showAudit = false }, modifier = modifier)
+    var open by rememberSaveable { mutableStateOf<SettingsPage?>(null) }
+    val page = open
+    if (page != null) BackHandler { open = null }
+    if (page == SettingsPage.AUDIT) {
+        AuditRoute(onBack = { open = null }, modifier = modifier)
         return
     }
     val state by settingsViewModel.state.collectAsStateWithLifecycle()
@@ -61,33 +139,50 @@ fun PrivacyRoute(
             settingsViewModel.onEvent(PrivacySettingsEvent.FailureShown)
         }
     }
+    val context = LocalContext.current
+    val version = remember { context.packageManager.getPackageInfo(context.packageName, 0).versionName.orEmpty() }
+    val saved = rememberSaveableStateHolder()
     ScreenScaffold(
-        title = stringResource(R.string.privacy_title),
+        title = stringResource(page?.title ?: R.string.settings_title),
         modifier = modifier,
+        onBack = page?.let { { open = null } },
         snackbarHostState = snackbar,
     ) { padding ->
         if (state.loading) {
             LoadingState(Modifier.padding(padding))
         } else {
-            Column(
-                modifier = Modifier
-                    .padding(padding)
-                    .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
-                    .widthIn(max = Dimensions.ContentMaxWidth)
-                    .padding(Spacing.M),
-                verticalArrangement = Arrangement.spacedBy(Spacing.S),
-            ) {
-                ConsentSection(state, settingsViewModel::onEvent)
-                SecuritySection(state.settings, biometricAvailable, settingsViewModel::onEvent)
-                AppearanceSection(state.settings, settingsViewModel::onEvent)
-                RetentionSection(state.settings, settingsViewModel::onEvent)
-                ExportSection()
-                OutlinedButton(
-                    onClick = { showAudit = true },
-                    modifier = Modifier.fillMaxWidth().heightIn(min = Dimensions.MinTouchTarget),
-                ) { Text(stringResource(R.string.privacy_open_audit)) }
-                ErasureSection(onErased = onErased)
+            saved.SaveableStateProvider(page?.name ?: HomeKey) {
+                Box(modifier = Modifier.padding(padding).fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+                    LazyColumn(
+                        modifier = Modifier.widthIn(max = Dimensions.ContentMaxWidth),
+                        contentPadding = PaddingValues(Spacing.M),
+                        verticalArrangement = Arrangement.spacedBy(Spacing.S),
+                    ) {
+                        val document = page?.document
+                        when {
+                            page == null -> settingsHome { open = it }
+                            document != null -> legalDocument(document)
+                            page == SettingsPage.LICENCES -> licencesPage()
+                            page == SettingsPage.ABOUT -> aboutPage(version)
+                            else -> item(key = page.name) {
+                                Column(verticalArrangement = Arrangement.spacedBy(Spacing.S)) {
+                                    when (page) {
+                                        SettingsPage.SECURITY ->
+                                            SecuritySection(state.settings, biometricAvailable, settingsViewModel::onEvent)
+                                        SettingsPage.APPEARANCE ->
+                                            AppearanceSection(state.settings, settingsViewModel::onEvent)
+                                        SettingsPage.CONSENTS -> ConsentSection(state, settingsViewModel::onEvent)
+                                        SettingsPage.RETENTION ->
+                                            RetentionSection(state.settings, settingsViewModel::onEvent)
+                                        SettingsPage.EXPORT -> ExportSection()
+                                        SettingsPage.ERASURE -> ErasureSection(onErased = onErased)
+                                        else -> Unit
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
             }
         }
     }
@@ -102,9 +197,51 @@ fun PrivacyRoute(
     }
 }
 
+private fun LazyListScope.settingsHome(onOpen: (SettingsPage) -> Unit) {
+    item(key = "hero") {
+        GradientCard(colors = Gradients.Hero, modifier = Modifier.appear(0), watermark = Icons.Filled.Security) {
+            Column(modifier = Modifier.padding(Spacing.L), verticalArrangement = Arrangement.spacedBy(Spacing.Xs)) {
+                GlassBadge(Icons.Filled.Security)
+                Text(
+                    stringResource(R.string.settings_hero_title),
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = OnGradient,
+                )
+                Text(
+                    stringResource(R.string.settings_hero_message),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = OnGradient,
+                )
+            }
+        }
+    }
+    Groups.forEach { (title, pages) ->
+        item(key = "group-$title") { GroupTitle(stringResource(title), Modifier.semantics { heading() }) }
+        items(pages.size, key = { pages[it].name }) { index -> SettingsRow(pages[index], onOpen) }
+    }
+}
+
+@Composable
+private fun SettingsRow(page: SettingsPage, onOpen: (SettingsPage) -> Unit) {
+    ListRow(
+        icon = page.icon,
+        accent = Accent.PRIMARY,
+        title = stringResource(page.title),
+        subtitle = stringResource(page.hint),
+        leading = {
+            Box(
+                modifier = Modifier.size(48.dp).background(Brush.linearGradient(page.colors), MaterialTheme.shapes.large),
+                contentAlignment = Alignment.Center,
+            ) { Icon(page.icon, contentDescription = null, tint = OnGradient) }
+        },
+        onClick = { onOpen(page) },
+        trailing = { Icon(Icons.Filled.ChevronRight, contentDescription = null) },
+    )
+}
+
 @Composable
 private fun ConsentSection(state: PrivacySettingsUiState, onEvent: (PrivacySettingsEvent) -> Unit) {
-    SectionHeader(stringResource(R.string.privacy_consents))
     ConsentSwitch(
         title = stringResource(R.string.consent_payroll_title),
         description = stringResource(R.string.consent_payroll_description),
@@ -121,7 +258,6 @@ private fun ConsentSection(state: PrivacySettingsUiState, onEvent: (PrivacySetti
 
 @Composable
 private fun SecuritySection(settings: AppSettings, biometricAvailable: Boolean, onEvent: (PrivacySettingsEvent) -> Unit) {
-    SectionHeader(stringResource(R.string.privacy_security))
     ConsentSwitch(
         title = stringResource(R.string.lock_title),
         description = stringResource(R.string.lock_description),
@@ -147,7 +283,6 @@ private fun SecuritySection(settings: AppSettings, biometricAvailable: Boolean, 
 
 @Composable
 private fun AppearanceSection(settings: AppSettings, onEvent: (PrivacySettingsEvent) -> Unit) {
-    SectionHeader(stringResource(R.string.privacy_appearance))
     ChoiceField(
         value = settings.theme,
         options = ThemeSetting.entries,
@@ -171,7 +306,6 @@ private fun AppearanceSection(settings: AppSettings, onEvent: (PrivacySettingsEv
 
 @Composable
 private fun RetentionSection(settings: AppSettings, onEvent: (PrivacySettingsEvent) -> Unit) {
-    SectionHeader(stringResource(R.string.privacy_retention))
     Text(
         text = stringResource(R.string.retention_description),
         style = MaterialTheme.typography.bodySmall,

@@ -25,7 +25,7 @@
     <string name="noipa_login_done">I have signed in</string>
     <string name="noipa_cancel">Cancel</string>
     <string name="noipa_consent_title">Consent to NoiPA sync</string>
-    <string name="noipa_consent_message">To download your payroll data the app uses your NoiPA session and keeps data encrypted on this device only. You can withdraw consent at any time from the Privacy center.</string>
+    <string name="noipa_consent_message">To download your payroll data the app uses your NoiPA session and keeps data encrypted on this device only. You can withdraw consent at any time from Settings.</string>
     <string name="noipa_consent_grant">I consent</string>
     <string name="noipa_signout_title">Sign out of NoiPA?</string>
     <string name="noipa_signout_message">The session will be closed. Data already downloaded stays on this device.</string>

@@ -25,7 +25,7 @@
     <string name="noipa_login_done">Ho completato l\'accesso</string>
     <string name="noipa_cancel">Annulla</string>
     <string name="noipa_consent_title">Consenso alla sincronizzazione NoiPA</string>
-    <string name="noipa_consent_message">Per scaricare i tuoi dati stipendiali l\'app usa la tua sessione NoiPA e conserva i dati cifrati solo su questo dispositivo. Puoi revocare il consenso in qualsiasi momento dal Centro privacy.</string>
+    <string name="noipa_consent_message">Per scaricare i tuoi dati stipendiali l\'app usa la tua sessione NoiPA e conserva i dati cifrati solo su questo dispositivo. Puoi revocare il consenso in qualsiasi momento dalle Impostazioni.</string>
     <string name="noipa_consent_grant">Acconsento</string>
     <string name="noipa_signout_title">Uscire da NoiPA?</string>
     <string name="noipa_signout_message">La sessione verrà chiusa. I dati già scaricati restano sul dispositivo.</string>

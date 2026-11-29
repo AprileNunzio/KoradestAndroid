@@ -4,7 +4,7 @@
     <string name="nav_absences">Absences</string>
     <string name="nav_budget">Budget</string>
     <string name="nav_noipa">NoiPA</string>
-    <string name="nav_privacy">Privacy</string>
+    <string name="nav_privacy">Settings</string>
     <string name="lock_prompt_title">Unlock Koradest</string>
     <string name="lock_prompt_subtitle">Confirm your identity to open the app</string>
     <string name="lock_screen_title">Koradest is locked</string>

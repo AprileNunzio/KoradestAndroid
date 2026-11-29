@@ -5,12 +5,12 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountBalanceWallet
 import androidx.compose.material.icons.filled.EventBusy
 import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.PrivacyTip
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Work
 import androidx.compose.material.icons.outlined.AccountBalanceWallet
 import androidx.compose.material.icons.outlined.EventBusy
 import androidx.compose.material.icons.outlined.Home
-import androidx.compose.material.icons.outlined.PrivacyTip
+import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Work
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.nunziotech.koradest.R
@@ -65,5 +65,5 @@ enum class TopLevelDestination(
     ABSENCES(AbsencesRoute, R.string.nav_absences, Icons.Outlined.EventBusy, Icons.Filled.EventBusy),
     BUDGET(BudgetRoute, R.string.nav_budget, Icons.Outlined.AccountBalanceWallet, Icons.Filled.AccountBalanceWallet),
     NOIPA(NoipaRoute, R.string.nav_noipa, Icons.Outlined.Work, Icons.Filled.Work),
-    PRIVACY(PrivacyRoute, R.string.nav_privacy, Icons.Outlined.PrivacyTip, Icons.Filled.PrivacyTip),
+    PRIVACY(PrivacyRoute, R.string.nav_privacy, Icons.Outlined.Settings, Icons.Filled.Settings),
 }

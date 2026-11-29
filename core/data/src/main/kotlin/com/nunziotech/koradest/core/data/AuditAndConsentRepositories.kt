@@ -68,6 +68,6 @@ internal class RoomConsentRepository @Inject constructor(
     }
 
     companion object {
-        const val PolicyVersion = 1
+        const val PolicyVersion = 2
     }
 }
