@@ -8,7 +8,11 @@ import com.nunziotech.koradest.core.domain.usecase.SaveBudgetEntryUseCase
 import com.nunziotech.koradest.core.domain.usecase.SavePlannedItemUseCase
 import com.nunziotech.koradest.core.domain.usecase.SetNoipaIncomeUseCase
 import com.nunziotech.koradest.core.domain.usecase.SetSpendingLimitUseCase
-import com.nunziotech.koradest.core.domain.usecase.SettlePlannedItemUseCase
+import com.nunziotech.koradest.core.domain.usecase.WalletItem
+import com.nunziotech.koradest.core.domain.usecase.DeleteWalletItemUseCase
+import com.nunziotech.koradest.core.domain.usecase.SaveWalletItemUseCase
+import com.nunziotech.koradest.core.domain.usecase.SetEntrySourceUseCase
+import com.nunziotech.koradest.core.domain.usecase.SettleDueUseCase
 import com.nunziotech.koradest.core.model.BudgetCategory
 import com.nunziotech.koradest.core.model.BudgetEntry
 import com.nunziotech.koradest.core.model.FamilyPlan
@@ -58,6 +62,10 @@ class BudgetViewModelTest {
         Dispatchers.resetMain()
     }
 
+    private val setSource = mockk<SetEntrySourceUseCase> {
+        coEvery { this@mockk.invoke(any(), any()) } returns Outcome.Success(Unit)
+    }
+
     private fun viewModel(): BudgetViewModel {
         val observe = mockk<ObserveFamilyBudgetUseCase>()
         every { observe() } returns flowOf(
@@ -67,7 +75,8 @@ class BudgetViewModelTest {
         )
         return BudgetViewModel(
             observe, saveEntry, mockk<DeleteBudgetEntryUseCase>(), savePlanned, mockk<DeletePlannedItemUseCase>(),
-            mockk<SettlePlannedItemUseCase>(), mockk<SetSpendingLimitUseCase>(), mockk<SetNoipaIncomeUseCase>(), clock,
+            mockk<SettleDueUseCase>(), mockk<SaveWalletItemUseCase>(), mockk<DeleteWalletItemUseCase>(), setSource,
+            mockk<SetSpendingLimitUseCase>(), mockk<SetNoipaIncomeUseCase>(), clock,
         )
     }
 
@@ -118,6 +127,17 @@ class BudgetViewModelTest {
         model.onEvent(BudgetEvent.SaveDraft)
         coVerify(exactly = 1) { saveEntry(any()) }
         assertEquals(LocalDate.of(2026, 12, 20), planned.captured.nextDue)
+    }
+
+    @Test
+    fun accountFormParsesItalianAmounts() {
+        val form = WalletForm.blank("a", FormKind.ACCOUNT, FamilyPlan(), LocalDate.of(2026, 11, 20))
+            .with(Field.NAME, "Conto")
+            .with(Field.OPENING, "1.234,5")
+        val item = form.toItem(FamilyPlan(), LocalDate.of(2026, 11, 20)) as WalletItem.OfAccount
+        assertEquals(123_450L, item.account.openingCents)
+        assertEquals(true, item.account.receivesNoipa)
+        assertNull(form.with(Field.OPENING, "abc").toItem(FamilyPlan(), LocalDate.of(2026, 11, 20)))
     }
 
     @Test

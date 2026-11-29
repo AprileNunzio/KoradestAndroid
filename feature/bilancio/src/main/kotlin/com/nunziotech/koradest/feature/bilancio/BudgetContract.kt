@@ -3,8 +3,12 @@ package com.nunziotech.koradest.feature.bilancio
 import com.nunziotech.koradest.core.domain.calc.BudgetAdvice
 import com.nunziotech.koradest.core.domain.calc.DueItem
 import com.nunziotech.koradest.core.domain.calc.LedgerEntry
+import com.nunziotech.koradest.core.domain.calc.LoanPlan
 import com.nunziotech.koradest.core.domain.calc.MonthFlow
 import com.nunziotech.koradest.core.domain.calc.MonthPicture
+import com.nunziotech.koradest.core.domain.calc.PayoffMethod
+import com.nunziotech.koradest.core.domain.calc.PayoffStrategy
+import com.nunziotech.koradest.core.domain.calc.WalletPicture
 import com.nunziotech.koradest.core.model.AppError
 import com.nunziotech.koradest.core.model.BudgetCategory
 import com.nunziotech.koradest.core.model.FamilyPlan
@@ -13,7 +17,13 @@ import com.nunziotech.koradest.core.model.MovementType
 import java.time.LocalDate
 import java.time.YearMonth
 
-enum class BudgetTab { TODAY, MOVEMENTS, ANALYSIS, PLAN }
+enum class BudgetTab { TODAY, MOVEMENTS, ACCOUNTS, DEBTS, ANALYSIS, PLAN }
+
+data class PayoffChoice(
+    val extraCents: Long = 10_000L,
+    val method: PayoffMethod = PayoffMethod.AVALANCHE,
+    val includeMortgage: Boolean = false,
+)
 
 enum class DraftTarget { ENTRY, PLANNED }
 
@@ -27,6 +37,7 @@ data class EntryDraft(
     val date: LocalDate,
     val note: String = "",
     val frequency: Frequency = Frequency.ONCE,
+    val sourceId: String = "",
 ) {
     val amountCents: Long
         get() {
@@ -66,7 +77,7 @@ data class EntryDraft(
     }
 }
 
-enum class BudgetNotice { SAVED, DELETED, SETTLED, FROM_NOIPA }
+enum class BudgetNotice { SAVED, DELETED, SETTLED, FROM_NOIPA, ACCOUNT_IN_USE }
 
 data class BudgetUiState(
     val today: LocalDate,
@@ -82,6 +93,12 @@ data class BudgetUiState(
     val filter: MovementType? = null,
     val draft: EntryDraft? = null,
     val limitEditor: BudgetCategory? = null,
+    val wallet: WalletPicture? = null,
+    val loans: List<LoanPlan> = emptyList(),
+    val payoffChoice: PayoffChoice = PayoffChoice(),
+    val payoff: PayoffStrategy? = null,
+    val openLoanId: String? = null,
+    val form: WalletForm? = null,
     val deletePrompt: Boolean = false,
     val failure: AppError? = null,
     val notice: BudgetNotice? = null,
@@ -104,6 +121,13 @@ sealed interface BudgetEvent {
     data object DeleteConfirmed : BudgetEvent
     data object DeleteDismissed : BudgetEvent
     data class Settle(val plannedId: String) : BudgetEvent
+    data class NewItem(val kind: FormKind) : BudgetEvent
+    data class EditItem(val id: String) : BudgetEvent
+    data class FormChanged(val form: WalletForm) : BudgetEvent
+    data object FormSaved : BudgetEvent
+    data object FormDismissed : BudgetEvent
+    data class LoanOpened(val id: String?) : BudgetEvent
+    data class PayoffChanged(val choice: PayoffChoice) : BudgetEvent
     data class LimitRequested(val category: BudgetCategory) : BudgetEvent
     data class LimitSaved(val monthlyCents: Long) : BudgetEvent
     data object LimitDismissed : BudgetEvent

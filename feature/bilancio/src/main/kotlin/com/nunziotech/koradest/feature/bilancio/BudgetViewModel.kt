@@ -2,20 +2,29 @@ package com.nunziotech.koradest.feature.bilancio
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.nunziotech.koradest.core.domain.calc.Debts
 import com.nunziotech.koradest.core.domain.calc.DueItem
 import com.nunziotech.koradest.core.domain.calc.FamilyBudget
 import com.nunziotech.koradest.core.domain.calc.LedgerOrigin
+import com.nunziotech.koradest.core.domain.calc.PayoffStrategy
+import com.nunziotech.koradest.core.domain.calc.Wallet
+import com.nunziotech.koradest.core.domain.calc.WalletPicture
 import com.nunziotech.koradest.core.domain.usecase.DeleteBudgetEntryUseCase
 import com.nunziotech.koradest.core.domain.usecase.DeletePlannedItemUseCase
+import com.nunziotech.koradest.core.domain.usecase.DeleteWalletItemUseCase
+import com.nunziotech.koradest.core.domain.usecase.SaveWalletItemUseCase
+import com.nunziotech.koradest.core.domain.usecase.SetEntrySourceUseCase
+import com.nunziotech.koradest.core.domain.usecase.SettleDueUseCase
 import com.nunziotech.koradest.core.domain.usecase.FamilyBudgetData
 import com.nunziotech.koradest.core.domain.usecase.ObserveFamilyBudgetUseCase
 import com.nunziotech.koradest.core.domain.usecase.SaveBudgetEntryUseCase
 import com.nunziotech.koradest.core.domain.usecase.SavePlannedItemUseCase
 import com.nunziotech.koradest.core.domain.usecase.SetNoipaIncomeUseCase
 import com.nunziotech.koradest.core.domain.usecase.SetSpendingLimitUseCase
-import com.nunziotech.koradest.core.domain.usecase.SettlePlannedItemUseCase
+import com.nunziotech.koradest.core.model.AppError
 import com.nunziotech.koradest.core.model.BudgetCategory
 import com.nunziotech.koradest.core.model.BudgetEntry
+import com.nunziotech.koradest.core.model.FamilyPlan
 import com.nunziotech.koradest.core.model.Frequency
 import com.nunziotech.koradest.core.model.MovementType
 import com.nunziotech.koradest.core.model.Outcome
@@ -41,7 +50,10 @@ class BudgetViewModel @Inject constructor(
     private val deleteEntry: DeleteBudgetEntryUseCase,
     private val savePlanned: SavePlannedItemUseCase,
     private val deletePlanned: DeletePlannedItemUseCase,
-    private val settlePlanned: SettlePlannedItemUseCase,
+    private val settleDue: SettleDueUseCase,
+    private val saveItem: SaveWalletItemUseCase,
+    private val deleteItem: DeleteWalletItemUseCase,
+    private val setSource: SetEntrySourceUseCase,
     private val setLimit: SetSpendingLimitUseCase,
     private val setNoipaIncome: SetNoipaIncomeUseCase,
     clock: Clock,
@@ -72,15 +84,32 @@ class BudgetViewModel @Inject constructor(
             .map {
                 DueItem(it.entry.date, it.entry.description, it.entry.amountCents, it.entry.category, null, false)
             }
+        val wallet = Wallet.picture(latest.plan, ledger, today)
+        val cardDues = wallet.cards.mapNotNull { status ->
+            status.statement?.let {
+                DueItem(
+                    it.chargeOn, status.card.name, it.chargeCents, BudgetCategory.OTHER_EXPENSE,
+                    "${SettleDueUseCase.CardPrefix}:${status.card.id}", true,
+                )
+            }
+        }
         return current.copy(
+            wallet = wallet,
+            loans = latest.plan.loans.map(Debts::schedule),
+            payoff = payoff(latest.plan, wallet, current.payoffChoice),
             loading = false,
             ledger = ledger,
             plan = latest.plan,
             picture = picture,
             history = history,
             advice = FamilyBudget.advice(thisMonth, history, latest.plan, today),
-            upcoming = (FamilyBudget.dueItems(latest.plan, limit) + expected).sortedBy { it.date },
+            upcoming = (FamilyBudget.dueItems(latest.plan, limit) + cardDues + expected).sortedBy { it.date },
         )
+    }
+
+    private fun payoff(plan: FamilyPlan, wallet: WalletPicture, choice: PayoffChoice): PayoffStrategy? {
+        val debts = Debts.debts(plan.loans, wallet.cards, choice.includeMortgage)
+        return if (debts.isEmpty()) null else Debts.strategy(debts, choice.extraCents, choice.method)
     }
 
     fun onEvent(event: BudgetEvent) {
@@ -93,14 +122,31 @@ class BudgetViewModel @Inject constructor(
             is BudgetEvent.FilterSelected -> mutableState.update { it.copy(filter = event.type) }
             is BudgetEvent.NewEntry -> newDraft(event.type, event.target)
             is BudgetEvent.EditEntry -> editEntry(event.id)
-            is BudgetEvent.EditPlanned -> editPlanned(event.id)
+            is BudgetEvent.EditPlanned -> {
+                if (':' in event.id) openForm(event.id.substringAfter(':')) else editPlanned(event.id)
+            }
+            is BudgetEvent.NewItem -> mutableState.update {
+                it.copy(form = WalletForm.blank(UUID.randomUUID().toString(), event.kind, it.plan, today))
+            }
+            is BudgetEvent.EditItem -> openForm(event.id)
+            is BudgetEvent.FormChanged -> mutableState.update { it.copy(form = event.form) }
+            BudgetEvent.FormSaved -> saveForm()
+            BudgetEvent.FormDismissed -> mutableState.update { it.copy(form = null, deletePrompt = false) }
+            is BudgetEvent.LoanOpened -> mutableState.update { it.copy(openLoanId = event.id) }
+            is BudgetEvent.PayoffChanged -> mutableState.update { current ->
+                val wallet = current.wallet
+                current.copy(
+                    payoffChoice = event.choice,
+                    payoff = wallet?.let { payoff(current.plan, it, event.choice) },
+                )
+            }
             is BudgetEvent.DraftChanged -> mutableState.update { it.copy(draft = event.draft) }
             BudgetEvent.SaveDraft -> persist()
             BudgetEvent.DraftDismissed -> mutableState.update { it.copy(draft = null, deletePrompt = false) }
             BudgetEvent.DeleteRequested -> mutableState.update { it.copy(deletePrompt = true) }
             BudgetEvent.DeleteConfirmed -> delete()
             BudgetEvent.DeleteDismissed -> mutableState.update { it.copy(deletePrompt = false) }
-            is BudgetEvent.Settle -> perform(BudgetNotice.SETTLED) { settlePlanned(event.plannedId, today) }
+            is BudgetEvent.Settle -> perform(BudgetNotice.SETTLED) { settleDue(event.plannedId, today) }
             is BudgetEvent.LimitRequested -> mutableState.update { it.copy(limitEditor = event.category) }
             is BudgetEvent.LimitSaved -> saveLimit(event.monthlyCents)
             BudgetEvent.LimitDismissed -> mutableState.update { it.copy(limitEditor = null) }
@@ -109,7 +155,23 @@ class BudgetViewModel @Inject constructor(
         }
     }
 
+    private fun openForm(id: String) {
+        mutableState.update { it.copy(form = WalletForm.of(id, it.plan) ?: it.form) }
+    }
+
+    private fun saveForm() {
+        val current = mutableState.value
+        val item = current.form?.toItem(current.plan, today) ?: return
+        perform(BudgetNotice.SAVED) { saveItem(item) }
+    }
+
+    private fun defaultSource(): String {
+        val accounts = mutableState.value.plan.accounts
+        return (accounts.firstOrNull { it.receivesNoipa } ?: accounts.firstOrNull())?.id.orEmpty()
+    }
+
     private fun newDraft(type: MovementType, target: DraftTarget) {
+        val source = defaultSource()
         mutableState.update {
             it.copy(
                 draft = EntryDraft(
@@ -118,6 +180,7 @@ class BudgetViewModel @Inject constructor(
                     isNew = true,
                     type = type,
                     date = today,
+                    sourceId = source,
                     frequency = if (target == DraftTarget.PLANNED) Frequency.MONTHLY else Frequency.ONCE,
                 ),
             )
@@ -142,6 +205,7 @@ class BudgetViewModel @Inject constructor(
                     category = entry.category,
                     date = entry.date,
                     note = entry.description,
+                    sourceId = it.plan.sources[entry.id].orEmpty(),
                 ),
             )
         }
@@ -161,6 +225,7 @@ class BudgetViewModel @Inject constructor(
                     date = item.nextDue ?: item.anchor,
                     note = item.description,
                     frequency = item.frequency,
+                    sourceId = item.sourceId,
                 ),
             )
         }
@@ -174,14 +239,19 @@ class BudgetViewModel @Inject constructor(
         perform(BudgetNotice.SAVED) {
             when {
                 draft.target == DraftTarget.PLANNED -> savePlanned(planned(draft, category, description, 0))
-                draft.frequency == Frequency.ONCE -> saveEntry(entry(draft, category, description, false))
+                draft.frequency == Frequency.ONCE -> record(draft, entry(draft, category, description, false))
                 draft.date.isAfter(today) -> savePlanned(planned(draft, category, description, 0))
                 else -> {
-                    val recorded = saveEntry(entry(draft, category, description, true))
+                    val recorded = record(draft, entry(draft, category, description, true))
                     if (recorded is Outcome.Failure) recorded else savePlanned(planned(draft, category, description, 1))
                 }
             }
         }
+    }
+
+    private suspend fun record(draft: EntryDraft, entry: BudgetEntry): Outcome<Unit> {
+        val saved = saveEntry(entry)
+        return if (saved is Outcome.Failure) saved else setSource(entry.id, draft.sourceId)
     }
 
     private fun entry(draft: EntryDraft, category: BudgetCategory, description: String, recurring: Boolean): BudgetEntry {
@@ -207,12 +277,23 @@ class BudgetViewModel @Inject constructor(
             frequency = draft.frequency,
             anchor = draft.date,
             settled = settled,
+            sourceId = draft.sourceId,
         )
 
     private fun delete() {
+        val form = mutableState.value.form
+        if (form != null) {
+            perform(BudgetNotice.DELETED) { deleteItem(form.id) }
+            return
+        }
         val draft = mutableState.value.draft ?: return
         perform(BudgetNotice.DELETED) {
-            if (draft.target == DraftTarget.PLANNED) deletePlanned(draft.id) else deleteEntry(draft.id)
+            if (draft.target == DraftTarget.PLANNED) {
+                deletePlanned(draft.id)
+            } else {
+                val deleted = deleteEntry(draft.id)
+                if (deleted is Outcome.Failure) deleted else setSource(draft.id, "")
+            }
         }
     }
 
@@ -225,8 +306,16 @@ class BudgetViewModel @Inject constructor(
     private fun perform(notice: BudgetNotice, action: suspend () -> Outcome<Unit>) {
         viewModelScope.launch {
             when (val outcome = action()) {
-                is Outcome.Success -> mutableState.update { it.copy(draft = null, deletePrompt = false, notice = notice) }
-                is Outcome.Failure -> mutableState.update { it.copy(deletePrompt = false, failure = outcome.error) }
+                is Outcome.Success -> mutableState.update {
+                    it.copy(draft = null, form = null, deletePrompt = false, notice = notice)
+                }
+                is Outcome.Failure -> mutableState.update {
+                    if (outcome.error == AppError.Validation(DeleteWalletItemUseCase.AccountInUse)) {
+                        it.copy(deletePrompt = false, notice = BudgetNotice.ACCOUNT_IN_USE)
+                    } else {
+                        it.copy(deletePrompt = false, failure = outcome.error)
+                    }
+                }
             }
         }
     }

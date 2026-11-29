@@ -14,13 +14,15 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ReceiptLong
+import androidx.compose.material.icons.filled.AccountBalance
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.RealEstateAgent
 import androidx.compose.material.icons.filled.DonutLarge
 import androidx.compose.material.icons.filled.EventRepeat
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.PrimaryTabRow
+import androidx.compose.material3.PrimaryScrollableTabRow
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
@@ -33,7 +35,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -45,6 +46,10 @@ import com.nunziotech.koradest.core.designsystem.theme.Spacing
 import com.nunziotech.koradest.core.model.MovementType
 import com.nunziotech.koradest.feature.bilancio.ui.LimitDialog
 import com.nunziotech.koradest.feature.bilancio.ui.QuickEntryScreen
+import com.nunziotech.koradest.feature.bilancio.ui.WalletFormScreen
+import com.nunziotech.koradest.feature.bilancio.ui.accountsPage
+import com.nunziotech.koradest.feature.bilancio.ui.debtsPage
+import com.nunziotech.koradest.feature.bilancio.ui.loanDetail
 import com.nunziotech.koradest.feature.bilancio.ui.analysisPage
 import com.nunziotech.koradest.feature.bilancio.ui.movementsPage
 import com.nunziotech.koradest.feature.bilancio.ui.planPage
@@ -63,8 +68,26 @@ fun BudgetScreen(state: BudgetUiState, onEvent: (BudgetEvent) -> Unit, modifier:
     val snackbar = remember { SnackbarHostState() }
     Feedback(state, snackbar, onEvent)
     val draft = state.draft
-    if (draft != null) {
-        QuickEntryScreen(draft = draft, today = state.today, snackbar = snackbar, onEvent = onEvent, modifier = modifier)
+    val form = state.form
+    val loan = state.loans.firstOrNull { it.loan.id == state.openLoanId }
+    if (form != null) {
+        WalletFormScreen(form, state.plan.accounts, snackbar, onEvent, modifier)
+    } else if (draft != null) {
+        QuickEntryScreen(draft, state.today, state.plan, snackbar, onEvent, modifier)
+    } else if (loan != null) {
+        BackHandler { onEvent(BudgetEvent.LoanOpened(null)) }
+        ScreenScaffold(
+            title = loan.loan.name,
+            modifier = modifier,
+            onBack = { onEvent(BudgetEvent.LoanOpened(null)) },
+            snackbarHostState = snackbar,
+        ) { padding ->
+            LazyColumn(
+                modifier = Modifier.padding(padding).fillMaxSize(),
+                contentPadding = PaddingValues(Spacing.M),
+                verticalArrangement = Arrangement.spacedBy(Spacing.S),
+            ) { loanDetail(loan, onEvent) }
+        }
     } else {
         Pages(state, snackbar, onEvent, modifier)
     }
@@ -96,6 +119,7 @@ private fun Feedback(state: BudgetUiState, snackbar: SnackbarHostState, onEvent:
                 BudgetNotice.DELETED -> R.string.budget_notice_deleted
                 BudgetNotice.SETTLED -> R.string.budget_notice_settled
                 BudgetNotice.FROM_NOIPA -> R.string.budget_notice_noipa
+                BudgetNotice.ACCOUNT_IN_USE -> R.string.budget_notice_account_in_use
             },
         )
     }
@@ -109,6 +133,8 @@ private fun Feedback(state: BudgetUiState, snackbar: SnackbarHostState, onEvent:
 private fun BudgetTab.icon(): ImageVector = when (this) {
     BudgetTab.TODAY -> Icons.Filled.Home
     BudgetTab.MOVEMENTS -> Icons.AutoMirrored.Filled.ReceiptLong
+    BudgetTab.ACCOUNTS -> Icons.Filled.AccountBalance
+    BudgetTab.DEBTS -> Icons.Filled.RealEstateAgent
     BudgetTab.ANALYSIS -> Icons.Filled.DonutLarge
     BudgetTab.PLAN -> Icons.Filled.EventRepeat
 }
@@ -116,6 +142,8 @@ private fun BudgetTab.icon(): ImageVector = when (this) {
 private fun BudgetTab.label(): Int = when (this) {
     BudgetTab.TODAY -> R.string.budget_tab_today
     BudgetTab.MOVEMENTS -> R.string.budget_tab_movements
+    BudgetTab.ACCOUNTS -> R.string.budget_tab_accounts
+    BudgetTab.DEBTS -> R.string.budget_tab_debts
     BudgetTab.ANALYSIS -> R.string.budget_tab_analysis
     BudgetTab.PLAN -> R.string.budget_tab_plan
 }
@@ -130,13 +158,13 @@ private fun Pages(state: BudgetUiState, snackbar: SnackbarHostState, onEvent: (B
         } else {
             Box(modifier = Modifier.padding(padding).fillMaxSize()) {
                 Column(modifier = Modifier.fillMaxSize()) {
-                    PrimaryTabRow(selectedTabIndex = state.tab.ordinal) {
+                    PrimaryScrollableTabRow(selectedTabIndex = state.tab.ordinal, edgePadding = Spacing.Xs) {
                         BudgetTab.entries.forEach { tab ->
                             Tab(
                                 selected = tab == state.tab,
                                 onClick = { onEvent(BudgetEvent.TabSelected(tab)) },
                                 icon = { Icon(tab.icon(), contentDescription = null) },
-                                text = { Text(stringResource(tab.label()), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                                text = { Text(stringResource(tab.label()), maxLines = 1) },
                             )
                         }
                     }
@@ -157,6 +185,8 @@ private fun Pages(state: BudgetUiState, snackbar: SnackbarHostState, onEvent: (B
                                 when (tab) {
                                     BudgetTab.TODAY -> todayPage(state, onEvent)
                                     BudgetTab.MOVEMENTS -> movementsPage(state, onEvent)
+                                    BudgetTab.ACCOUNTS -> accountsPage(state, onEvent)
+                                    BudgetTab.DEBTS -> debtsPage(state, onEvent)
                                     BudgetTab.ANALYSIS -> analysisPage(state, onEvent)
                                     BudgetTab.PLAN -> planPage(state, onEvent)
                                 }
@@ -164,7 +194,7 @@ private fun Pages(state: BudgetUiState, snackbar: SnackbarHostState, onEvent: (B
                         }
                     }
                 }
-                if (state.tab != BudgetTab.TODAY) {
+                if (state.tab !in setOf(BudgetTab.TODAY, BudgetTab.ACCOUNTS, BudgetTab.DEBTS)) {
                     ExtendedFloatingActionButton(
                         onClick = { onEvent(BudgetEvent.NewEntry(MovementType.EXPENSE)) },
                         icon = { Icon(Icons.Filled.Add, contentDescription = null) },

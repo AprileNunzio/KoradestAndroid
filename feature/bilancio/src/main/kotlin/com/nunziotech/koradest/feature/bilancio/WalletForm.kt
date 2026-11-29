@@ -1,0 +1,271 @@
+package com.nunziotech.koradest.feature.bilancio
+
+import com.nunziotech.koradest.core.domain.usecase.WalletItem
+import com.nunziotech.koradest.core.model.Account
+import com.nunziotech.koradest.core.model.AccountKind
+import com.nunziotech.koradest.core.model.Card
+import com.nunziotech.koradest.core.model.CardKind
+import com.nunziotech.koradest.core.model.FamilyPlan
+import com.nunziotech.koradest.core.model.Lease
+import com.nunziotech.koradest.core.model.Loan
+import com.nunziotech.koradest.core.model.LoanKind
+import com.nunziotech.koradest.core.model.Transfer
+import java.math.BigDecimal
+import java.math.RoundingMode
+import java.time.LocalDate
+import java.time.format.DateTimeParseException
+
+enum class FormKind { ACCOUNT, CARD, TRANSFER, LOAN, LEASE }
+
+enum class FieldType { TEXT, MONEY, RATE, DAY, DIGITS, DATE, OPTIONAL_DATE, ACCOUNT, ACCOUNT_KIND, CARD_KIND, LOAN_KIND, TOGGLE }
+
+enum class Field(val type: FieldType) {
+    NAME(FieldType.TEXT),
+    ACCOUNT_TYPE(FieldType.ACCOUNT_KIND),
+    CARD_TYPE(FieldType.CARD_KIND),
+    LOAN_TYPE(FieldType.LOAN_KIND),
+    BANK(FieldType.TEXT),
+    LENDER(FieldType.TEXT),
+    LANDLORD(FieldType.TEXT),
+    LAST_FOUR(FieldType.DIGITS),
+    OPENING(FieldType.MONEY),
+    OPENING_DATE(FieldType.DATE),
+    RECEIVES_NOIPA(FieldType.TOGGLE),
+    ACCOUNT(FieldType.ACCOUNT),
+    FROM(FieldType.ACCOUNT),
+    TO(FieldType.ACCOUNT),
+    AMOUNT(FieldType.MONEY),
+    DATE(FieldType.DATE),
+    LIMIT(FieldType.MONEY),
+    CLOSING_DAY(FieldType.DAY),
+    CHARGE_DAY(FieldType.DAY),
+    INSTALLMENT(FieldType.MONEY),
+    RATE(FieldType.RATE),
+    OPENING_DEBT(FieldType.MONEY),
+    ORIGINAL(FieldType.MONEY),
+    RESIDUAL(FieldType.MONEY),
+    NEXT_DUE(FieldType.DATE),
+    RENT(FieldType.MONEY),
+    CHARGES(FieldType.MONEY),
+    DEPOSIT(FieldType.MONEY),
+    ENDS_ON(FieldType.OPTIONAL_DATE),
+}
+
+data class WalletForm(
+    val id: String,
+    val kind: FormKind,
+    val isNew: Boolean,
+    val values: Map<Field, String>,
+) {
+    operator fun get(field: Field): String = values[field].orEmpty()
+
+    fun with(field: Field, value: String): WalletForm = copy(values = values + (field to value))
+
+    val fields: List<Field>
+        get() = when (kind) {
+            FormKind.ACCOUNT -> listOf(
+                Field.NAME, Field.ACCOUNT_TYPE, Field.OPENING, Field.OPENING_DATE, Field.BANK, Field.LAST_FOUR,
+                Field.RECEIVES_NOIPA,
+            )
+            FormKind.CARD -> listOf(Field.NAME, Field.CARD_TYPE, Field.ACCOUNT, Field.LAST_FOUR) +
+                if (this[Field.CARD_TYPE] == CardKind.CREDIT.name) {
+                    listOf(
+                        Field.LIMIT, Field.CLOSING_DAY, Field.CHARGE_DAY, Field.INSTALLMENT, Field.RATE,
+                        Field.OPENING_DEBT,
+                    )
+                } else {
+                    emptyList()
+                }
+            FormKind.TRANSFER -> listOf(Field.FROM, Field.TO, Field.AMOUNT, Field.DATE)
+            FormKind.LOAN -> listOf(
+                Field.NAME, Field.LOAN_TYPE, Field.LENDER, Field.ORIGINAL, Field.RESIDUAL, Field.INSTALLMENT,
+                Field.RATE, Field.NEXT_DUE,
+            ) + if (this[Field.LOAN_TYPE] == LoanKind.SALARY_BACKED.name) emptyList() else listOf(Field.ACCOUNT)
+            FormKind.LEASE -> listOf(
+                Field.NAME, Field.LANDLORD, Field.RENT, Field.CHARGES, Field.DEPOSIT, Field.NEXT_DUE, Field.ENDS_ON,
+                Field.ACCOUNT,
+            )
+        }
+
+    val invalid: Set<Field>
+        get() = fields.filterTo(mutableSetOf()) { field ->
+            val raw = this[field].trim()
+            when (field.type) {
+                FieldType.MONEY -> raw.isNotEmpty() && cents(raw) == null
+                FieldType.RATE -> raw.isNotEmpty() && rate(raw) == null
+                FieldType.DAY -> raw.toIntOrNull()?.let { it in 1..31 } != true
+                FieldType.DIGITS -> raw.isNotEmpty() && (raw.length != 4 || raw.any { !it.isDigit() })
+                FieldType.DATE -> date(raw) == null
+                else -> false
+            } || (field in Required && raw.isEmpty())
+        }
+
+    fun toItem(plan: FamilyPlan, today: LocalDate): WalletItem? {
+        if (invalid.isNotEmpty()) return null
+        fun text(field: Field) = this[field].trim()
+        fun money(field: Field) = cents(text(field)) ?: 0L
+        return when (kind) {
+            FormKind.ACCOUNT -> WalletItem.OfAccount(
+                Account(
+                    id, text(Field.NAME), AccountKind.valueOf(text(Field.ACCOUNT_TYPE)), money(Field.OPENING),
+                    date(text(Field.OPENING_DATE)) ?: today, text(Field.BANK), text(Field.LAST_FOUR),
+                    text(Field.RECEIVES_NOIPA).toBoolean(),
+                ),
+            )
+            FormKind.CARD -> WalletItem.OfCard(
+                Card(
+                    id = id,
+                    name = text(Field.NAME),
+                    kind = CardKind.valueOf(text(Field.CARD_TYPE)),
+                    accountId = text(Field.ACCOUNT),
+                    openingDate = plan.cards.firstOrNull { it.id == id }?.openingDate ?: today,
+                    lastFour = text(Field.LAST_FOUR),
+                    limitCents = money(Field.LIMIT),
+                    closingDay = text(Field.CLOSING_DAY).toIntOrNull() ?: DefaultClosing,
+                    chargeDay = text(Field.CHARGE_DAY).toIntOrNull() ?: DefaultCharge,
+                    installmentCents = money(Field.INSTALLMENT),
+                    rateBps = rate(text(Field.RATE)) ?: 0,
+                    openingDebtCents = money(Field.OPENING_DEBT),
+                ),
+            )
+            FormKind.TRANSFER -> WalletItem.OfTransfer(
+                Transfer(id, date(text(Field.DATE)) ?: today, text(Field.FROM), text(Field.TO), money(Field.AMOUNT)),
+            )
+            FormKind.LOAN -> {
+                val next = date(text(Field.NEXT_DUE)) ?: today
+                val previous = plan.loans.firstOrNull { it.id == id }
+                val type = LoanKind.valueOf(text(Field.LOAN_TYPE))
+                val residual = money(Field.RESIDUAL)
+                WalletItem.OfLoan(
+                    Loan(
+                        id = id,
+                        name = text(Field.NAME),
+                        kind = type,
+                        originalCents = cents(text(Field.ORIGINAL)) ?: residual,
+                        residualCents = residual,
+                        rateBps = rate(text(Field.RATE)) ?: 0,
+                        installmentCents = money(Field.INSTALLMENT),
+                        nextDue = next,
+                        accountId = if (type == LoanKind.SALARY_BACKED) "" else text(Field.ACCOUNT),
+                        lender = text(Field.LENDER),
+                        paidCount = previous?.paidCount ?: 0,
+                        dueDay = previous?.takeIf { it.nextDue == next }?.dueDay ?: next.dayOfMonth,
+                    ),
+                )
+            }
+            FormKind.LEASE -> {
+                val next = date(text(Field.NEXT_DUE)) ?: today
+                val previous = plan.leases.firstOrNull { it.id == id }
+                WalletItem.OfLease(
+                    Lease(
+                        id = id,
+                        name = text(Field.NAME),
+                        rentCents = money(Field.RENT),
+                        chargesCents = money(Field.CHARGES),
+                        nextDue = next,
+                        endsOn = date(text(Field.ENDS_ON)),
+                        depositCents = money(Field.DEPOSIT),
+                        accountId = text(Field.ACCOUNT),
+                        landlord = text(Field.LANDLORD),
+                        dueDay = previous?.takeIf { it.nextDue == next }?.dueDay ?: next.dayOfMonth,
+                    ),
+                )
+            }
+        }
+    }
+
+    companion object {
+        private const val DefaultClosing = 31
+        private const val DefaultCharge = 15
+        private val Required = setOf(
+            Field.NAME, Field.ACCOUNT_TYPE, Field.CARD_TYPE, Field.LOAN_TYPE, Field.FROM, Field.TO, Field.AMOUNT,
+            Field.RESIDUAL, Field.INSTALLMENT, Field.RENT,
+        )
+        private val MoneyPattern = Regex("^-?(\\d{1,3}(\\.\\d{3})+|\\d{1,9})([,.]\\d{1,2})?$")
+        private val RatePattern = Regex("^\\d{1,2}([,.]\\d{1,2})?$")
+        private val Grouped = Regex("^-?\\d{1,3}(\\.\\d{3})+(,\\d{1,2})?$")
+
+        fun cents(raw: String): Long? {
+            if (!MoneyPattern.matches(raw)) return null
+            val plain = if (Grouped.matches(raw)) raw.replace(".", "") else raw
+            return BigDecimal(plain.replace(',', '.')).setScale(2, RoundingMode.HALF_EVEN).movePointRight(2).toLong()
+        }
+
+        fun rate(raw: String): Int? =
+            if (!RatePattern.matches(raw)) null else BigDecimal(raw.replace(',', '.')).movePointRight(2).toInt()
+
+        fun date(raw: String): LocalDate? = try {
+            LocalDate.parse(raw)
+        } catch (_: DateTimeParseException) {
+            null
+        }
+
+        private fun amount(cents: Long): String =
+            if (cents == 0L) "" else BigDecimal.valueOf(cents, 2).toPlainString().replace('.', ',').removeSuffix(",00")
+
+        private fun percent(bps: Int): String =
+            if (bps == 0) "" else BigDecimal.valueOf(bps.toLong(), 2).stripTrailingZeros().toPlainString().replace('.', ',')
+
+        fun blank(id: String, kind: FormKind, plan: FamilyPlan, today: LocalDate): WalletForm {
+            val first = plan.accounts.firstOrNull()?.id.orEmpty()
+            val values = mapOf(
+                Field.ACCOUNT_TYPE to AccountKind.CHECKING.name,
+                Field.CARD_TYPE to CardKind.CREDIT.name,
+                Field.LOAN_TYPE to LoanKind.PERSONAL.name,
+                Field.OPENING_DATE to today.toString(),
+                Field.DATE to today.toString(),
+                Field.NEXT_DUE to today.toString(),
+                Field.ACCOUNT to first,
+                Field.FROM to first,
+                Field.TO to plan.accounts.getOrNull(1)?.id.orEmpty(),
+                Field.CLOSING_DAY to DefaultClosing.toString(),
+                Field.CHARGE_DAY to DefaultCharge.toString(),
+                Field.RECEIVES_NOIPA to plan.accounts.none { it.receivesNoipa }.toString(),
+            )
+            return WalletForm(id, kind, isNew = true, values = values)
+        }
+
+        fun of(id: String, plan: FamilyPlan): WalletForm? {
+            fun form(kind: FormKind, vararg values: Pair<Field, String>) = WalletForm(id, kind, false, mapOf(*values))
+            plan.accounts.firstOrNull { it.id == id }?.let {
+                return form(
+                    FormKind.ACCOUNT, Field.NAME to it.name, Field.ACCOUNT_TYPE to it.kind.name,
+                    Field.OPENING to amount(it.openingCents), Field.OPENING_DATE to it.openingDate.toString(),
+                    Field.BANK to it.bank, Field.LAST_FOUR to it.lastFour,
+                    Field.RECEIVES_NOIPA to it.receivesNoipa.toString(),
+                )
+            }
+            plan.cards.firstOrNull { it.id == id }?.let {
+                return form(
+                    FormKind.CARD, Field.NAME to it.name, Field.CARD_TYPE to it.kind.name,
+                    Field.ACCOUNT to it.accountId, Field.LAST_FOUR to it.lastFour, Field.LIMIT to amount(it.limitCents),
+                    Field.CLOSING_DAY to it.closingDay.toString(), Field.CHARGE_DAY to it.chargeDay.toString(),
+                    Field.INSTALLMENT to amount(it.installmentCents), Field.RATE to percent(it.rateBps),
+                    Field.OPENING_DEBT to amount(it.openingDebtCents),
+                )
+            }
+            plan.transfers.firstOrNull { it.id == id }?.let {
+                return form(
+                    FormKind.TRANSFER, Field.FROM to it.fromAccountId, Field.TO to it.toAccountId,
+                    Field.AMOUNT to amount(it.amountCents), Field.DATE to it.date.toString(),
+                )
+            }
+            plan.loans.firstOrNull { it.id == id }?.let {
+                return form(
+                    FormKind.LOAN, Field.NAME to it.name, Field.LOAN_TYPE to it.kind.name, Field.LENDER to it.lender,
+                    Field.ORIGINAL to amount(it.originalCents), Field.RESIDUAL to amount(it.residualCents),
+                    Field.INSTALLMENT to amount(it.installmentCents), Field.RATE to percent(it.rateBps),
+                    Field.NEXT_DUE to it.nextDue.toString(), Field.ACCOUNT to it.accountId,
+                )
+            }
+            return plan.leases.firstOrNull { it.id == id }?.let {
+                form(
+                    FormKind.LEASE, Field.NAME to it.name, Field.LANDLORD to it.landlord,
+                    Field.RENT to amount(it.rentCents), Field.CHARGES to amount(it.chargesCents),
+                    Field.DEPOSIT to amount(it.depositCents), Field.NEXT_DUE to it.nextDue.toString(),
+                    Field.ENDS_ON to it.endsOn?.toString().orEmpty(), Field.ACCOUNT to it.accountId,
+                )
+            }
+        }
+    }
+}

@@ -10,6 +10,7 @@ import com.nunziotech.koradest.core.domain.calc.SickLeaveCalculator
 import com.nunziotech.koradest.core.domain.calc.SickLeaveStats
 import com.nunziotech.koradest.core.domain.repository.AbsenceRepository
 import com.nunziotech.koradest.core.domain.repository.SchoolRepository
+import com.nunziotech.koradest.core.model.FamilyPlan
 import com.nunziotech.koradest.core.model.SchoolProfile
 import java.time.Clock
 import java.time.LocalDateTime
@@ -52,7 +53,7 @@ class ObserveDashboardUseCase @Inject constructor(
             sickLeave = SickLeaveCalculator.calculate(absenceList, profile?.contractType, today),
             credits = CreditSchedule.of(data.noipa, data.archive, today),
             month = FamilyBudget.picture(ledger, data.plan, YearMonth.from(today), today),
-            budgetStarted = ledger.isNotEmpty() || data.plan.items.isNotEmpty(),
+            budgetStarted = ledger.isNotEmpty() || data.plan != FamilyPlan(noipaIncome = data.plan.noipaIncome),
             dueSoon = FamilyBudget.dueItems(data.plan, today.plusDays(DueWindowDays))
                 .filter { it.settleable || !it.date.isBefore(today) }
                 .take(DueShown),

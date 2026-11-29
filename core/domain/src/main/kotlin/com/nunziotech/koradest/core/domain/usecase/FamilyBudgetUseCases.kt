@@ -75,7 +75,11 @@ class SettlePlannedItemUseCase @Inject constructor(
         )
         if (saved is Outcome.Failure) return saved
         return plans.update { plan ->
-            plan.copy(items = plan.items.map { if (it.id == id) it.copy(settled = item.settled + 1) else it })
+            plan.copy(
+                items = plan.items.map { if (it.id == id) it.copy(settled = item.settled + 1) else it },
+                sources = if (item.sourceId.isBlank()) plan.sources
+                else plan.sources + ("plan:$id:$due" to item.sourceId),
+            )
         }
     }
 }

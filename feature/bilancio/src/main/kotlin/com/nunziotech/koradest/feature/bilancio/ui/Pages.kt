@@ -10,6 +10,7 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.AccountBalance
 import androidx.compose.material.icons.filled.AccountBalanceWallet
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowDownward
@@ -82,7 +83,8 @@ internal fun LazyListScope.todayPage(state: BudgetUiState, onEvent: (BudgetEvent
             ) { Text(stringResource(R.string.budget_back_to_current)) }
         }
     }
-    item(key = "hero") { Hero(picture, current) }
+    val liquid = state.wallet?.takeIf { it.accounts.isNotEmpty() }?.liquidCents
+    item(key = "hero") { Hero(picture, current, liquid) }
     item(key = "actions") { QuickActions(onEvent) }
     if (state.upcoming.isNotEmpty()) {
         item(key = "upcoming-title") {
@@ -111,7 +113,7 @@ private fun monthsBetween(shown: YearMonth, today: LocalDate): Long {
 }
 
 @Composable
-private fun Hero(picture: MonthPicture, current: Boolean) {
+private fun Hero(picture: MonthPicture, current: Boolean, liquid: Long?) {
     val short = picture.availableCents < 0L
     GradientCard(
         colors = if (short) Gradients.Sunset else Gradients.Hero,
@@ -140,6 +142,12 @@ private fun Hero(picture: MonthPicture, current: Boolean) {
                 GlassPill(
                     pluralStringResource(R.plurals.budget_per_day, picture.remainingDays, MoneyFormatter.format(picture.dailyCents), picture.remainingDays),
                     icon = Icons.Filled.Schedule,
+                )
+            }
+            if (current && liquid != null) {
+                GlassPill(
+                    stringResource(R.string.budget_hero_liquid, MoneyFormatter.format(liquid)),
+                    icon = Icons.Filled.AccountBalance,
                 )
             }
             GlassPill(

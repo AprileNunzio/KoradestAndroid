@@ -51,6 +51,7 @@ import com.nunziotech.koradest.core.designsystem.rich.OnGradient
 import com.nunziotech.koradest.core.designsystem.theme.Dimensions
 import com.nunziotech.koradest.core.designsystem.theme.Spacing
 import com.nunziotech.koradest.core.model.BudgetCategory
+import com.nunziotech.koradest.core.model.FamilyPlan
 import com.nunziotech.koradest.core.model.Frequency
 import com.nunziotech.koradest.core.model.MovementType
 import com.nunziotech.koradest.feature.bilancio.BudgetEvent
@@ -67,6 +68,7 @@ private val KeyRows = listOf("123", "456", "789", "${EntryDraft.Separator}0${Ent
 internal fun QuickEntryScreen(
     draft: EntryDraft,
     today: LocalDate,
+    plan: FamilyPlan,
     snackbar: SnackbarHostState,
     onEvent: (BudgetEvent) -> Unit,
     modifier: Modifier = Modifier,
@@ -100,11 +102,15 @@ internal fun QuickEntryScreen(
                     .padding(Spacing.M),
                 verticalArrangement = Arrangement.spacedBy(Spacing.M),
             ) {
-                TypeSwitch(draft.type) { change(draft.copy(type = it, category = null)) }
+                TypeSwitch(draft.type) { type ->
+                    val keeps = plan.accounts.any { it.id == draft.sourceId }
+                    change(draft.copy(type = type, category = null, sourceId = if (keeps) draft.sourceId else ""))
+                }
                 AmountDisplay(draft)
                 Keypad { change(draft.press(it)) }
                 Text(stringResource(R.string.budget_pick_category), style = MaterialTheme.typography.titleMedium)
                 CategoryGrid(draft.type, draft.category) { change(draft.copy(category = it)) }
+                Source(draft, plan, change)
                 When(draft, today, change)
                 OutlinedTextField(
                     value = draft.note,
@@ -240,6 +246,26 @@ private fun CategoryGrid(type: MovementType, selected: BudgetCategory?, onSelect
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun Source(draft: EntryDraft, plan: FamilyPlan, change: (EntryDraft) -> Unit) {
+    if (plan.accounts.isEmpty()) return
+    val expense = draft.type == MovementType.EXPENSE
+    val names = plan.accounts.associate { it.id to it.name } +
+        if (expense) plan.cards.associate { it.id to it.name } else emptyMap()
+    Column(verticalArrangement = Arrangement.spacedBy(Spacing.Xs)) {
+        Text(
+            stringResource(if (expense) R.string.budget_paid_with else R.string.budget_received_on),
+            style = MaterialTheme.typography.titleMedium,
+        )
+        ChoiceChips(
+            options = listOf("") + names.keys,
+            selected = draft.sourceId,
+            label = { names[it] ?: stringResource(R.string.budget_no_account) },
+            onSelected = { change(draft.copy(sourceId = it)) },
+        )
     }
 }
 

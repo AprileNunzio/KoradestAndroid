@@ -25,6 +25,7 @@ data class PlannedItem(
     val frequency: Frequency,
     val anchor: LocalDate,
     val settled: Int = 0,
+    val sourceId: String = "",
 ) {
     val type: MovementType
         get() = category.type
@@ -69,4 +70,11 @@ data class FamilyPlan(
     val items: List<PlannedItem> = emptyList(),
     val limits: List<SpendingLimit> = emptyList(),
     val noipaIncome: Boolean = true,
+    val accounts: List<Account> = emptyList(),
+    val cards: List<Card> = emptyList(),
+    val transfers: List<Transfer> = emptyList(),
+    val cardPayments: List<CardPayment> = emptyList(),
+    val loans: List<Loan> = emptyList(),
+    val leases: List<Lease> = emptyList(),
+    val sources: Map<String, String> = emptyMap(),
 )

@@ -1,8 +1,10 @@
 package com.nunziotech.koradest.core.domain.calc
 
+import com.nunziotech.koradest.core.domain.usecase.SettleDueUseCase
 import com.nunziotech.koradest.core.model.BudgetCategory
 import com.nunziotech.koradest.core.model.BudgetEntry
 import com.nunziotech.koradest.core.model.FamilyPlan
+import com.nunziotech.koradest.core.model.LoanKind
 import com.nunziotech.koradest.core.model.MovementType
 import com.nunziotech.koradest.core.model.NoipaArchive
 import com.nunziotech.koradest.core.model.NoipaSnapshot
@@ -159,7 +161,46 @@ object FamilyBudget {
         return (own + automatic).sortedWith(compareByDescending<LedgerEntry> { it.entry.date }.thenBy { it.entry.id })
     }
 
-    fun dueItems(plan: FamilyPlan, until: LocalDate): List<DueItem> = plan.items.flatMap { item ->
+    fun dueItems(plan: FamilyPlan, until: LocalDate): List<DueItem> =
+        (plannedDues(plan, until) + loanDues(plan, until) + leaseDues(plan, until)).sortedBy { it.date }
+
+    private fun loanDues(plan: FamilyPlan, until: LocalDate): List<DueItem> = plan.loans
+        .filterNot { it.withheldFromPay }
+        .flatMap { loan ->
+            Debts.schedule(loan).installments.takeWhile { !it.date.isAfter(until) }.mapIndexed { index, row ->
+                DueItem(
+                    date = row.date,
+                    description = loan.name,
+                    amountCents = row.amountCents,
+                    category = if (loan.kind == LoanKind.MORTGAGE) {
+                        BudgetCategory.RENT_MORTGAGE
+                    } else {
+                        BudgetCategory.LOAN_INSTALLMENT
+                    },
+                    plannedId = "${SettleDueUseCase.LoanPrefix}:${loan.id}",
+                    settleable = index == 0,
+                )
+            }
+        }
+
+    private fun leaseDues(plan: FamilyPlan, until: LocalDate): List<DueItem> = plan.leases.flatMap { lease ->
+        generateSequence(lease.nextDue) { Debts.following(it, lease.dueDay) }
+            .take(MaxOccurrences)
+            .takeWhile { date -> !date.isAfter(until) && lease.endsOn?.let { !date.isAfter(it) } != false }
+            .mapIndexed { index, date ->
+                DueItem(
+                    date = date,
+                    description = lease.name,
+                    amountCents = lease.monthlyCents,
+                    category = BudgetCategory.RENT_MORTGAGE,
+                    plannedId = "${SettleDueUseCase.LeasePrefix}:${lease.id}",
+                    settleable = index == 0,
+                )
+            }
+            .toList()
+    }
+
+    private fun plannedDues(plan: FamilyPlan, until: LocalDate): List<DueItem> = plan.items.flatMap { item ->
         generateSequence(item.settled) { it + 1 }
             .take(MaxOccurrences)
             .map { index -> index to item.occurrence(index) }
@@ -175,7 +216,7 @@ object FamilyBudget {
                 )
             }
             .toList()
-    }.sortedBy { it.date }
+    }
 
     fun picture(ledger: List<LedgerEntry>, plan: FamilyPlan, month: YearMonth, today: LocalDate): MonthPicture {
         val entries = ledger.filter { YearMonth.from(it.entry.date) == month }
@@ -235,7 +276,7 @@ object FamilyBudget {
     fun advice(picture: MonthPicture, history: List<MonthFlow>, plan: FamilyPlan, today: LocalDate): List<BudgetAdvice> {
         val income = picture.receivedCents + picture.expectedCents
         val tracked = history.filter { it.expenseCents > 0L }
-        if (tracked.isEmpty() && picture.spentCents == 0L && plan.items.isEmpty()) {
+        if (tracked.isEmpty() && picture.spentCents == 0L && plan.items.isEmpty() && plan.loans.isEmpty() && plan.leases.isEmpty()) {
             return listOf(BudgetAdvice(BudgetAdviceKind.START))
         }
         val advice = ArrayList<BudgetAdvice>()
