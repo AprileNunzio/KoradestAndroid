@@ -25,6 +25,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -137,11 +138,7 @@ private fun Hero(picture: MonthPicture, current: Boolean) {
             )
             if (current && !short) {
                 GlassPill(
-                    stringResource(
-                        R.string.budget_per_day,
-                        MoneyFormatter.format(picture.dailyCents),
-                        picture.remainingDays,
-                    ),
+                    pluralStringResource(R.plurals.budget_per_day, picture.remainingDays, MoneyFormatter.format(picture.dailyCents), picture.remainingDays),
                     icon = Icons.Filled.Schedule,
                 )
             }

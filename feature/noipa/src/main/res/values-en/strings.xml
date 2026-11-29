@@ -123,7 +123,10 @@
     <string name="noipa_period">%1$s – %2$s</string>
     <string name="noipa_active_now">Active</string>
     <string name="noipa_duration">Length</string>
-    <string name="noipa_days">%1$d days</string>
+    <plurals name="noipa_days">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
     <string name="noipa_school_code">School code</string>
     <string name="noipa_weekly_hours">Weekly hours</string>
     <string name="noipa_status">Status</string>
@@ -158,7 +161,10 @@
     <string name="noipa_pdf_saved">Document saved</string>
     <string name="noipa_pdf_failed">The action could not be completed</string>
     <string name="noipa_upcoming_title">Next payment</string>
-    <string name="noipa_due_in_days">Paid on %1$s, in %2$d days</string>
+    <plurals name="noipa_due_in_days">
+        <item quantity="one">Paid on %1$s, in %2$d day</item>
+        <item quantity="other">Paid on %1$s, in %2$d days</item>
+    </plurals>
     <string name="noipa_due_on">Paid on %1$s</string>
     <string name="noipa_payment_detail">Payment details</string>
     <string name="noipa_payment_data">Payment order</string>
@@ -220,14 +226,23 @@
     <string name="noipa_analysis_contracts">Service analysis</string>
     <string name="noipa_analysis_empty">Not enough data yet. Tap Update on the first page.</string>
     <string name="noipa_advice_next_title">Next payment</string>
-    <string name="noipa_advice_next">%1$s payable on %2$s, in %3$d days.</string>
+    <plurals name="noipa_advice_next">
+        <item quantity="one">%1$s payable on %2$s, in %3$d day.</item>
+        <item quantity="other">%1$s payable on %2$s, in %3$d days.</item>
+    </plurals>
     <string name="noipa_advice_next_month">%1$s on the way. No date yet.</string>
     <string name="noipa_advice_next_more">The payable date is when the money becomes available. Your bank may show it on its own schedule.</string>
     <string name="noipa_advice_ending_title">Contract ending soon</string>
-    <string name="noipa_advice_ending">Ends on %1$s, in %2$d days.</string>
+    <plurals name="noipa_advice_ending">
+        <item quantity="one">Ends on %1$s, in %2$d day.</item>
+        <item quantity="other">Ends on %1$s, in %2$d days.</item>
+    </plurals>
     <string name="noipa_advice_ending_more">Keep your contract and payslips. If you have no new post, check the unemployment benefit requirements on the INPS website.</string>
     <string name="noipa_advice_naspi_title">Unemployment benefit</string>
-    <string name="noipa_advice_naspi">If eligible, apply for NASpI by %1$s. %2$d days left.</string>
+    <plurals name="noipa_advice_naspi">
+        <item quantity="one">If eligible, apply for NASpI by %1$s. %2$d day left.</item>
+        <item quantity="other">If eligible, apply for NASpI by %1$s. %2$d days left.</item>
+    </plurals>
     <string name="noipa_advice_naspi_more">NASpI is requested from INPS, normally within 68 days of the end of employment. Check requirements and exceptions on the INPS website.</string>
     <string name="noipa_advice_up_title">Pay is up</string>
     <string name="noipa_advice_down_title">Pay is down</string>
@@ -243,7 +258,7 @@
     <string name="noipa_advice_thirteenth_title">Thirteenth salary season</string>
     <string name="noipa_advice_thirteenth">The thirteenth salary normally arrives with December pay.</string>
     <string name="noipa_advice_thirteenth_more">It accrues in proportion to the time worked in the year. Part of it can cover yearly recurring costs.</string>
-    <string name="noipa_advice_cu_title">%1$d tax certificate available</string>
+    <string name="noipa_advice_cu_title">Tax certificate available: %1$d</string>
     <string name="noipa_advice_cu">Open it in Files and keep a copy.</string>
     <string name="noipa_advice_cu_more">The certificate lists income and tax withheld and is used for your tax return. Check deadlines with the Revenue Agency.</string>
     <string name="noipa_help_cu_title">What the certificate is for</string>
@@ -256,8 +271,8 @@
     <string name="noipa_year_total">Total net</string>
     <string name="noipa_best_month">Highest month: %1$s</string>
     <string name="noipa_lowest_month">Lowest month: %1$s</string>
-    <string name="noipa_compare_title">%1$d compared with %2$d</string>
-    <string name="noipa_compare_hint">Difference over the %1$d months present in both years.</string>
+    <string name="noipa_compare_title">Comparison: %1$d / %2$d</string>
+    <string name="noipa_compare_hint">Months present in both years and compared: %1$d.</string>
     <string name="noipa_compare_spoken">%1$s: before %2$s, now %3$s</string>
     <string name="noipa_flow_title">Money flow over the year</string>
     <string name="noipa_flow_hint">The line rises with each payment received.</string>
@@ -279,10 +294,10 @@
     <string name="noipa_gross_years_hint">The current year is partial.</string>
     <string name="noipa_net_years">Net over the years</string>
     <string name="noipa_net_years_hint">For past years it is gross minus the deductions reported by NoiPA.</string>
-    <string name="noipa_where_it_goes">Where %1$d deductions go</string>
+    <string name="noipa_where_it_goes">Where deductions went in %1$d</string>
     <string name="noipa_where_it_goes_hint">Percentage of gross pay.</string>
     <string name="noipa_service_total">Days covered by contracts</string>
-    <string name="noipa_service_total_hint">Across %1$d contracts, to date.</string>
+    <string name="noipa_service_total_hint">Contracts counted up to today: %1$d.</string>
     <string name="noipa_service_years">By school year</string>
     <string name="noipa_service_years_hint">Calendar days, counted once when contracts overlap.</string>
     <string name="noipa_service_note_title">Not your ranking score</string>

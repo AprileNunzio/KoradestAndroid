@@ -28,7 +28,7 @@ enum class NoipaAnalysis { ADVICE, PAY, PAYMENTS, SALARY, CONTRACTS }
 enum class NoipaNotice { SYNCED, SALARY_APPLIED }
 
 data class NoipaUiState(
-    val today: LocalDate = LocalDate.EPOCH,
+    val today: LocalDate = LocalDate.ofEpochDay(0),
     val loading: Boolean = true,
     val snapshot: NoipaSnapshot = NoipaSnapshot(null, emptyList(), emptyList(), emptyList()),
     val archive: NoipaArchive = NoipaArchive(),

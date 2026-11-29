@@ -44,7 +44,10 @@
     <string name="budget_notice_noipa">This income comes from NoiPA and updates itself.</string>
     <string name="budget_available_in">Available in %1$s</string>
     <string name="budget_missing_in">Short in %1$s</string>
-    <string name="budget_per_day">%1$s a day for %2$d days</string>
+    <plurals name="budget_per_day">
+        <item quantity="one">%1$s a day for %2$d day</item>
+        <item quantity="other">%1$s a day for %2$d days</item>
+    </plurals>
     <string name="budget_hero_income">Income %1$s</string>
     <string name="budget_hero_expense">Expenses %1$s</string>
     <string name="budget_hero_explain">Month income, including expected, minus spent and due.</string>
@@ -65,7 +68,7 @@
     <string name="budget_where_hint">This month\'s expenses by category.</string>
     <string name="budget_where_spoken">Month expenses: %1$s</string>
     <string name="budget_rule_title">The 50/30/20 rule</string>
-    <string name="budget_rule_hint">A simple guide: half for needs, 30% for wants, 20% saved.</string>
+    <string name="budget_rule_hint" formatted="false">A simple guide: half for needs, 30% for wants, 20% saved.</string>
     <string name="budget_rule_needs">Needs, up to %1$d%%</string>
     <string name="budget_rule_wants">Wants, up to %1$d%%</string>
     <string name="budget_rule_savings">Saved, at least %1$d%%</string>
@@ -96,7 +99,7 @@
     <string name="budget_advice_shortfall">Expected income and costs leave you %1$s short.</string>
     <string name="budget_advice_shortfall_more">Pay housing, bills and essentials first, postpone the rest and ask for instalments before the due date.</string>
     <string name="budget_advice_overdue_title">Overdue payments</string>
-    <string name="budget_advice_overdue">%1$d items to pay, %2$s.</string>
+    <string name="budget_advice_overdue">Items to pay: %1$d, for %2$s.</string>
     <string name="budget_advice_overdue_more">If already paid, mark them. Otherwise agree a new date to limit penalties.</string>
     <string name="budget_advice_over_title">%1$s over the limit</string>
     <string name="budget_advice_over">You are %1$s over the cap.</string>
@@ -113,13 +116,13 @@
     <string name="budget_advice_needs">Essentials take %1$d%% of income.</string>
     <string name="budget_advice_needs_more">Compare utility and insurance offers and check benefits you qualify for.</string>
     <string name="budget_advice_subs_title">Subscriptions</string>
-    <string name="budget_advice_subs">%1$d subscriptions cost %2$s a year.</string>
+    <string name="budget_advice_subs">Active subscriptions: %1$d, about %2$s a year.</string>
     <string name="budget_advice_subs_more">Keep the ones you used last month and pause the rest.</string>
     <string name="budget_advice_loans_title">Heavy loan payments</string>
     <string name="budget_advice_loans">Loans take %1$d%% of income.</string>
     <string name="budget_advice_loans_more">Avoid new credit and ask about renegotiating the most expensive debt.</string>
     <string name="budget_advice_fund_title">Emergency fund</string>
-    <string name="budget_advice_fund">A good cushion is %1$s, about %2$d months of costs.</string>
+    <string name="budget_advice_fund">A good cushion is %1$s. Months of costs covered: about %2$d.</string>
     <string name="budget_advice_fund_more">Build it slowly, keep it separate and use it only for real emergencies.</string>
     <string name="budget_cat_salary">Salary</string>
     <string name="budget_cat_extra">Extra pay</string>

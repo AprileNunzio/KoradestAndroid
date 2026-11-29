@@ -44,7 +44,10 @@
     <string name="budget_notice_noipa">Questa entrata arriva da NoiPA e si aggiorna da sola.</string>
     <string name="budget_available_in">Disponibile a %1$s</string>
     <string name="budget_missing_in">Mancano a %1$s</string>
-    <string name="budget_per_day">%1$s al giorno per %2$d giorni</string>
+    <plurals name="budget_per_day">
+        <item quantity="one">%1$s al giorno per %2$d giorno</item>
+        <item quantity="other">%1$s al giorno per %2$d giorni</item>
+    </plurals>
     <string name="budget_hero_income">Entrate %1$s</string>
     <string name="budget_hero_expense">Uscite %1$s</string>
     <string name="budget_hero_explain">Entrate del mese, anche in arrivo, meno spese fatte e da pagare.</string>
@@ -65,7 +68,7 @@
     <string name="budget_where_hint">Spese del mese divise per categoria.</string>
     <string name="budget_where_spoken">Spese del mese: %1$s</string>
     <string name="budget_rule_title">La regola 50/30/20</string>
-    <string name="budget_rule_hint">Un riferimento semplice: metà al necessario, il 30% ai desideri, il 20% da parte.</string>
+    <string name="budget_rule_hint" formatted="false">Un riferimento semplice: metà al necessario, il 30% ai desideri, il 20% da parte.</string>
     <string name="budget_rule_needs">Necessario, fino al %1$d%%</string>
     <string name="budget_rule_wants">Desideri, fino al %1$d%%</string>
     <string name="budget_rule_savings">Da parte, almeno %1$d%%</string>
@@ -119,7 +122,7 @@
     <string name="budget_advice_loans">Le rate sono il %1$d%% delle entrate.</string>
     <string name="budget_advice_loans_more">Evita nuovi finanziamenti. Valuta con la banca o un consulente se rinegoziare o estinguere prima il debito più caro.</string>
     <string name="budget_advice_fund_title">Fondo per gli imprevisti</string>
-    <string name="budget_advice_fund">Un buon cuscinetto è %1$s, circa %2$d mesi di spese.</string>
+    <string name="budget_advice_fund">Un buon cuscinetto è %1$s. Mesi di spese coperti: circa %2$d.</string>
     <string name="budget_advice_fund_more">Si costruisce poco alla volta. Tienilo separato dai soldi di tutti i giorni e usalo solo per veri imprevisti.</string>
     <string name="budget_cat_salary">Stipendio</string>
     <string name="budget_cat_extra">Extra e arretrati</string>

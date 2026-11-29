@@ -34,6 +34,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.nunziotech.koradest.core.designsystem.format.MoneyFormatter
 import com.nunziotech.koradest.core.designsystem.rich.Accent
@@ -82,18 +83,18 @@ private fun Advice.text(hidden: Boolean): AdviceText {
     return when (kind) {
         AdviceKind.NEXT_PAYMENT -> AdviceText(
             Icons.Filled.EventAvailable, Accent.PRIMARY, stringResource(R.string.noipa_advice_next_title),
-            if (number >= 0) stringResource(R.string.noipa_advice_next, money, day, number)
+            if (number >= 0) pluralStringResource(R.plurals.noipa_advice_next, number, money, day, number)
             else stringResource(R.string.noipa_advice_next_month, money),
             stringResource(R.string.noipa_advice_next_more),
         )
         AdviceKind.CONTRACT_ENDING -> AdviceText(
             Icons.Filled.HourglassBottom, Accent.TERTIARY, stringResource(R.string.noipa_advice_ending_title),
-            stringResource(R.string.noipa_advice_ending, day, number),
+            pluralStringResource(R.plurals.noipa_advice_ending, number, day, number),
             stringResource(R.string.noipa_advice_ending_more),
         )
         AdviceKind.UNEMPLOYMENT_WINDOW -> AdviceText(
             Icons.Filled.SupportAgent, Accent.TERTIARY, stringResource(R.string.noipa_advice_naspi_title),
-            stringResource(R.string.noipa_advice_naspi, day, number),
+            pluralStringResource(R.plurals.noipa_advice_naspi, number, day, number),
             stringResource(R.string.noipa_advice_naspi_more),
         )
         AdviceKind.PAY_UP -> AdviceText(

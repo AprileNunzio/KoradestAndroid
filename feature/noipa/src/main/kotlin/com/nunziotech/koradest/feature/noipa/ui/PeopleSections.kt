@@ -27,6 +27,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.nunziotech.koradest.core.designsystem.format.MoneyFormatter
@@ -126,7 +127,7 @@ private fun ContractCard(contract: SchoolContract, today: LocalDate) {
                     color = MaterialTheme.colorScheme.primary,
                 )
             }
-            LabelValue(stringResource(R.string.noipa_duration), stringResource(R.string.noipa_days, days.toInt()))
+            LabelValue(stringResource(R.string.noipa_duration), pluralStringResource(R.plurals.noipa_days, days.toInt(), days.toInt()))
             if (contract.schoolCode.isNotBlank()) {
                 LabelValue(stringResource(R.string.noipa_school_code), contract.schoolCode)
             }

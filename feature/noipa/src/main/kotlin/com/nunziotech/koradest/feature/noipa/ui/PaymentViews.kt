@@ -26,6 +26,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import com.nunziotech.koradest.core.designsystem.component.ScreenScaffold
@@ -66,7 +67,7 @@ internal fun UpcomingPaymentCard(
     val days = due?.let { ChronoUnit.DAYS.between(today, it).toInt() }
     val whenText = when {
         due == null -> monthTitle(payment.paidIn)
-        days != null && days > 0 -> stringResource(R.string.noipa_due_in_days, shortDate(due), days)
+        days != null && days > 0 -> pluralStringResource(R.plurals.noipa_due_in_days, days, shortDate(due), days)
         else -> stringResource(R.string.noipa_due_on, shortDate(due))
     }
     GradientCard(colors = Gradients.Ocean, modifier = modifier, watermark = Icons.Filled.Schedule, onClick = onClick) {
@@ -255,7 +256,7 @@ private fun dueSentence(payment: SchoolPayment, detail: PaymentDetail?, today: L
         collected != null -> stringResource(R.string.noipa_collected_on, shortDate(collected))
         due == null -> stringResource(R.string.noipa_expected_month, monthTitle(payment.paidIn))
         due.isAfter(today) ->
-            stringResource(R.string.noipa_due_in_days, shortDate(due), ChronoUnit.DAYS.between(today, due).toInt())
+            pluralStringResource(R.plurals.noipa_due_in_days, ChronoUnit.DAYS.between(today, due).toInt(), shortDate(due), ChronoUnit.DAYS.between(today, due).toInt())
         else -> stringResource(R.string.noipa_payable_since, shortDate(due))
     }
 }

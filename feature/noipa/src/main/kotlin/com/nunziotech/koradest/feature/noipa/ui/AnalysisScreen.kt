@@ -23,6 +23,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.nunziotech.koradest.core.designsystem.component.ScreenScaffold
 import com.nunziotech.koradest.core.designsystem.format.MoneyFormatter
@@ -339,7 +340,7 @@ private fun serviceAnalysis(state: NoipaUiState): LazyListScope.() -> Unit = {
                     Column(verticalArrangement = Arrangement.spacedBy(Spacing.Xxs)) {
                         LabelValue(
                             "${year.firstYear}/${year.firstYear + 1}",
-                            stringResource(R.string.noipa_days, year.days),
+                            pluralStringResource(R.plurals.noipa_days, year.days, year.days),
                         )
                         LinearProgressIndicator(
                             progress = { (year.days.toFloat() / YearDays).coerceIn(0f, 1f) * entrance },
