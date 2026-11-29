@@ -1,8 +1,6 @@
 package com.nunziotech.koradest.feature.noipa
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -12,7 +10,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PictureAsPdf
 import androidx.compose.material.icons.filled.Savings
@@ -26,14 +23,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -47,6 +39,7 @@ import com.nunziotech.koradest.core.designsystem.theme.Spacing
 import com.nunziotech.koradest.core.model.MovementType
 import com.nunziotech.koradest.core.model.Payslip
 import com.nunziotech.koradest.core.model.PayslipLine
+import com.nunziotech.koradest.feature.noipa.pdf.PdfViewerScreen
 import java.time.format.TextStyle
 import java.util.Locale
 
@@ -68,6 +61,16 @@ internal fun PayslipDetailRoute(
             state.addedToBudget -> snackbar.showSnackbar(addedMessage)
         }
         if (failure != null || state.addedToBudget) viewModel.feedbackShown()
+    }
+    val document = state.pdf
+    if (document != null) {
+        PdfViewerScreen(
+            title = monthLabel(payslip),
+            document = document,
+            onBack = viewModel::closePdf,
+            modifier = modifier,
+        )
+        return
     }
     ScreenScaffold(
         title = monthLabel(payslip),
@@ -127,12 +130,6 @@ private fun PayslipDetailContent(
                 }
             }
         }
-        state.pdf?.let { pdf ->
-            item(key = "pdf-header") { SectionHeader(stringResource(R.string.noipa_pdf_section)) }
-            itemsIndexed(List(pdf.pageCount) { it }, key = { _, page -> "pdf-$page" }) { _, page ->
-                PdfPage(pdf, page)
-            }
-        }
         if (payslip.earnings.isNotEmpty()) {
             item(key = "earnings-header") { SectionHeader(stringResource(R.string.noipa_earnings)) }
             items(payslip.earnings, key = { "e-${it.code}-${it.description}" }) { line -> LineRow(line, MovementType.INCOME) }
@@ -165,26 +162,6 @@ private fun LineRow(line: PayslipLine, type: MovementType) {
     ) {
         Text(line.description, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f).padding(end = Spacing.S))
         AmountText(cents = line.amountCents, type = type, style = MaterialTheme.typography.bodyMedium)
-    }
-}
-
-@Composable
-internal fun PdfPage(pdf: PdfPages, index: Int) {
-    val density = LocalDensity.current
-    BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-        val widthPx = with(density) { maxWidth.roundToPx() }
-        val bitmap by produceState<ImageBitmap?>(initialValue = null, pdf, index, widthPx) {
-            value = pdf.render(index, widthPx).asImageBitmap()
-        }
-        val description = stringResource(R.string.noipa_pdf_page, index + 1, pdf.pageCount)
-        bitmap?.let {
-            Image(
-                bitmap = it,
-                contentDescription = description,
-                contentScale = ContentScale.FillWidth,
-                modifier = Modifier.fillMaxWidth(),
-            )
-        }
     }
 }
 

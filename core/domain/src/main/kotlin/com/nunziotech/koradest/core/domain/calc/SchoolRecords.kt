@@ -1,5 +1,7 @@
 package com.nunziotech.koradest.core.domain.calc
 
+import com.nunziotech.koradest.core.model.PaymentDetail
+import com.nunziotech.koradest.core.model.PaymentReference
 import com.nunziotech.koradest.core.model.SchoolPayrollRow
 import com.nunziotech.koradest.core.model.SchoolPayrollSection
 import java.time.LocalDate
@@ -25,7 +27,13 @@ data class SchoolPayment(
     val description: String,
     val status: String,
     val amountCents: Long,
-)
+    val reference: PaymentReference? = null,
+) {
+    fun isUpcoming(today: LocalDate, detail: PaymentDetail?): Boolean {
+        val due = detail?.payableOn
+        return if (due != null) !due.isBefore(today) else paidIn > YearMonth.from(today)
+    }
+}
 
 data class SchoolInstallment(
     val period: YearMonth,
@@ -67,7 +75,8 @@ object SchoolRecords {
         }.distinct().sortedByDescending { it.start }
 
     fun payments(rows: List<SchoolPayrollRow>): List<SchoolPayment> =
-        cellsOf(rows, SchoolPayrollSection.PAYMENTS).mapNotNull { cells ->
+        rows.filter { it.section == SchoolPayrollSection.PAYMENTS }.mapNotNull { row ->
+            val cells = row.cells.map(String::trim).filter(String::isNotEmpty)
             val months = cells.mapNotNull(::month)
             val amount = cells.lastOrNull { AmountPattern.matches(it) }?.let(::cents) ?: return@mapNotNull null
             if (months.isEmpty()) return@mapNotNull null
@@ -79,6 +88,7 @@ object SchoolRecords {
                 description = trailing.firstOrNull().orEmpty().substringAfter(" - "),
                 status = trailing.getOrNull(1).orEmpty(),
                 amountCents = amount,
+                reference = PaymentReference.from(row.detailRef),
             )
         }.sortedWith(compareByDescending<SchoolPayment> { it.paidIn }.thenByDescending { it.competence })
 

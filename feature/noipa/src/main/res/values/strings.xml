@@ -19,7 +19,6 @@
     <string name="noipa_add_to_budget">Aggiungi al bilancio</string>
     <string name="noipa_added_to_budget">Stipendio aggiunto al bilancio</string>
     <string name="noipa_budget_description">Stipendio %1$s</string>
-    <string name="noipa_pdf_section">Cedolino PDF</string>
     <string name="noipa_pdf_page">Cedolino, pagina %1$d di %2$d</string>
     <string name="noipa_login_title">Accesso a NoiPA</string>
     <string name="noipa_login_instructions">Accedi nella pagina qui sotto. L\'app riconosce da sola l\'accesso completato. Se resta qui, tocca Ho completato l\'accesso.</string>
@@ -88,7 +87,6 @@
     <string name="noipa_hello_name">Ciao, %1$s</string>
     <string name="noipa_latest_salary">Ultimo stipendio · %1$s</string>
     <string name="noipa_tap_to_open">Tocca per aprire il cedolino</string>
-    <string name="noipa_upcoming_payment">In arrivo a %1$s: %2$s</string>
     <string name="noipa_show_amounts">Mostra gli importi</string>
     <string name="noipa_hide_amounts">Nascondi gli importi</string>
     <string name="noipa_saved_on_phone">Dati salvati sul telefono</string>
@@ -152,4 +150,30 @@
     <string name="noipa_tab_profile">Profilo</string>
     <string name="noipa_current_contract">Contratto in corso</string>
     <string name="noipa_open_certificate">Apri la Certificazione Unica più recente</string>
+    <string name="noipa_pdf_print">Stampa</string>
+    <string name="noipa_pdf_save">Salva sul telefono</string>
+    <string name="noipa_pdf_share">Condividi</string>
+    <string name="noipa_pdf_zoom_in">Ingrandisci</string>
+    <string name="noipa_pdf_zoom_out">Riduci</string>
+    <string name="noipa_pdf_saved">Documento salvato</string>
+    <string name="noipa_pdf_failed">Operazione non riuscita</string>
+    <string name="noipa_upcoming_title">Prossimo pagamento</string>
+    <string name="noipa_due_in_days">Il %1$s, tra %2$d giorni</string>
+    <string name="noipa_due_on">Il %1$s</string>
+    <string name="noipa_payment_detail">Dettaglio pagamento</string>
+    <string name="noipa_payment_data">Ordine di pagamento</string>
+    <string name="noipa_competence">Competenza</string>
+    <string name="noipa_payable">Esigibile dal</string>
+    <string name="noipa_collected">Riscosso il</string>
+    <string name="noipa_irpef">IRPEF netta</string>
+    <string name="noipa_order_number">Numero ordine</string>
+    <string name="noipa_office_code">Codice sede</string>
+    <string name="noipa_receipt">Riferimento bonifico</string>
+    <string name="noipa_credit_to">Accredito</string>
+    <string name="noipa_method">Modalità</string>
+    <string name="noipa_bank">Banca o Posta</string>
+    <string name="noipa_branch">Filiale</string>
+    <string name="noipa_account">Conto</string>
+    <string name="noipa_account_ending">termina con %1$s</string>
+    <string name="noipa_detail_missing">I dettagli completi sono scaricati per gli ultimi dodici mesi. Tocca Aggiorna per leggerli.</string>
 </resources>

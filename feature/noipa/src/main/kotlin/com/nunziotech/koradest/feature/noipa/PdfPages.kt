@@ -20,10 +20,12 @@ internal class PdfPages private constructor(
 ) : AutoCloseable {
 
     private val lock = Mutex()
+    private var closed = false
 
     val pageCount: Int = renderer.pageCount
 
     suspend fun render(index: Int, widthPx: Int): Bitmap = lock.withLock {
+        if (closed) return@withLock createBitmap(1, 1)
         withContext(Dispatchers.Default) {
             renderer.openPage(index).use { page ->
                 val scale = widthPx.toFloat() / page.width
@@ -35,7 +37,11 @@ internal class PdfPages private constructor(
         }
     }
 
+    suspend fun dispose() = lock.withLock { close() }
+
     override fun close() {
+        if (closed) return
+        closed = true
         renderer.close()
         descriptor.close()
     }

@@ -89,7 +89,12 @@ private const val PaymentsTab = 0
 private const val InstallmentsTab = 1
 private const val YearFactor = 10
 
-internal fun paymentsContent(state: NoipaUiState, choice: Int, onChoice: (Int) -> Unit): LazyListScope.() -> Unit = {
+internal fun paymentsContent(
+    state: NoipaUiState,
+    choice: Int,
+    onChoice: (Int) -> Unit,
+    onEvent: (NoipaEvent) -> Unit,
+): LazyListScope.() -> Unit = {
     val payments = SchoolRecords.payments(state.archive.school)
     val installments = SchoolRecords.installments(state.archive.school)
     val tab = choice % YearFactor
@@ -97,6 +102,18 @@ internal fun paymentsContent(state: NoipaUiState, choice: Int, onChoice: (Int) -
     if (payments.isEmpty() && installments.isEmpty()) {
         emptySection(NoipaSection.PAYMENTS)
     } else {
+        val details = state.archive.payments.associateBy { it.reference }
+        val upcoming = payments.filter { it.isUpcoming(state.today, details[it.reference]) }.sortedBy { it.paidIn }
+        items(upcoming.size, key = { "upcoming-$it" }) { index ->
+            val payment = upcoming[index]
+            UpcomingPaymentCard(
+                payment = payment,
+                detail = details[payment.reference],
+                today = state.today,
+                hidden = state.amountsHidden,
+                modifier = Modifier.appear(index),
+            ) { onEvent(NoipaEvent.PaymentSelected(payment.reference)) }
+        }
         item(key = "tabs") {
             ChoiceChips(
                 options = listOf(PaymentsTab, InstallmentsTab),
@@ -135,9 +152,12 @@ internal fun paymentsContent(state: NoipaUiState, choice: Int, onChoice: (Int) -
                             icon = Icons.Filled.Payments,
                             accent = Accent.SECONDARY,
                             title = MoneyFormatter.format(payment.amountCents),
-                            subtitle = listOf(payment.description.lowercase().replaceFirstChar { it.titlecase() }, payment.status)
+                            subtitle = listOf(sentence(payment.description), payment.status)
                                 .filter { it.isNotBlank() }.joinToString(" · "),
-                        )
+                            onClick = payment.reference?.let { { onEvent(NoipaEvent.PaymentSelected(it)) } },
+                        ) {
+                            Icon(Icons.Filled.ChevronRight, contentDescription = null)
+                        }
                     }
                 }
             } else {

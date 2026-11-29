@@ -19,7 +19,6 @@
     <string name="noipa_add_to_budget">Add to budget</string>
     <string name="noipa_added_to_budget">Salary added to budget</string>
     <string name="noipa_budget_description">Salary %1$s</string>
-    <string name="noipa_pdf_section">Payslip PDF</string>
     <string name="noipa_pdf_page">Payslip, page %1$d of %2$d</string>
     <string name="noipa_login_title">NoiPA sign-in</string>
     <string name="noipa_login_instructions">Sign in below. The app detects when you have signed in. If it stays here, tap I have signed in.</string>
@@ -88,7 +87,6 @@
     <string name="noipa_hello_name">Hello, %1$s</string>
     <string name="noipa_latest_salary">Latest salary · %1$s</string>
     <string name="noipa_tap_to_open">Tap to open the payslip</string>
-    <string name="noipa_upcoming_payment">Coming in %1$s: %2$s</string>
     <string name="noipa_show_amounts">Show amounts</string>
     <string name="noipa_hide_amounts">Hide amounts</string>
     <string name="noipa_saved_on_phone">Data saved on this phone</string>
@@ -152,4 +150,30 @@
     <string name="noipa_tab_profile">Profile</string>
     <string name="noipa_current_contract">Current contract</string>
     <string name="noipa_open_certificate">Open your latest tax certificate</string>
+    <string name="noipa_pdf_print">Print</string>
+    <string name="noipa_pdf_save">Save to phone</string>
+    <string name="noipa_pdf_share">Share</string>
+    <string name="noipa_pdf_zoom_in">Zoom in</string>
+    <string name="noipa_pdf_zoom_out">Zoom out</string>
+    <string name="noipa_pdf_saved">Document saved</string>
+    <string name="noipa_pdf_failed">The action could not be completed</string>
+    <string name="noipa_upcoming_title">Next payment</string>
+    <string name="noipa_due_in_days">On %1$s, in %2$d days</string>
+    <string name="noipa_due_on">On %1$s</string>
+    <string name="noipa_payment_detail">Payment details</string>
+    <string name="noipa_payment_data">Payment order</string>
+    <string name="noipa_competence">Relates to</string>
+    <string name="noipa_payable">Payable from</string>
+    <string name="noipa_collected">Collected on</string>
+    <string name="noipa_irpef">Net income tax</string>
+    <string name="noipa_order_number">Order number</string>
+    <string name="noipa_office_code">Office code</string>
+    <string name="noipa_receipt">Transfer reference</string>
+    <string name="noipa_credit_to">Paid into</string>
+    <string name="noipa_method">Method</string>
+    <string name="noipa_bank">Bank</string>
+    <string name="noipa_branch">Branch</string>
+    <string name="noipa_account">Account</string>
+    <string name="noipa_account_ending">ends in %1$s</string>
+    <string name="noipa_detail_missing">Full details are downloaded for the last twelve months. Tap Update to read them.</string>
 </resources>

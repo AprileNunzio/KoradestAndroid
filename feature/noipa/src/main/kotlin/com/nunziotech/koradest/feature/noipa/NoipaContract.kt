@@ -5,6 +5,7 @@ import com.nunziotech.koradest.core.model.AnnualSalary
 import com.nunziotech.koradest.core.model.AppError
 import com.nunziotech.koradest.core.model.NoipaArchive
 import com.nunziotech.koradest.core.model.NoipaSnapshot
+import com.nunziotech.koradest.core.model.PaymentReference
 import com.nunziotech.koradest.core.model.Payslip
 import com.nunziotech.koradest.core.model.TaxCertificate
 import java.time.LocalDate
@@ -41,6 +42,7 @@ data class NoipaUiState(
     val loginChooser: Boolean = false,
     val selectedPayslipId: String? = null,
     val selectedCertificateId: String? = null,
+    val selectedPayment: PaymentReference? = null,
     val amountsHidden: Boolean = false,
     val failure: AppError? = null,
     val notice: NoipaNotice? = null,
@@ -70,6 +72,7 @@ sealed interface NoipaEvent {
     data class SectionSelected(val section: NoipaSection?) : NoipaEvent
     data class PayslipSelected(val id: String?) : NoipaEvent
     data class CertificateSelected(val id: String?) : NoipaEvent
+    data class PaymentSelected(val reference: PaymentReference?) : NoipaEvent
     data class SalaryApplied(val salary: AnnualSalary) : NoipaEvent
     data object AmountsToggled : NoipaEvent
     data object FeedbackShown : NoipaEvent

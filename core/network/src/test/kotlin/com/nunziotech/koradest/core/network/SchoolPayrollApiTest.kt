@@ -2,8 +2,10 @@ package com.nunziotech.koradest.core.network
 
 import com.nunziotech.koradest.core.model.AppError
 import com.nunziotech.koradest.core.model.Outcome
+import com.nunziotech.koradest.core.model.PaymentReference
 import com.nunziotech.koradest.core.model.SchoolPayrollSection
 import java.time.Instant
+import java.time.LocalDate
 import kotlinx.coroutines.runBlocking
 import okhttp3.OkHttpClient
 import okhttp3.mockwebserver.Dispatcher
@@ -13,6 +15,7 @@ import okhttp3.mockwebserver.RecordedRequest
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -106,6 +109,53 @@ class SchoolPayrollApiTest {
         assertEquals(listOf("R1", "2026"), row.detailRef)
         assertEquals(listOf("0", "202610 - Ordinaria", "1.234,56"), row.cells)
         assertFalse(row.cells.any { it.contains("<") })
+    }
+
+    @Test
+    fun paymentDetailsKeepOnlyTheAccountTail() = runBlocking {
+        sessions.save("JSESSIONID=abc")
+        server.dispatcher = object : Dispatcher() {
+            override fun dispatch(request: RecordedRequest): MockResponse =
+                if (request.path.orEmpty().contains("DatiOrdine")) {
+                    json("""{"impNetto":"2.366,49","totaleIrpefNetta":"444,49","dataEsigibilita":"15/12/2026","dataRiscossione":" ","numOrdinePagam":"0"}""")
+                } else {
+                    json("""{"bancaPosta":"BANCA DI PROVA","numeroContoCorrente":"000000012345","decodificaModalitaDiPagamento":"Accredito"}""")
+                }
+        }
+        val reference = PaymentReference.from(listOf("1234567", "202612", "0", "R"))!!
+        val detail = (api.paymentDetails(listOf(reference)) as Outcome.Success).value.single()
+        assertEquals(236_649L, detail.netCents)
+        assertEquals(LocalDate.of(2026, 12, 15), detail.payableOn)
+        assertNull(detail.collectedOn)
+        assertEquals("", detail.orderNumber)
+        assertEquals("2345", detail.accountLastFour)
+        val request = server.takeRequest()
+        assertEquals("202612", request.requestUrl!!.queryParameter("rata"))
+        assertEquals("https://noipa.mef.gov.it/group/mypa/consultazione-rata-amministrati", request.getHeader("Referer"))
+    }
+
+    @Test
+    fun malformedPaymentReferencesAreRejected() {
+        assertNull(PaymentReference.from(listOf("1&x=2", "202612", "0")))
+        assertNull(PaymentReference.from(listOf("1", "2026", "0")))
+    }
+
+    @Test
+    fun cookiesIssuedBySchoolServicesAreSentBackAndTheEmptyAnswerRetried() = runBlocking {
+        sessions.save("JSESSIONID=abc")
+        var served = 0
+        server.dispatcher = object : Dispatcher() {
+            override fun dispatch(request: RecordedRequest): MockResponse = when {
+                request.path.orEmpty().startsWith("/spa/services/") -> profile("RSSMRA80A01H501U")
+                served++ == 0 -> json("""{"data":[]}""").addHeader("Set-Cookie", "SCHOOL=1; Path=/")
+                else -> json("""{"data":[["riga"]]}""")
+            }
+        }
+        val rows = (api.schoolHistory(listOf(2026)) as Outcome.Success).value
+        assertEquals(SchoolPayrollSection.entries.size, rows.size)
+        server.takeRequest()
+        server.takeRequest()
+        assertTrue(server.takeRequest().getHeader("Cookie")!!.contains("SCHOOL=1"))
     }
 
     @Test

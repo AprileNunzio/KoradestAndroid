@@ -35,7 +35,6 @@ import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Payments
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Savings
-import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.School
 import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material.icons.filled.Visibility
@@ -87,7 +86,6 @@ import com.nunziotech.koradest.feature.noipa.NoipaTab
 import com.nunziotech.koradest.feature.noipa.NoipaUiState
 import com.nunziotech.koradest.feature.noipa.R
 import java.time.LocalDate
-import java.time.YearMonth
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
@@ -190,6 +188,17 @@ private fun NoipaTab.label(): Int = when (this) {
 
 private fun LazyListScope.todayPage(state: NoipaUiState, onEvent: (NoipaEvent) -> Unit) {
     item(key = "hero") { Hero(state, onEvent) }
+    val details = state.archive.payments.associateBy { it.reference }
+    val next = SchoolRecords.payments(state.archive.school)
+        .filter { it.isUpcoming(state.today, details[it.reference]) }
+        .minByOrNull { it.paidIn }
+    if (next != null) {
+        item(key = "next-payment") {
+            UpcomingPaymentCard(next, details[next.reference], state.today, state.amountsHidden, Modifier.appear(1)) {
+                onEvent(NoipaEvent.PaymentSelected(next.reference))
+            }
+        }
+    }
     val active = SchoolRecords.contracts(state.archive.school).firstOrNull { it.isActive(state.today) }
     if (active != null) {
         item(key = "contract") { CurrentContract(active, state.today) { onEvent(NoipaEvent.SectionSelected(NoipaSection.CONTRACTS)) } }
@@ -269,12 +278,6 @@ private fun Hero(state: NoipaUiState, onEvent: (NoipaEvent) -> Unit) {
         val months = paid.groupBy { it.referenceMonth }.toSortedMap().values.map { entries -> entries.sumOf { it.netCents } }
         if (months.size < 2) null else months[months.lastIndex] - months[months.lastIndex - 1]
     }
-    val upcoming = remember(state.archive.school, latest, state.today) {
-        val current = YearMonth.from(state.today)
-        SchoolRecords.payments(state.archive.school)
-            .filter { it.paidIn >= current && (latest == null || it.paidIn > latest.referenceMonth) }
-            .minByOrNull { it.paidIn }
-    }
     GradientCard(
         colors = Gradients.Hero,
         modifier = Modifier.appear(0),
@@ -325,16 +328,6 @@ private fun Hero(state: NoipaUiState, onEvent: (NoipaEvent) -> Unit) {
                         else Icons.AutoMirrored.Filled.TrendingDown,
                     )
                 }
-            }
-            if (upcoming != null) {
-                GlassPill(
-                    text = stringResource(
-                        R.string.noipa_upcoming_payment,
-                        monthTitle(upcoming.paidIn),
-                        if (state.amountsHidden) HiddenAmount else MoneyFormatter.format(upcoming.amountCents),
-                    ),
-                    icon = Icons.Filled.Schedule,
-                )
             }
             if (latest != null) {
                 Text(

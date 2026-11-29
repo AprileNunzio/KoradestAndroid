@@ -76,6 +76,7 @@ class NoipaViewModel @Inject constructor(
             is NoipaEvent.SectionSelected -> mutableState.update { it.copy(section = event.section) }
             is NoipaEvent.PayslipSelected -> mutableState.update { it.copy(selectedPayslipId = event.id) }
             is NoipaEvent.CertificateSelected -> mutableState.update { it.copy(selectedCertificateId = event.id) }
+            is NoipaEvent.PaymentSelected -> mutableState.update { it.copy(selectedPayment = event.reference) }
             is NoipaEvent.SalaryApplied -> useForBudget(event.salary)
             NoipaEvent.AmountsToggled -> mutableState.update { it.copy(amountsHidden = !it.amountsHidden) }
             NoipaEvent.FeedbackShown -> mutableState.update { it.copy(failure = null, notice = null) }

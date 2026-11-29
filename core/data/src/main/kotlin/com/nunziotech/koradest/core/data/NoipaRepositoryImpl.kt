@@ -3,6 +3,7 @@ package com.nunziotech.koradest.core.data
 import com.nunziotech.koradest.core.database.dao.NoipaDao
 import com.nunziotech.koradest.core.database.toEntity
 import com.nunziotech.koradest.core.database.toModel
+import com.nunziotech.koradest.core.domain.calc.SchoolRecords
 import com.nunziotech.koradest.core.domain.repository.AuditRepository
 import com.nunziotech.koradest.core.domain.repository.NoipaRepository
 import com.nunziotech.koradest.core.domain.repository.SessionState
@@ -11,7 +12,9 @@ import com.nunziotech.koradest.core.model.AuditAction
 import com.nunziotech.koradest.core.model.NoipaArchive
 import com.nunziotech.koradest.core.model.NoipaSnapshot
 import com.nunziotech.koradest.core.model.Outcome
+import com.nunziotech.koradest.core.model.PaymentDetail
 import com.nunziotech.koradest.core.model.Payslip
+import com.nunziotech.koradest.core.model.SchoolPayrollRow
 import com.nunziotech.koradest.core.model.TaxCertificate
 import com.nunziotech.koradest.core.model.getOrNull
 import com.nunziotech.koradest.core.network.NoipaApi
@@ -22,6 +25,7 @@ import com.nunziotech.koradest.core.security.StreamingFileCipher
 import java.io.File
 import java.time.Clock
 import java.time.LocalDate
+import java.time.YearMonth
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.Dispatchers
@@ -100,7 +104,8 @@ internal class NoipaRepositoryImpl @Inject constructor(
         val records = recordsRequest.await()
         val salaries = salariesRequest.await()
         val school = schoolRequest.await()
-        val results = listOf(profile, payslips, certificates, records, salaries, school)
+        val payments = paymentHistory(school.getOrNull().orEmpty())
+        val results = listOf(profile, payslips, certificates, records, salaries, school, payments)
         val failures = results.filterIsInstance<Outcome.Failure>()
         val unauthorized = failures.firstOrNull { it.error == AppError.Unauthorized }
         when {
@@ -108,7 +113,7 @@ internal class NoipaRepositoryImpl @Inject constructor(
                 signOut()
                 unauthorized
             }
-            failures.size == results.size -> failures.first()
+            failures.size >= results.size - 1 && payments.getOrNull().isNullOrEmpty() -> failures.first()
             else -> {
                 val stored = guardedStorage {
                     dao.replaceSnapshot(
@@ -122,6 +127,7 @@ internal class NoipaRepositoryImpl @Inject constructor(
                             newRecords = records.getOrNull().orEmpty(),
                             newSalaries = salaries.getOrNull().orEmpty(),
                             newSchool = school.getOrNull().orEmpty(),
+                            newPayments = payments.getOrNull().orEmpty(),
                             at = clock.instant(),
                         )
                     }
@@ -147,6 +153,21 @@ internal class NoipaRepositoryImpl @Inject constructor(
             attempt++
         }
         return Outcome.Success(collected.values.toList())
+    }
+
+    private suspend fun paymentHistory(rows: List<SchoolPayrollRow>): Outcome<List<PaymentDetail>> {
+        val today = LocalDate.now(clock)
+        val oldest = YearMonth.from(today).minusMonths(DetailMonths)
+        val settled = archive.read().payments
+            .filter { detail -> detail.payableOn?.isBefore(today) == true }
+            .map { it.reference }
+            .toSet()
+        val wanted = SchoolRecords.payments(rows)
+            .filter { it.paidIn >= oldest }
+            .mapNotNull { it.reference }
+            .distinct()
+            .filterNot { it in settled }
+        return api.paymentDetails(wanted)
     }
 
     private fun schoolYears(): List<Int> {
@@ -220,5 +241,6 @@ internal class NoipaRepositoryImpl @Inject constructor(
         const val TickMillis = 15_000L
         const val HistoryAttempts = 3
         const val SchoolHistoryYears = 11
+        const val DetailMonths = 12L
     }
 }

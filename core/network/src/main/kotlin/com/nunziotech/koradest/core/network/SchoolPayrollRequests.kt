@@ -1,5 +1,6 @@
 package com.nunziotech.koradest.core.network
 
+import com.nunziotech.koradest.core.model.PaymentReference
 import com.nunziotech.koradest.core.model.SchoolPayrollSection
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrl
@@ -28,6 +29,19 @@ internal object SchoolPayrollRequests {
         builder.addQueryParameter("_", nowMillis.toString())
         return builder.build()
     }
+
+    fun paymentOrder(reference: PaymentReference, base: String = Base): HttpUrl =
+        paymentUrl(base, "getDettaglioOrdiniDiPagamentoDatiOrdine", reference, "prgEmissione")
+
+    fun paymentMethod(reference: PaymentReference, base: String = Base): HttpUrl =
+        paymentUrl(base, "getDettaglioModalitaPagamentoUltime", reference, "progressivoEmissione")
+
+    private fun paymentUrl(base: String, name: String, reference: PaymentReference, emissionKey: String): HttpUrl =
+        (base + "consultazioneordinidipagamento/" + name).toHttpUrl().newBuilder()
+            .addQueryParameter("iscrizione", reference.enrolment)
+            .addQueryParameter("rata", reference.installment)
+            .addQueryParameter(emissionKey, reference.emission)
+            .build()
 
     private fun path(section: SchoolPayrollSection): String = when (section) {
         SchoolPayrollSection.INSTALLMENTS -> "dettagliorata/getRate"

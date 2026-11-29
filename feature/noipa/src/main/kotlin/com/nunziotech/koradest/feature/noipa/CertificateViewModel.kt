@@ -7,6 +7,7 @@ import com.nunziotech.koradest.core.domain.usecase.GetCertificatePdfUseCase
 import com.nunziotech.koradest.core.model.AppError
 import com.nunziotech.koradest.core.model.Outcome
 import com.nunziotech.koradest.core.model.TaxCertificate
+import com.nunziotech.koradest.feature.noipa.pdf.PdfDocumentView
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
@@ -17,7 +18,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 internal data class CertificateState(
-    val pdf: PdfPages? = null,
+    val pdf: PdfDocumentView? = null,
     val loading: Boolean = false,
     val failure: AppError? = null,
 )
@@ -38,8 +39,9 @@ internal class CertificateViewModel @Inject constructor(
             when (val outcome = getPdf(certificate)) {
                 is Outcome.Success -> {
                     val pages = PdfPages.open(context, outcome.value)
+                    val document = pages?.let { PdfDocumentView(it, outcome.value, "cu-${certificate.taxYear}.pdf") }
                     mutableState.update {
-                        it.copy(loading = false, pdf = pages, failure = if (pages == null) AppError.Parsing else null)
+                        it.copy(loading = false, pdf = document, failure = if (document == null) AppError.Parsing else null)
                     }
                 }
                 is Outcome.Failure -> mutableState.update { it.copy(loading = false, failure = outcome.error) }
@@ -48,6 +50,6 @@ internal class CertificateViewModel @Inject constructor(
     }
 
     override fun onCleared() {
-        mutableState.value.pdf?.close()
+        mutableState.value.pdf?.pages?.close()
     }
 }

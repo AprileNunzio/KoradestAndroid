@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -24,6 +23,7 @@ import com.nunziotech.koradest.core.designsystem.component.message
 import com.nunziotech.koradest.core.designsystem.theme.Dimensions
 import com.nunziotech.koradest.core.designsystem.theme.Spacing
 import com.nunziotech.koradest.core.model.TaxCertificate
+import com.nunziotech.koradest.feature.noipa.pdf.PdfViewerScreen
 
 @Composable
 internal fun CertificateRoute(
@@ -34,6 +34,16 @@ internal fun CertificateRoute(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(certificate.id) { viewModel.load(certificate) }
+    val document = state.pdf
+    if (document != null) {
+        PdfViewerScreen(
+            title = stringResource(R.string.noipa_cu_title, certificate.taxYear),
+            document = document,
+            onBack = onBack,
+            modifier = modifier,
+        )
+        return
+    }
     ScreenScaffold(
         title = stringResource(R.string.noipa_cu_title, certificate.taxYear),
         modifier = modifier,
@@ -54,9 +64,6 @@ internal fun CertificateRoute(
                         modifier = Modifier.fillMaxWidth().heightIn(min = Dimensions.MinTouchTarget),
                     ) { Text(stringResource(R.string.noipa_view_pdf)) }
                 }
-            }
-            state.pdf?.let { pdf ->
-                items(List(pdf.pageCount) { it }, key = { "page-$it" }) { page -> PdfPage(pdf, page) }
             }
         }
     }

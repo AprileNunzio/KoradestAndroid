@@ -16,6 +16,8 @@ import com.nunziotech.koradest.core.model.AppError
 import com.nunziotech.koradest.core.model.NoipaProfile
 import com.nunziotech.koradest.core.model.NoipaRecord
 import com.nunziotech.koradest.core.model.Outcome
+import com.nunziotech.koradest.core.model.PaymentDetail
+import com.nunziotech.koradest.core.model.PaymentReference
 import com.nunziotech.koradest.core.model.Payslip
 import com.nunziotech.koradest.core.model.PayslipLine
 import com.nunziotech.koradest.core.model.SchoolPayrollRow
@@ -51,6 +53,8 @@ internal class FakeNoipaApi : NoipaApi {
     override suspend fun certificatePdf(certificateId: String): Outcome<ByteArray> = pdf
     override suspend fun salaryHistory(): Outcome<List<AnnualSalary>> = Outcome.Success(emptyList())
     override suspend fun schoolHistory(years: List<Int>): Outcome<List<SchoolPayrollRow>> = Outcome.Success(school)
+    override suspend fun paymentDetails(references: List<PaymentReference>): Outcome<List<PaymentDetail>> =
+        Outcome.Success(emptyList())
     override suspend fun payslipPdf(payslipId: String): Outcome<ByteArray> {
         pdfDownloads++
         return pdf

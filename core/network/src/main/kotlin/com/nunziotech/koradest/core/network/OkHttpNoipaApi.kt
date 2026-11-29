@@ -6,6 +6,8 @@ import com.nunziotech.koradest.core.model.NoipaFieldKey
 import com.nunziotech.koradest.core.model.NoipaProfile
 import com.nunziotech.koradest.core.model.NoipaRecord
 import com.nunziotech.koradest.core.model.Outcome
+import com.nunziotech.koradest.core.model.PaymentDetail
+import com.nunziotech.koradest.core.model.PaymentReference
 import com.nunziotech.koradest.core.model.Payslip
 import com.nunziotech.koradest.core.model.SchoolPayrollRow
 import com.nunziotech.koradest.core.model.SchoolPayrollSection
@@ -107,17 +109,23 @@ class OkHttpNoipaApi(
             is Outcome.Failure -> return resolved
             is Outcome.Success -> resolved.value
         }
-        val results = coroutineScope {
-            SchoolPayrollSection.entries.map { section ->
-                async { years.map { year -> schoolRows(section, year, taxCode, cookies) } }
-            }.awaitAll().flatten()
+        val session = SchoolSession(cookies)
+        val results = ArrayList<Outcome<List<SchoolPayrollRow>>>()
+        for (section in SchoolPayrollSection.entries) {
+            for (year in years) {
+                var outcome = schoolRows(section, year, taxCode, session)
+                if (session.consumeRenewal() && outcome.getOrNull()?.isEmpty() == true) {
+                    outcome = schoolRows(section, year, taxCode, session)
+                }
+                if (outcome is Outcome.Failure && outcome.error == AppError.Unauthorized) return outcome
+                results += outcome
+            }
         }
         val failures = results.filterIsInstance<Outcome.Failure>()
-        val unauthorized = failures.firstOrNull { it.error == AppError.Unauthorized }
-        return when {
-            unauthorized != null -> unauthorized
-            results.isNotEmpty() && failures.size == results.size -> failures.first()
-            else -> Outcome.Success(results.flatMap { it.getOrNull().orEmpty() })
+        return if (results.isNotEmpty() && failures.size == results.size) {
+            failures.first()
+        } else {
+            Outcome.Success(results.flatMap { it.getOrNull().orEmpty() })
         }
     }
 
@@ -125,17 +133,58 @@ class OkHttpNoipaApi(
         section: SchoolPayrollSection,
         year: Int,
         taxCode: String,
-        cookies: String,
+        session: SchoolSession,
     ): Outcome<List<SchoolPayrollRow>> {
+        val url = SchoolPayrollRequests.url(section, year, taxCode, clock.millis(), schoolBaseUrl)
+        return schoolCall(url, SchoolPayrollRequests.referrer(section), session) { body ->
+            SchoolPayrollParser.parse(section, body)?.map { it.copy(year = year) }
+        }
+    }
+
+    override suspend fun paymentDetails(references: List<PaymentReference>): Outcome<List<PaymentDetail>> {
+        if (references.isEmpty()) return Outcome.Success(emptyList())
+        val cookies = sessions.cookieHeader() ?: return Outcome.Failure(AppError.Unauthorized)
+        val session = SchoolSession(cookies)
+        val details = ArrayList<PaymentDetail>()
+        var failure: Outcome.Failure? = null
+        for (reference in references) {
+            val order = schoolCall(
+                SchoolPayrollRequests.paymentOrder(reference, schoolBaseUrl),
+                SchoolPayrollRequests.referrer(SchoolPayrollSection.PAYMENTS),
+                session,
+            ) { it }
+            if (order is Outcome.Failure) {
+                if (order.error == AppError.Unauthorized) return order
+                failure = order
+                continue
+            }
+            val method = schoolCall(
+                SchoolPayrollRequests.paymentMethod(reference, schoolBaseUrl),
+                SchoolPayrollRequests.referrer(SchoolPayrollSection.PAYMENTS),
+                session,
+            ) { it }
+            order.getOrNull()?.let { PaymentDetailMapper.map(reference, it, method.getOrNull()) }?.let(details::add)
+        }
+        val failed = failure
+        return if (details.isEmpty() && failed != null) failed else Outcome.Success(details)
+    }
+
+    private suspend fun <T> schoolCall(
+        url: HttpUrl,
+        referrer: String,
+        session: SchoolSession,
+        parse: (JsonElement) -> T?,
+    ): Outcome<T> {
         val request = Request.Builder()
-            .url(SchoolPayrollRequests.url(section, year, taxCode, clock.millis(), schoolBaseUrl))
-            .header("Cookie", cookies)
+            .url(url)
+            .header("Cookie", session.header)
             .header("Accept", "application/json, text/plain, */*")
-            .header("Referer", SchoolPayrollRequests.referrer(section))
+            .header("Referer", referrer)
             .header("Origin", SchoolPayrollRequests.Origin)
             .build()
         return execute(request) { response ->
-            parseBody(response) { body -> SchoolPayrollParser.parse(section, body)?.map { it.copy(year = year) } }
+            session.absorb(response.headers("Set-Cookie"))
+            parseBody(response, parse)
         }
     }
 

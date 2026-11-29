@@ -8,6 +8,7 @@ import com.nunziotech.koradest.core.domain.usecase.SyncPayslipToBudgetUseCase
 import com.nunziotech.koradest.core.model.AppError
 import com.nunziotech.koradest.core.model.Outcome
 import com.nunziotech.koradest.core.model.Payslip
+import com.nunziotech.koradest.feature.noipa.pdf.PdfDocumentView
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
@@ -18,7 +19,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 internal data class PayslipDetailState(
-    val pdf: PdfPages? = null,
+    val pdf: PdfDocumentView? = null,
     val pdfLoading: Boolean = false,
     val addedToBudget: Boolean = false,
     val failure: AppError? = null,
@@ -41,14 +42,23 @@ internal class PayslipDetailViewModel @Inject constructor(
             when (val outcome = getPdf(payslip)) {
                 is Outcome.Success -> {
                     val pages = PdfPages.open(context, outcome.value)
+                    val document = pages?.let {
+                        PdfDocumentView(it, outcome.value, "cedolino-${payslip.referenceMonth}.pdf")
+                    }
                     mutableState.update {
                         if (pages == null) it.copy(pdfLoading = false, failure = AppError.Parsing)
-                        else it.copy(pdfLoading = false, pdf = pages)
+                        else it.copy(pdfLoading = false, pdf = document)
                     }
                 }
                 is Outcome.Failure -> mutableState.update { it.copy(pdfLoading = false, failure = outcome.error) }
             }
         }
+    }
+
+    fun closePdf() {
+        val open = mutableState.value.pdf ?: return
+        mutableState.update { it.copy(pdf = null) }
+        viewModelScope.launch { open.pages.dispose() }
     }
 
     fun addToBudget(payslip: Payslip, description: String) {
@@ -65,6 +75,6 @@ internal class PayslipDetailViewModel @Inject constructor(
     }
 
     override fun onCleared() {
-        mutableState.value.pdf?.close()
+        mutableState.value.pdf?.pages?.close()
     }
 }

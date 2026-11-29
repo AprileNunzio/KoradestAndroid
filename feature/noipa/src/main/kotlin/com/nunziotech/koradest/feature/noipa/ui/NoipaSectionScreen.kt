@@ -87,7 +87,7 @@ internal fun NoipaSectionScreen(
     var choice by rememberSaveable { mutableIntStateOf(0) }
     val content: LazyListScope.() -> Unit = when (section) {
         NoipaSection.PAYSLIPS -> payslipsContent(state, choice, { choice = it }, onEvent)
-        NoipaSection.PAYMENTS -> paymentsContent(state, choice) { choice = it }
+        NoipaSection.PAYMENTS -> paymentsContent(state, choice, { choice = it }, onEvent)
         NoipaSection.SALARY -> salaryContent(state, choice, { choice = it }, onEvent)
         NoipaSection.CERTIFICATES -> certificatesContent(state, onEvent)
         NoipaSection.CONTRACTS -> contractsContent(state)
