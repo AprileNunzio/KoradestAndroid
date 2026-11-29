@@ -55,7 +55,8 @@ internal fun payslipsContent(
             SummaryCard(
                 label = stringResource(R.string.noipa_year_net, year),
                 value = MoneyFormatter.format(selected.sumOf { it.netCents }),
-                accent = Accent.PRIMARY,
+                colors = Gradients.Emerald,
+                icon = Icons.AutoMirrored.Filled.ReceiptLong,
                 supporting = pluralStringResource(R.plurals.noipa_payslip_count, selected.size, selected.size),
             )
         }
@@ -69,6 +70,7 @@ private fun PayslipItem(payslip: Payslip, onClick: () -> Unit) {
         icon = Icons.AutoMirrored.Filled.ReceiptLong,
         accent = Accent.PRIMARY,
         title = monthTitle(payslip.referenceMonth),
+        leading = { MonthBadge(payslip.referenceMonth, Gradients.Emerald) },
         subtitle = payslip.issueType,
         onClick = onClick,
     ) {
@@ -118,7 +120,8 @@ internal fun paymentsContent(state: NoipaUiState, choice: Int, onChoice: (Int) -
                     SummaryCard(
                         label = stringResource(R.string.noipa_payments_total, year),
                         value = MoneyFormatter.format(selected.sumOf { it.amountCents }),
-                        accent = Accent.SECONDARY,
+                        colors = Gradients.Ocean,
+                        icon = Icons.Filled.Payments,
                         supporting = pluralStringResource(R.plurals.noipa_payment_count, selected.size, selected.size),
                     )
                 }

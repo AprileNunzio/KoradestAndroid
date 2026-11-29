@@ -22,6 +22,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
@@ -100,6 +101,7 @@ internal fun ListRow(
     accent: Accent,
     title: String,
     modifier: Modifier = Modifier,
+    leading: (@Composable () -> Unit)? = null,
     subtitle: String? = null,
     onClick: (() -> Unit)? = null,
     trailing: @Composable RowScope.() -> Unit = {},
@@ -110,7 +112,7 @@ internal fun ListRow(
             horizontalArrangement = Arrangement.spacedBy(Spacing.S),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            IconBadge(icon, accent)
+            if (leading != null) leading() else IconBadge(icon, accent)
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.Xxs)) {
                 Text(title, style = MaterialTheme.typography.titleMedium)
                 if (!subtitle.isNullOrBlank()) {
@@ -139,18 +141,45 @@ internal fun Pill(text: String, accent: Accent, modifier: Modifier = Modifier) {
 }
 
 @Composable
-internal fun SummaryCard(label: String, value: String, accent: Accent, modifier: Modifier = Modifier, supporting: String? = null) {
-    SurfaceCard(modifier = modifier, color = accent.container()) {
+internal fun SummaryCard(
+    label: String,
+    value: String,
+    colors: List<Color>,
+    icon: ImageVector,
+    modifier: Modifier = Modifier,
+    supporting: String? = null,
+) {
+    GradientCard(colors = colors, modifier = modifier.appear(1), watermark = icon) {
         Column(modifier = Modifier.padding(Spacing.L), verticalArrangement = Arrangement.spacedBy(Spacing.Xxs)) {
-            Text(label, style = MaterialTheme.typography.labelLarge, color = accent.content())
+            Text(label, style = MaterialTheme.typography.labelLarge, color = OnGradient)
             Text(
                 text = value,
                 style = MaterialTheme.typography.displaySmall,
-                fontWeight = FontWeight.SemiBold,
-                color = accent.content(),
+                fontWeight = FontWeight.Bold,
+                color = OnGradient,
             )
-            if (supporting != null) Text(supporting, style = MaterialTheme.typography.bodyMedium, color = accent.content())
+            if (supporting != null) Text(supporting, style = MaterialTheme.typography.bodyMedium, color = OnGradient)
         }
+    }
+}
+
+@Composable
+internal fun MonthBadge(month: YearMonth, colors: List<Color>, modifier: Modifier = Modifier) {
+    Column(
+        modifier = modifier
+            .size(56.dp)
+            .background(Brush.linearGradient(colors), MaterialTheme.shapes.large),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        Text(
+            text = shortMonth(month).uppercase(),
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = FontWeight.Bold,
+            color = OnGradient,
+            maxLines = 1,
+        )
+        Text((month.year % 100).toString().padStart(2, '0'), style = MaterialTheme.typography.labelSmall, color = OnGradient)
     }
 }
 

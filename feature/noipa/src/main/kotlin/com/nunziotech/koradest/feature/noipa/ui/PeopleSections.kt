@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
@@ -17,6 +18,7 @@ import androidx.compose.material.icons.filled.Savings
 import androidx.compose.material.icons.filled.School
 import androidx.compose.material.icons.filled.Work
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -25,6 +27,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import com.nunziotech.koradest.core.designsystem.format.MoneyFormatter
 import com.nunziotech.koradest.core.designsystem.theme.Dimensions
 import com.nunziotech.koradest.core.designsystem.theme.Spacing
@@ -58,7 +61,8 @@ internal fun contractsContent(state: NoipaUiState): LazyListScope.() -> Unit = {
             SummaryCard(
                 label = stringResource(R.string.noipa_contracts_total),
                 value = contracts.size.toString(),
-                accent = Accent.SECONDARY,
+                colors = Gradients.Berry,
+                icon = Icons.Filled.School,
                 supporting = stringResource(R.string.noipa_contracts_active, active),
             )
         }
@@ -91,6 +95,21 @@ private fun ContractCard(contract: SchoolContract, today: LocalDate) {
                     )
                 }
                 if (active) Pill(stringResource(R.string.noipa_active_now), Accent.PRIMARY)
+            }
+            if (active) {
+                val elapsed = ChronoUnit.DAYS.between(contract.start, today) + 1
+                val share = (elapsed.toFloat() / days).coerceIn(0f, 1f)
+                val entrance = entranceProgress(contract.start)
+                LinearProgressIndicator(
+                    progress = { share * entrance },
+                    modifier = Modifier.fillMaxWidth().height(10.dp),
+                    drawStopIndicator = {},
+                )
+                Text(
+                    text = stringResource(R.string.noipa_days_left, (days - elapsed).toInt()),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.primary,
+                )
             }
             LabelValue(stringResource(R.string.noipa_duration), stringResource(R.string.noipa_days, days.toInt()))
             if (contract.schoolCode.isNotBlank()) {

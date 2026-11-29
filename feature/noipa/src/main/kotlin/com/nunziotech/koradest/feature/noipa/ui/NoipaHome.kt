@@ -1,12 +1,14 @@
 package com.nunziotech.koradest.feature.noipa.ui
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -15,8 +17,14 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.TrendingDown
+import androidx.compose.material.icons.automirrored.filled.TrendingUp
+import androidx.compose.material.icons.filled.AccountBalanceWallet
+import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.CloudDownload
 import androidx.compose.material.icons.filled.Fingerprint
+import androidx.compose.material.icons.filled.Savings
+import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
@@ -42,7 +50,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -64,6 +72,7 @@ import java.time.YearMonth
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
+import kotlin.math.abs
 
 private val TileMinWidth = 156.dp
 private const val HiddenAmount = "•••••"
@@ -112,6 +121,9 @@ private fun Dashboard(state: NoipaUiState, onEvent: (NoipaEvent) -> Unit) {
         horizontalArrangement = Arrangement.spacedBy(Spacing.S),
     ) {
         item(key = "hero", span = { GridItemSpan(maxLineSpan) }) { Hero(state, onEvent) }
+        if (state.snapshot.payslips.any { it.netCents > 0L }) {
+            item(key = "stats", span = { GridItemSpan(maxLineSpan) }) { QuickStats(state) }
+        }
         item(key = "sync", span = { GridItemSpan(maxLineSpan) }) { SyncCard(state, onEvent) }
         if (!state.amountsHidden && state.snapshot.payslips.any { it.netCents > 0L }) {
             item(key = "trend", span = { GridItemSpan(maxLineSpan) }) { Trend(state) }
@@ -119,67 +131,139 @@ private fun Dashboard(state: NoipaUiState, onEvent: (NoipaEvent) -> Unit) {
         item(key = "sections", span = { GridItemSpan(maxLineSpan) }) {
             GroupTitle(stringResource(R.string.noipa_explore), Modifier.semantics { heading() })
         }
-        items(NoipaSection.entries, key = { it.name }) { section ->
-            SectionTile(section, count(section, state)) { onEvent(NoipaEvent.SectionSelected(section)) }
+        items(
+            items = NoipaSection.entries,
+            key = { it.name },
+            span = { GridItemSpan(if (it == NoipaSection.PERSONAL) maxLineSpan else 1) },
+        ) { section ->
+            SectionTile(section, count(section, state), Modifier.appear(section.ordinal)) {
+                onEvent(NoipaEvent.SectionSelected(section))
+            }
         }
     }
 }
 
 @Composable
 private fun Hero(state: NoipaUiState, onEvent: (NoipaEvent) -> Unit) {
-    val colors = MaterialTheme.colorScheme
-    val latest = remember(state.snapshot.payslips) { state.snapshot.payslips.firstOrNull { it.netCents > 0L } }
+    val paid = remember(state.snapshot.payslips) { state.snapshot.payslips.filter { it.netCents > 0L } }
+    val latest = paid.firstOrNull()
+    val difference = remember(paid) {
+        val months = paid.groupBy { it.referenceMonth }.toSortedMap().values.map { entries -> entries.sumOf { it.netCents } }
+        if (months.size < 2) null else months[months.lastIndex] - months[months.lastIndex - 1]
+    }
     val upcoming = remember(state.archive.school, latest, state.today) {
         val current = YearMonth.from(state.today)
         SchoolRecords.payments(state.archive.school)
             .filter { it.paidIn >= current && (latest == null || it.paidIn > latest.referenceMonth) }
             .minByOrNull { it.paidIn }
     }
-    SurfaceCard(
+    GradientCard(
+        colors = Gradients.Hero,
+        modifier = Modifier.appear(0),
+        watermark = Icons.Filled.AccountBalanceWallet,
         onClick = latest?.let { { onEvent(NoipaEvent.PayslipSelected(it.id)) } },
-        color = colors.primary,
     ) {
         Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(Brush.linearGradient(listOf(colors.primary, colors.tertiary)))
-                .padding(Spacing.L),
-            verticalArrangement = Arrangement.spacedBy(Spacing.Xs),
+            modifier = Modifier.fillMaxWidth().padding(Spacing.L),
+            verticalArrangement = Arrangement.spacedBy(Spacing.S),
         ) {
             val name = state.snapshot.profile?.displayName.orEmpty()
-            Text(
-                text = if (name.isBlank()) stringResource(R.string.noipa_hello) else stringResource(R.string.noipa_hello_name, name),
-                style = MaterialTheme.typography.titleMedium,
-                color = colors.onPrimary,
-            )
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(Spacing.S),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                GlassBadge(Icons.Filled.AccountBalanceWallet)
+                Column {
+                    Text(
+                        text = if (name.isBlank()) stringResource(R.string.noipa_hello)
+                        else stringResource(R.string.noipa_hello_name, name),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = OnGradient,
+                    )
+                    if (latest != null) {
+                        Text(
+                            text = stringResource(R.string.noipa_latest_salary, monthTitle(latest.referenceMonth)),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = OnGradient,
+                        )
+                    }
+                }
+            }
             if (latest != null) {
+                val shown = countingCents(latest.netCents)
                 Text(
-                    text = stringResource(R.string.noipa_latest_salary, monthTitle(latest.referenceMonth)),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = colors.onPrimary,
-                )
-                Text(
-                    text = if (state.amountsHidden) HiddenAmount else MoneyFormatter.format(latest.netCents),
+                    text = if (state.amountsHidden) HiddenAmount else MoneyFormatter.format(shown),
                     style = MaterialTheme.typography.displayMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = colors.onPrimary,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = OnGradient,
                 )
-                Text(
-                    text = stringResource(R.string.noipa_tap_to_open),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = colors.onPrimary,
-                )
+                if (difference != null && difference != 0L && !state.amountsHidden) {
+                    GlassPill(
+                        text = stringResource(
+                            if (difference > 0L) R.string.noipa_more_than_before else R.string.noipa_less_than_before,
+                            MoneyFormatter.format(abs(difference)),
+                        ),
+                        icon = if (difference > 0L) Icons.AutoMirrored.Filled.TrendingUp
+                        else Icons.AutoMirrored.Filled.TrendingDown,
+                    )
+                }
             }
             if (upcoming != null) {
-                Pill(
+                GlassPill(
                     text = stringResource(
                         R.string.noipa_upcoming_payment,
                         monthTitle(upcoming.paidIn),
                         if (state.amountsHidden) HiddenAmount else MoneyFormatter.format(upcoming.amountCents),
                     ),
-                    accent = Accent.PRIMARY,
+                    icon = Icons.Filled.Schedule,
                 )
             }
+            if (latest != null) {
+                Text(
+                    text = stringResource(R.string.noipa_tap_to_open),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = OnGradient,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun QuickStats(state: NoipaUiState) {
+    val paid = state.snapshot.payslips.filter { it.netCents > 0L }
+    val year = paid.maxOfOrNull { it.referenceMonth.year } ?: return
+    val ofYear = paid.filter { it.referenceMonth.year == year }
+    val total = ofYear.sumOf { it.netCents }
+    val average = total / ofYear.map { it.referenceMonth }.distinct().size.coerceAtLeast(1)
+    Row(
+        modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Max),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.S),
+    ) {
+        StatCard(
+            icon = Icons.Filled.Savings,
+            accent = Accent.PRIMARY,
+            label = stringResource(R.string.noipa_stat_year, year),
+            value = if (state.amountsHidden) HiddenAmount else MoneyFormatter.format(countingCents(total)),
+            modifier = Modifier.weight(1f).fillMaxHeight().appear(1),
+        )
+        StatCard(
+            icon = Icons.Filled.CalendarMonth,
+            accent = Accent.TERTIARY,
+            label = stringResource(R.string.noipa_stat_average),
+            value = if (state.amountsHidden) HiddenAmount else MoneyFormatter.format(countingCents(average)),
+            modifier = Modifier.weight(1f).fillMaxHeight().appear(2),
+        )
+    }
+}
+
+@Composable
+private fun StatCard(icon: ImageVector, accent: Accent, label: String, value: String, modifier: Modifier = Modifier) {
+    SurfaceCard(modifier = modifier) {
+        Column(modifier = Modifier.padding(Spacing.M), verticalArrangement = Arrangement.spacedBy(Spacing.Xs)) {
+            IconBadge(icon, accent)
+            Text(label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(value, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
         }
     }
 }
@@ -267,19 +351,24 @@ private fun Trend(state: NoipaUiState) {
 }
 
 @Composable
-private fun SectionTile(section: NoipaSection, count: Int, onClick: () -> Unit) {
+private fun SectionTile(section: NoipaSection, count: Int, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val style = section.style()
-    SurfaceCard(onClick = onClick) {
+    GradientCard(colors = style.gradient, modifier = modifier, watermark = style.icon, onClick = onClick) {
         Column(modifier = Modifier.padding(Spacing.M), verticalArrangement = Arrangement.spacedBy(Spacing.Xs)) {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                IconBadge(style.icon, style.accent)
-                if (count > 0) Pill(count.toString(), style.accent)
+                GlassBadge(style.icon)
+                if (count > 0) GlassPill(count.toString())
             }
-            Text(stringResource(style.title), style = MaterialTheme.typography.titleMedium)
+            Text(
+                text = stringResource(style.title),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                color = OnGradient,
+            )
             Text(
                 text = stringResource(style.description),
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = OnGradient,
                 minLines = 3,
             )
         }

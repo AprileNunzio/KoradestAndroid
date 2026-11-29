@@ -142,4 +142,9 @@
         <item quantity="one">%d pagamento</item>
         <item quantity="other">%d pagamenti</item>
     </plurals>
+    <string name="noipa_more_than_before">%1$s in più del mese prima</string>
+    <string name="noipa_less_than_before">%1$s in meno del mese prima</string>
+    <string name="noipa_stat_year">Incassato nel %1$d</string>
+    <string name="noipa_stat_average">Media al mese</string>
+    <string name="noipa_days_left">Giorni alla scadenza: %1$d</string>
 </resources>

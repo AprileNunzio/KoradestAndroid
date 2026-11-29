@@ -3,6 +3,7 @@ package com.nunziotech.koradest.feature.noipa.ui
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -15,13 +16,17 @@ import androidx.compose.material.icons.filled.Payments
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Savings
 import androidx.compose.material.icons.filled.School
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import com.nunziotech.koradest.core.designsystem.component.EmptyState
@@ -37,29 +42,37 @@ internal data class SectionStyle(
     val accent: Accent,
     @StringRes val title: Int,
     @StringRes val description: Int,
+    val gradient: List<Color>,
 )
 
 internal fun NoipaSection.style(): SectionStyle = when (this) {
     NoipaSection.PAYSLIPS -> SectionStyle(
         Icons.AutoMirrored.Filled.ReceiptLong, Accent.PRIMARY, R.string.noipa_payslips, R.string.noipa_payslips_hint,
+        Gradients.Emerald,
     )
     NoipaSection.PAYMENTS -> SectionStyle(
         Icons.Filled.Payments, Accent.SECONDARY, R.string.noipa_payments, R.string.noipa_payments_hint,
+        Gradients.Ocean,
     )
     NoipaSection.SALARY -> SectionStyle(
         Icons.Filled.DonutLarge, Accent.TERTIARY, R.string.noipa_salary_title, R.string.noipa_salary_hint,
+        Gradients.Violet,
     )
     NoipaSection.CERTIFICATES -> SectionStyle(
         Icons.Filled.Description, Accent.PRIMARY, R.string.noipa_certificates, R.string.noipa_certificates_hint,
+        Gradients.Sunset,
     )
     NoipaSection.CONTRACTS -> SectionStyle(
         Icons.Filled.School, Accent.SECONDARY, R.string.noipa_contracts, R.string.noipa_contracts_hint,
+        Gradients.Berry,
     )
     NoipaSection.SEVERANCE -> SectionStyle(
         Icons.Filled.Savings, Accent.TERTIARY, R.string.noipa_severance, R.string.noipa_severance_hint,
+        Gradients.Forest,
     )
     NoipaSection.PERSONAL -> SectionStyle(
         Icons.Filled.Person, Accent.NEUTRAL, R.string.noipa_personal, R.string.noipa_personal_hint,
+        Gradients.Slate,
     )
 }
 
@@ -91,8 +104,27 @@ internal fun NoipaSectionScreen(
             contentPadding = PaddingValues(Spacing.M),
             verticalArrangement = Arrangement.spacedBy(Spacing.S),
         ) {
-            item(key = "hint") { Explanation(stringResource(style.description)) }
+            item(key = "banner") { SectionBanner(style) }
             content()
+        }
+    }
+}
+
+@Composable
+private fun SectionBanner(style: SectionStyle) {
+    GradientCard(colors = style.gradient, modifier = Modifier.appear(0), watermark = style.icon) {
+        Row(
+            modifier = Modifier.padding(Spacing.L),
+            horizontalArrangement = Arrangement.spacedBy(Spacing.M),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            GlassBadge(style.icon)
+            Text(
+                text = stringResource(style.description),
+                style = MaterialTheme.typography.titleMedium,
+                color = OnGradient,
+                modifier = Modifier.weight(1f),
+            )
         }
     }
 }

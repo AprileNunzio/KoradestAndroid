@@ -22,6 +22,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -47,6 +48,7 @@ internal data class Bar(
 @Composable
 internal fun BarChart(bars: List<Bar>, selectedKey: String?, onSelected: (String) -> Unit, modifier: Modifier = Modifier) {
     val highest = bars.maxOfOrNull { it.value }?.coerceAtLeast(1L) ?: return
+    val entrance = entranceProgress(bars.size)
     Row(
         modifier = modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(Spacing.Xxs),
@@ -74,9 +76,15 @@ internal fun BarChart(bars: List<Bar>, selectedKey: String?, onSelected: (String
                         modifier = Modifier
                             .widthIn(max = 28.dp)
                             .fillMaxWidth()
-                            .fillMaxHeight(fraction)
+                            .fillMaxHeight((fraction * entrance).coerceAtLeast(MinimumBar))
                             .background(
-                                if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.primaryContainer,
+                                Brush.verticalGradient(
+                                    if (selected) listOf(MaterialTheme.colorScheme.tertiary, MaterialTheme.colorScheme.primary)
+                                    else listOf(
+                                        MaterialTheme.colorScheme.primaryContainer,
+                                        MaterialTheme.colorScheme.secondaryContainer,
+                                    ),
+                                ),
                                 MaterialTheme.shapes.small,
                             ),
                     )
@@ -102,6 +110,7 @@ internal data class Slice(
 internal fun DonutChart(slices: List<Slice>, description: String, modifier: Modifier = Modifier, center: @Composable () -> Unit) {
     val total = slices.sumOf { it.value.coerceAtLeast(0L) }
     val track = MaterialTheme.colorScheme.surfaceContainerHighest
+    val entrance = entranceProgress(total)
     Box(
         modifier = modifier
             .widthIn(max = 260.dp)
@@ -118,7 +127,7 @@ internal fun DonutChart(slices: List<Slice>, description: String, modifier: Modi
             if (total > 0L) {
                 var start = TopAngle
                 slices.filter { it.value > 0L }.forEach { slice ->
-                    val sweep = FullCircle * slice.value / total
+                    val sweep = FullCircle * slice.value / total * entrance
                     drawArc(
                         color = slice.color,
                         startAngle = start,
