@@ -76,4 +76,25 @@
     <string name="home_contract_august">Until 31 August</string>
     <string name="home_contract_june">Until 30 June</string>
     <string name="home_contract_short">Short substitution</string>
+    <string name="autofill_title">Fill in automatically</string>
+    <string name="autofill_hint">Use NoiPA data for profile, career and budget</string>
+    <string name="autofill_connect">There is no data to draw from yet: open NoiPA, sign in and tap Update.</string>
+    <string name="autofill_complete">No proposals: what NoiPA knows is already filled in.</string>
+    <string name="autofill_name">Name and surname</string>
+    <string name="autofill_name_detail">Name: %1$s · Surname: %2$s</string>
+    <string name="autofill_residence">Residence</string>
+    <string name="autofill_domicile">Domicile</string>
+    <string name="autofill_contacts">Contacts</string>
+    <string name="autofill_service">Service: %1$s</string>
+    <string name="autofill_hours">Hours: %1$d</string>
+    <string name="autofill_account">Salary account</string>
+    <string name="autofill_account_detail">%1$s, last digits %2$s. Then enter the balance in Budget.</string>
+    <plurals name="autofill_apply">
+        <item quantity="one">Fill in %d item</item>
+        <item quantity="other">Fill in %d items</item>
+    </plurals>
+    <plurals name="autofill_applied">
+        <item quantity="one">%d item filled in</item>
+        <item quantity="other">%d items filled in</item>
+    </plurals>
 </resources>

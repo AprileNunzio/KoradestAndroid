@@ -23,6 +23,9 @@ data object HomeRoute
 data object CareerRoute
 
 @Serializable
+data object AutoFillRoute
+
+@Serializable
 data object BudgetRoute
 
 @Serializable

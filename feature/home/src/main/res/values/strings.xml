@@ -76,4 +76,25 @@
     <string name="home_contract_august">Supplenza al 31 agosto</string>
     <string name="home_contract_june">Supplenza al 30 giugno</string>
     <string name="home_contract_short">Supplenza breve</string>
+    <string name="autofill_title">Compila automaticamente</string>
+    <string name="autofill_hint">Usa i dati di NoiPA per profilo, carriera e bilancio</string>
+    <string name="autofill_connect">Non ci sono ancora dati da cui attingere: apri NoiPA, accedi e tocca Aggiorna.</string>
+    <string name="autofill_complete">Non ci sono proposte: quello che NoiPA conosce è già compilato.</string>
+    <string name="autofill_name">Nome e cognome</string>
+    <string name="autofill_name_detail">Nome: %1$s · Cognome: %2$s</string>
+    <string name="autofill_residence">Residenza</string>
+    <string name="autofill_domicile">Domicilio</string>
+    <string name="autofill_contacts">Contatti</string>
+    <string name="autofill_service">Servizio: %1$s</string>
+    <string name="autofill_hours">Ore: %1$d</string>
+    <string name="autofill_account">Conto dello stipendio</string>
+    <string name="autofill_account_detail">%1$s, ultime cifre %2$s. Poi scrivi il saldo nel Bilancio.</string>
+    <plurals name="autofill_apply">
+        <item quantity="one">Compila %d voce</item>
+        <item quantity="other">Compila %d voci</item>
+    </plurals>
+    <plurals name="autofill_applied">
+        <item quantity="one">%d voce compilata</item>
+        <item quantity="other">%d voci compilate</item>
+    </plurals>
 </resources>

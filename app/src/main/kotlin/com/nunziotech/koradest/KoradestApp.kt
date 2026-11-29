@@ -26,6 +26,8 @@ import com.nunziotech.koradest.feature.home.hub.HubRoute as HubScreenRoute
 import com.nunziotech.koradest.feature.noipa.NoipaRoute as NoipaScreenRoute
 import com.nunziotech.koradest.feature.privacy.PrivacyRoute as PrivacyScreenRoute
 import com.nunziotech.koradest.feature.servizi.career.CareerRoute as CareerScreenRoute
+import com.nunziotech.koradest.feature.home.autofill.AutoFillRoute as AutoFillScreenRoute
+import com.nunziotech.koradest.navigation.AutoFillRoute
 import com.nunziotech.koradest.navigation.BudgetRoute
 import com.nunziotech.koradest.navigation.CareerRoute
 import com.nunziotech.koradest.navigation.FamilyHubRoute
@@ -70,6 +72,7 @@ fun KoradestApp(
             composable<FamilyHubRoute> {
                 HubScreenRoute(kind = HubKind.FAMILY, onOpen = { navController.open(it) }, onBack = { navController.popBackStack() })
             }
+            composable<AutoFillRoute> { AutoFillScreenRoute(onBack = { navController.popBackStack() }) }
             composable<CareerRoute> { CareerScreenRoute(absences = { AbsencesScreenRoute(embedded = true) }) }
             composable<BudgetRoute> { BudgetScreenRoute() }
             composable<NoipaRoute> { NoipaScreenRoute() }
@@ -82,6 +85,7 @@ fun KoradestApp(
 
 private fun NavHostController.open(shortcut: HomeShortcut) {
     when (shortcut) {
+        HomeShortcut.AUTOFILL -> navigate(AutoFillRoute) { launchSingleTop = true }
         HomeShortcut.CAREER -> navigateTopLevel(TopLevelDestination.CAREER)
         HomeShortcut.BUDGET -> navigateTopLevel(TopLevelDestination.BUDGET)
         HomeShortcut.NOIPA -> navigateTopLevel(TopLevelDestination.NOIPA)

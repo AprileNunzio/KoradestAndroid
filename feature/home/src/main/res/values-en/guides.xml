@@ -6,4 +6,10 @@
     <string name="guide_home_home_how">Cards update with your data and NoiPA. Everything stays on the phone.</string>
     <string name="guide_home_home_todo">Tap a card or tile to open it. The five main areas are at the bottom.</string>
     <string name="guide_home_home_words">Payment date: money reaching your account. Career: service and scores. Settings: privacy and security.</string>
+    <string name="guide_home_autofill_title">How filling in works</string>
+    <string name="guide_home_autofill_summary">Check the proposals and choose what to add.</string>
+    <string name="guide_home_autofill_what">The app compares data downloaded from NoiPA with what you have and proposes only what is missing.</string>
+    <string name="guide_home_autofill_how">Nothing is overwritten. Untick what you do not want, then tap Fill in. Service periods come with contract, hours and school: check them in Career.</string>
+    <string name="guide_home_autofill_todo">Update NoiPA first. Afterwards verify name and surname, service profile and account balance.</string>
+    <string name="guide_home_autofill_words">Proposal: a suggested value. Domicile: where you actually live. Residence: your registered address.</string>
 </resources>

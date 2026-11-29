@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AutoFixHigh
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -18,7 +20,9 @@ import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.nunziotech.koradest.core.designsystem.rich.Accent
 import com.nunziotech.koradest.core.designsystem.rich.GroupTitle
+import com.nunziotech.koradest.core.designsystem.rich.ListRow
 import com.nunziotech.koradest.core.designsystem.theme.Dimensions
 import com.nunziotech.koradest.core.designsystem.theme.Spacing
 import com.nunziotech.koradest.feature.home.summary.AppTileRow
@@ -66,6 +70,15 @@ fun HomeScreen(state: HomeUiState, onOpen: (HomeShortcut) -> Unit, modifier: Mod
                 if (dashboard != null) {
                     item(key = "credit") { CreditCard(dashboard, onOpen) }
                     item(key = "budget") { BudgetCard(dashboard, onOpen) }
+                }
+                item(key = "autofill") {
+                    ListRow(
+                        icon = Icons.Filled.AutoFixHigh,
+                        accent = Accent.PRIMARY,
+                        title = stringResource(R.string.autofill_title),
+                        subtitle = stringResource(R.string.autofill_hint),
+                        onClick = { onOpen(HomeShortcut.AUTOFILL) },
+                    )
                 }
                 item(key = "apps") { GroupTitle(stringResource(R.string.home_apps)) }
                 rows.forEachIndexed { index, row ->

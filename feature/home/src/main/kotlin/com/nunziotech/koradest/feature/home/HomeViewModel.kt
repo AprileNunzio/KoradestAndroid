@@ -18,6 +18,7 @@ sealed interface HomeUiState {
 
 enum class HomeShortcut {
     CAREER,
+    AUTOFILL,
     NOIPA,
     PROFILE,
     FAMILY_HUB,

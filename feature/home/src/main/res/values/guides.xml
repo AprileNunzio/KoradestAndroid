@@ -6,4 +6,10 @@
     <string name="guide_home_home_how">Le schede si aggiornano con i dati che inserisci e con NoiPA. Tutto resta sul telefono.</string>
     <string name="guide_home_home_todo">Tocca una scheda o una tessera per entrare. In basso trovi le cinque aree principali.</string>
     <string name="guide_home_home_words">Accredito: arrivo dei soldi sul conto. Carriera: servizi e punteggi. Impostazioni: privacy e sicurezza.</string>
+    <string name="guide_home_autofill_title">Come funziona la compilazione</string>
+    <string name="guide_home_autofill_summary">Controlla le proposte e scegli cosa inserire.</string>
+    <string name="guide_home_autofill_what">L\'app confronta i dati scaricati da NoiPA con quelli che hai già e propone solo ciò che manca.</string>
+    <string name="guide_home_autofill_how">Niente viene sovrascritto. Togli la spunta a ciò che non vuoi, poi tocca Compila. I servizi arrivano con contratto, orario e scuola ricavati: controllali in Carriera.</string>
+    <string name="guide_home_autofill_todo">Aggiorna prima NoiPA. Dopo la compilazione verifica nome e cognome, profilo del servizio e saldo del conto.</string>
+    <string name="guide_home_autofill_words">Proposta: un dato suggerito. Domicilio: dove abiti di fatto. Residenza: l\'indirizzo registrato in Comune.</string>
 </resources>
