@@ -145,16 +145,16 @@ class OkHttpNoipaApi(
         if (references.isEmpty()) return Outcome.Success(emptyList())
         val cookies = sessions.cookieHeader() ?: return Outcome.Failure(AppError.Unauthorized)
         val session = SchoolSession(cookies)
+        prime(references.first(), session)
         val details = ArrayList<PaymentDetail>()
         var failure: Outcome.Failure? = null
         var missed = 0
         for (reference in references) {
             if (missed >= MaxMisses) break
-            val order = schoolCall(
-                SchoolPayrollRequests.paymentOrder(reference, schoolBaseUrl),
-                SchoolPayrollRequests.referrer(SchoolPayrollSection.PAYMENTS),
-                session,
-            ) { it }
+            var order = paymentOrder(reference, session)
+            if (session.consumeRenewal() && order.getOrNull()?.isOrder() != true) {
+                order = paymentOrder(reference, session)
+            }
             if (order is Outcome.Failure) {
                 failure = order
                 missed++
@@ -191,6 +191,24 @@ class OkHttpNoipaApi(
         return if (details.isEmpty() && failed != null) failed else Outcome.Success(details)
     }
 
+    private suspend fun prime(reference: PaymentReference, session: SchoolSession) {
+        val taxCode = resolveTaxCode().getOrNull() ?: return
+        val year = reference.installment.take(YearDigits).toInt()
+        val first = schoolRows(SchoolPayrollSection.PAYMENTS, year, taxCode, session)
+        if (session.consumeRenewal() && first.getOrNull().isNullOrEmpty()) {
+            schoolRows(SchoolPayrollSection.PAYMENTS, year, taxCode, session)
+        }
+    }
+
+    private suspend fun paymentOrder(reference: PaymentReference, session: SchoolSession): Outcome<JsonElement> =
+        schoolCall(
+            SchoolPayrollRequests.paymentOrder(reference, schoolBaseUrl),
+            SchoolPayrollRequests.referrer(SchoolPayrollSection.PAYMENTS),
+            session,
+        ) { it }
+
+    private fun JsonElement.isOrder(): Boolean = (this as? JsonObject)?.containsKey("impNetto") == true
+
     private suspend fun <T> schoolCall(
         url: HttpUrl,
         referrer: String,
@@ -204,8 +222,7 @@ class OkHttpNoipaApi(
             .header("Referer", referrer)
             .header("Origin", SchoolPayrollRequests.Origin)
             .build()
-        return execute(request) { response ->
-            session.absorb(response.headers("Set-Cookie"))
+        return execute(request, onResponse = { session.absorb(it.headers("Set-Cookie")) }) { response ->
             parseBody(response, parse)
         }
     }
@@ -324,9 +341,14 @@ class OkHttpNoipaApi(
         }
     }
 
-    private suspend fun <T> execute(request: Request, handle: (Response) -> Outcome<T>): Outcome<T> =
+    private suspend fun <T> execute(
+        request: Request,
+        onResponse: (Response) -> Unit = {},
+        handle: (Response) -> Outcome<T>,
+    ): Outcome<T> =
         try {
             client.newCall(request).await().use { response ->
+                onResponse(response)
                 when {
                     response.code == 401 || response.code == 403 -> Outcome.Failure(AppError.Unauthorized)
                     response.isRedirect -> Outcome.Failure(AppError.Unauthorized)
@@ -351,6 +373,7 @@ class OkHttpNoipaApi(
         const val DefaultSchoolBaseUrl = "https://noipa.mef.gov.it/MonitoraggioContrattiScuola/"
         private const val ListAttempts = 4
         private const val MaxMisses = 2
+        private const val YearDigits = 4
         private val JsonStarts = setOf('{', '[')
         private const val PayslipCount = 500
         private const val MaxJsonBytes = 5L * 1024 * 1024

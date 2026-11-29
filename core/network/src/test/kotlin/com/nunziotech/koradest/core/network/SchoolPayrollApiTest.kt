@@ -129,7 +129,7 @@ class SchoolPayrollApiTest {
         assertNull(detail.collectedOn)
         assertEquals("", detail.orderNumber)
         assertEquals("2345", detail.accountLastFour)
-        val request = server.takeRequest()
+        val request = generateSequence { server.takeRequest() }.first { it.path.orEmpty().contains("DatiOrdine") }
         assertEquals("202612", request.requestUrl!!.queryParameter("rata"))
         assertEquals("https://noipa.mef.gov.it/group/mypa/consultazione-rata-amministrati", request.getHeader("Referer"))
     }
@@ -141,6 +141,28 @@ class SchoolPayrollApiTest {
             override fun dispatch(request: RecordedRequest): MockResponse =
                 json("""{"impNetto":"10,00","dataEsigibilita":"23/11/2026","dataRiscossione":"23/11/2026"}""")
                     .setHeader("Content-Type", "text/html;charset=UTF-8")
+        }
+        val reference = PaymentReference.from(listOf("1234567", "202611", "0"))!!
+        val detail = (api.paymentDetails(listOf(reference)) as Outcome.Success).value.single()
+        assertEquals(LocalDate.of(2026, 11, 23), detail.collectedOn)
+    }
+
+    @Test
+    fun paymentDetailsOpenTheSchoolSessionBeforeAskingTheOrder() = runBlocking {
+        sessions.save("JSESSIONID=abc")
+        server.dispatcher = object : Dispatcher() {
+            override fun dispatch(request: RecordedRequest): MockResponse {
+                val path = request.path.orEmpty()
+                val warmed = request.getHeader("Cookie").orEmpty().contains("SCHOOL=1")
+                return when {
+                    path.startsWith("/spa/services/") -> profile("RSSMRA80A01H501U")
+                    path.contains("getListaOrdiniDiPagamento") ->
+                        json("""{"data":[]}""").setHeader("Set-Cookie", "SCHOOL=1; Path=/")
+                    path.contains("DatiOrdine") && !warmed -> MockResponse().setResponseCode(302)
+                    path.contains("DatiOrdine") -> json("""{"impNetto":"10,00","dataRiscossione":"23/11/2026"}""")
+                    else -> json("{}")
+                }
+            }
         }
         val reference = PaymentReference.from(listOf("1234567", "202611", "0"))!!
         val detail = (api.paymentDetails(listOf(reference)) as Outcome.Success).value.single()
