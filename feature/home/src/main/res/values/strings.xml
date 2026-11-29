@@ -4,18 +4,12 @@
     <string name="home_open_budget">Bilancio</string>
     <string name="home_open_school">Scuola</string>
     <string name="home_open_school_subtitle">Dati del servizio e del contratto</string>
-    <string name="home_app_first_band">1a Fascia</string>
-    <string name="home_app_third_band">3a Fascia</string>
-    <string name="home_app_absences">Assenze</string>
     <string name="home_app_family_budget">Bilancio familiare</string>
     <string name="home_app_noipa">NoiPA</string>
     <string name="home_app_profile">Profilo Personale</string>
-    <string name="home_app_services">Servizi</string>
     <string name="hub_budget_subtitle">Entrate, uscite e movimenti</string>
     <string name="hub_family_title">Conti e previsioni</string>
     <string name="hub_family_subtitle">Conti, budget, obiettivi e previsioni</string>
-    <string name="hub_services_title">Servizi prestati</string>
-    <string name="hub_services_subtitle">Elenco dei servizi e nuovi periodi</string>
     <string name="home_welcome">Benvenuto</string>
     <string name="home_greeting_morning">Buongiorno</string>
     <string name="home_greeting_afternoon">Buon pomeriggio</string>
@@ -54,13 +48,9 @@
     <string name="home_due_expense">Spesa prevista</string>
     <string name="home_due_on">Il %1$s</string>
     <string name="home_overdue">Scaduta il %1$s</string>
-    <string name="home_app_first_band_hint">Graduatorie di 1a fascia</string>
-    <string name="home_app_third_band_hint">Graduatorie di 3a fascia</string>
-    <string name="home_app_absences_hint">Ferie, permessi e malattia</string>
     <string name="home_app_family_budget_hint">Entrate, spese e famiglia</string>
     <string name="home_app_noipa_hint">Cedolini e pagamenti</string>
     <string name="home_app_profile_hint">I tuoi dati</string>
-    <string name="home_app_services_hint">Scuola e servizi prestati</string>
     <plurals name="home_days">
         <item quantity="one">%d giorno</item>
         <item quantity="other">%d giorni</item>
@@ -81,4 +71,6 @@
         <item quantity="one">%1$s al giorno per %2$d giorno</item>
         <item quantity="other">%1$s al giorno per %2$d giorni</item>
     </plurals>
+    <string name="home_app_career">Carriera</string>
+    <string name="home_app_career_hint">24 mesi, punteggi e titoli</string>
 </resources>

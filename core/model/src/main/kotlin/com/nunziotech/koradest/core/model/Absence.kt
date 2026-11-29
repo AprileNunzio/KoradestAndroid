@@ -15,6 +15,7 @@ enum class AbsenceCategory(val isHealthData: Boolean, val countsTowardSickLeaveC
     LAW_104(isHealthData = true, countsTowardSickLeaveCeiling = false),
     PARENTAL_LEAVE(isHealthData = false, countsTowardSickLeaveCeiling = false),
     TRAINING(isHealthData = false, countsTowardSickLeaveCeiling = false),
+    UNPAID_LEAVE(isHealthData = false, countsTowardSickLeaveCeiling = false),
 }
 
 @Serializable

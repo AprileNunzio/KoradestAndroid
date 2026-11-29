@@ -141,7 +141,7 @@ class ScoringTest {
         val api = DefaultScoringApi(MemoryStore(), clock)
         assertEquals(Outcome.Failure(AppError.Validation("grade")), api.setGrade(GradeFraction(5, 10)))
         assertEquals(Outcome.Success(Unit), api.setGrade(GradeFraction(80, 100)))
-        val future = period("f", LocalDate.of(2027, 1, 1), LocalDate.of(2027, 6, 1))
+        val future = period("f", LocalDate.of(2040, 1, 1), LocalDate.of(2040, 6, 1))
         assertEquals(Outcome.Failure(AppError.Validation("end")), api.upsertService(future))
         val ok = period("a", LocalDate.of(2025, 9, 1), LocalDate.of(2026, 6, 30))
         assertEquals(Outcome.Success(Unit), api.upsertService(ok))

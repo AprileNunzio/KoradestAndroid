@@ -25,6 +25,9 @@ interface ScoringApi {
     suspend fun setCulture(items: Set<CultureItem>): Outcome<Unit>
     suspend fun upsertService(period: ServicePeriod): Outcome<Unit>
     suspend fun removeService(id: String): Outcome<Unit>
+    suspend fun upsertTitle(title: Title): Outcome<Unit>
+    suspend fun removeTitle(id: String): Outcome<Unit>
+    suspend fun addServices(periods: List<ServicePeriod>): Outcome<Int>
     suspend fun whatIf(profile: AtaProfile, extra: ScoringProfile): WhatIf
     suspend fun erase(): Outcome<Unit>
 }
@@ -32,6 +35,17 @@ interface ScoringApi {
 object ScoringValidator {
     const val MaxServices = 400
     val EarliestService: LocalDate = LocalDate.of(1970, 1, 1)
+    const val MaxPlannedYears = 5L
+    const val MaxTitles = 200
+
+    fun title(title: Title, today: LocalDate): AppError.Validation? = when {
+        title.id.isBlank() -> AppError.Validation("id")
+        title.name.isBlank() || title.name.length > 160 -> AppError.Validation("name")
+        title.issuer.length > 160 || title.grade.length > 20 -> AppError.Validation("issuer")
+        title.obtainedOn.isBefore(EarliestService) -> AppError.Validation("obtainedOn")
+        title.obtainedOn.isAfter(today.plusYears(MaxPlannedYears)) -> AppError.Validation("obtainedOn")
+        else -> null
+    }
     private val SchoolCode = Regex("^[A-Z]{2}[A-Z0-9]{8}$")
 
     fun grade(grade: GradeFraction?): AppError.Validation? = when {
@@ -46,7 +60,7 @@ object ScoringValidator {
         period.id.isBlank() -> AppError.Validation("id")
         period.end.isBefore(period.start) -> AppError.Validation("end")
         period.start.isBefore(EarliestService) -> AppError.Validation("start")
-        period.end.isAfter(today) -> AppError.Validation("end")
+        period.end.isAfter(today.plusYears(MaxPlannedYears)) -> AppError.Validation("end")
         period.kind == ServiceKind.PROFILE_SPECIFIC && period.role == null -> AppError.Validation("role")
         period.schoolCode.isNotEmpty() && !SchoolCode.matches(period.schoolCode) -> AppError.Validation("schoolCode")
         period.schoolName.length > 160 -> AppError.Validation("schoolName")
@@ -94,6 +108,39 @@ class DefaultScoringApi(
 
     override suspend fun removeService(id: String): Outcome<Unit> =
         mutate(null) { it.copy(services = it.services.filterNot { s -> s.id == id }) }
+
+    override suspend fun upsertTitle(title: Title): Outcome<Unit> {
+        val error = ScoringValidator.title(title, LocalDate.now(clock))
+        if (error != null) return Outcome.Failure(error)
+        return writeLock.withLock {
+            val current = currentFromStore()
+            val others = current.titles.filterNot { it.id == title.id }
+            if (others.size >= ScoringValidator.MaxTitles) {
+                Outcome.Failure(AppError.Validation("titles"))
+            } else {
+                store.write(current.copy(titles = others + title))
+            }
+        }
+    }
+
+    override suspend fun removeTitle(id: String): Outcome<Unit> =
+        mutate(null) { it.copy(titles = it.titles.filterNot { title -> title.id == id }) }
+
+    override suspend fun addServices(periods: List<ServicePeriod>): Outcome<Int> {
+        val today = LocalDate.now(clock)
+        return writeLock.withLock {
+            val current = currentFromStore()
+            val known = current.services.map { it.start to it.end }.toSet()
+            val added = periods
+                .filter { ScoringValidator.service(it, today) == null && (it.start to it.end) !in known }
+                .distinctBy { it.start to it.end }
+                .take((ScoringValidator.MaxServices - current.services.size).coerceAtLeast(0))
+            when (val outcome = store.write(current.copy(services = current.services + added))) {
+                is Outcome.Success -> Outcome.Success(added.size)
+                is Outcome.Failure -> outcome
+            }
+        }
+    }
 
     override suspend fun whatIf(profile: AtaProfile, extra: ScoringProfile): WhatIf =
         ThirdBandEngine.whatIf(profile, currentFromStore(), extra)

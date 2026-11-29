@@ -388,7 +388,7 @@ internal fun SickLeaveCard(dashboard: Dashboard, onOpen: (HomeShortcut) -> Unit,
             stringResource(R.string.home_sick_not_applicable)
         },
         modifier = modifier.appear(5),
-        onClick = { onOpen(HomeShortcut.ABSENCES) },
+        onClick = { onOpen(HomeShortcut.CAREER) },
         trailing = { Text(days, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold) },
     )
 }

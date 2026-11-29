@@ -5,6 +5,7 @@ plugins {
 dependencies {
     implementation(projects.module.schools)
     implementation(projects.module.scoring)
+    implementation(libs.androidx.activity.compose)
 }
 
 android {

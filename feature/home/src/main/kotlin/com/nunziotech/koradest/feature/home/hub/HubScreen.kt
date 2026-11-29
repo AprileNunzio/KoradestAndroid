@@ -3,9 +3,7 @@ package com.nunziotech.koradest.feature.home.hub
 import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountBalanceWallet
-import androidx.compose.material.icons.filled.Calculate
 import androidx.compose.material.icons.filled.FamilyRestroom
-import androidx.compose.material.icons.filled.School
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -42,13 +40,6 @@ enum class HubKind(@StringRes val title: Int, val entries: List<HubEntry>) {
         listOf(
             HubEntry(HomeShortcut.BUDGET, R.string.home_open_budget, R.string.hub_budget_subtitle, Icons.Filled.AccountBalanceWallet, Gradients.Emerald),
             HubEntry(HomeShortcut.FAMILY, R.string.hub_family_title, R.string.hub_family_subtitle, Icons.Filled.FamilyRestroom, Gradients.Berry),
-        ),
-    ),
-    SERVICES(
-        R.string.home_app_services,
-        listOf(
-            HubEntry(HomeShortcut.SCHOOL, R.string.home_open_school, R.string.home_open_school_subtitle, Icons.Filled.School, Gradients.Violet),
-            HubEntry(HomeShortcut.SERVICES, R.string.hub_services_title, R.string.hub_services_subtitle, Icons.Filled.Calculate, Gradients.Forest),
         ),
     ),
 }

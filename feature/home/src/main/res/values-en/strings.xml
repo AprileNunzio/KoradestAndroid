@@ -4,18 +4,12 @@
     <string name="home_open_budget">Budget</string>
     <string name="home_open_school">School</string>
     <string name="home_open_school_subtitle">Service and contract details</string>
-    <string name="home_app_first_band">1st Band</string>
-    <string name="home_app_third_band">3rd Band</string>
-    <string name="home_app_absences">Absences</string>
     <string name="home_app_family_budget">Family budget</string>
     <string name="home_app_noipa">NoiPA</string>
     <string name="home_app_profile">Personal Profile</string>
-    <string name="home_app_services">Services</string>
     <string name="hub_budget_subtitle">Income, expenses and transactions</string>
     <string name="hub_family_title">Accounts and forecasts</string>
     <string name="hub_family_subtitle">Accounts, budgets, goals and forecasts</string>
-    <string name="hub_services_title">Service history</string>
-    <string name="hub_services_subtitle">Service list and new periods</string>
     <string name="home_welcome">Welcome</string>
     <string name="home_greeting_morning">Good morning</string>
     <string name="home_greeting_afternoon">Good afternoon</string>
@@ -54,13 +48,9 @@
     <string name="home_due_expense">Planned expense</string>
     <string name="home_due_on">On %1$s</string>
     <string name="home_overdue">Overdue since %1$s</string>
-    <string name="home_app_first_band_hint">1st band rankings</string>
-    <string name="home_app_third_band_hint">3rd band rankings</string>
-    <string name="home_app_absences_hint">Holidays, leave and sickness</string>
     <string name="home_app_family_budget_hint">Income, expenses and family</string>
     <string name="home_app_noipa_hint">Payslips and payments</string>
     <string name="home_app_profile_hint">Your details</string>
-    <string name="home_app_services_hint">School and service periods</string>
     <plurals name="home_days">
         <item quantity="one">%d day</item>
         <item quantity="other">%d days</item>
@@ -81,4 +71,6 @@
         <item quantity="one">%1$s a day for %2$d day</item>
         <item quantity="other">%1$s a day for %2$d days</item>
     </plurals>
+    <string name="home_app_career">Career</string>
+    <string name="home_app_career_hint">24 months, scores, qualifications</string>
 </resources>

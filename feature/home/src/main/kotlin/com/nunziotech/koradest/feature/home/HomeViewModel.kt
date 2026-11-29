@@ -17,17 +17,13 @@ sealed interface HomeUiState {
 }
 
 enum class HomeShortcut {
-    FIRST_BAND,
-    THIRD_BAND,
-    ABSENCES,
+    CAREER,
     NOIPA,
     PROFILE,
     FAMILY_HUB,
-    SERVICES_HUB,
     SCHOOL,
     BUDGET,
     FAMILY,
-    SERVICES,
 }
 
 @HiltViewModel

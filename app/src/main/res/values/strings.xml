@@ -2,7 +2,7 @@
 <resources>
     <string name="app_name" translatable="false">Koradest</string>
     <string name="nav_home">Home</string>
-    <string name="nav_absences">Assenze</string>
+    <string name="nav_career">Carriera</string>
     <string name="nav_budget">Bilancio</string>
     <string name="nav_noipa">NoiPA</string>
     <string name="nav_privacy">Impostazioni</string>

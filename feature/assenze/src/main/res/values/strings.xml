@@ -41,4 +41,5 @@
         <item quantity="one">Resta %d giorno prima del limite</item>
         <item quantity="other">Restano %d giorni prima del limite</item>
     </plurals>
+    <string name="absences_cat_unpaid">Assenza non retribuita (non vale come servizio)</string>
 </resources>

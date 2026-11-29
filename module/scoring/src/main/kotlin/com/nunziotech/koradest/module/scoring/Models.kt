@@ -47,12 +47,38 @@ data class ServicePeriod(
     val schoolName: String = "",
 )
 
+enum class TitleKind(val culture: CultureItem?) {
+    ACCESS_DIPLOMA(null),
+    DEGREE(CultureItem.DEGREE),
+    DIPLOMA(CultureItem.DIPLOMA),
+    OFFICE_QUALIFICATION(CultureItem.PROFESSIONAL_QUALIFICATION_OFFICE),
+    TYPING(CultureItem.TYPING_CERTIFICATE),
+    CONTEST(CultureItem.CONTEST_ELIGIBILITY),
+    SOCIAL_CARE(CultureItem.SOCIAL_CARE_QUALIFICATION),
+    DIGITAL_CERTIFICATION(CultureItem.DIGITAL_CERTIFICATION),
+    DIGITAL_LITERACY(null),
+    TRAINING_COURSE(null),
+    LANGUAGE(null),
+    OTHER(null),
+}
+
+@Serializable
+data class Title(
+    val id: String,
+    val kind: TitleKind,
+    val name: String,
+    val obtainedOn: LocalDate,
+    val issuer: String = "",
+    val grade: String = "",
+)
+
 @Serializable
 data class ScoringProfile(
     val target: AtaProfile = AtaProfile.SCHOOL_COLLABORATOR,
     val grade: GradeFraction? = null,
     val culture: Set<CultureItem> = emptySet(),
     val services: List<ServicePeriod> = emptyList(),
+    val titles: List<Title> = emptyList(),
 )
 
 data class CultureLine(val item: CultureItem, val milli: Int)

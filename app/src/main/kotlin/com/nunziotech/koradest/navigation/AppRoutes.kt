@@ -3,12 +3,12 @@ package com.nunziotech.koradest.navigation
 import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountBalanceWallet
-import androidx.compose.material.icons.filled.EventBusy
+import androidx.compose.material.icons.filled.WorkspacePremium
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Work
 import androidx.compose.material.icons.outlined.AccountBalanceWallet
-import androidx.compose.material.icons.outlined.EventBusy
+import androidx.compose.material.icons.outlined.WorkspacePremium
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Work
@@ -20,7 +20,7 @@ import kotlinx.serialization.Serializable
 data object HomeRoute
 
 @Serializable
-data object AbsencesRoute
+data object CareerRoute
 
 @Serializable
 data object BudgetRoute
@@ -38,22 +38,10 @@ data object ProfileRoute
 data object FamilyRoute
 
 @Serializable
-data object ServicesRoute
-
-@Serializable
 data object PrivacyRoute
 
 @Serializable
-data object FirstBandRoute
-
-@Serializable
-data object ThirdBandRoute
-
-@Serializable
 data object FamilyHubRoute
-
-@Serializable
-data object ServicesHubRoute
 
 enum class TopLevelDestination(
     val route: Any,
@@ -62,7 +50,7 @@ enum class TopLevelDestination(
     val selectedIcon: ImageVector,
 ) {
     HOME(HomeRoute, R.string.nav_home, Icons.Outlined.Home, Icons.Filled.Home),
-    ABSENCES(AbsencesRoute, R.string.nav_absences, Icons.Outlined.EventBusy, Icons.Filled.EventBusy),
+    CAREER(CareerRoute, R.string.nav_career, Icons.Outlined.WorkspacePremium, Icons.Filled.WorkspacePremium),
     BUDGET(BudgetRoute, R.string.nav_budget, Icons.Outlined.AccountBalanceWallet, Icons.Filled.AccountBalanceWallet),
     NOIPA(NoipaRoute, R.string.nav_noipa, Icons.Outlined.Work, Icons.Filled.Work),
     PRIVACY(PrivacyRoute, R.string.nav_privacy, Icons.Outlined.Settings, Icons.Filled.Settings),

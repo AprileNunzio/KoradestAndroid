@@ -41,4 +41,5 @@
         <item quantity="one">%d day left before the ceiling</item>
         <item quantity="other">%d days left before the ceiling</item>
     </plurals>
+    <string name="absences_cat_unpaid">Unpaid leave (not counted as service)</string>
 </resources>

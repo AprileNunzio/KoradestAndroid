@@ -26,6 +26,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -56,13 +60,22 @@ import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 
 @Composable
-fun AbsencesRoute(modifier: Modifier = Modifier, viewModel: AbsencesViewModel = hiltViewModel()) {
+fun AbsencesRoute(
+    modifier: Modifier = Modifier,
+    embedded: Boolean = false,
+    viewModel: AbsencesViewModel = hiltViewModel(),
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    AbsencesScreen(state = state, onEvent = viewModel::onEvent, modifier = modifier)
+    AbsencesScreen(state = state, onEvent = viewModel::onEvent, modifier = modifier, embedded = embedded)
 }
 
 @Composable
-fun AbsencesScreen(state: AbsencesUiState, onEvent: (AbsencesEvent) -> Unit, modifier: Modifier = Modifier) {
+fun AbsencesScreen(
+    state: AbsencesUiState,
+    onEvent: (AbsencesEvent) -> Unit,
+    modifier: Modifier = Modifier,
+    embedded: Boolean = false,
+) {
     val snackbar = remember { SnackbarHostState() }
     val failureMessage = state.failure?.message()
     LaunchedEffect(state.failure) {
@@ -71,17 +84,28 @@ fun AbsencesScreen(state: AbsencesUiState, onEvent: (AbsencesEvent) -> Unit, mod
             onEvent(AbsencesEvent.FailureShown)
         }
     }
-    ScreenScaffold(
-        title = stringResource(R.string.absences_title),
-        modifier = modifier,
-        snackbarHostState = snackbar,
-    ) { padding ->
+    val body: @Composable (PaddingValues) -> Unit = { padding ->
         Column(modifier = Modifier.padding(padding).fillMaxSize()) {
             when {
                 state.loading -> LoadingState()
                 else -> AbsencesContent(state = state, onEvent = onEvent)
             }
         }
+    }
+    if (embedded) {
+        Scaffold(
+            modifier = modifier,
+            contentWindowInsets = WindowInsets(0),
+            snackbarHost = { SnackbarHost(snackbar) },
+            content = body,
+        )
+    } else {
+        ScreenScaffold(
+            title = stringResource(R.string.absences_title),
+            modifier = modifier,
+            snackbarHostState = snackbar,
+            content = body,
+        )
     }
     state.editor?.let { form ->
         AbsenceEditor(form = form, invalid = state.invalidFields, onEvent = onEvent)
@@ -109,7 +133,7 @@ fun AbsencesScreen(state: AbsencesUiState, onEvent: (AbsencesEvent) -> Unit, mod
 private fun AbsencesContent(state: AbsencesUiState, onEvent: (AbsencesEvent) -> Unit) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = androidx.compose.foundation.layout.PaddingValues(Spacing.M),
+        contentPadding = PaddingValues(Spacing.M),
         verticalArrangement = Arrangement.spacedBy(Spacing.S),
     ) {
         state.stats?.let { stats ->
@@ -280,4 +304,5 @@ private fun AbsenceCategory.labelRes(): Int = when (this) {
     AbsenceCategory.LAW_104 -> R.string.absences_cat_104
     AbsenceCategory.PARENTAL_LEAVE -> R.string.absences_cat_parental
     AbsenceCategory.TRAINING -> R.string.absences_cat_training
+    AbsenceCategory.UNPAID_LEAVE -> R.string.absences_cat_unpaid
 }
