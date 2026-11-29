@@ -2,21 +2,6 @@ package com.nunziotech.koradest.core.network
 
 import java.time.YearMonth
 import java.util.Locale
-import kotlinx.serialization.json.JsonArray
-import kotlinx.serialization.json.JsonElement
-import kotlinx.serialization.json.JsonObject
-
-internal object JsonSearch {
-
-    private const val MaxDepth = 6
-
-    fun objects(element: JsonElement, depth: Int = 0): List<JsonObject> = when {
-        depth > MaxDepth -> emptyList()
-        element is JsonObject -> listOf(element) + element.values.flatMap { objects(it, depth + 1) }
-        element is JsonArray -> element.flatMap { objects(it, depth + 1) }
-        else -> emptyList()
-    }
-}
 
 internal object ReferencePeriod {
 

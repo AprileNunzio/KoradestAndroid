@@ -29,7 +29,10 @@ data class Payslip(
     val earnings: List<PayslipLine>,
     val deductions: List<PayslipLine>,
     val pdfStored: Boolean,
-)
+) {
+    val hasBreakdown: Boolean
+        get() = earnings.isNotEmpty() || deductions.isNotEmpty() || deductionsCents != 0L || grossCents != netCents
+}
 
 @Serializable
 data class TaxCertificate(

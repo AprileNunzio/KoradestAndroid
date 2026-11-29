@@ -53,9 +53,14 @@ fun NoipaRoute(modifier: Modifier = Modifier, viewModel: NoipaViewModel = hiltVi
 @Composable
 internal fun NoipaScreen(state: NoipaUiState, onEvent: (NoipaEvent) -> Unit, modifier: Modifier = Modifier) {
     val payslip = state.selectedPayslip
+    val certificate = state.selectedCertificate
     when {
         state.pane == NoipaPane.LOGIN -> LoginScreen(
+            provider = state.provider,
             busy = state.busy,
+            failure = state.failure,
+            onPageReached = { onEvent(NoipaEvent.LoginPageReached) },
+            onFeedbackShown = { onEvent(NoipaEvent.FeedbackShown) },
             onCompleted = { onEvent(NoipaEvent.LoginCompleted) },
             onCancelled = { onEvent(NoipaEvent.LoginCancelled) },
             modifier = modifier,
@@ -63,6 +68,14 @@ internal fun NoipaScreen(state: NoipaUiState, onEvent: (NoipaEvent) -> Unit, mod
         payslip != null -> {
             BackHandler { onEvent(NoipaEvent.PayslipSelected(null)) }
             PayslipDetailRoute(payslip = payslip, onBack = { onEvent(NoipaEvent.PayslipSelected(null)) }, modifier = modifier)
+        }
+        certificate != null -> {
+            BackHandler { onEvent(NoipaEvent.CertificateSelected(null)) }
+            CertificateRoute(
+                certificate = certificate,
+                onBack = { onEvent(NoipaEvent.CertificateSelected(null)) },
+                modifier = modifier,
+            )
         }
         else -> HubScreen(state = state, onEvent = onEvent, modifier = modifier)
     }
@@ -109,6 +122,7 @@ private fun HubScreen(state: NoipaUiState, onEvent: (NoipaEvent) -> Unit, modifi
                 item(key = "connection") { ConnectionCard(state, onEvent) }
                 state.snapshot.profile?.let { profile -> item(key = "profile") { ProfileCard(profile) } }
                 if (state.session is SessionState.Active) {
+                    item(key = "records") { NoipaRecordsRoute() }
                     item(key = "salary-header") { SectionHeader(stringResource(R.string.noipa_salary_title)) }
                     item(key = "salary") { AnnualSalaryRoute(snackbar) }
                     item(key = "payroll-header") { SectionHeader(stringResource(R.string.noipa_payroll_title)) }
@@ -137,7 +151,9 @@ private fun HubScreen(state: NoipaUiState, onEvent: (NoipaEvent) -> Unit, modifi
                     }
                     if (state.snapshot.certificates.isNotEmpty()) {
                         item(key = "cu-header") { SectionHeader(stringResource(R.string.noipa_certificates)) }
-                        items(state.snapshot.certificates, key = { "c-${it.id}" }) { CertificateRow(it) }
+                        items(state.snapshot.certificates, key = { "c-${it.id}" }) { item ->
+                            CertificateRow(item) { onEvent(NoipaEvent.CertificateSelected(item.id)) }
+                        }
                     }
                 }
             }
@@ -178,11 +194,17 @@ private fun ConnectionCard(state: NoipaUiState, onEvent: (NoipaEvent) -> Unit) {
                     }
                 } else {
                     Button(
-                        onClick = { onEvent(NoipaEvent.LoginClicked) },
-                        modifier = Modifier.fillMaxWidth().heightIn(min = Dimensions.MinTouchTarget),
+                        onClick = { onEvent(NoipaEvent.LoginClicked(LoginProvider.SPID)) },
+                        modifier = Modifier.weight(1f).heightIn(min = Dimensions.MinTouchTarget),
                     ) {
                         Icon(Icons.AutoMirrored.Filled.Login, contentDescription = null, modifier = Modifier.padding(end = Spacing.Xs))
-                        Text(stringResource(R.string.noipa_sign_in))
+                        Text(stringResource(R.string.noipa_sign_in_spid))
+                    }
+                    OutlinedButton(
+                        onClick = { onEvent(NoipaEvent.LoginClicked(LoginProvider.CIE)) },
+                        modifier = Modifier.weight(1f).heightIn(min = Dimensions.MinTouchTarget),
+                    ) {
+                        Text(stringResource(R.string.noipa_sign_in_cie))
                     }
                 }
             }

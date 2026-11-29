@@ -83,8 +83,10 @@ internal fun YearAnalytics(
             value = MoneyFormatter.format(breakdown.netCents),
             supporting = pluralStringResource(R.plurals.noipa_payslip_count, breakdown.payslipCount, breakdown.payslipCount),
         )
-        KpiCard(label = stringResource(R.string.noipa_year_gross), value = MoneyFormatter.format(breakdown.grossCents))
-        KpiCard(label = stringResource(R.string.noipa_year_deductions), value = MoneyFormatter.format(breakdown.deductionsCents))
+        if (payslips.any { it.referenceMonth.year == year && it.hasBreakdown }) {
+            KpiCard(label = stringResource(R.string.noipa_year_gross), value = MoneyFormatter.format(breakdown.grossCents))
+            KpiCard(label = stringResource(R.string.noipa_year_deductions), value = MoneyFormatter.format(breakdown.deductionsCents))
+        }
         breakdown.topDeductions.forEach { (description, cents) ->
             Row(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.M),
@@ -127,17 +129,28 @@ internal fun PayslipRow(payslip: Payslip, onClick: () -> Unit) {
 }
 
 @Composable
-internal fun CertificateRow(certificate: TaxCertificate) {
+internal fun CertificateRow(certificate: TaxCertificate, onClick: () -> Unit) {
     Card(
-        modifier = Modifier.fillMaxWidth(),
+        onClick = onClick,
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = Dimensions.MinTouchTarget)
+            .semantics { role = Role.Button },
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
     ) {
         Column(modifier = Modifier.padding(Spacing.M), verticalArrangement = Arrangement.spacedBy(Spacing.Xxs)) {
             Text(stringResource(R.string.noipa_cu_title, certificate.taxYear), style = MaterialTheme.typography.titleMedium)
-            LabeledAmount(stringResource(R.string.noipa_cu_income), certificate.employmentIncomeCents)
-            LabeledAmount(stringResource(R.string.noipa_cu_irpef), certificate.irpefWithheldCents)
-            LabeledAmount(stringResource(R.string.noipa_cu_regional), certificate.regionalSurtaxCents)
-            LabeledAmount(stringResource(R.string.noipa_cu_municipal), certificate.municipalSurtaxCents)
+            Text(
+                text = stringResource(R.string.noipa_view_pdf),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            listOf(
+                R.string.noipa_cu_income to certificate.employmentIncomeCents,
+                R.string.noipa_cu_irpef to certificate.irpefWithheldCents,
+                R.string.noipa_cu_regional to certificate.regionalSurtaxCents,
+                R.string.noipa_cu_municipal to certificate.municipalSurtaxCents,
+            ).filter { it.second != 0L }.forEach { (label, cents) -> LabeledAmount(stringResource(label), cents) }
         }
     }
 }
@@ -173,7 +186,7 @@ internal fun UpcomingRow(payment: UpcomingPayment) {
 }
 
 @Composable
-private fun LabeledAmount(label: String, cents: Long) {
+internal fun LabeledAmount(label: String, cents: Long) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,

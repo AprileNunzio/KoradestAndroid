@@ -16,6 +16,7 @@
     <string name="ds_pick_date">Pick date: %1$s</string>
     <string name="ds_err_network">No connection. Check your network and try again.</string>
     <string name="ds_err_unauthorized">Session expired. Sign in again.</string>
+    <string name="ds_err_unavailable">NoiPA has no data available for this request.</string>
     <string name="ds_err_parsing">The service response could not be read.</string>
     <string name="ds_err_storage">Unable to read or save data on this device.</string>
     <string name="ds_err_security">The security operation failed.</string>

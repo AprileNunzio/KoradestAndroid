@@ -8,15 +8,15 @@ import com.nunziotech.koradest.core.domain.repository.NoipaRepository
 import com.nunziotech.koradest.core.domain.repository.SessionState
 import com.nunziotech.koradest.core.model.AnnualSalary
 import com.nunziotech.koradest.core.model.AppError
-import com.nunziotech.koradest.core.model.SchoolPayrollRow
-import com.nunziotech.koradest.core.model.SchoolPayrollSection
 import com.nunziotech.koradest.core.model.AuditAction
+import com.nunziotech.koradest.core.model.NoipaRecord
 import com.nunziotech.koradest.core.model.NoipaSnapshot
 import com.nunziotech.koradest.core.model.Outcome
-import com.nunziotech.koradest.core.model.NoipaProfile
-import com.nunziotech.koradest.core.model.TaxCertificate
-import com.nunziotech.koradest.core.model.UpcomingPayment
 import com.nunziotech.koradest.core.model.Payslip
+import com.nunziotech.koradest.core.model.SchoolPayrollRow
+import com.nunziotech.koradest.core.model.SchoolPayrollSection
+import com.nunziotech.koradest.core.model.TaxCertificate
+import com.nunziotech.koradest.core.model.getOrNull
 import com.nunziotech.koradest.core.network.NoipaApi
 import com.nunziotech.koradest.core.network.NoipaSessionStore
 import com.nunziotech.koradest.core.network.WebSession
@@ -70,6 +70,11 @@ internal class NoipaRepositoryImpl @Inject constructor(
         val header = webSession.captureCookieHeader() ?: return Outcome.Failure(AppError.Unauthorized)
         val saved = guardedStorage { sessions.save(header) }
         if (saved is Outcome.Failure) return saved
+        val verified = api.profile()
+        if (verified is Outcome.Failure && verified.error != AppError.Parsing) {
+            guardedStorage { sessions.clear() }
+            return verified
+        }
         audit.record(AuditAction.SESSION_LOGIN, Subject)
         return Outcome.Success(Unit)
     }
@@ -81,37 +86,53 @@ internal class NoipaRepositoryImpl @Inject constructor(
         return cleared
     }
 
-    override suspend fun sync(): Outcome<Unit> {
-        val results = coroutineScope {
-            val profile = async { api.profile() }
-            val payslips = async { api.payslips() }
-            val certificates = async { api.certificates() }
-            val upcoming = async { api.upcomingPayments() }
-            listOf(profile.await(), payslips.await(), certificates.await(), upcoming.await())
+    override suspend fun sync(): Outcome<Unit> = coroutineScope {
+        val profileRequest = async { api.profile() }
+        val payslipsRequest = async { api.payslips() }
+        val certificatesRequest = async { api.certificates() }
+        val profile = profileRequest.await()
+        val payslips = payslipsRequest.await()
+        val certificates = certificatesRequest.await()
+        val results = listOf(profile, payslips, certificates)
+        val failures = results.filterIsInstance<Outcome.Failure>()
+        val unauthorized = failures.firstOrNull { it.error == AppError.Unauthorized }
+        when {
+            unauthorized != null -> {
+                signOut()
+                unauthorized
+            }
+            failures.size == results.size -> failures.first()
+            else -> {
+                val stored = guardedStorage {
+                    dao.replaceSnapshot(
+                        profile = profile.getOrNull()?.toEntity(),
+                        payslips = payslips.getOrNull().orEmpty().map { it.toEntity() },
+                        certificates = certificates.getOrNull().orEmpty().map { it.toEntity() },
+                        upcoming = emptyList(),
+                    )
+                }
+                if (stored is Outcome.Failure) {
+                    stored
+                } else {
+                    audit.record(AuditAction.PAYROLL_SYNC, Subject)
+                    failures.firstOrNull() ?: Outcome.Success(Unit)
+                }
+            }
         }
-        results.filterIsInstance<Outcome.Failure>().firstOrNull()?.let { failure ->
-            if (failure.error == AppError.Unauthorized) signOut()
-            return failure
-        }
-        @Suppress("UNCHECKED_CAST")
-        val profile = (results[0] as Outcome.Success<NoipaProfile?>).value
-        @Suppress("UNCHECKED_CAST")
-        val payslips = (results[1] as Outcome.Success<List<Payslip>>).value
-        @Suppress("UNCHECKED_CAST")
-        val certificates = (results[2] as Outcome.Success<List<TaxCertificate>>).value
-        @Suppress("UNCHECKED_CAST")
-        val upcoming = (results[3] as Outcome.Success<List<UpcomingPayment>>).value
-        val stored = guardedStorage {
-            dao.replaceSnapshot(
-                profile = profile?.toEntity(),
-                payslips = payslips.map { it.toEntity() },
-                certificates = certificates.map { it.toEntity() },
-                upcoming = upcoming.map { it.toEntity() },
-            )
-        }
-        if (stored is Outcome.Failure) return stored
-        audit.record(AuditAction.PAYROLL_SYNC, Subject)
-        return Outcome.Success(Unit)
+    }
+
+    override suspend fun personalRecords(): Outcome<List<NoipaRecord>> {
+        val outcome = api.personalRecords()
+        if (outcome is Outcome.Failure && outcome.error == AppError.Unauthorized) signOut()
+        if (outcome is Outcome.Success) audit.record(AuditAction.PAYROLL_SYNC, Subject)
+        return outcome
+    }
+
+    override suspend fun certificatePdf(certificate: TaxCertificate): Outcome<ByteArray> {
+        val outcome = api.certificatePdf(certificate.id)
+        if (outcome is Outcome.Failure && outcome.error == AppError.Unauthorized) signOut()
+        if (outcome is Outcome.Success) audit.record(AuditAction.PAYSLIP_PDF_OPENED, certificate.id)
+        return outcome
     }
 
     override suspend fun annualSalary(year: Int): Outcome<AnnualSalary> {
@@ -139,7 +160,7 @@ internal class NoipaRepositoryImpl @Inject constructor(
             }
             file.delete()
         }
-        when (val downloaded = api.payslipPdf(payslip.indexName, payslip.id)) {
+        when (val downloaded = api.payslipPdf(payslip.id)) {
             is Outcome.Failure -> {
                 if (downloaded.error == AppError.Unauthorized) signOut()
                 downloaded

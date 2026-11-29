@@ -19,13 +19,7 @@ class WebViewSessionBridge @Inject constructor() : WebSession {
 
     override suspend fun captureCookieHeader(): String? = withContext(Dispatchers.Main) {
         val manager = CookieManager.getInstance()
-        val header = Hosts.mapNotNull { manager.getCookie("https://$it") }
-            .flatMap { it.split(';') }
-            .map { it.trim() }
-            .filter { it.isNotEmpty() }
-            .distinct()
-            .joinToString("; ")
-        if (hasSessionCookie(header)) header else null
+        mergeCookies(SessionUrls.mapNotNull { manager.getCookie(it) }).takeIf { it.isNotEmpty() }
     }
 
     override suspend fun clearWebState() = withContext(Dispatchers.Main) {
@@ -38,12 +32,16 @@ class WebViewSessionBridge @Inject constructor() : WebSession {
     }
 
     companion object {
-        val Hosts = listOf("noipa.mef.gov.it", "accessnoipa.mef.gov.it")
-        val SessionCookieNames = listOf("JSESSIONID", "OAMRequestContext", "LtpaToken2")
+        val SessionUrls = listOf(
+            "https://noipa.mef.gov.it/spa/services/",
+            "https://noipa.mef.gov.it/MonitoraggioContrattiScuola/",
+        )
 
-        fun hasSessionCookie(header: String): Boolean {
-            val names = header.split(';').map { it.substringBefore('=').trim() }
-            return SessionCookieNames.any { it in names }
-        }
+        fun mergeCookies(headers: List<String>): String = headers
+            .flatMap { it.split(';') }
+            .map { it.trim() }
+            .filter { it.indexOf('=') > 0 }
+            .distinctBy { it.substringBefore('=') }
+            .joinToString("; ")
     }
 }

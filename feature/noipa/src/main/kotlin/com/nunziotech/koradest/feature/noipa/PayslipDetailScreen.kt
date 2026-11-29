@@ -101,8 +101,10 @@ private fun PayslipDetailContent(
         item(key = "totals") {
             Column(verticalArrangement = Arrangement.spacedBy(Spacing.Xs)) {
                 TotalRow(stringResource(R.string.noipa_net), payslip.netCents, MovementType.INCOME)
-                TotalRow(stringResource(R.string.noipa_gross), payslip.grossCents, null)
-                TotalRow(stringResource(R.string.noipa_deductions), payslip.deductionsCents, MovementType.EXPENSE)
+                if (payslip.hasBreakdown) {
+                    TotalRow(stringResource(R.string.noipa_gross), payslip.grossCents, null)
+                    TotalRow(stringResource(R.string.noipa_deductions), payslip.deductionsCents, MovementType.EXPENSE)
+                }
             }
         }
         item(key = "actions") {
@@ -167,7 +169,7 @@ private fun LineRow(line: PayslipLine, type: MovementType) {
 }
 
 @Composable
-private fun PdfPage(pdf: PdfPages, index: Int) {
+internal fun PdfPage(pdf: PdfPages, index: Int) {
     val density = LocalDensity.current
     BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
         val widthPx = with(density) { maxWidth.roundToPx() }

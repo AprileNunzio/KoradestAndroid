@@ -29,6 +29,7 @@ import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -70,7 +71,7 @@ class NoipaViewModelTest {
     @Test
     fun loginWithoutConsentAsksForConsentFirst() = runTest {
         val model = viewModel()
-        model.onEvent(NoipaEvent.LoginClicked)
+        model.onEvent(NoipaEvent.LoginClicked(LoginProvider.SPID))
         assertEquals(PendingAction.LOGIN, model.state.value.consentPrompt)
         assertEquals(NoipaPane.HUB, model.state.value.pane)
     }
@@ -79,7 +80,7 @@ class NoipaViewModelTest {
     fun grantedConsentOpensLoginPane() = runTest {
         coEvery { setConsent(ConsentType.PAYROLL_SYNC, true) } returns Outcome.Success(Unit)
         val model = viewModel()
-        model.onEvent(NoipaEvent.LoginClicked)
+        model.onEvent(NoipaEvent.LoginClicked(LoginProvider.SPID))
         model.onEvent(NoipaEvent.ConsentAnswered(true))
         assertEquals(NoipaPane.LOGIN, model.state.value.pane)
     }
@@ -87,7 +88,7 @@ class NoipaViewModelTest {
     @Test
     fun declinedConsentChangesNothing() = runTest {
         val model = viewModel()
-        model.onEvent(NoipaEvent.LoginClicked)
+        model.onEvent(NoipaEvent.LoginClicked(LoginProvider.SPID))
         model.onEvent(NoipaEvent.ConsentAnswered(false))
         assertEquals(NoipaPane.HUB, model.state.value.pane)
         coVerify(exactly = 0) { setConsent(any(), any()) }
@@ -99,7 +100,7 @@ class NoipaViewModelTest {
         coEvery { capture() } returns Outcome.Success(Unit)
         coEvery { sync() } returns Outcome.Success(Unit)
         val model = viewModel()
-        model.onEvent(NoipaEvent.LoginClicked)
+        model.onEvent(NoipaEvent.LoginClicked(LoginProvider.SPID))
         assertEquals(NoipaPane.LOGIN, model.state.value.pane)
         model.onEvent(NoipaEvent.LoginCompleted)
         assertEquals(NoipaPane.HUB, model.state.value.pane)
@@ -113,11 +114,34 @@ class NoipaViewModelTest {
         grant()
         coEvery { capture() } returns Outcome.Failure(AppError.Unauthorized)
         val model = viewModel()
-        model.onEvent(NoipaEvent.LoginClicked)
+        model.onEvent(NoipaEvent.LoginClicked(LoginProvider.SPID))
         model.onEvent(NoipaEvent.LoginCompleted)
         assertEquals(NoipaPane.LOGIN, model.state.value.pane)
         assertEquals(AppError.Unauthorized, model.state.value.failure)
         assertFalse(model.state.value.busy)
+    }
+
+    @Test
+    fun automaticDetectionStaysSilentUntilTheSessionIsValid() = runTest {
+        grant()
+        coEvery { capture() } returns Outcome.Failure(AppError.Unauthorized)
+        val model = viewModel()
+        model.onEvent(NoipaEvent.LoginClicked(LoginProvider.CIE))
+        model.onEvent(NoipaEvent.LoginPageReached)
+        assertEquals(NoipaPane.LOGIN, model.state.value.pane)
+        assertEquals(LoginProvider.CIE, model.state.value.provider)
+        assertNull(model.state.value.failure)
+    }
+
+    @Test
+    fun onlyProtectedNoipaPagesCountAsSignedIn() {
+        assertTrue(isSignedInPage("https://noipa.mef.gov.it/spa/#!/"))
+        assertTrue(isSignedInPage("https://noipa.mef.gov.it/mobilespid"))
+        assertFalse(isSignedInPage("https://noipa.mef.gov.it/cl/web/guest/home"))
+        assertFalse(isSignedInPage("https://accessnoipa.mef.gov.it/nl/login/spid"))
+        assertFalse(isSignedInPage("http://noipa.mef.gov.it/spa/"))
+        assertFalse(isSignedInPage("https://noipa.mef.gov.it.example.org/spa/"))
+        assertFalse(isSignedInPage(null))
     }
 
     @Test

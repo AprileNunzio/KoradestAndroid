@@ -57,8 +57,13 @@ class NoipaViewModel @Inject constructor(
 
     fun onEvent(event: NoipaEvent) {
         when (event) {
-            NoipaEvent.LoginClicked -> requestLogin()
-            NoipaEvent.LoginCompleted -> completeLogin()
+            is NoipaEvent.LoginClicked -> {
+                mutableState.update { it.copy(provider = event.provider) }
+                requestLogin()
+            }
+            NoipaEvent.LoginPageReached -> completeLogin(silent = true)
+            NoipaEvent.LoginCompleted -> completeLogin(silent = false)
+            is NoipaEvent.CertificateSelected -> mutableState.update { it.copy(selectedCertificateId = event.id) }
             NoipaEvent.LoginCancelled -> mutableState.update { it.copy(pane = NoipaPane.HUB) }
             NoipaEvent.SyncClicked -> synchronize()
             NoipaEvent.SignOutClicked -> mutableState.update { it.copy(signOutPrompt = true) }
@@ -79,8 +84,8 @@ class NoipaViewModel @Inject constructor(
         }
     }
 
-    private fun completeLogin() {
-        if (mutableState.value.busy) return
+    private fun completeLogin(silent: Boolean) {
+        if (mutableState.value.busy || mutableState.value.pane != NoipaPane.LOGIN) return
         mutableState.update { it.copy(busy = true) }
         viewModelScope.launch {
             when (val outcome = captureSession()) {
@@ -88,7 +93,10 @@ class NoipaViewModel @Inject constructor(
                     mutableState.update { it.copy(busy = false, pane = NoipaPane.HUB) }
                     synchronize()
                 }
-                is Outcome.Failure -> mutableState.update { it.fail(outcome.error, keepPane = true) }
+                is Outcome.Failure -> mutableState.update {
+                    if (silent && outcome.error == AppError.Unauthorized) it.copy(busy = false)
+                    else it.fail(outcome.error, keepPane = true)
+                }
             }
         }
     }
@@ -113,7 +121,7 @@ class NoipaViewModel @Inject constructor(
         mutableState.update { it.copy(signOutPrompt = false, busy = true) }
         viewModelScope.launch {
             when (val outcome = signOut()) {
-                is Outcome.Success -> mutableState.update { it.copy(busy = false, selectedPayslipId = null) }
+                is Outcome.Success -> mutableState.update { it.copy(busy = false, selectedPayslipId = null, selectedCertificateId = null) }
                 is Outcome.Failure -> mutableState.update { it.fail(outcome.error, keepPane = false) }
             }
         }

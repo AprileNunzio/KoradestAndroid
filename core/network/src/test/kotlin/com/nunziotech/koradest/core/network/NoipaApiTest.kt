@@ -1,16 +1,20 @@
 package com.nunziotech.koradest.core.network
 
 import com.nunziotech.koradest.core.model.AppError
+import com.nunziotech.koradest.core.model.NoipaRecordKind
 import com.nunziotech.koradest.core.model.Outcome
 import java.time.Instant
-import java.time.LocalDate
 import java.time.YearMonth
 import kotlinx.coroutines.runBlocking
 import okhttp3.OkHttpClient
+import okhttp3.mockwebserver.Dispatcher
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
+import okhttp3.mockwebserver.RecordedRequest
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -50,84 +54,111 @@ class NoipaApiTest {
         assertEquals(0, server.requestCount)
     }
 
+    private fun ok(payload: String) = json("""{"esito":true,"message":"OK","errorMessage":null,"extraParams":$payload}""")
+
+    private fun payslipList(vararg ids: String) = ok(
+        ids.joinToString(",", "[", "]") { id ->
+            """{"id":"$id","index":"cedolino.2026","importoNetto":"1523.45","mensilitaRiferimento":"Ottobre   2026",
+            "dataProduzione":"202610","tipologiaEmissione":"Stipendi","amministrazioneTitolarePagamento":"MIM"}"""
+        },
+    )
+
     @Test
-    fun payslipsAreMappedWithExactCentsAndLines() = runBlocking {
+    fun payslipsAreReadFromTheEnvelopeWithExactCents() = runBlocking {
         signIn()
-        server.enqueue(
-            json(
-                """{"list":[{"id":"P1","indexName":"idx","anno":2026,"mese":10,"importoNetto":1523.45,
-                "totaleCompetenze":2100.10,"totaleRitenute":576.65,"tipologiaEmissione":"Ordinaria",
-                "amministrazione":"MIM","dataProduzione":"2026-10-12","dataEsigibilita":"23/10/2026",
-                "competenze":[{"codice":"001","descrizione":"Stipendio","importo":2000.00},{"codice":"002","descrVoce":"Indennita","importoEuro":"100,10"}],
-                "ritenute":[{"codice":"R1","descrizione":"IRPEF","importo":400.5}]}]}""",
-            ),
-        )
+        server.enqueue(payslipList("remote-a"))
         val payslip = (api.payslips() as Outcome.Success).value.single()
-        assertEquals("P1", payslip.id)
         assertEquals(YearMonth.of(2026, 10), payslip.referenceMonth)
         assertEquals(152_345L, payslip.netCents)
-        assertEquals(210_010L, payslip.grossCents)
-        assertEquals(57_665L, payslip.deductionsCents)
-        assertEquals(LocalDate.of(2026, 10, 12), payslip.producedOn)
-        assertEquals(LocalDate.of(2026, 10, 23), payslip.payableOn)
-        assertEquals(listOf(200_000L, 10_010L), payslip.earnings.map { it.amountCents })
-        assertEquals("Indennita", payslip.earnings[1].description)
-        assertEquals(40_050L, payslip.deductions.single().amountCents)
+        assertEquals("MIM", payslip.administration)
+        assertEquals("cedolino.2026", payslip.indexName)
+        assertNull(payslip.producedOn)
+        assertFalse(payslip.hasBreakdown)
     }
 
     @Test
-    fun requestCarriesSessionCookiesAndPathAndQuery() = runBlocking {
+    fun payslipIdentifiersStayStableWhenServerRotatesRemoteIds() = runBlocking {
         signIn()
-        server.enqueue(json("""{"list":[]}"""))
+        server.enqueue(payslipList("remote-a", "remote-b"))
+        server.enqueue(payslipList("remote-c", "remote-d"))
+        val first = (api.payslips() as Outcome.Success).value.map { it.id }
+        val second = (api.payslips() as Outcome.Success).value.map { it.id }
+        assertEquals(first, second)
+        assertEquals(2, first.toSet().size)
+    }
+
+    @Test
+    fun payslipListIsRequestedWithPostSessionAndOrigin() = runBlocking {
+        signIn()
+        server.enqueue(ok("[]"))
         api.payslips()
         val request = server.takeRequest()
-        assertEquals("/spa/services/getUltimiCedolini?numeroCedolini=36", request.path)
+        assertEquals("POST", request.method)
+        assertEquals("/spa/services/getUltimiCedolini?numeroCedolini=500", request.path)
         assertEquals("JSESSIONID=abc; LtpaToken2=xyz", request.getHeader("Cookie"))
+        assertEquals("https://noipa.mef.gov.it", request.getHeader("Origin"))
     }
 
     @Test
     fun itemsMissingMandatoryFieldsAreSkippedInsteadOfInventingValues() = runBlocking {
         signIn()
         server.enqueue(
-            json(
-                """{"list":[{"id":"A","anno":2026,"mese":5},{"anno":2026,"mese":5,"importoNetto":10},
-                {"id":"B","anno":2026,"mese":13,"importoNetto":10},{"id":"C","anno":2026,"mese":5,"importoNetto":10}]}""",
+            ok(
+                """[{"id":"A","mensilitaRiferimento":"Maggio 2026"},{"mensilitaRiferimento":"Maggio 2026","importoNetto":"10.00"},
+                {"id":"C","mensilitaRiferimento":"Maggio 2026","importoNetto":"10.00"}]""",
             ),
         )
-        val payslips = (api.payslips() as Outcome.Success).value
-        assertEquals(listOf("C"), payslips.map { it.id })
-        assertEquals(10_000L - 9_000L, payslips.single().grossCents)
+        assertEquals(listOf(1_000L), (api.payslips() as Outcome.Success).value.map { it.netCents })
     }
 
     @Test
-    fun profileKeepsOnlyLastFourIbanDigits() = runBlocking {
+    fun refusedRequestsAreReportedAsUnavailable() = runBlocking {
         signIn()
-        server.enqueue(json("""{"data":{"nome":"Mario","cognome":"Rossi","iban":"IT60X0542811101000000123456","classeStipendiale":"0-8"}}"""))
+        server.enqueue(json("""{"esito":false,"message":"KO","errorMessage":["x"],"extraParams":null}"""))
+        assertEquals(Outcome.Failure(AppError.Unavailable), api.payslips())
+    }
+
+    @Test
+    fun profileCombinesIdentityAndQualification() = runBlocking {
+        signIn()
+        server.dispatcher = object : Dispatcher() {
+            override fun dispatch(request: RecordedRequest): MockResponse =
+                if (request.path.orEmpty().endsWith("getProfiloUtente")) {
+                    ok("""{"nome":"Mario","cognome":"Rossi"}""")
+                } else {
+                    ok("""[{"qualificaContrattuale":"Docente","amministrazione":"MIM"}]""")
+                }
+        }
         val profile = (api.profile() as Outcome.Success).value!!
         assertEquals("Mario Rossi", profile.displayName)
-        assertEquals("3456", profile.ibanLastFour)
-        assertEquals("", profile.qualification)
-        assertEquals("0-8", profile.salaryBracket)
+        assertEquals("Docente", profile.qualification)
+        assertEquals("", profile.ibanLastFour)
     }
 
     @Test
-    fun certificatesAndUpcomingPaymentsAreMapped() = runBlocking {
+    fun certificatesAreReadFromThePagedList() = runBlocking {
         signIn()
-        server.enqueue(json("""{"list":[{"id":"C1","annoRif":2025,"redditoLavoroDipendente":21000.5,"ritenuteIrpef":3000,"tfr":1500.25}]}"""))
+        server.enqueue(ok("""{"list":[{"id":"remote","annoRif":"2025","nomeFile":"cu.pdf","progressivo":"1"}],"totalItems":1}"""))
         val certificate = (api.certificates() as Outcome.Success).value.single()
         assertEquals(2025, certificate.taxYear)
         assertEquals(2026, certificate.certificationYear)
-        assertEquals(2_100_050L, certificate.employmentIncomeCents)
-        assertEquals(150_025L, certificate.severanceCents)
         val post = server.takeRequest()
         assertEquals("POST", post.method)
         assertTrue(post.body.readUtf8().contains("\"currentPage\":1"))
+    }
 
-        server.enqueue(json("""{"data":[{"rata":"202611","impNetto":1500.0,"dataEsigibilita":"2026-11-23","codSimpi":"S1","numOrdinePagam":"O1"},{"rata":"","impNetto":0}]}"""))
-        val payment = (api.upcomingPayments() as Outcome.Success).value.single()
-        assertEquals(YearMonth.of(2026, 11), payment.period)
-        assertEquals(150_000L, payment.netCents)
-        assertEquals("S1", payment.sidiCode)
+    @Test
+    fun personalRecordsKeepTheSectionsThatAnswer() = runBlocking {
+        signIn()
+        server.dispatcher = object : Dispatcher() {
+            override fun dispatch(request: RecordedRequest): MockResponse = when {
+                request.path.orEmpty().endsWith("getDatiUtente") -> ok("""{"datiPersona":{"email":"a@example.org"}}""")
+                else -> MockResponse().setResponseCode(503)
+            }
+        }
+        val record = (api.personalRecords() as Outcome.Success).value.single()
+        assertEquals(NoipaRecordKind.CONTACTS, record.kind)
+        assertEquals("a@example.org", record.fields.single().value)
     }
 
     @Test
@@ -155,16 +186,23 @@ class NoipaApiTest {
     }
 
     @Test
-    fun pdfIsValidatedByMagicBytesAndSize() = runBlocking {
+    fun pdfIsPostedWithTheFreshRemoteIdAndValidated() = runBlocking {
         signIn()
         val pdf = "%PDF-1.7\n".toByteArray() + ByteArray(200) { 1 }
+        server.enqueue(payslipList("remote-a"))
+        val id = (api.payslips() as Outcome.Success).value.single().id
+        server.takeRequest()
+        server.enqueue(payslipList("remote-b"))
         server.enqueue(MockResponse().setBody(okio.Buffer().write(pdf)))
-        assertEquals(pdf.toList(), (api.payslipPdf("idx name", "P/1") as Outcome.Success).value.toList())
+        assertEquals(pdf.toList(), (api.payslipPdf(id) as Outcome.Success).value.toList())
+        server.takeRequest()
         val request = server.takeRequest()
-        assertEquals("/spa/services/downloadPDFCedolino?indexName=idx%20name&idCedolino=P%2F1", request.path)
+        assertEquals("POST", request.method)
+        assertEquals("/spa/services/downloadPDFCedolino?indexName=cedolino.2026&idCedolino=remote-b", request.path)
+        server.enqueue(payslipList("remote-c"))
         server.enqueue(MockResponse().setBody("<html>" + "x".repeat(200) + "</html>"))
-        assertEquals(Outcome.Failure(AppError.Parsing), api.payslipPdf("i", "1"))
-        server.enqueue(MockResponse().setBody("%PDF-"))
-        assertEquals(Outcome.Failure(AppError.Parsing), api.payslipPdf("i", "1"))
+        assertEquals(Outcome.Failure(AppError.Parsing), api.payslipPdf(id))
+        server.enqueue(ok("[]"))
+        assertEquals(Outcome.Failure(AppError.Unavailable), api.payslipPdf(id))
     }
 }

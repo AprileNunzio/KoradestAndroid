@@ -6,7 +6,6 @@ import java.util.Base64
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
@@ -49,11 +48,14 @@ class SessionAndPinningTest {
     }
 
     @Test
-    fun sessionCookieDetectionRequiresKnownNames() {
-        assertTrue(WebViewSessionBridge.hasSessionCookie("a=1; JSESSIONID=xyz"))
-        assertTrue(WebViewSessionBridge.hasSessionCookie("LtpaToken2=1"))
-        assertFalse(WebViewSessionBridge.hasSessionCookie("tracking=1; theme=dark"))
-        assertFalse(WebViewSessionBridge.hasSessionCookie("x=JSESSIONID"))
+    fun cookiesFromSeveralPathsAreMergedWithoutDuplicates() {
+        assertEquals("a=1; b=2; c=3", WebViewSessionBridge.mergeCookies(listOf("a=1; b=2", "a=9; c=3; =x; junk")))
+        assertEquals("", WebViewSessionBridge.mergeCookies(emptyList()))
+    }
+
+    @Test
+    fun sessionCookiesAreReadOnlyFromHttpsNoipaPaths() {
+        assertTrue(WebViewSessionBridge.SessionUrls.all { it.startsWith("https://noipa.mef.gov.it/") })
     }
 
     @Test

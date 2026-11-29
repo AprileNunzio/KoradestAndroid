@@ -6,6 +6,7 @@ sealed interface AppError {
     data object Parsing : AppError
     data object Storage : AppError
     data object Security : AppError
+    data object Unavailable : AppError
     data object ConsentMissing : AppError
     data class Validation(val field: String) : AppError
     data class Server(val statusCode: Int) : AppError

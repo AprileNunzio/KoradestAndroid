@@ -47,7 +47,7 @@ class SchoolPayrollApiTest {
 
     private fun json(body: String) = MockResponse().setHeader("Content-Type", "application/json").setBody(body)
 
-    private fun profile(taxCode: String) = json("""{"data":{"nome":"A","cognome":"B","codiceFiscale":"$taxCode"}}""")
+    private fun profile(taxCode: String) = json("""{"esito":true,"extraParams":{"nome":"A","cognome":"B","username":"$taxCode"}}""")
 
     @Test
     fun withoutSessionNothingIsSent() = runBlocking {

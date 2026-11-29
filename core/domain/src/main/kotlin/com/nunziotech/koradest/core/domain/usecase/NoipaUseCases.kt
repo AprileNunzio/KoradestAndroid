@@ -8,9 +8,11 @@ import com.nunziotech.koradest.core.model.AppError
 import com.nunziotech.koradest.core.model.BudgetCategory
 import com.nunziotech.koradest.core.model.BudgetEntry
 import com.nunziotech.koradest.core.model.ConsentType
+import com.nunziotech.koradest.core.model.NoipaRecord
 import com.nunziotech.koradest.core.model.NoipaSnapshot
 import com.nunziotech.koradest.core.model.Outcome
 import com.nunziotech.koradest.core.model.Payslip
+import com.nunziotech.koradest.core.model.TaxCertificate
 import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
 
@@ -44,6 +46,18 @@ class SignOutNoipaUseCase @Inject constructor(private val repository: NoipaRepos
 
 class GetPayslipPdfUseCase @Inject constructor(private val repository: NoipaRepository) {
     suspend operator fun invoke(payslip: Payslip): Outcome<ByteArray> = repository.payslipPdf(payslip)
+}
+
+class GetCertificatePdfUseCase @Inject constructor(private val repository: NoipaRepository) {
+    suspend operator fun invoke(certificate: TaxCertificate): Outcome<ByteArray> = repository.certificatePdf(certificate)
+}
+
+class LoadNoipaRecordsUseCase @Inject constructor(
+    private val repository: NoipaRepository,
+    private val consents: ConsentRepository,
+) {
+    suspend operator fun invoke(): Outcome<List<NoipaRecord>> =
+        if (consents.isGranted(ConsentType.PAYROLL_SYNC)) repository.personalRecords() else Outcome.Failure(AppError.ConsentMissing)
 }
 
 class SyncPayslipToBudgetUseCase @Inject constructor(private val budget: BudgetRepository) {

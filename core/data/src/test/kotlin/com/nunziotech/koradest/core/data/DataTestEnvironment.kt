@@ -13,14 +13,14 @@ import com.nunziotech.koradest.core.database.KoradestDatabase
 import com.nunziotech.koradest.core.domain.repository.NoipaRepository
 import com.nunziotech.koradest.core.model.AnnualSalary
 import com.nunziotech.koradest.core.model.AppError
-import com.nunziotech.koradest.core.model.SchoolPayrollRow
-import com.nunziotech.koradest.core.model.SchoolPayrollSection
 import com.nunziotech.koradest.core.model.NoipaProfile
+import com.nunziotech.koradest.core.model.NoipaRecord
 import com.nunziotech.koradest.core.model.Outcome
 import com.nunziotech.koradest.core.model.Payslip
 import com.nunziotech.koradest.core.model.PayslipLine
+import com.nunziotech.koradest.core.model.SchoolPayrollRow
+import com.nunziotech.koradest.core.model.SchoolPayrollSection
 import com.nunziotech.koradest.core.model.TaxCertificate
-import com.nunziotech.koradest.core.model.UpcomingPayment
 import com.nunziotech.koradest.core.network.NoipaApi
 import com.nunziotech.koradest.core.network.NoipaSessionStore
 import com.nunziotech.koradest.core.network.WebSession
@@ -47,10 +47,11 @@ internal class FakeNoipaApi : NoipaApi {
     override suspend fun profile(): Outcome<NoipaProfile?> = Outcome.Success(null)
     override suspend fun payslips(): Outcome<List<Payslip>> = payslips
     override suspend fun certificates(): Outcome<List<TaxCertificate>> = Outcome.Success(emptyList())
-    override suspend fun upcomingPayments(): Outcome<List<UpcomingPayment>> = Outcome.Success(emptyList())
+    override suspend fun personalRecords(): Outcome<List<NoipaRecord>> = Outcome.Success(emptyList())
+    override suspend fun certificatePdf(certificateId: String): Outcome<ByteArray> = pdf
     override suspend fun annualSalary(year: Int): Outcome<AnnualSalary> = Outcome.Failure(AppError.Parsing)
     override suspend fun schoolPayroll(section: SchoolPayrollSection, year: Int): Outcome<List<SchoolPayrollRow>> = Outcome.Success(emptyList())
-    override suspend fun payslipPdf(indexName: String, payslipId: String): Outcome<ByteArray> {
+    override suspend fun payslipPdf(payslipId: String): Outcome<ByteArray> {
         pdfDownloads++
         return pdf
     }

@@ -2,19 +2,26 @@ package com.nunziotech.koradest.core.network
 
 import com.nunziotech.koradest.core.model.AnnualSalary
 import com.nunziotech.koradest.core.model.AppError
+import com.nunziotech.koradest.core.model.NoipaFieldKey
 import com.nunziotech.koradest.core.model.NoipaProfile
+import com.nunziotech.koradest.core.model.NoipaRecord
 import com.nunziotech.koradest.core.model.Outcome
-import com.nunziotech.koradest.core.model.map
 import com.nunziotech.koradest.core.model.Payslip
 import com.nunziotech.koradest.core.model.SchoolPayrollRow
 import com.nunziotech.koradest.core.model.SchoolPayrollSection
 import com.nunziotech.koradest.core.model.TaxCertificate
-import com.nunziotech.koradest.core.model.UpcomingPayment
+import com.nunziotech.koradest.core.model.getOrNull
+import com.nunziotech.koradest.core.model.map
 import java.io.IOException
 import java.time.Clock
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrl
@@ -32,33 +39,65 @@ class OkHttpNoipaApi(
     private val clock: Clock = Clock.systemUTC(),
 ) : NoipaApi {
 
-    override suspend fun profile(): Outcome<NoipaProfile?> =
-        getJson("getProfiloUtente") { body -> listOfNotNull((body as? JsonObject)?.let(NoipaMappers::profile)) }
-            .map { it.firstOrNull() }
+    override suspend fun profile(): Outcome<NoipaProfile?> = coroutineScope {
+        val identity = async { getService("getProfiloUtente") { it as? JsonObject } }
+        val employment = async { getService("getAllRapportoLavoro") { NoipaRecordMapper.employment(it) } }
+        val qualification = (employment.await() as? Outcome.Success)?.value.orEmpty()
+            .firstNotNullOfOrNull { record -> record.fields.firstOrNull { it.key == NoipaFieldKey.QUALIFICATION }?.value }
+            .orEmpty()
+        when (val outcome = identity.await()) {
+            is Outcome.Failure -> outcome
+            is Outcome.Success -> NoipaMappers.profile(outcome.value, qualification)
+                ?.let { Outcome.Success(it) } ?: Outcome.Failure(AppError.Parsing)
+        }
+    }
 
     override suspend fun payslips(): Outcome<List<Payslip>> =
-        getJson("getUltimiCedolini", "numeroCedolini" to PayslipCount.toString()) { body ->
-            listFrom(body, "list", "data")?.let(NoipaMappers::payslips)
-        }
+        remotePayslips().map { items -> items.map { it.payslip } }
 
     override suspend fun certificates(): Outcome<List<TaxCertificate>> =
-        postJson("searchCuByFilters", CertificatesRequest) { body ->
-            listFrom(body, "list", "data")?.let(NoipaMappers::certificates)
+        remoteCertificates().map { items -> items.map { it.certificate } }
+
+    private suspend fun remotePayslips(): Outcome<List<RemotePayslip>> =
+        postService("getUltimiCedolini", "", "numeroCedolini" to PayslipCount.toString()) { payload ->
+            listOrEmpty(payload)?.let { items -> NoipaMappers.payslips(items).takeIf { it.isNotEmpty() || items.isEmpty() } }
         }
 
-    override suspend fun upcomingPayments(): Outcome<List<UpcomingPayment>> =
-        getJson("getRiepilogoPagamentiAnnoInCorso") { body ->
-            listFrom(body, "data", "list")?.let(NoipaMappers::upcomingPayments)
+    private suspend fun remoteCertificates(): Outcome<List<RemoteCertificate>> =
+        postService("searchCuByFilters", CertificatesRequest) { payload ->
+            val list = if (payload is JsonNull) payload else (payload as? JsonObject)?.get("list")
+            list?.let(::listOrEmpty)?.let { items ->
+                NoipaMappers.certificates(items).takeIf { it.isNotEmpty() || items.isEmpty() }
+            }
         }
+
+    override suspend fun personalRecords(): Outcome<List<NoipaRecord>> = coroutineScope {
+        val results = listOf(
+            async { getService("getAllRapportoLavoro") { NoipaRecordMapper.employment(it) } },
+            async { getService("getReadResidenzaDomicilio") { NoipaRecordMapper.addresses(it) } },
+            async { getService("getDatiUtente") { NoipaRecordMapper.contacts(it) } },
+            async { getService("getAndamentoRitenuteUltimiAnni") { NoipaRecordMapper.withholdings(it) } },
+        ).awaitAll()
+        val failures = results.filterIsInstance<Outcome.Failure>()
+        val unauthorized = failures.firstOrNull { it.error == AppError.Unauthorized }
+        when {
+            unauthorized != null -> unauthorized
+            failures.size == results.size -> failures.first()
+            else -> Outcome.Success(results.flatMap { it.getOrNull().orEmpty() })
+        }
+    }
 
     override suspend fun annualSalary(year: Int): Outcome<AnnualSalary> {
         if (year !in SupportedYears) return Outcome.Failure(AppError.Validation("year"))
-        val breakdown = postJson("getRipartizioneLordaAnnua", """{"anno":"$year"}""") { it }
-        val trend = getJson("getAndamentoRetribuzioneAnnua", "anno" to year.toString()) { it }
-        val failure = listOf(breakdown, trend).filterIsInstance<Outcome.Failure>().firstOrNull()
-        if (failure != null) return failure
-        val roots = listOf(breakdown, trend).map { (it as Outcome.Success).value }
-        return AnnualSalaryMapper.map(year, roots)?.let { Outcome.Success(it) } ?: Outcome.Failure(AppError.Parsing)
+        when (val summary = postService("getRiepilogoPagamentiAnnoInCorso", "") { it }) {
+            is Outcome.Success -> AnnualSalaryMapper.summary(year, summary.value)?.let { return Outcome.Success(it) }
+            is Outcome.Failure -> if (summary.error != AppError.Unavailable) return summary
+        }
+        return when (val breakdown = getService("getRipartizioneLordaAnnua") { it }) {
+            is Outcome.Failure -> breakdown
+            is Outcome.Success -> AnnualSalaryMapper.breakdown(year, breakdown.value)
+                ?.let { Outcome.Success(it) } ?: Outcome.Failure(AppError.Unavailable)
+        }
     }
 
     override suspend fun schoolPayroll(section: SchoolPayrollSection, year: Int): Outcome<List<SchoolPayrollRow>> {
@@ -80,23 +119,36 @@ class OkHttpNoipaApi(
     }
 
     private suspend fun resolveTaxCode(): Outcome<String> =
-        getJson("getProfiloUtente") { body -> findText(body, "codiceFiscale")?.uppercase()?.takeIf(SchoolPayrollRequests::isValidTaxCode) }
+        getService("getProfiloUtente") { payload ->
+            val profile = payload as? JsonObject
+            listOfNotNull(profile?.text("codiceFiscale"), profile?.text("username"))
+                .map { it.uppercase() }
+                .firstOrNull(SchoolPayrollRequests::isValidTaxCode)
+        }
 
-    private fun findText(element: kotlinx.serialization.json.JsonElement, key: String, depth: Int = 0): String? = when {
-        depth > MaxSearchDepth -> null
-        element is JsonObject -> element.text(key) ?: element.values.firstNotNullOfOrNull { findText(it, key, depth + 1) }
-        element is JsonArray -> element.firstNotNullOfOrNull { findText(it, key, depth + 1) }
-        else -> null
-    }
+    override suspend fun payslipPdf(payslipId: String): Outcome<ByteArray> =
+        when (val listed = remotePayslips()) {
+            is Outcome.Failure -> listed
+            is Outcome.Success -> listed.value.firstOrNull { it.payslip.id == payslipId }?.let { match ->
+                downloadPdf("downloadPDFCedolino", "indexName" to match.payslip.indexName, "idCedolino" to match.remoteId)
+            } ?: Outcome.Failure(AppError.Unavailable)
+        }
 
-    override suspend fun payslipPdf(indexName: String, payslipId: String): Outcome<ByteArray> {
+    override suspend fun certificatePdf(certificateId: String): Outcome<ByteArray> =
+        when (val listed = remoteCertificates()) {
+            is Outcome.Failure -> listed
+            is Outcome.Success -> listed.value.firstOrNull { it.certificate.id == certificateId }?.let { match ->
+                downloadPdf("downloadCuFile", "idCu" to match.remoteId)
+            } ?: Outcome.Failure(AppError.Unavailable)
+        }
+
+    private suspend fun downloadPdf(path: String, vararg query: Pair<String, String>): Outcome<ByteArray> {
         val cookies = sessions.cookieHeader() ?: return Outcome.Failure(AppError.Unauthorized)
-        val url = baseUrl.newBuilder()
-            .addPathSegment("downloadPDFCedolino")
-            .addQueryParameter("indexName", indexName)
-            .addQueryParameter("idCedolino", payslipId)
+        val request = serviceRequest(path, cookies, query.toList())
+            .header("Accept", "application/pdf")
+            .post(ByteArray(0).toRequestBody(JsonMediaType))
             .build()
-        return execute(Request.Builder().url(url).header("Cookie", cookies).header("Accept", "application/pdf").build()) { response ->
+        return execute(request) { response ->
             val bytes = response.readBounded(MaxPdfBytes)
             when {
                 bytes == null || bytes.size < MinPdfBytes -> Outcome.Failure(AppError.Parsing)
@@ -106,33 +158,57 @@ class OkHttpNoipaApi(
         }
     }
 
-    private suspend fun <T> getJson(
-        path: String,
-        vararg query: Pair<String, String>,
-        parse: (kotlinx.serialization.json.JsonElement) -> T?,
-    ): Outcome<T> {
-        val cookies = sessions.cookieHeader() ?: return Outcome.Failure(AppError.Unauthorized)
+    private fun serviceRequest(path: String, cookies: String, query: List<Pair<String, String>>): Request.Builder {
         val url = baseUrl.newBuilder().addPathSegment(path).apply { query.forEach { addQueryParameter(it.first, it.second) } }.build()
-        val request = Request.Builder().url(url).header("Cookie", cookies).header("Accept", "application/json").build()
-        return execute(request) { response -> parseBody(response, parse) }
+        return Request.Builder()
+            .url(url)
+            .header("Cookie", cookies)
+            .header("Origin", SchoolPayrollRequests.Origin)
+            .header("Referer", SpaReferrer)
     }
 
-    private suspend fun <T> postJson(
+    private suspend fun <T> getService(path: String, parse: (JsonElement) -> T?): Outcome<T> {
+        val cookies = sessions.cookieHeader() ?: return Outcome.Failure(AppError.Unauthorized)
+        val request = serviceRequest(path, cookies, emptyList()).header("Accept", "application/json").build()
+        return execute(request) { response -> parseService(response, parse) }
+    }
+
+    private suspend fun <T> postService(
         path: String,
         payload: String,
-        parse: (kotlinx.serialization.json.JsonElement) -> T?,
+        vararg query: Pair<String, String>,
+        parse: (JsonElement) -> T?,
     ): Outcome<T> {
         val cookies = sessions.cookieHeader() ?: return Outcome.Failure(AppError.Unauthorized)
-        val request = Request.Builder()
-            .url(baseUrl.newBuilder().addPathSegment(path).build())
-            .header("Cookie", cookies)
+        val request = serviceRequest(path, cookies, query.toList())
             .header("Accept", "application/json")
-            .post(payload.toRequestBody(JsonMediaType))
+            .post(payload.toByteArray(Charsets.UTF_8).toRequestBody(JsonMediaType))
             .build()
-        return execute(request) { response -> parseBody(response, parse) }
+        return execute(request) { response -> parseService(response, parse) }
     }
 
-    private fun <T> parseBody(response: Response, parse: (kotlinx.serialization.json.JsonElement) -> T?): Outcome<T> {
+    private fun <T> parseService(response: Response, parse: (JsonElement) -> T?): Outcome<T> =
+        parseBody(response) { it }.let { body ->
+            when (body) {
+                is Outcome.Failure -> body
+                is Outcome.Success -> unwrap(body.value, parse)
+            }
+        }
+
+    private fun <T> unwrap(body: JsonElement, parse: (JsonElement) -> T?): Outcome<T> {
+        val envelope = body as? JsonObject
+        return when (envelope?.text("esito")) {
+            "true" -> try {
+                parse(envelope["extraParams"] ?: JsonNull)?.let { Outcome.Success(it) } ?: Outcome.Failure(AppError.Parsing)
+            } catch (_: ArithmeticException) {
+                Outcome.Failure(AppError.Parsing)
+            }
+            "false" -> Outcome.Failure(AppError.Unavailable)
+            else -> Outcome.Failure(AppError.Parsing)
+        }
+    }
+
+    private fun <T> parseBody(response: Response, parse: (JsonElement) -> T?): Outcome<T> {
         val contentType = response.header("Content-Type").orEmpty()
         if (contentType.contains("html", ignoreCase = true)) return Outcome.Failure(AppError.Unauthorized)
         val bytes = response.readBounded(MaxJsonBytes) ?: return Outcome.Failure(AppError.Parsing)
@@ -160,24 +236,24 @@ class OkHttpNoipaApi(
             Outcome.Failure(AppError.Network)
         }
 
-    private fun listFrom(element: kotlinx.serialization.json.JsonElement, vararg keys: String): JsonArray? =
-        (element as? JsonArray) ?: (element as? JsonObject)?.array(*keys)
+    private fun listOrEmpty(element: JsonElement): JsonArray? =
+        if (element is JsonNull) JsonArray(emptyList()) else element as? JsonArray
 
     private fun ByteArray.startsWith(prefix: ByteArray): Boolean =
         size >= prefix.size && prefix.indices.all { this[it] == prefix[it] }
 
     companion object {
         const val DefaultBaseUrl = "https://noipa.mef.gov.it/spa/services/"
+        private const val SpaReferrer = "https://noipa.mef.gov.it/spa/"
         private val SupportedYears = 2000..2100
         const val DefaultSchoolBaseUrl = "https://noipa.mef.gov.it/MonitoraggioContrattiScuola/"
-        private const val MaxSearchDepth = 6
-        private const val PayslipCount = 36
+        private const val PayslipCount = 500
         private const val MaxJsonBytes = 5L * 1024 * 1024
         private const val MaxPdfBytes = 20L * 1024 * 1024
         private const val MinPdfBytes = 64
         private val PdfMagic = "%PDF-".toByteArray(Charsets.US_ASCII)
         private val JsonMediaType = "application/json".toMediaType()
         private const val CertificatesRequest =
-            """{"list":[],"currentPage":1,"elementForPage":20,"maxElements":0,"searchFilters":{"listaCu":[]}}"""
+            """{"list":[],"currentPage":1,"elementForPage":50,"maxElements":0,"searchFilters":{"listaCu":[]}}"""
     }
 }

@@ -3,13 +3,14 @@ package com.nunziotech.koradest.core.network
 import com.nunziotech.koradest.core.model.AnnualSalary
 import com.nunziotech.koradest.core.model.SalaryComponent
 import com.nunziotech.koradest.core.model.SalaryComponentKey
+import java.time.YearMonth
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 
 internal object AnnualSalaryMapper {
 
-    private val keyBindings: List<Pair<SalaryComponentKey, String>> = listOf(
+    private val summaryBindings: List<Pair<SalaryComponentKey, String>> = listOf(
         SalaryComponentKey.QUALIFICATION to "lordoQualificaIis",
         SalaryComponentKey.OTHER_ALLOWANCES to "lordoAltreIndennita",
         SalaryComponentKey.OVERTIME to "lordoStraordinario",
@@ -29,28 +30,61 @@ internal object AnnualSalaryMapper {
         SalaryComponentKey.OTHER_ADJUSTMENTS_DEBIT to "totaleAltriConguagliRitenute",
     )
 
-    fun map(year: Int, roots: List<JsonElement>): AnnualSalary? {
-        val objects = roots.flatMap(::flatten)
-        val gross = objects.firstNotNullOfOrNull { it.cents("lordoTotale") } ?: return null
-        val components = keyBindings.mapNotNull { (key, name) ->
-            objects.firstNotNullOfOrNull { it.cents(name) }?.let { SalaryComponent(key, it) }
+    private val breakdownBindings: Map<String, SalaryComponentKey> = mapOf(
+        "competenze contrattuali" to SalaryComponentKey.QUALIFICATION,
+        "competenze altro" to SalaryComponentKey.OTHER_ALLOWANCES,
+        "competenze accessorie" to SalaryComponentKey.OTHER_ACCESSORY,
+        "ritenute previdenziali" to SalaryComponentKey.SOCIAL_SECURITY,
+        "ritenute fiscali" to SalaryComponentKey.TAX,
+        "ritenute di categoria" to SalaryComponentKey.OTHER_WITHHOLDINGS,
+    )
+
+    private val MonthYear = Regex("^(\\d{2})/(\\d{4})$")
+
+    fun summary(year: Int, payload: JsonElement): AnnualSalary? {
+        val root = payload as? JsonObject ?: return null
+        val to = month(root.text("dataA")) ?: return null
+        if (to.year != year) return null
+        val entries = root.array("datiEconomici").orEmpty().mapNotNull { it.asObject }
+        if (entries.none { it.cents("lordoTotale") != null }) return null
+        val components = summaryBindings.mapNotNull { (key, name) ->
+            val values = entries.mapNotNull { it.cents(name) }
+            if (values.isEmpty()) null else SalaryComponent(key, values.sum())
         }
         return AnnualSalary(
             year = year,
-            grossCents = gross,
-            netCents = objects.firstNotNullOfOrNull { it.cents("importNetto", "importoNetto") } ?: 0L,
-            from = objects.firstNotNullOfOrNull { parseDate(it.text("dataDa")) },
-            to = objects.firstNotNullOfOrNull { parseDate(it.text("dataA")) },
+            grossCents = entries.sumOf { it.cents("lordoTotale") ?: 0L },
+            netCents = entries.sumOf { it.cents("importNetto") ?: 0L },
+            from = month(root.text("dataDa"))?.atDay(1),
+            to = to.atEndOfMonth(),
             components = components,
         )
     }
 
-    private fun flatten(element: JsonElement, depth: Int = 0): List<JsonObject> = when {
-        depth > MaxDepth -> emptyList()
-        element is JsonObject -> listOf(element) + element.values.flatMap { flatten(it, depth + 1) }
-        element is JsonArray -> element.flatMap { flatten(it, depth + 1) }
-        else -> emptyList()
+    fun breakdown(year: Int, payload: JsonElement): AnnualSalary? {
+        val entry = (payload as? JsonArray).orEmpty().mapNotNull { it.asObject }
+            .firstOrNull { it.int("anno") == year } ?: return null
+        val components = entry.array("chartInfo").orEmpty().mapNotNull { element ->
+            val item = element.asObject ?: return@mapNotNull null
+            val key = breakdownBindings[item.text("ripartizioneLorda")?.lowercase()] ?: return@mapNotNull null
+            item.cents("valore")?.let { SalaryComponent(key, it) }
+        }
+        if (components.none { it.key.isEarning }) return null
+        val gross = components.filter { it.key.isEarning }.sumOf { it.amountCents }
+        val withheld = components.filterNot { it.key.isEarning }.sumOf { it.amountCents }
+        return AnnualSalary(
+            year = year,
+            grossCents = gross,
+            netCents = gross - withheld,
+            from = null,
+            to = null,
+            components = components,
+        )
     }
 
-    private const val MaxDepth = 6
+    private fun month(raw: String?): YearMonth? {
+        val match = MonthYear.matchEntire(raw.orEmpty()) ?: return null
+        val value = match.groupValues[1].toInt()
+        return if (value in 1..12) YearMonth.of(match.groupValues[2].toInt(), value) else null
+    }
 }

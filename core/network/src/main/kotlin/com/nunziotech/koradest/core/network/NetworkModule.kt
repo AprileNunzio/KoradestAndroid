@@ -1,9 +1,12 @@
 package com.nunziotech.koradest.core.network
 
+import android.content.Context
+import android.webkit.WebSettings
 import dagger.Binds
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
+import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import java.time.Clock
 import java.util.concurrent.TimeUnit
@@ -23,7 +26,8 @@ object NetworkModule {
 
     @Provides
     @Singleton
-    fun okHttpClient(): OkHttpClient {
+    fun okHttpClient(@ApplicationContext context: Context): OkHttpClient {
+        val userAgent = lazy { WebSettings.getDefaultUserAgent(context) }
         val tls = ConnectionSpec.Builder(ConnectionSpec.RESTRICTED_TLS)
             .tlsVersions(TlsVersion.TLS_1_3, TlsVersion.TLS_1_2)
             .build()
@@ -37,7 +41,7 @@ object NetworkModule {
             .readTimeout(30, TimeUnit.SECONDS)
             .callTimeout(60, TimeUnit.SECONDS)
             .addInterceptor { chain ->
-                chain.proceed(chain.request().newBuilder().header("User-Agent", UserAgent).build())
+                chain.proceed(chain.request().newBuilder().header("User-Agent", userAgent.value).build())
             }
             .build()
     }
@@ -45,8 +49,6 @@ object NetworkModule {
     @Provides
     @Singleton
     fun noipaApi(client: OkHttpClient, sessions: NoipaSessionStore): NoipaApi = OkHttpNoipaApi(client, sessions)
-
-    private const val UserAgent = "Mozilla/5.0 (Linux; Android 16) Koradest/2.0"
 }
 
 @Module
