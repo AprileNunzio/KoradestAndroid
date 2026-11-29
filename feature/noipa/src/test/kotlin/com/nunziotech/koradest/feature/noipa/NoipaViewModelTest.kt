@@ -1,5 +1,6 @@
 package com.nunziotech.koradest.feature.noipa
 
+import com.nunziotech.koradest.core.domain.calc.ExternalSignInGuard
 import com.nunziotech.koradest.core.domain.repository.SessionState
 import com.nunziotech.koradest.core.domain.usecase.ApplyAnnualSalaryToBudgetUseCase
 import com.nunziotech.koradest.core.domain.usecase.CaptureNoipaSessionUseCase
@@ -75,7 +76,7 @@ class NoipaViewModelTest {
         every { observeArchive() } returns flowOf(NoipaArchive())
         return NoipaViewModel(
             observeNoipa, observeArchive, observeSession, observeConsents,
-            capture, sync, signOut, setConsent, applySalary, paymentDetail, clock,
+            capture, sync, signOut, setConsent, applySalary, paymentDetail, ExternalSignInGuard(clock), clock,
         )
     }
 

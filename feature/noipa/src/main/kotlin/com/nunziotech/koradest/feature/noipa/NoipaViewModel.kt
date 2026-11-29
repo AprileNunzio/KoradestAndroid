@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.nunziotech.koradest.core.domain.repository.SessionState
 import com.nunziotech.koradest.core.domain.usecase.ApplyAnnualSalaryToBudgetUseCase
 import com.nunziotech.koradest.core.domain.usecase.CaptureNoipaSessionUseCase
+import com.nunziotech.koradest.core.domain.calc.ExternalSignInGuard
 import com.nunziotech.koradest.core.domain.usecase.LoadPaymentDetailUseCase
 import com.nunziotech.koradest.core.domain.usecase.ObserveConsentsUseCase
 import com.nunziotech.koradest.core.domain.usecase.ObserveNoipaArchiveUseCase
@@ -40,6 +41,7 @@ class NoipaViewModel @Inject constructor(
     private val setConsent: SetConsentUseCase,
     private val applySalary: ApplyAnnualSalaryToBudgetUseCase,
     private val loadPaymentDetail: LoadPaymentDetailUseCase,
+    private val externalSignIn: ExternalSignInGuard,
     clock: Clock,
 ) : ViewModel() {
 
@@ -67,6 +69,7 @@ class NoipaViewModel @Inject constructor(
                 requestLogin()
             }
             NoipaEvent.LoginPageReached -> completeLogin(silent = true)
+            NoipaEvent.ExternalSignInStarted -> externalSignIn.begin()
             NoipaEvent.LoginCompleted -> completeLogin(silent = false)
             NoipaEvent.LoginCancelled -> mutableState.update { it.copy(pane = NoipaPane.HUB) }
             NoipaEvent.LoginChooserDismissed -> mutableState.update { it.copy(loginChooser = false) }

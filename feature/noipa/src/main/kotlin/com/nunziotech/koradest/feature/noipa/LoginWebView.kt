@@ -1,6 +1,7 @@
 package com.nunziotech.koradest.feature.noipa
 
 import android.annotation.SuppressLint
+import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
@@ -15,6 +16,8 @@ import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -30,11 +33,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.core.net.toUri
 import com.nunziotech.koradest.core.designsystem.component.ScreenScaffold
 import com.nunziotech.koradest.core.designsystem.component.message
 import com.nunziotech.koradest.core.designsystem.theme.Dimensions
@@ -42,6 +50,7 @@ import com.nunziotech.koradest.core.designsystem.theme.Spacing
 import com.nunziotech.koradest.core.model.AppError
 import java.net.URI
 import java.net.URISyntaxException
+import kotlinx.coroutines.launch
 
 private const val NoipaHost = "noipa.mef.gov.it"
 private const val FallbackExtra = "browser_fallback_url"
@@ -63,12 +72,56 @@ internal fun LoginScreen(
     onFeedbackShown: () -> Unit,
     onCompleted: () -> Unit,
     onCancelled: () -> Unit,
+    onExternalSignIn: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     BackHandler(onBack = onCancelled)
     val pageReached by rememberUpdatedState(onPageReached)
-    val holder = remember { WebViewHolder(provider.url) { pageReached() } }
+    val leaving by rememberUpdatedState(onExternalSignIn)
     val snackbar = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+    val missing = stringResource(R.string.noipa_cie_missing)
+    val cancelled = stringResource(R.string.noipa_cie_cancelled)
+    val unregistered = stringResource(R.string.noipa_cie_unregistered)
+    val insecure = stringResource(R.string.noipa_cie_insecure)
+    val failed = stringResource(R.string.noipa_cie_failed)
+    val tell: (String) -> Unit = { text -> scope.launch { snackbar.showSnackbar(text) } }
+    var returned by remember { mutableStateOf<String?>(null) }
+    val cie = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        val url = result.data?.getStringExtra(CieSignIn.ResultUrl)
+        when {
+            result.resultCode == Activity.RESULT_CANCELED -> tell(cancelled)
+            result.resultCode == Activity.RESULT_OK && url != null && CieSignIn.isReturn(url) -> returned = url
+            else -> when (result.data?.getIntExtra(CieSignIn.ResultError, 0)) {
+                CieSignIn.NotRegistered -> tell(unregistered)
+                CieSignIn.InsecureDevice -> tell(insecure)
+                else -> tell(failed)
+            }
+        }
+    }
+    val context = LocalContext.current
+    val holder = remember {
+        WebViewHolder(
+            loginUrl = provider.url,
+            onSignedInPage = { pageReached() },
+            onLeaving = { leaving() },
+            onCie = { url ->
+                try {
+                    leaving()
+                    cie.launch(CieSignIn.intent(url))
+                } catch (_: ActivityNotFoundException) {
+                    tell(missing)
+                    runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, CieSignIn.StoreUrl.toUri())) }
+                }
+            },
+        )
+    }
+    LaunchedEffect(returned) {
+        returned?.let {
+            holder.load(it)
+            returned = null
+        }
+    }
     val message = failure?.message()
     LaunchedEffect(failure) {
         if (message != null) {
@@ -115,6 +168,8 @@ internal fun LoginScreen(
 private class WebViewHolder(
     private val loginUrl: String,
     private val onSignedInPage: () -> Unit,
+    private val onLeaving: () -> Unit,
+    private val onCie: (String) -> Unit,
 ) {
     private var view: WebView? = null
 
@@ -161,7 +216,9 @@ private class WebViewHolder(
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                 val target = request.url
                 return when (target.scheme) {
-                    "https" -> false
+                    "https" -> CieSignIn.isRequest(target.toString()).also { cie ->
+                        if (cie && request.isForMainFrame) onCie(target.toString())
+                    }
                     "about", "blob", "data", "javascript", "file", "content" -> true
                     else -> {
                         if (request.isForMainFrame && (request.hasGesture() || request.isRedirect)) {
@@ -201,6 +258,7 @@ private class WebViewHolder(
             .addCategory(Intent.CATEGORY_BROWSABLE)
             .setPackage(parsed.`package`)
         try {
+            onLeaving()
             view.context.startActivity(safe)
         } catch (_: ActivityNotFoundException) {
             val fallback = parsed.getStringExtra(FallbackExtra)
@@ -208,6 +266,10 @@ private class WebViewHolder(
         } catch (_: SecurityException) {
             return
         }
+    }
+
+    fun load(url: String) {
+        view?.loadUrl(url)
     }
 
     fun destroy() {

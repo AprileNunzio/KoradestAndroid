@@ -306,4 +306,9 @@
     <string name="noipa_credit_date">Paid: %1$s</string>
     <string name="noipa_credit_expected">Expected: %1$s</string>
     <string name="noipa_credit_open">Tap for the payment date</string>
+    <string name="noipa_cie_missing">Install the CieID app to sign in with CIE.</string>
+    <string name="noipa_cie_cancelled">CIE sign in cancelled.</string>
+    <string name="noipa_cie_unregistered">Your CIE is not registered in the CieID app: set it up there and try again.</string>
+    <string name="noipa_cie_insecure">CieID requires a phone with a secure screen lock.</string>
+    <string name="noipa_cie_failed">CIE sign in failed. Try again.</string>
 </resources>

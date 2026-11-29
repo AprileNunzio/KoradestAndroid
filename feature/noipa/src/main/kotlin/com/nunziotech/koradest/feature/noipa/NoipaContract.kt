@@ -63,6 +63,7 @@ data class NoipaUiState(
 
 sealed interface NoipaEvent {
     data class LoginClicked(val provider: LoginProvider) : NoipaEvent
+    data object ExternalSignInStarted : NoipaEvent
     data object LoginPageReached : NoipaEvent
     data object LoginCompleted : NoipaEvent
     data object LoginCancelled : NoipaEvent

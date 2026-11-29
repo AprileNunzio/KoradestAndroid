@@ -1,5 +1,6 @@
 package com.nunziotech.koradest
 
+import com.nunziotech.koradest.core.domain.calc.ExternalSignInGuard
 import com.nunziotech.koradest.core.domain.usecase.ApplyRetentionUseCase
 import com.nunziotech.koradest.core.domain.usecase.ObserveOnboardingUseCase
 import com.nunziotech.koradest.core.domain.usecase.ObserveSettingsUseCase
@@ -51,12 +52,16 @@ class MainViewModelTest {
         Dispatchers.resetMain()
     }
 
+    private val guard by lazy { ExternalSignInGuard(clock) }
+
     private fun viewModel(): MainViewModel {
         val observeSettings = mockk<ObserveSettingsUseCase>()
         every { observeSettings() } returns settings
         val observeOnboarding = mockk<ObserveOnboardingUseCase>()
         every { observeOnboarding() } returns onboarding
-        return MainViewModel(observeSettings, observeOnboarding, retention, AuthAvailability { available }, clock)
+        return MainViewModel(
+            observeSettings, observeOnboarding, retention, AuthAvailability { available }, guard, clock,
+        )
     }
 
     @Test
@@ -96,6 +101,27 @@ class MainViewModelTest {
         assertEquals(GateState.Open, model.gate.value)
         model.onBackgrounded()
         now = now.plus(Duration.ofSeconds(31))
+        model.onForegrounded()
+        assertEquals(GateState.Locked, model.gate.value)
+    }
+
+    @Test
+    fun returningFromExternalSignInDoesNotLockOnlyOnceAndWithinTheWindow() = runTest {
+        val model = viewModel()
+        model.onUnlocked()
+        guard.begin()
+        model.onBackgrounded()
+        now = now.plus(Duration.ofMinutes(2))
+        model.onForegrounded()
+        assertEquals(GateState.Open, model.gate.value)
+        model.onBackgrounded()
+        now = now.plus(Duration.ofMinutes(2))
+        model.onForegrounded()
+        assertEquals(GateState.Locked, model.gate.value)
+        model.onUnlocked()
+        guard.begin()
+        model.onBackgrounded()
+        now = now.plus(Duration.ofMinutes(6))
         model.onForegrounded()
         assertEquals(GateState.Locked, model.gate.value)
     }

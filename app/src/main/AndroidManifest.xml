@@ -8,6 +8,10 @@
         android:name="android.permission.USE_FINGERPRINT"
         tools:node="remove" />
 
+    <queries>
+        <package android:name="it.ipzs.cieid" />
+    </queries>
+
     <application
         android:name=".KoradestApplication"
         android:allowBackup="false"

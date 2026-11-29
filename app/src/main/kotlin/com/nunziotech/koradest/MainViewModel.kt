@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.nunziotech.koradest.core.designsystem.theme.ThemeMode
 import com.nunziotech.koradest.core.designsystem.theme.ThemePreferences
 import com.nunziotech.koradest.core.domain.calc.AppLockPolicy
+import com.nunziotech.koradest.core.domain.calc.ExternalSignInGuard
 import com.nunziotech.koradest.core.domain.usecase.ApplyRetentionUseCase
 import com.nunziotech.koradest.core.domain.usecase.ObserveOnboardingUseCase
 import com.nunziotech.koradest.core.domain.usecase.ObserveSettingsUseCase
@@ -40,6 +41,7 @@ class MainViewModel @Inject constructor(
     observeOnboarding: ObserveOnboardingUseCase,
     private val applyRetention: ApplyRetentionUseCase,
     private val authAvailability: AuthAvailability,
+    private val externalSignIn: ExternalSignInGuard,
     private val clock: Clock,
 ) : ViewModel() {
 
@@ -88,8 +90,10 @@ class MainViewModel @Inject constructor(
     fun onForegrounded() {
         val available = authAvailability.isAvailable()
         authAvailable.value = available
+        val returningFromSignIn = externalSignIn.consume()
         val current = settings.value ?: return
         val last = backgroundedAt ?: return
+        if (returningFromSignIn) return
         val mustLock = AppLockPolicy.requiresUnlock(
             enabled = current.biometricLockEnabled,
             authenticationAvailable = available,

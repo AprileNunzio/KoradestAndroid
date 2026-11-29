@@ -55,6 +55,7 @@ internal fun NoipaScreen(state: NoipaUiState, onEvent: (NoipaEvent) -> Unit, mod
             onFeedbackShown = { onEvent(NoipaEvent.FeedbackShown) },
             onCompleted = { onEvent(NoipaEvent.LoginCompleted) },
             onCancelled = { onEvent(NoipaEvent.LoginCancelled) },
+            onExternalSignIn = { onEvent(NoipaEvent.ExternalSignInStarted) },
             modifier = modifier,
         )
         payslip != null -> {

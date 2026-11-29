@@ -306,4 +306,9 @@
     <string name="noipa_credit_date">Accredito: %1$s</string>
     <string name="noipa_credit_expected">Accredito previsto: %1$s</string>
     <string name="noipa_credit_open">Tocca per la data di accredito</string>
+    <string name="noipa_cie_missing">Per accedere con CIE installa l\'app CieID.</string>
+    <string name="noipa_cie_cancelled">Accesso con CIE annullato.</string>
+    <string name="noipa_cie_unregistered">La CIE non è registrata nell\'app CieID: configurala lì e riprova.</string>
+    <string name="noipa_cie_insecure">CieID richiede un telefono con blocco schermo sicuro.</string>
+    <string name="noipa_cie_failed">Accesso con CIE non riuscito. Riprova.</string>
 </resources>
