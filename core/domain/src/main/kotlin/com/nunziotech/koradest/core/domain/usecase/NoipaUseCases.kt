@@ -11,6 +11,7 @@ import com.nunziotech.koradest.core.model.ConsentType
 import com.nunziotech.koradest.core.model.NoipaArchive
 import com.nunziotech.koradest.core.model.NoipaSnapshot
 import com.nunziotech.koradest.core.model.Outcome
+import com.nunziotech.koradest.core.model.PaymentReference
 import com.nunziotech.koradest.core.model.Payslip
 import com.nunziotech.koradest.core.model.TaxCertificate
 import javax.inject.Inject
@@ -54,6 +55,15 @@ class GetCertificatePdfUseCase @Inject constructor(private val repository: Noipa
 
 class ObserveNoipaArchiveUseCase @Inject constructor(private val repository: NoipaRepository) {
     operator fun invoke(): Flow<NoipaArchive> = repository.observeArchive()
+}
+
+class LoadPaymentDetailUseCase @Inject constructor(
+    private val repository: NoipaRepository,
+    private val consents: ConsentRepository,
+) {
+    suspend operator fun invoke(reference: PaymentReference): Outcome<Unit> =
+        if (consents.isGranted(ConsentType.PAYROLL_SYNC)) repository.paymentDetail(reference)
+        else Outcome.Failure(AppError.ConsentMissing)
 }
 
 class SyncPayslipToBudgetUseCase @Inject constructor(private val budget: BudgetRepository) {

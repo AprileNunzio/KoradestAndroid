@@ -3,6 +3,7 @@ package com.nunziotech.koradest.feature.noipa
 import com.nunziotech.koradest.core.domain.repository.SessionState
 import com.nunziotech.koradest.core.domain.usecase.ApplyAnnualSalaryToBudgetUseCase
 import com.nunziotech.koradest.core.domain.usecase.CaptureNoipaSessionUseCase
+import com.nunziotech.koradest.core.domain.usecase.LoadPaymentDetailUseCase
 import com.nunziotech.koradest.core.domain.usecase.ObserveConsentsUseCase
 import com.nunziotech.koradest.core.domain.usecase.ObserveNoipaArchiveUseCase
 import com.nunziotech.koradest.core.domain.usecase.ObserveNoipaSessionUseCase
@@ -16,6 +17,7 @@ import com.nunziotech.koradest.core.model.ConsentType
 import com.nunziotech.koradest.core.model.NoipaArchive
 import com.nunziotech.koradest.core.model.NoipaSnapshot
 import com.nunziotech.koradest.core.model.Outcome
+import com.nunziotech.koradest.core.model.PaymentReference
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
@@ -49,6 +51,7 @@ class NoipaViewModelTest {
     private val consents = MutableStateFlow(emptyList<ConsentRecord>())
     private val session = MutableStateFlow<SessionState>(SessionState.SignedOut)
     private val applySalary = mockk<ApplyAnnualSalaryToBudgetUseCase>()
+    private val paymentDetail = mockk<LoadPaymentDetailUseCase>()
     private val clock = Clock.fixed(Instant.parse("2026-11-25T10:00:00Z"), ZoneOffset.UTC)
 
     @Before
@@ -72,7 +75,7 @@ class NoipaViewModelTest {
         every { observeArchive() } returns flowOf(NoipaArchive())
         return NoipaViewModel(
             observeNoipa, observeArchive, observeSession, observeConsents,
-            capture, sync, signOut, setConsent, applySalary, clock,
+            capture, sync, signOut, setConsent, applySalary, paymentDetail, clock,
         )
     }
 
@@ -187,6 +190,19 @@ class NoipaViewModelTest {
         model.onEvent(NoipaEvent.SectionSelected(NoipaSection.CONTRACTS))
         model.onEvent(NoipaEvent.SectionSelected(null))
         assertEquals(NoipaTab.DOCUMENTS, model.state.value.tab)
+    }
+
+    @Test
+    fun openingAPaymentWithoutDetailsReadsThemOnlyWhenSignedIn() = runTest {
+        val reference = PaymentReference("1", "202612", "0")
+        coEvery { paymentDetail(reference) } returns Outcome.Success(Unit)
+        val model = viewModel()
+        model.onEvent(NoipaEvent.PaymentSelected(reference))
+        coVerify(exactly = 0) { paymentDetail(any()) }
+        session.value = SessionState.Active(Instant.parse("2026-11-25T11:00:00Z"))
+        model.onEvent(NoipaEvent.PaymentSelected(reference))
+        coVerify(exactly = 1) { paymentDetail(reference) }
+        assertFalse(model.state.value.detailLoading)
     }
 
     @Test

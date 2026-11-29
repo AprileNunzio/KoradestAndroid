@@ -13,6 +13,7 @@ import com.nunziotech.koradest.core.model.NoipaArchive
 import com.nunziotech.koradest.core.model.NoipaSnapshot
 import com.nunziotech.koradest.core.model.Outcome
 import com.nunziotech.koradest.core.model.PaymentDetail
+import com.nunziotech.koradest.core.model.PaymentReference
 import com.nunziotech.koradest.core.model.Payslip
 import com.nunziotech.koradest.core.model.SchoolPayrollRow
 import com.nunziotech.koradest.core.model.TaxCertificate
@@ -155,11 +156,30 @@ internal class NoipaRepositoryImpl @Inject constructor(
         return Outcome.Success(collected.values.toList())
     }
 
+    override suspend fun paymentDetail(reference: PaymentReference): Outcome<Unit> =
+        when (val outcome = api.paymentDetails(listOf(reference))) {
+            is Outcome.Failure -> {
+                if (outcome.error == AppError.Unauthorized) signOut()
+                outcome
+            }
+            is Outcome.Success -> if (outcome.value.isEmpty()) {
+                Outcome.Failure(AppError.Unavailable)
+            } else {
+                val stored = guardedStorage {
+                    archive.update { current ->
+                        current.copy(payments = current.payments.filterNot { it.reference == reference } + outcome.value)
+                    }
+                }
+                if (stored is Outcome.Success) audit.record(AuditAction.PAYROLL_SYNC, Subject)
+                stored
+            }
+        }
+
     private suspend fun paymentHistory(rows: List<SchoolPayrollRow>): Outcome<List<PaymentDetail>> {
         val today = LocalDate.now(clock)
         val oldest = YearMonth.from(today).minusMonths(DetailMonths)
         val settled = archive.read().payments
-            .filter { detail -> detail.payableOn?.isBefore(today) == true }
+            .filter { detail -> !detail.isOutdated && detail.payableOn?.isBefore(today) == true }
             .map { it.reference }
             .toSet()
         val wanted = SchoolRecords.payments(rows)

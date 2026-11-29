@@ -158,12 +158,31 @@ class OkHttpNoipaApi(
                 failure = order
                 continue
             }
+            val referrer = SchoolPayrollRequests.referrer(SchoolPayrollSection.PAYMENTS)
             val method = schoolCall(
                 SchoolPayrollRequests.paymentMethod(reference, schoolBaseUrl),
-                SchoolPayrollRequests.referrer(SchoolPayrollSection.PAYMENTS),
+                referrer,
                 session,
             ) { it }
-            order.getOrNull()?.let { PaymentDetailMapper.map(reference, it, method.getOrNull()) }?.let(details::add)
+            val contracts = schoolCall(
+                SchoolPayrollRequests.paymentContracts(reference, clock.millis(), schoolBaseUrl),
+                referrer,
+                session,
+            ) { SchoolPayrollParser.table(it) }
+            val reductions = schoolCall(
+                SchoolPayrollRequests.paymentReductions(reference, clock.millis(), schoolBaseUrl),
+                referrer,
+                session,
+            ) { SchoolPayrollParser.table(it) }
+            order.getOrNull()?.let { body ->
+                PaymentDetailMapper.map(
+                    reference,
+                    body,
+                    method.getOrNull(),
+                    contracts.getOrNull().orEmpty(),
+                    reductions.getOrNull().orEmpty(),
+                )
+            }?.let(details::add)
         }
         val failed = failure
         return if (details.isEmpty() && failed != null) failed else Outcome.Success(details)

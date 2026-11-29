@@ -152,8 +152,12 @@ internal fun paymentsContent(
                             icon = Icons.Filled.Payments,
                             accent = Accent.SECONDARY,
                             title = MoneyFormatter.format(payment.amountCents),
-                            subtitle = listOf(sentence(payment.description), payment.status)
-                                .filter { it.isNotBlank() }.joinToString(" · "),
+                            subtitle = listOf(
+                                details[payment.reference]?.payableOn
+                                    ?.let { stringResource(R.string.noipa_payable_since, shortDate(it)) }.orEmpty(),
+                                sentence(payment.description),
+                                payment.status,
+                            ).filter { it.isNotBlank() }.joinToString(" · "),
                             onClick = payment.reference?.let { { onEvent(NoipaEvent.PaymentSelected(it)) } },
                         ) {
                             Icon(Icons.Filled.ChevronRight, contentDescription = null)

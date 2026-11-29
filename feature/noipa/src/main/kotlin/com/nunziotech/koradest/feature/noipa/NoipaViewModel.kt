@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.nunziotech.koradest.core.domain.repository.SessionState
 import com.nunziotech.koradest.core.domain.usecase.ApplyAnnualSalaryToBudgetUseCase
 import com.nunziotech.koradest.core.domain.usecase.CaptureNoipaSessionUseCase
+import com.nunziotech.koradest.core.domain.usecase.LoadPaymentDetailUseCase
 import com.nunziotech.koradest.core.domain.usecase.ObserveConsentsUseCase
 import com.nunziotech.koradest.core.domain.usecase.ObserveNoipaArchiveUseCase
 import com.nunziotech.koradest.core.domain.usecase.ObserveNoipaSessionUseCase
@@ -16,6 +17,7 @@ import com.nunziotech.koradest.core.model.AnnualSalary
 import com.nunziotech.koradest.core.model.AppError
 import com.nunziotech.koradest.core.model.ConsentType
 import com.nunziotech.koradest.core.model.Outcome
+import com.nunziotech.koradest.core.model.PaymentReference
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.Clock
 import java.time.LocalDate
@@ -37,6 +39,7 @@ class NoipaViewModel @Inject constructor(
     private val signOut: SignOutNoipaUseCase,
     private val setConsent: SetConsentUseCase,
     private val applySalary: ApplyAnnualSalaryToBudgetUseCase,
+    private val loadPaymentDetail: LoadPaymentDetailUseCase,
     clock: Clock,
 ) : ViewModel() {
 
@@ -76,10 +79,25 @@ class NoipaViewModel @Inject constructor(
             is NoipaEvent.SectionSelected -> mutableState.update { it.copy(section = event.section) }
             is NoipaEvent.PayslipSelected -> mutableState.update { it.copy(selectedPayslipId = event.id) }
             is NoipaEvent.CertificateSelected -> mutableState.update { it.copy(selectedCertificateId = event.id) }
-            is NoipaEvent.PaymentSelected -> mutableState.update { it.copy(selectedPayment = event.reference) }
+            is NoipaEvent.PaymentSelected -> selectPayment(event.reference)
             is NoipaEvent.SalaryApplied -> useForBudget(event.salary)
             NoipaEvent.AmountsToggled -> mutableState.update { it.copy(amountsHidden = !it.amountsHidden) }
             NoipaEvent.FeedbackShown -> mutableState.update { it.copy(failure = null, notice = null) }
+        }
+    }
+
+    private fun selectPayment(reference: PaymentReference?) {
+        mutableState.update { it.copy(selectedPayment = reference) }
+        val current = mutableState.value
+        if (reference == null || current.detailLoading || current.session !is SessionState.Active) return
+        val stored = current.archive.payments.firstOrNull { it.reference == reference }
+        if (stored != null && !stored.isOutdated) return
+        mutableState.update { it.copy(detailLoading = true) }
+        viewModelScope.launch {
+            when (val outcome = loadPaymentDetail(reference)) {
+                is Outcome.Success -> mutableState.update { it.copy(detailLoading = false) }
+                is Outcome.Failure -> mutableState.update { it.copy(detailLoading = false, failure = outcome.error) }
+            }
         }
     }
 

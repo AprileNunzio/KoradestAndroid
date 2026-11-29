@@ -25,6 +25,10 @@ internal object SchoolPayrollParser {
         return data.take(MaxRows).mapNotNull { row -> (row as? JsonArray)?.let { toRow(section, it) } }
     }
 
+    fun table(root: JsonElement?): List<List<String>> =
+        root?.let { parse(SchoolPayrollSection.PAYMENTS, it) }.orEmpty()
+            .map { row -> row.cells.filter { it.isNotEmpty() } }
+
     private fun toRow(section: SchoolPayrollSection, row: JsonArray): SchoolPayrollRow? {
         val raw = row.take(MaxCells).map { (it as? JsonPrimitive)?.contentOrNull.orEmpty() }
         val refs = raw.firstOrNull { it.contains("onclick", ignoreCase = true) }?.let(::references).orEmpty()

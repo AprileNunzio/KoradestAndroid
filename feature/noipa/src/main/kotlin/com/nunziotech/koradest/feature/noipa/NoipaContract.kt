@@ -43,6 +43,7 @@ data class NoipaUiState(
     val selectedPayslipId: String? = null,
     val selectedCertificateId: String? = null,
     val selectedPayment: PaymentReference? = null,
+    val detailLoading: Boolean = false,
     val amountsHidden: Boolean = false,
     val failure: AppError? = null,
     val notice: NoipaNotice? = null,

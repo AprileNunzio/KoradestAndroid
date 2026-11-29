@@ -10,6 +10,7 @@ import com.nunziotech.koradest.core.model.ConsentType
 import com.nunziotech.koradest.core.model.NoipaArchive
 import com.nunziotech.koradest.core.model.NoipaSnapshot
 import com.nunziotech.koradest.core.model.Outcome
+import com.nunziotech.koradest.core.model.PaymentReference
 import com.nunziotech.koradest.core.model.Payslip
 import com.nunziotech.koradest.core.model.SalaryConfig
 import com.nunziotech.koradest.core.model.SchoolProfile
@@ -44,6 +45,7 @@ sealed interface SessionState {
 interface NoipaRepository {
     fun observeSnapshot(): Flow<NoipaSnapshot>
     fun observeArchive(): Flow<NoipaArchive>
+    suspend fun paymentDetail(reference: PaymentReference): Outcome<Unit>
     fun observeSession(): Flow<SessionState>
     suspend fun captureSession(): Outcome<Unit>
     suspend fun signOut(): Outcome<Unit>

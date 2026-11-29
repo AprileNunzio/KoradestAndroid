@@ -36,6 +36,17 @@ internal object SchoolPayrollRequests {
     fun paymentMethod(reference: PaymentReference, base: String = Base): HttpUrl =
         paymentUrl(base, "getDettaglioModalitaPagamentoUltime", reference, "progressivoEmissione")
 
+    fun paymentContracts(reference: PaymentReference, nowMillis: Long, base: String = Base): HttpUrl =
+        paymentUrl(base, "getOrdineDiPagamentoListaContratti", reference, "prgEmissione").newBuilder()
+            .addQueryParameter("checkReligione", "N")
+            .addQueryParameter("_", nowMillis.toString())
+            .build()
+
+    fun paymentReductions(reference: PaymentReference, nowMillis: Long, base: String = Base): HttpUrl =
+        paymentUrl(base, "getRiduzioni", reference, "prgEmissione").newBuilder()
+            .addQueryParameter("_", nowMillis.toString())
+            .build()
+
     private fun paymentUrl(base: String, name: String, reference: PaymentReference, emissionKey: String): HttpUrl =
         (base + "consultazioneordinidipagamento/" + name).toHttpUrl().newBuilder()
             .addQueryParameter("iscrizione", reference.enrolment)

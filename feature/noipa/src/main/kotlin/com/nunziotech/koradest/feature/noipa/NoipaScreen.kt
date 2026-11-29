@@ -70,10 +70,12 @@ internal fun NoipaScreen(state: NoipaUiState, onEvent: (NoipaEvent) -> Unit, mod
         }
         payment != null -> {
             BackHandler { onEvent(NoipaEvent.PaymentSelected(null)) }
+            Feedback(state, snackbar, onEvent)
             PaymentDetailScreen(
                 payment = payment,
-                detail = state.archive.payments.firstOrNull { it.reference == payment.reference },
-                onBack = { onEvent(NoipaEvent.PaymentSelected(null)) },
+                state = state,
+                snackbar = snackbar,
+                onEvent = onEvent,
                 modifier = modifier,
             )
         }

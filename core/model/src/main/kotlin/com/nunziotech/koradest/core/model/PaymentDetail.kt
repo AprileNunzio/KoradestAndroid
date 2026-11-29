@@ -41,4 +41,24 @@ data class PaymentDetail(
     val branch: String,
     val accountLastFour: String,
     val receipt: String,
-)
+    val emissionMonth: String = "",
+    val chapter: String = "",
+    val spendingCode: String = "",
+    val bankOfItalyId: String = "",
+    val mandateNumber: String = "",
+    val reversalCode: String = "",
+    val reversalDate: String = "",
+    val cancelled: Boolean = false,
+    val ibanPrefix: String = "",
+    val abiCab: String = "",
+    val contracts: List<List<String>> = emptyList(),
+    val reductions: List<List<String>> = emptyList(),
+    val revision: Int = 0,
+) {
+    val isOutdated: Boolean
+        get() = revision < Revision
+
+    companion object {
+        const val Revision = 2
+    }
+}

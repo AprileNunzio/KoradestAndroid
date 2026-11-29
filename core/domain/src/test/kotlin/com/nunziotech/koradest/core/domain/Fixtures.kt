@@ -21,6 +21,7 @@ import com.nunziotech.koradest.core.model.ContractType
 import com.nunziotech.koradest.core.model.NoipaArchive
 import com.nunziotech.koradest.core.model.NoipaSnapshot
 import com.nunziotech.koradest.core.model.Outcome
+import com.nunziotech.koradest.core.model.PaymentReference
 import com.nunziotech.koradest.core.model.Payslip
 import com.nunziotech.koradest.core.model.PayslipLine
 import com.nunziotech.koradest.core.model.SalaryConfig
@@ -150,6 +151,7 @@ class FakeNoipaRepository(var syncResult: Outcome<Unit> = Outcome.Success(Unit))
     val snapshot = MutableStateFlow(NoipaSnapshot(null, emptyList(), emptyList(), emptyList()))
     override fun observeSnapshot(): Flow<NoipaSnapshot> = snapshot
     override fun observeArchive(): Flow<NoipaArchive> = MutableStateFlow(NoipaArchive())
+    override suspend fun paymentDetail(reference: PaymentReference): Outcome<Unit> = Outcome.Success(Unit)
     override fun observeSession(): Flow<SessionState> = MutableStateFlow(SessionState.SignedOut)
     override suspend fun captureSession(): Outcome<Unit> {
         captureCalls++
