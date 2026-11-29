@@ -25,6 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
@@ -33,6 +34,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.nunziotech.koradest.core.designsystem.theme.Dimensions
 import com.nunziotech.koradest.core.designsystem.theme.Spacing
+import com.nunziotech.koradest.feature.noipa.R
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.format.DateTimeFormatter
@@ -103,6 +105,7 @@ internal fun ListRow(
     modifier: Modifier = Modifier,
     leading: (@Composable () -> Unit)? = null,
     subtitle: String? = null,
+    highlight: String? = null,
     onClick: (() -> Unit)? = null,
     trailing: @Composable RowScope.() -> Unit = {},
 ) {
@@ -115,6 +118,9 @@ internal fun ListRow(
             if (leading != null) leading() else IconBadge(icon, accent)
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.Xxs)) {
                 Text(title, style = MaterialTheme.typography.titleMedium)
+                if (highlight != null) {
+                    Pill(highlight, Accent.PRIMARY)
+                }
                 if (!subtitle.isNullOrBlank()) {
                     Text(
                         text = subtitle,
@@ -247,5 +253,11 @@ internal fun monthTitle(month: YearMonth, locale: Locale = Locale.getDefault()):
 
 internal fun shortMonth(month: YearMonth, locale: Locale = Locale.getDefault()): String =
     month.month.getDisplayName(TextStyle.SHORT_STANDALONE, locale).take(3).replaceFirstChar { it.titlecase(locale) }
+
+@Composable
+internal fun creditLabel(date: LocalDate, today: LocalDate): String = stringResource(
+    if (date.isAfter(today)) R.string.noipa_credit_expected else R.string.noipa_credit_date,
+    shortDate(date),
+)
 
 internal fun shortDate(date: LocalDate): String = date.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM))

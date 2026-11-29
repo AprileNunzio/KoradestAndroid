@@ -39,6 +39,7 @@ import com.nunziotech.koradest.feature.noipa.NoipaSection
 import com.nunziotech.koradest.feature.noipa.NoipaUiState
 import com.nunziotech.koradest.feature.noipa.R
 import com.nunziotech.koradest.feature.noipa.salary.label
+import java.time.LocalDate
 
 internal fun payslipsContent(
     state: NoipaUiState,
@@ -63,18 +64,24 @@ internal fun payslipsContent(
                 supporting = pluralStringResource(R.plurals.noipa_payslip_count, selected.size, selected.size),
             )
         }
-        items(selected, key = { it.id }) { payslip -> PayslipItem(payslip) { onEvent(NoipaEvent.PayslipSelected(payslip.id)) } }
+        val credits = SchoolRecords.creditDates(SchoolRecords.payments(state.archive.school), state.archive.payments)
+        items(selected, key = { it.id }) { payslip ->
+            PayslipItem(payslip, credits[payslip.referenceMonth to payslip.netCents], state.today) {
+                onEvent(NoipaEvent.PayslipSelected(payslip.id))
+            }
+        }
     }
 }
 
 @Composable
-private fun PayslipItem(payslip: Payslip, onClick: () -> Unit) {
+private fun PayslipItem(payslip: Payslip, credit: LocalDate?, today: LocalDate, onClick: () -> Unit) {
     ListRow(
         icon = Icons.AutoMirrored.Filled.ReceiptLong,
         accent = Accent.PRIMARY,
         title = monthTitle(payslip.referenceMonth),
         leading = { MonthBadge(payslip.referenceMonth, Gradients.Emerald) },
         subtitle = payslip.issueType,
+        highlight = credit?.let { creditLabel(it, today) },
         onClick = onClick,
     ) {
         Column(horizontalAlignment = Alignment.End) {
@@ -156,12 +163,11 @@ internal fun paymentsContent(
                             icon = Icons.Filled.Payments,
                             accent = Accent.SECONDARY,
                             title = MoneyFormatter.format(payment.amountCents),
-                            subtitle = listOf(
-                                details[payment.reference]?.payableOn
-                                    ?.let { stringResource(R.string.noipa_payable_since, shortDate(it)) }.orEmpty(),
-                                sentence(payment.description),
-                                payment.status,
-                            ).filter { it.isNotBlank() }.joinToString(" · "),
+                            subtitle = listOf(sentence(payment.description), payment.status)
+                                .filter { it.isNotBlank() }.joinToString(" · "),
+                            highlight = details[payment.reference]?.let { it.payableOn ?: it.collectedOn }
+                                ?.let { creditLabel(it, state.today) }
+                                ?: stringResource(R.string.noipa_credit_open),
                             onClick = payment.reference?.let { { onEvent(NoipaEvent.PaymentSelected(it)) } },
                         ) {
                             Icon(Icons.Filled.ChevronRight, contentDescription = null)

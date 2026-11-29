@@ -112,6 +112,15 @@ object SchoolRecords {
             )
         }.distinct().sortedByDescending { it.start }
 
+    fun creditDates(payments: List<SchoolPayment>, details: List<PaymentDetail>): Map<Pair<YearMonth, Long>, LocalDate> {
+        val known = details.associateBy { it.reference }
+        return payments.mapNotNull { payment ->
+            val detail = known[payment.reference]
+            val date = detail?.payableOn ?: detail?.collectedOn
+            date?.let { (payment.paidIn to payment.amountCents) to it }
+        }.toMap()
+    }
+
     private fun cellsOf(rows: List<SchoolPayrollRow>, section: SchoolPayrollSection): List<List<String>> =
         rows.filter { it.section == section }.map { row -> row.cells.map(String::trim).filter(String::isNotEmpty) }
 

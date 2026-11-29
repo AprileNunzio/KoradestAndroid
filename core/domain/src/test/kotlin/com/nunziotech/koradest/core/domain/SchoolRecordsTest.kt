@@ -1,6 +1,7 @@
 package com.nunziotech.koradest.core.domain
 
 import com.nunziotech.koradest.core.domain.calc.SchoolRecords
+import com.nunziotech.koradest.core.model.PaymentDetail
 import com.nunziotech.koradest.core.model.SchoolPayrollRow
 import com.nunziotech.koradest.core.model.SchoolPayrollSection
 import java.time.LocalDate
@@ -49,6 +50,26 @@ class SchoolRecordsTest {
         assertEquals("EMISSIONE SPECIALE", payment.description)
         assertEquals("EMESSO", payment.status)
         assertEquals(118_369L, payment.amountCents)
+    }
+
+    @Test
+    fun creditDatesLinkPaymentsToTheirDetails() {
+        val payments = SchoolRecords.payments(
+            listOf(
+                SchoolPayrollRow(
+                    SchoolPayrollSection.PAYMENTS,
+                    listOf("1", "12/2025", "12/2025", "0 - ORDINARIA", "EMESSO", "100,00"),
+                    listOf("1", "202512", "0"),
+                ),
+            ),
+        )
+        val detail = PaymentDetail(
+            payments.single().reference!!, 10_000L, null, LocalDate.of(2025, 12, 15), null, "", "", "", "", "", "", "",
+        )
+        assertEquals(
+            LocalDate.of(2025, 12, 15),
+            SchoolRecords.creditDates(payments, listOf(detail))[YearMonth.of(2025, 12) to 10_000L],
+        )
     }
 
     @Test

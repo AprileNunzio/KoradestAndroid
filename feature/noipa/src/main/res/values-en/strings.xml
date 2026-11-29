@@ -158,8 +158,8 @@
     <string name="noipa_pdf_saved">Document saved</string>
     <string name="noipa_pdf_failed">The action could not be completed</string>
     <string name="noipa_upcoming_title">Next payment</string>
-    <string name="noipa_due_in_days">On %1$s, in %2$d days</string>
-    <string name="noipa_due_on">On %1$s</string>
+    <string name="noipa_due_in_days">Paid on %1$s, in %2$d days</string>
+    <string name="noipa_due_on">Paid on %1$s</string>
     <string name="noipa_payment_detail">Payment details</string>
     <string name="noipa_payment_data">Payment order</string>
     <string name="noipa_competence">Relates to</string>
@@ -176,7 +176,7 @@
     <string name="noipa_detail_missing">Full details come from NoiPA. Tap Update and sign in to read them.</string>
     <string name="noipa_when">When it arrives</string>
     <string name="noipa_step_issued">Issued</string>
-    <string name="noipa_step_payable">Payable</string>
+    <string name="noipa_step_payable">Payment date</string>
     <string name="noipa_step_collected">Collected</string>
     <string name="noipa_step_done">Done</string>
     <string name="noipa_step_pending">Pending</string>
@@ -184,7 +184,7 @@
     <string name="noipa_waiting">Waiting</string>
     <string name="noipa_collected_on">Collected on %1$s</string>
     <string name="noipa_expected_month">Expected in %1$s</string>
-    <string name="noipa_payable_since">Payable from %1$s</string>
+    <string name="noipa_payable_since">Available from %1$s</string>
     <string name="noipa_related_payslip">Open the payslip for this month</string>
     <string name="noipa_amounts">Amounts</string>
     <string name="noipa_amounts_hint">Net pay is what you receive. Income tax has already been withheld.</string>
@@ -290,4 +290,7 @@
     <string name="noipa_service_note_title">Not your ranking score</string>
     <string name="noipa_service_note">These days do not replace officially recognised service.</string>
     <string name="noipa_service_note_more">For rankings use the Services section and official records.</string>
+    <string name="noipa_credit_date">Paid: %1$s</string>
+    <string name="noipa_credit_expected">Expected: %1$s</string>
+    <string name="noipa_credit_open">Tap for the payment date</string>
 </resources>

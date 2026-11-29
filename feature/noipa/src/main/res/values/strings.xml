@@ -158,8 +158,8 @@
     <string name="noipa_pdf_saved">Documento salvato</string>
     <string name="noipa_pdf_failed">Operazione non riuscita</string>
     <string name="noipa_upcoming_title">Prossimo pagamento</string>
-    <string name="noipa_due_in_days">Il %1$s, tra %2$d giorni</string>
-    <string name="noipa_due_on">Il %1$s</string>
+    <string name="noipa_due_in_days">Accredito il %1$s, tra %2$d giorni</string>
+    <string name="noipa_due_on">Accredito il %1$s</string>
     <string name="noipa_payment_detail">Dettaglio pagamento</string>
     <string name="noipa_payment_data">Ordine di pagamento</string>
     <string name="noipa_competence">Competenza</string>
@@ -176,7 +176,7 @@
     <string name="noipa_detail_missing">I dettagli completi arrivano da NoiPA. Tocca Aggiorna e accedi per leggerli.</string>
     <string name="noipa_when">Quando arriva</string>
     <string name="noipa_step_issued">Emesso</string>
-    <string name="noipa_step_payable">Esigibile</string>
+    <string name="noipa_step_payable">Data di accredito</string>
     <string name="noipa_step_collected">Riscosso</string>
     <string name="noipa_step_done">Completato</string>
     <string name="noipa_step_pending">Da completare</string>
@@ -184,7 +184,7 @@
     <string name="noipa_waiting">In attesa</string>
     <string name="noipa_collected_on">Riscosso il %1$s</string>
     <string name="noipa_expected_month">Previsto a %1$s</string>
-    <string name="noipa_payable_since">Esigibile dal %1$s</string>
+    <string name="noipa_payable_since">Accredito dal %1$s</string>
     <string name="noipa_related_payslip">Apri il cedolino di questo mese</string>
     <string name="noipa_amounts">Importi</string>
     <string name="noipa_amounts_hint">Il netto è quello che ricevi. L\'IRPEF è l\'imposta già trattenuta.</string>
@@ -290,4 +290,7 @@
     <string name="noipa_service_note_title">Non è il punteggio</string>
     <string name="noipa_service_note">Questi giorni non sostituiscono il servizio riconosciuto.</string>
     <string name="noipa_service_note_more">Per punteggi e graduatorie usa la sezione Servizi dell\'app e gli atti ufficiali.</string>
+    <string name="noipa_credit_date">Accredito: %1$s</string>
+    <string name="noipa_credit_expected">Accredito previsto: %1$s</string>
+    <string name="noipa_credit_open">Tocca per la data di accredito</string>
 </resources>

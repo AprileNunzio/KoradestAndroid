@@ -339,6 +339,14 @@ private fun Hero(state: NoipaUiState, onEvent: (NoipaEvent) -> Unit) {
                     )
                 }
             }
+            val credit = latest?.let {
+                SchoolRecords.creditDates(SchoolRecords.payments(state.archive.school), state.archive.payments)[
+                    it.referenceMonth to it.netCents,
+                ]
+            }
+            if (credit != null) {
+                GlassPill(creditLabel(credit, state.today), icon = Icons.Filled.CalendarMonth)
+            }
             if (latest != null) {
                 Text(
                     text = stringResource(R.string.noipa_tap_to_open),
