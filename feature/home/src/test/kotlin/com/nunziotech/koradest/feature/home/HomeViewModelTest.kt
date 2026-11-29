@@ -51,7 +51,7 @@ class HomeViewModelTest {
         )
         val observe = mockk<ObserveDashboardUseCase>()
         every { observe() } returns flowOf(dashboard)
-        val model = HomeViewModel(observe)
+        val model = HomeViewModel(observe, kotlinx.coroutines.Dispatchers.Unconfined)
         model.state.test {
             val first = awaitItem()
             val content = if (first is HomeUiState.Content) first else awaitItem()

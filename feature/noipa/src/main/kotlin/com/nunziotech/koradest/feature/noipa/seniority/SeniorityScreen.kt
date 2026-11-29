@@ -1,5 +1,7 @@
 package com.nunziotech.koradest.feature.noipa.seniority
 
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.Dispatchers
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -83,7 +85,8 @@ class SeniorityViewModel @Inject constructor(
     val state: StateFlow<SeniorityUiState> = combine(scoring.observe(), absences.observeAll()) { career, list ->
         val unpaid = list.filter { it.excludedFromService }.map { it.startDate..it.endDate }
         SeniorityUiState(false, today, career.seniority, Seniority.status(career, today, unpaid))
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(StopMillis), SeniorityUiState())
+    }.flowOn(Dispatchers.Default)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(StopMillis), SeniorityUiState())
 
     fun save(settings: SenioritySettings) {
         viewModelScope.launch { scoring.setSeniority(settings) }

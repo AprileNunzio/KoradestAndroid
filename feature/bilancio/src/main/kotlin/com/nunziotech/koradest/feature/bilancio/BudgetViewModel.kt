@@ -1,5 +1,7 @@
 package com.nunziotech.koradest.feature.bilancio
 
+import kotlinx.coroutines.CoroutineDispatcher
+import com.nunziotech.koradest.core.domain.Computation
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.nunziotech.koradest.core.domain.calc.Debts
@@ -57,15 +59,16 @@ class BudgetViewModel @Inject constructor(
     private val setLimit: SetSpendingLimitUseCase,
     private val setNoipaIncome: SetNoipaIncomeUseCase,
     clock: Clock,
+    @Computation private val computation: CoroutineDispatcher,
 ) : ViewModel() {
 
     private val today = LocalDate.now(clock)
     private val mutableState = MutableStateFlow(BudgetUiState(today = today, month = YearMonth.from(today)))
     val state: StateFlow<BudgetUiState> = mutableState.asStateFlow()
-    private var data: FamilyBudgetData? = null
+    @Volatile private var data: FamilyBudgetData? = null
 
     init {
-        viewModelScope.launch {
+        viewModelScope.launch(computation) {
             observeBudget().collect { latest ->
                 data = latest
                 mutableState.update { project(it, latest) }

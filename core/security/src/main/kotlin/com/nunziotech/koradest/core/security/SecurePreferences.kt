@@ -1,5 +1,7 @@
 package com.nunziotech.koradest.core.security
 
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.Dispatchers
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
@@ -16,7 +18,7 @@ class SecurePreferences(
         val key = stringPreferencesKey(name)
         return store.data.map { preferences ->
             preferences[key]?.let { cipher.decryptString(it, name) }
-        }
+        }.flowOn(Dispatchers.IO)
     }
 
     fun observeBoolean(name: String, default: Boolean): Flow<Boolean> =

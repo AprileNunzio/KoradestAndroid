@@ -18,7 +18,7 @@ internal class InMemorySchoolCatalog(
 
     private class Entry(val school: School, val haystack: String, val nameKey: String)
 
-    private val entries = schools.map { school ->
+    private val entries by lazy { schools.map { school ->
         val name = TextNormalizer.normalize(school.name)
         Entry(
             school = school,
@@ -28,7 +28,7 @@ internal class InMemorySchoolCatalog(
             ),
             nameKey = name,
         )
-    }
+    } }
     private val byCode = schools.associateBy { it.code }
     private val branchesByReference = schools.filter { it.referenceCode.isNotEmpty() }.groupBy { it.referenceCode }
 

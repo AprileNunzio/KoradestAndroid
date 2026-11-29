@@ -76,7 +76,7 @@ class BudgetViewModelTest {
         return BudgetViewModel(
             observe, saveEntry, mockk<DeleteBudgetEntryUseCase>(), savePlanned, mockk<DeletePlannedItemUseCase>(),
             mockk<SettleDueUseCase>(), mockk<SaveWalletItemUseCase>(), mockk<DeleteWalletItemUseCase>(), setSource,
-            mockk<SetSpendingLimitUseCase>(), mockk<SetNoipaIncomeUseCase>(), clock,
+            mockk<SetSpendingLimitUseCase>(), mockk<SetNoipaIncomeUseCase>(), clock, kotlinx.coroutines.Dispatchers.Unconfined,
         )
     }
 

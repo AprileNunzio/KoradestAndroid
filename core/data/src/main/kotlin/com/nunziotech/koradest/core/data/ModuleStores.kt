@@ -1,5 +1,10 @@
 package com.nunziotech.koradest.core.data
 
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CoroutineDispatcher
+import com.nunziotech.koradest.module.schools.DeferredSchoolCatalog
+import com.nunziotech.koradest.core.domain.Computation
 import com.nunziotech.koradest.core.domain.repository.NoipaRepository
 import com.nunziotech.koradest.core.model.Outcome
 import com.nunziotech.koradest.core.security.SecurePreferences
@@ -44,7 +49,7 @@ internal class SecureProfileStore @Inject constructor(
 
     override fun observe(): Flow<PersonalProfile?> = preferences.observeString(Key).map { raw ->
         raw?.let { decode<PersonalProfile>(it) }
-    }
+    }.flowOn(Dispatchers.Default)
 
     override suspend fun write(profile: PersonalProfile): Outcome<Unit> = guardedStorage {
         preferences.putString(Key, StoreJson.encodeToString(PersonalProfile.serializer(), profile))
@@ -64,7 +69,7 @@ internal class SecureFamilyStore @Inject constructor(
 
     override fun observe(): Flow<FamilyLedger?> = preferences.observeString(Key).map { raw ->
         raw?.let { decode<FamilyLedger>(it) }
-    }
+    }.flowOn(Dispatchers.Default)
 
     override suspend fun write(ledger: FamilyLedger): Outcome<Unit> = guardedStorage {
         preferences.putString(Key, StoreJson.encodeToString(FamilyLedger.serializer(), ledger))
@@ -84,7 +89,7 @@ internal class SecureScoringStore @Inject constructor(
 
     override fun observe(): Flow<ScoringProfile?> = preferences.observeString(Key).map { raw ->
         raw?.let { decode<ScoringProfile>(it) }
-    }
+    }.flowOn(Dispatchers.Default)
 
     override suspend fun write(profile: ScoringProfile): Outcome<Unit> = guardedStorage {
         preferences.putString(Key, StoreJson.encodeToString(ScoringProfile.serializer(), profile))
@@ -154,5 +159,9 @@ internal object ModuleApisModule {
 
     @Provides
     @Singleton
-    fun schoolCatalog(): SchoolCatalog = CatalogLoader.bundledOrEmpty()
+    fun schoolCatalog(): SchoolCatalog = DeferredSchoolCatalog { CatalogLoader.bundledOrEmpty() }
+
+    @Provides
+    @Computation
+    fun computationDispatcher(): CoroutineDispatcher = Dispatchers.Default
 }

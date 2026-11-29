@@ -1,5 +1,8 @@
 package com.nunziotech.koradest.feature.home
 
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.CoroutineDispatcher
+import com.nunziotech.koradest.core.domain.Computation
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.nunziotech.koradest.core.domain.usecase.Dashboard
@@ -28,10 +31,14 @@ enum class HomeShortcut {
 }
 
 @HiltViewModel
-class HomeViewModel @Inject constructor(observeDashboard: ObserveDashboardUseCase) : ViewModel() {
+class HomeViewModel @Inject constructor(
+    observeDashboard: ObserveDashboardUseCase,
+    @Computation computation: CoroutineDispatcher,
+) : ViewModel() {
 
     val state: StateFlow<HomeUiState> = observeDashboard()
         .map<Dashboard, HomeUiState> { HomeUiState.Content(it) }
+        .flowOn(computation)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(StopTimeoutMillis), HomeUiState.Loading)
 
     private companion object {
