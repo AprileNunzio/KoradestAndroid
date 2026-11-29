@@ -147,17 +147,20 @@ class OkHttpNoipaApi(
         val session = SchoolSession(cookies)
         val details = ArrayList<PaymentDetail>()
         var failure: Outcome.Failure? = null
+        var missed = 0
         for (reference in references) {
+            if (missed >= MaxMisses) break
             val order = schoolCall(
                 SchoolPayrollRequests.paymentOrder(reference, schoolBaseUrl),
                 SchoolPayrollRequests.referrer(SchoolPayrollSection.PAYMENTS),
                 session,
             ) { it }
             if (order is Outcome.Failure) {
-                if (order.error == AppError.Unauthorized) return order
                 failure = order
+                missed++
                 continue
             }
+            missed = 0
             val referrer = SchoolPayrollRequests.referrer(SchoolPayrollSection.PAYMENTS)
             val method = schoolCall(
                 SchoolPayrollRequests.paymentMethod(reference, schoolBaseUrl),
@@ -307,10 +310,12 @@ class OkHttpNoipaApi(
 
     private fun <T> parseBody(response: Response, parse: (JsonElement) -> T?): Outcome<T> {
         val contentType = response.header("Content-Type").orEmpty()
-        if (contentType.contains("html", ignoreCase = true)) return Outcome.Failure(AppError.Unauthorized)
         val bytes = response.readBounded(MaxJsonBytes) ?: return Outcome.Failure(AppError.Parsing)
+        val text = bytes.toString(Charsets.UTF_8)
+        val markup = contentType.contains("html", ignoreCase = true)
+        if (markup && text.trimStart().firstOrNull() !in JsonStarts) return Outcome.Failure(AppError.Unauthorized)
         return try {
-            val element = Json.parseToJsonElement(bytes.toString(Charsets.UTF_8))
+            val element = Json.parseToJsonElement(text)
             parse(element)?.let { Outcome.Success(it) } ?: Outcome.Failure(AppError.Parsing)
         } catch (_: SerializationException) {
             Outcome.Failure(AppError.Parsing)
@@ -345,6 +350,8 @@ class OkHttpNoipaApi(
         private val SupportedYears = 2000..2100
         const val DefaultSchoolBaseUrl = "https://noipa.mef.gov.it/MonitoraggioContrattiScuola/"
         private const val ListAttempts = 4
+        private const val MaxMisses = 2
+        private val JsonStarts = setOf('{', '[')
         private const val PayslipCount = 500
         private const val MaxJsonBytes = 5L * 1024 * 1024
         private const val MaxPdfBytes = 20L * 1024 * 1024

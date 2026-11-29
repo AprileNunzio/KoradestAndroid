@@ -38,6 +38,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 
 @Singleton
 internal class NoipaRepositoryImpl @Inject constructor(
@@ -93,22 +94,25 @@ internal class NoipaRepositoryImpl @Inject constructor(
     }
 
     override suspend fun sync(): Outcome<Unit> = coroutineScope {
-        val profileRequest = async { api.profile() }
-        val payslipsRequest = async { payslipHistory() }
-        val certificatesRequest = async { api.certificates() }
-        val recordsRequest = async { api.personalRecords() }
-        val salariesRequest = async { api.salaryHistory() }
-        val schoolRequest = async { api.schoolHistory(schoolYears()) }
+        val years = schoolYears()
+        val profileRequest = async { bounded(StepMillis) { api.profile() } }
+        val payslipsRequest = async { bounded(StepMillis) { payslipHistory() } }
+        val certificatesRequest = async { bounded(StepMillis) { api.certificates() } }
+        val recordsRequest = async { bounded(StepMillis) { api.personalRecords() } }
+        val salariesRequest = async { bounded(StepMillis) { api.salaryHistory() } }
+        val schoolRequest = async { bounded(SchoolMillis) { api.schoolHistory(years) } }
         val profile = profileRequest.await()
         val payslips = payslipsRequest.await()
         val certificates = certificatesRequest.await()
         val records = recordsRequest.await()
         val salaries = salariesRequest.await()
         val school = schoolRequest.await()
-        val payments = paymentHistory(school.getOrNull().orEmpty())
+        val payments = bounded(DetailMillis) { paymentHistory(school.getOrNull().orEmpty()) }
         val results = listOf(profile, payslips, certificates, records, salaries, school, payments)
         val failures = results.filterIsInstance<Outcome.Failure>()
-        val unauthorized = failures.firstOrNull { it.error == AppError.Unauthorized }
+        val unauthorized = listOf(profile, payslips, certificates)
+            .filterIsInstance<Outcome.Failure>()
+            .firstOrNull { it.error == AppError.Unauthorized }
         when {
             unauthorized != null -> {
                 signOut()
@@ -137,7 +141,10 @@ internal class NoipaRepositoryImpl @Inject constructor(
                     stored
                 } else {
                     audit.record(AuditAction.PAYROLL_SYNC, Subject)
-                    failures.firstOrNull { it.error != AppError.Unavailable } ?: Outcome.Success(Unit)
+                    listOf(profile, payslips, certificates, records, salaries, school)
+                        .filterIsInstance<Outcome.Failure>()
+                        .firstOrNull { it.error != AppError.Unavailable && it.error != AppError.Unauthorized }
+                        ?: Outcome.Success(Unit)
                 }
             }
         }
@@ -158,10 +165,7 @@ internal class NoipaRepositoryImpl @Inject constructor(
 
     override suspend fun paymentDetail(reference: PaymentReference): Outcome<Unit> =
         when (val outcome = api.paymentDetails(listOf(reference))) {
-            is Outcome.Failure -> {
-                if (outcome.error == AppError.Unauthorized) signOut()
-                outcome
-            }
+            is Outcome.Failure -> outcome
             is Outcome.Success -> if (outcome.value.isEmpty()) {
                 Outcome.Failure(AppError.Unavailable)
             } else {
@@ -179,7 +183,7 @@ internal class NoipaRepositoryImpl @Inject constructor(
         val today = LocalDate.now(clock)
         val oldest = YearMonth.from(today).minusMonths(DetailMonths)
         val settled = archive.read().payments
-            .filter { detail -> !detail.isOutdated && detail.payableOn?.isBefore(today) == true }
+            .filter { detail -> !detail.isOutdated && detail.collectedOn != null }
             .map { it.reference }
             .toSet()
         val wanted = SchoolRecords.payments(rows)
@@ -187,13 +191,18 @@ internal class NoipaRepositoryImpl @Inject constructor(
             .mapNotNull { it.reference }
             .distinct()
             .filterNot { it in settled }
+            .take(DetailBatch)
         return api.paymentDetails(wanted)
     }
 
-    private fun schoolYears(): List<Int> {
+    private suspend fun schoolYears(): List<Int> {
         val current = LocalDate.now(clock).year
-        return (current downTo current - SchoolHistoryYears).toList()
+        val known = archive.read().school.isNotEmpty()
+        return (current downTo current - if (known) RecentYears else SchoolHistoryYears).toList()
     }
+
+    private suspend fun <T> bounded(limitMillis: Long, request: suspend () -> Outcome<T>): Outcome<T> =
+        withTimeoutOrNull(limitMillis) { request() } ?: Outcome.Failure(AppError.Network)
 
     override suspend fun certificatePdf(certificate: TaxCertificate): Outcome<ByteArray> = withContext(Dispatchers.IO) {
         cachedPdf(
@@ -262,5 +271,10 @@ internal class NoipaRepositoryImpl @Inject constructor(
         const val HistoryAttempts = 3
         const val SchoolHistoryYears = 11
         const val DetailMonths = 12L
+        const val DetailBatch = 8
+        const val RecentYears = 1
+        const val StepMillis = 45_000L
+        const val SchoolMillis = 90_000L
+        const val DetailMillis = 40_000L
     }
 }

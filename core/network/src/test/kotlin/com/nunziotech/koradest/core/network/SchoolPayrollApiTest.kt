@@ -135,6 +135,19 @@ class SchoolPayrollApiTest {
     }
 
     @Test
+    fun jsonLabelledAsHtmlIsStillRead() = runBlocking {
+        sessions.save("JSESSIONID=abc")
+        server.dispatcher = object : Dispatcher() {
+            override fun dispatch(request: RecordedRequest): MockResponse =
+                json("""{"impNetto":"10,00","dataEsigibilita":"23/11/2026","dataRiscossione":"23/11/2026"}""")
+                    .setHeader("Content-Type", "text/html;charset=UTF-8")
+        }
+        val reference = PaymentReference.from(listOf("1234567", "202611", "0"))!!
+        val detail = (api.paymentDetails(listOf(reference)) as Outcome.Success).value.single()
+        assertEquals(LocalDate.of(2026, 11, 23), detail.collectedOn)
+    }
+
+    @Test
     fun malformedPaymentReferencesAreRejected() {
         assertNull(PaymentReference.from(listOf("1&x=2", "202612", "0")))
         assertNull(PaymentReference.from(listOf("1", "2026", "0")))

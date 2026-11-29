@@ -28,6 +28,9 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
+
+private const val SyncMillis = 150_000L
 
 @HiltViewModel
 class NoipaViewModel @Inject constructor(
@@ -147,7 +150,7 @@ class NoipaViewModel @Inject constructor(
         }
         mutableState.update { it.copy(busy = true) }
         viewModelScope.launch {
-            when (val outcome = sync()) {
+            when (val outcome = withTimeoutOrNull(SyncMillis) { sync() } ?: Outcome.Failure(AppError.Network)) {
                 is Outcome.Success -> mutableState.update { it.copy(busy = false, notice = NoipaNotice.SYNCED) }
                 is Outcome.Failure -> mutableState.update {
                     it.copy(
