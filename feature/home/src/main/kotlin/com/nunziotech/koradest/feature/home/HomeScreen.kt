@@ -1,18 +1,32 @@
 package com.nunziotech.koradest.feature.home
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.platform.LocalLocale
+import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.nunziotech.koradest.core.designsystem.component.AppTile
-import com.nunziotech.koradest.core.designsystem.component.AppTileGrid
-import com.nunziotech.koradest.core.designsystem.component.ScreenScaffold
-import com.nunziotech.koradest.feature.home.summary.homeSummary
+import com.nunziotech.koradest.core.designsystem.rich.GroupTitle
+import com.nunziotech.koradest.core.designsystem.theme.Dimensions
+import com.nunziotech.koradest.core.designsystem.theme.Spacing
+import com.nunziotech.koradest.feature.home.summary.AppTileRow
+import com.nunziotech.koradest.feature.home.summary.BudgetCard
+import com.nunziotech.koradest.feature.home.summary.CreditCard
+import com.nunziotech.koradest.feature.home.summary.DueRow
+import com.nunziotech.koradest.feature.home.summary.HeroCard
+import com.nunziotech.koradest.feature.home.summary.SchoolCard
+import com.nunziotech.koradest.feature.home.summary.SickLeaveCard
 
 @Composable
 fun HomeRoute(
@@ -29,18 +43,44 @@ fun HomeScreen(state: HomeUiState, onOpen: (HomeShortcut) -> Unit, modifier: Mod
     val locale = LocalLocale.current.platformLocale
     val labelled = HomeApps.all.map { app -> app to stringResource(app.label) }
     val apps = labelled.sortedByLabel(locale) { it.second }
-    ScreenScaffold(title = stringResource(R.string.home_title), modifier = modifier) { padding ->
-        AppTileGrid(modifier = Modifier.padding(padding)) {
-            items(apps, key = { it.first.shortcut.name }) { (app, label) ->
-                AppTile(
-                    label = label,
-                    icon = app.icon,
-                    tone = app.tone,
-                    onClick = { onOpen(app.shortcut) },
-                )
+    val dashboard = (state as? HomeUiState.Content)?.dashboard
+    Scaffold(modifier = modifier) { padding ->
+        BoxWithConstraints(
+            modifier = Modifier.fillMaxSize().padding(padding),
+            contentAlignment = Alignment.TopCenter,
+        ) {
+            val columns = when {
+                maxWidth < Dimensions.CompactWidthLimit -> 2
+                maxWidth < Dimensions.MediumWidthLimit -> 3
+                else -> 4
             }
-            if (state is HomeUiState.Content) {
-                homeSummary(state.dashboard, onOpen)
+            val rows = apps.chunked(columns)
+            LazyColumn(
+                modifier = Modifier.widthIn(max = Dimensions.ContentMaxWidth),
+                contentPadding = PaddingValues(Spacing.M),
+                verticalArrangement = Arrangement.spacedBy(Spacing.S),
+            ) {
+                item(key = "hero") { HeroCard(dashboard) }
+                if (dashboard != null) {
+                    item(key = "credit") { CreditCard(dashboard, onOpen) }
+                    item(key = "budget") { BudgetCard(dashboard, onOpen) }
+                }
+                item(key = "apps") { GroupTitle(stringResource(R.string.home_apps)) }
+                rows.forEachIndexed { index, row ->
+                    item(key = "apps-$index") { AppTileRow(row, columns, index * columns, onOpen) }
+                }
+                if (dashboard != null) {
+                    if (dashboard.dueSoon.isNotEmpty()) {
+                        item(key = "due") { GroupTitle(stringResource(R.string.home_due_title)) }
+                        dashboard.dueSoon.forEachIndexed { index, due ->
+                            item(key = "due-$index") { DueRow(due, dashboard.now.toLocalDate(), onOpen) }
+                        }
+                    }
+                    item(key = "school-title") { GroupTitle(stringResource(R.string.home_school_title)) }
+                    item(key = "school") { SchoolCard(dashboard, onOpen) }
+                    item(key = "sick") { SickLeaveCard(dashboard, onOpen) }
+                }
+                item(key = "end") { Box(Modifier.padding(bottom = Spacing.M)) }
             }
         }
     }

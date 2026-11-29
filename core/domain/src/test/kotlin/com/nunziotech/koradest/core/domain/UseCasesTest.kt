@@ -4,6 +4,7 @@ import app.cash.turbine.test
 import com.nunziotech.koradest.core.domain.usecase.CaptureNoipaSessionUseCase
 import com.nunziotech.koradest.core.domain.usecase.ObserveBudgetUseCase
 import com.nunziotech.koradest.core.domain.usecase.ObserveDashboardUseCase
+import com.nunziotech.koradest.core.domain.usecase.ObserveFamilyBudgetUseCase
 import com.nunziotech.koradest.core.domain.usecase.ObserveSickLeaveStatsUseCase
 import com.nunziotech.koradest.core.domain.usecase.SaveAbsenceUseCase
 import com.nunziotech.koradest.core.domain.usecase.SaveBudgetEntryUseCase
@@ -155,12 +156,13 @@ class UseCasesTest {
                 com.nunziotech.koradest.core.model.UpcomingPayment("202603", YearMonth.of(2027, 3), 1, 1, LocalDate.of(2027, 3, 23), "", "", ""),
             ),
         )
-        ObserveDashboardUseCase(school, absences, budget, noipa, clock)().test {
+        val familyBudget = ObserveFamilyBudgetUseCase(budget, FakeFamilyPlanRepository(), noipa)
+        ObserveDashboardUseCase(school, absences, familyBudget, clock)().test {
             val dashboard = awaitItem()
             assertEquals(29, dashboard.service?.daysServed)
-            assertEquals(1_000L, dashboard.budget.incomeCents)
-            assertEquals("202603", dashboard.nextPayment?.installment)
-            assertEquals(1, dashboard.entryCount)
+            assertEquals(LocalDate.of(2027, 3, 23), dashboard.credits.next?.date)
+            assertEquals(LocalDate.of(2027, 2, 23), dashboard.credits.last?.date)
+            assertEquals(true, dashboard.budgetStarted)
             cancelAndIgnoreRemainingEvents()
         }
     }

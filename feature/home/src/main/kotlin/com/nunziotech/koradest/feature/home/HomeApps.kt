@@ -9,27 +9,50 @@ import androidx.compose.material.icons.filled.Looks3
 import androidx.compose.material.icons.filled.LooksOne
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Work
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import com.nunziotech.koradest.core.designsystem.component.TileTone
+import com.nunziotech.koradest.core.designsystem.rich.Gradients
 import java.text.Collator
 import java.util.Locale
 
 data class HomeApp(
     val shortcut: HomeShortcut,
     @StringRes val label: Int,
+    @StringRes val subtitle: Int,
     val icon: ImageVector,
-    val tone: TileTone,
+    val colors: List<Color>,
 )
 
 object HomeApps {
     val all: List<HomeApp> = listOf(
-        HomeApp(HomeShortcut.FIRST_BAND, R.string.home_app_first_band, Icons.Filled.LooksOne, TileTone.Tertiary),
-        HomeApp(HomeShortcut.THIRD_BAND, R.string.home_app_third_band, Icons.Filled.Looks3, TileTone.Secondary),
-        HomeApp(HomeShortcut.ABSENCES, R.string.home_app_absences, Icons.Filled.EventBusy, TileTone.Primary),
-        HomeApp(HomeShortcut.FAMILY_HUB, R.string.home_app_family_budget, Icons.Filled.AccountBalanceWallet, TileTone.Tertiary),
-        HomeApp(HomeShortcut.NOIPA, R.string.home_app_noipa, Icons.Filled.Work, TileTone.Secondary),
-        HomeApp(HomeShortcut.PROFILE, R.string.home_app_profile, Icons.Filled.Person, TileTone.Primary),
-        HomeApp(HomeShortcut.SERVICES_HUB, R.string.home_app_services, Icons.Filled.Calculate, TileTone.Tertiary),
+        HomeApp(
+            HomeShortcut.FIRST_BAND, R.string.home_app_first_band, R.string.home_app_first_band_hint,
+            Icons.Filled.LooksOne, Gradients.Berry,
+        ),
+        HomeApp(
+            HomeShortcut.THIRD_BAND, R.string.home_app_third_band, R.string.home_app_third_band_hint,
+            Icons.Filled.Looks3, Gradients.Violet,
+        ),
+        HomeApp(
+            HomeShortcut.ABSENCES, R.string.home_app_absences, R.string.home_app_absences_hint,
+            Icons.Filled.EventBusy, Gradients.Sunset,
+        ),
+        HomeApp(
+            HomeShortcut.FAMILY_HUB, R.string.home_app_family_budget, R.string.home_app_family_budget_hint,
+            Icons.Filled.AccountBalanceWallet, Gradients.Emerald,
+        ),
+        HomeApp(
+            HomeShortcut.NOIPA, R.string.home_app_noipa, R.string.home_app_noipa_hint,
+            Icons.Filled.Work, Gradients.Ocean,
+        ),
+        HomeApp(
+            HomeShortcut.PROFILE, R.string.home_app_profile, R.string.home_app_profile_hint,
+            Icons.Filled.Person, Gradients.Slate,
+        ),
+        HomeApp(
+            HomeShortcut.SERVICES_HUB, R.string.home_app_services, R.string.home_app_services_hint,
+            Icons.Filled.Calculate, Gradients.Forest,
+        ),
     )
 }
 

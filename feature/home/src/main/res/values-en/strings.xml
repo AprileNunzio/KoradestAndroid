@@ -1,30 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="home_title">Koradest</string>
-    <string name="home_no_school_title">Set up your school</string>
-    <string name="home_no_school_message">Enter your service details to see service days and sick-leave ceiling.</string>
-    <string name="home_no_school_action">Set up</string>
-    <string name="home_school">School</string>
-    <string name="home_school_code">Code %1$s</string>
-    <string name="home_service">Service year</string>
-    <string name="home_service_value">Days: %1$d of %2$d</string>
-    <string name="home_sick">Sick leave in the last 3 years</string>
-    <string name="home_sick_not_applicable">Tiered ceiling not applicable</string>
-    <string name="home_balance">Budget balance</string>
-    <string name="home_balance_support">Income %1$s, expenses %2$s</string>
-    <string name="home_next_payment">Next payment</string>
     <string name="home_open_budget">Budget</string>
-    <plurals name="home_days">
-        <item quantity="one">%d day</item>
-        <item quantity="other">%d days</item>
-    </plurals>
-    <plurals name="home_days_left">
-        <item quantity="one">%d day left</item>
-        <item quantity="other">%d days left</item>
-    </plurals>
     <string name="home_open_school">School</string>
     <string name="home_open_school_subtitle">Service and contract details</string>
-    <string name="home_summary">Summary</string>
     <string name="home_app_first_band">1st Band</string>
     <string name="home_app_third_band">3rd Band</string>
     <string name="home_app_absences">Absences</string>
@@ -37,4 +16,69 @@
     <string name="hub_family_subtitle">Accounts, budgets, goals and forecasts</string>
     <string name="hub_services_title">Service history</string>
     <string name="hub_services_subtitle">Service list and new periods</string>
+    <string name="home_welcome">Welcome</string>
+    <string name="home_greeting_morning">Good morning</string>
+    <string name="home_greeting_afternoon">Good afternoon</string>
+    <string name="home_greeting_evening">Good evening</string>
+    <string name="home_apps">Your services</string>
+    <string name="home_school_title">School and absences</string>
+    <string name="home_school_code">Code %1$s</string>
+    <string name="home_service_value">Days of service: %1$d of %2$d</string>
+    <string name="home_no_school_title">Set up your school</string>
+    <string name="home_no_school_message">Enter your service data to see days of service and sick leave.</string>
+    <string name="home_no_school_action">Set up</string>
+    <string name="home_sick">Sick leave in the last 3 years</string>
+    <string name="home_sick_not_applicable">Tiered sick leave not applicable</string>
+    <string name="home_next_credit">Next payment</string>
+    <string name="home_last_credit">Last payment</string>
+    <string name="home_last_credit_line">Last payment: %1$s, %2$s</string>
+    <string name="home_no_next_credit">No new payment announced. Tap to check in NoiPA.</string>
+    <string name="home_credit_on">Paid on %1$s</string>
+    <string name="home_credit_month">Expected in %1$s</string>
+    <string name="home_date_pending">Day to be confirmed</string>
+    <string name="home_today">Today</string>
+    <string name="home_tomorrow">Tomorrow</string>
+    <string name="home_connect_title">Connect NoiPA</string>
+    <string name="home_connect_message">Sign in with SPID or CIE to see salaries and payment dates here.</string>
+    <string name="home_connect_action">Open NoiPA</string>
+    <string name="home_budget_start_title">Your family budget</string>
+    <string name="home_budget_start_message">Record income and expenses and see how much you can spend each day.</string>
+    <string name="home_budget_start_action">Start now</string>
+    <string name="home_available_in">Available in %1$s</string>
+    <string name="home_missing_in">Short in %1$s</string>
+    <string name="home_incomes">Income %1$s</string>
+    <string name="home_spent">Spent %1$s</string>
+    <string name="home_to_pay">To pay %1$s</string>
+    <string name="home_due_title">Coming up</string>
+    <string name="home_due_income">Expected income</string>
+    <string name="home_due_expense">Planned expense</string>
+    <string name="home_due_on">On %1$s</string>
+    <string name="home_overdue">Overdue since %1$s</string>
+    <string name="home_app_first_band_hint">1st band rankings</string>
+    <string name="home_app_third_band_hint">3rd band rankings</string>
+    <string name="home_app_absences_hint">Holidays, leave and sickness</string>
+    <string name="home_app_family_budget_hint">Income, expenses and family</string>
+    <string name="home_app_noipa_hint">Payslips and payments</string>
+    <string name="home_app_profile_hint">Your details</string>
+    <string name="home_app_services_hint">School and service periods</string>
+    <plurals name="home_days">
+        <item quantity="one">%d day</item>
+        <item quantity="other">%d days</item>
+    </plurals>
+    <plurals name="home_days_left">
+        <item quantity="one">%d day left</item>
+        <item quantity="other">%d days left</item>
+    </plurals>
+    <plurals name="home_in_days">
+        <item quantity="one">In %d day</item>
+        <item quantity="other">In %d days</item>
+    </plurals>
+    <plurals name="home_payments">
+        <item quantity="one">%d payment</item>
+        <item quantity="other">%d payments</item>
+    </plurals>
+    <plurals name="home_per_day">
+        <item quantity="one">%1$s a day for %2$d day</item>
+        <item quantity="other">%1$s a day for %2$d days</item>
+    </plurals>
 </resources>

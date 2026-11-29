@@ -4,6 +4,7 @@ import com.nunziotech.koradest.core.domain.repository.AbsenceRepository
 import com.nunziotech.koradest.core.domain.repository.AuditRepository
 import com.nunziotech.koradest.core.domain.repository.BudgetRepository
 import com.nunziotech.koradest.core.domain.repository.ConsentRepository
+import com.nunziotech.koradest.core.domain.repository.FamilyPlanRepository
 import com.nunziotech.koradest.core.domain.repository.NoipaRepository
 import com.nunziotech.koradest.core.domain.repository.SchoolRepository
 import com.nunziotech.koradest.core.domain.repository.SessionState
@@ -18,6 +19,7 @@ import com.nunziotech.koradest.core.model.BudgetEntry
 import com.nunziotech.koradest.core.model.ConsentRecord
 import com.nunziotech.koradest.core.model.ConsentType
 import com.nunziotech.koradest.core.model.ContractType
+import com.nunziotech.koradest.core.model.FamilyPlan
 import com.nunziotech.koradest.core.model.NoipaArchive
 import com.nunziotech.koradest.core.model.NoipaSnapshot
 import com.nunziotech.koradest.core.model.Outcome
@@ -141,6 +143,15 @@ class FakeConsentRepository : ConsentRepository {
     override suspend fun isGranted(type: ConsentType): Boolean = state.value[type] == true
     override suspend fun set(type: ConsentType, granted: Boolean): Outcome<Unit> {
         state.value = state.value + (type to granted)
+        return Outcome.Success(Unit)
+    }
+}
+
+class FakeFamilyPlanRepository : FamilyPlanRepository {
+    val plan = MutableStateFlow(FamilyPlan())
+    override fun observe(): Flow<FamilyPlan> = plan
+    override suspend fun update(transform: (FamilyPlan) -> FamilyPlan): Outcome<Unit> {
+        plan.value = transform(plan.value)
         return Outcome.Success(Unit)
     }
 }

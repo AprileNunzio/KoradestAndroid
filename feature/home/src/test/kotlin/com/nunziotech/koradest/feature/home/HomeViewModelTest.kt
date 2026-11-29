@@ -1,12 +1,17 @@
 package com.nunziotech.koradest.feature.home
 
 import app.cash.turbine.test
-import com.nunziotech.koradest.core.domain.calc.BudgetSummary
+import com.nunziotech.koradest.core.domain.calc.CreditSchedule
+import com.nunziotech.koradest.core.domain.calc.FamilyBudget
 import com.nunziotech.koradest.core.domain.calc.SickLeaveStats
 import com.nunziotech.koradest.core.domain.usecase.Dashboard
 import com.nunziotech.koradest.core.domain.usecase.ObserveDashboardUseCase
+import com.nunziotech.koradest.core.model.FamilyPlan
 import io.mockk.every
 import io.mockk.mockk
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.YearMonth
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.flowOf
@@ -35,14 +40,15 @@ class HomeViewModelTest {
     @Test
     fun emitsLoadingThenDashboard() = runTest {
         val dashboard = Dashboard(
+            now = LocalDateTime.of(2026, 11, 29, 9, 0),
+            userName = "",
             school = null,
             service = null,
             sickLeave = SickLeaveStats(0, 0, 0, 0, 540, 0f, true),
-            budget = BudgetSummary(0L, 0L, 0L, null, emptyMap()),
-            salaryConfig = null,
-            nextPayment = null,
-            absenceCount = 2,
-            entryCount = 3,
+            credits = CreditSchedule(null, null),
+            month = FamilyBudget.picture(emptyList(), FamilyPlan(), YearMonth.of(2026, 11), LocalDate.of(2026, 11, 29)),
+            budgetStarted = false,
+            dueSoon = emptyList(),
         )
         val observe = mockk<ObserveDashboardUseCase>()
         every { observe() } returns flowOf(dashboard)

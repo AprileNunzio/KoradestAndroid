@@ -1,0 +1,64 @@
+package com.nunziotech.koradest.core.domain.calc
+
+import com.nunziotech.koradest.core.model.NoipaArchive
+import com.nunziotech.koradest.core.model.NoipaSnapshot
+import java.time.LocalDate
+import java.time.YearMonth
+import java.time.temporal.ChronoUnit
+
+data class Credit(
+    val month: YearMonth,
+    val date: LocalDate?,
+    val amountCents: Long,
+    val count: Int,
+) {
+    fun daysFrom(today: LocalDate): Int? = date?.let { ChronoUnit.DAYS.between(today, it).toInt() }
+}
+
+data class CreditSchedule(
+    val next: Credit?,
+    val last: Credit?,
+) {
+    companion object {
+
+        private data class Item(val month: YearMonth, val date: LocalDate?, val amountCents: Long)
+
+        fun of(snapshot: NoipaSnapshot, archive: NoipaArchive, today: LocalDate): CreditSchedule {
+            val payments = SchoolRecords.payments(archive.school)
+            val dates = SchoolRecords.creditDates(payments, archive.payments)
+            val details = archive.payments.associateBy { it.reference }
+            val payslips = snapshot.payslips.map { payslip ->
+                val date = payslip.payableOn ?: dates[payslip.referenceMonth to payslip.netCents]
+                Item(date?.let(YearMonth::from) ?: payslip.referenceMonth, date, payslip.netCents)
+            }
+            val announced = snapshot.upcomingPayments.mapNotNull { payment ->
+                val date = payment.payableOn ?: return@mapNotNull null
+                Item(YearMonth.from(date), date, payment.netCents)
+            }
+            val school = payments.map { payment ->
+                val detail = details[payment.reference]
+                val date = detail?.payableOn ?: detail?.collectedOn
+                Item(date?.let(YearMonth::from) ?: payment.paidIn, date, payment.amountCents)
+            }
+            val known = merge(merge(payslips, announced), school).filter { it.amountCents > 0L }
+            val current = YearMonth.from(today)
+            val (coming, past) = known.partition { item ->
+                item.date?.let { !it.isBefore(today) } ?: (item.month > current)
+            }
+            val next = coming.minByOrNull { it.date ?: it.month.atEndOfMonth() }
+            val last = past.filter { it.date != null || it.month < current }
+                .maxByOrNull { it.date ?: it.month.atDay(1) }
+            return CreditSchedule(next?.let { total(it, coming) }, last?.let { total(it, past) })
+        }
+
+        private fun merge(first: List<Item>, second: List<Item>): List<Item> {
+            val covered = first.map { it.month to it.amountCents }.toSet()
+            return first + second.filterNot { (it.month to it.amountCents) in covered }
+        }
+
+        private fun total(picked: Item, items: List<Item>): Credit {
+            val together = items.filter { it.month == picked.month && it.date == picked.date }
+            return Credit(picked.month, picked.date, together.sumOf { it.amountCents }, together.size)
+        }
+    }
+}
