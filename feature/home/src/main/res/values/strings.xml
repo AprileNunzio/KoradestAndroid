@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="home_open_budget">Bilancio</string>
-    <string name="home_open_school">Scuola</string>
-    <string name="home_open_school_subtitle">Dati del servizio e del contratto</string>
     <string name="home_app_family_budget">Bilancio familiare</string>
     <string name="home_app_noipa">NoiPA</string>
     <string name="home_app_profile">Profilo Personale</string>
@@ -15,11 +13,6 @@
     <string name="home_greeting_evening">Buonasera</string>
     <string name="home_apps">I tuoi servizi</string>
     <string name="home_school_title">Scuola e assenze</string>
-    <string name="home_school_code">Codice %1$s</string>
-    <string name="home_service_value">Giorni di servizio: %1$d su %2$d</string>
-    <string name="home_no_school_title">Configura la tua scuola</string>
-    <string name="home_no_school_message">Inserisci i dati del servizio per vedere giorni di servizio e comporto.</string>
-    <string name="home_no_school_action">Configura</string>
     <string name="home_sick">Malattia negli ultimi 3 anni</string>
     <string name="home_sick_not_applicable">Comporto a fasce non applicabile</string>
     <string name="home_next_credit">Prossimo accredito</string>
@@ -72,4 +65,15 @@
     </plurals>
     <string name="home_app_career">Carriera</string>
     <string name="home_app_career_hint">24 mesi, punteggi e titoli</string>
+    <string name="home_no_service_title">Aggiungi il tuo primo servizio</string>
+    <string name="home_no_service_message">La scuola, il contratto e i giorni si ricavano dai servizi che inserisci o importi.</string>
+    <string name="home_no_service_action">Apri Carriera</string>
+    <string name="home_service_running">Servizio in corso</string>
+    <string name="home_service_last">Ultimo servizio</string>
+    <string name="home_service_unnamed">Scuola non indicata</string>
+    <string name="home_service_days">Giorni di servizio quest\'anno: %1$d su %2$d</string>
+    <string name="home_contract_permanent">Tempo indeterminato</string>
+    <string name="home_contract_august">Supplenza al 31 agosto</string>
+    <string name="home_contract_june">Supplenza al 30 giugno</string>
+    <string name="home_contract_short">Supplenza breve</string>
 </resources>

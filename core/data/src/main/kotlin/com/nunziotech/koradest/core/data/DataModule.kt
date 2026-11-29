@@ -4,6 +4,7 @@ import com.nunziotech.koradest.core.domain.repository.AbsenceRepository
 import com.nunziotech.koradest.core.domain.repository.AuditRepository
 import com.nunziotech.koradest.core.domain.repository.BudgetRepository
 import com.nunziotech.koradest.core.domain.repository.ConsentRepository
+import com.nunziotech.koradest.core.domain.repository.CurrentServiceSource
 import com.nunziotech.koradest.core.domain.repository.ErasureRepository
 import com.nunziotech.koradest.core.domain.repository.ExportRepository
 import com.nunziotech.koradest.core.domain.repository.FamilyPlanRepository
@@ -21,6 +22,7 @@ import dagger.hilt.components.SingletonComponent
 @InstallIn(SingletonComponent::class)
 internal abstract class DataModule {
     @Binds abstract fun school(impl: RoomSchoolRepository): SchoolRepository
+    @Binds abstract fun currentService(impl: ScoringCurrentService): CurrentServiceSource
     @Binds abstract fun absences(impl: RoomAbsenceRepository): AbsenceRepository
     @Binds abstract fun budget(impl: RoomBudgetRepository): BudgetRepository
     @Binds abstract fun noipa(impl: NoipaRepositoryImpl): NoipaRepository

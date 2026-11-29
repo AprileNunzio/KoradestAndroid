@@ -36,6 +36,7 @@ object DatabaseModule {
         val factory = SupportOpenHelperFactory(passphraseProvider.obtain(), null, true)
         return Room.databaseBuilder(context, KoradestDatabase::class.java, KoradestDatabase.Name)
             .openHelperFactory(factory)
+            .addMigrations(AbsenceDetailsMigration)
             .setJournalMode(RoomDatabase.JournalMode.WRITE_AHEAD_LOGGING)
             .build()
     }

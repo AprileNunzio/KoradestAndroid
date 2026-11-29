@@ -26,7 +26,7 @@ import com.nunziotech.koradest.feature.home.summary.BudgetCard
 import com.nunziotech.koradest.feature.home.summary.CreditCard
 import com.nunziotech.koradest.feature.home.summary.DueRow
 import com.nunziotech.koradest.feature.home.summary.HeroCard
-import com.nunziotech.koradest.feature.home.summary.SchoolCard
+import com.nunziotech.koradest.feature.home.summary.ServiceCard
 import com.nunziotech.koradest.feature.home.summary.SickLeaveCard
 
 @Composable
@@ -79,7 +79,7 @@ fun HomeScreen(state: HomeUiState, onOpen: (HomeShortcut) -> Unit, modifier: Mod
                         }
                     }
                     item(key = "school-title") { GroupTitle(stringResource(R.string.home_school_title)) }
-                    item(key = "school") { SchoolCard(dashboard, onOpen) }
+                    item(key = "school") { ServiceCard(dashboard, onOpen) }
                     item(key = "sick") { SickLeaveCard(dashboard, onOpen) }
                 }
                 item(key = "end") { Box(Modifier.padding(bottom = Spacing.M)) }

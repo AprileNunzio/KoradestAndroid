@@ -35,7 +35,7 @@ import com.nunziotech.koradest.core.database.entity.UpcomingPaymentEntity
         ConsentEntity::class,
         AuditLogEntity::class,
     ],
-    version = 1,
+    version = 2,
     exportSchema = true,
 )
 abstract class KoradestDatabase : RoomDatabase() {

@@ -79,6 +79,9 @@ fun Absence.toEntity() = AbsenceEntity(
     endEpochDay = endDate.toEpochDay(),
     certificateProtocol = certificateProtocol,
     notes = notes,
+    hours = hours,
+    documented = documented,
+    excludedFromService = excludedFromService,
 )
 
 fun AbsenceEntity.toModel() = Absence(
@@ -88,6 +91,9 @@ fun AbsenceEntity.toModel() = Absence(
     endDate = LocalDate.ofEpochDay(endEpochDay),
     certificateProtocol = certificateProtocol,
     notes = notes,
+    hours = hours,
+    documented = documented,
+    excludedFromService = excludedFromService,
 )
 
 fun BudgetEntry.toEntity() = BudgetEntryEntity(

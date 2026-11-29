@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="home_open_budget">Budget</string>
-    <string name="home_open_school">School</string>
-    <string name="home_open_school_subtitle">Service and contract details</string>
     <string name="home_app_family_budget">Family budget</string>
     <string name="home_app_noipa">NoiPA</string>
     <string name="home_app_profile">Personal Profile</string>
@@ -15,11 +13,6 @@
     <string name="home_greeting_evening">Good evening</string>
     <string name="home_apps">Your services</string>
     <string name="home_school_title">School and absences</string>
-    <string name="home_school_code">Code %1$s</string>
-    <string name="home_service_value">Days of service: %1$d of %2$d</string>
-    <string name="home_no_school_title">Set up your school</string>
-    <string name="home_no_school_message">Enter your service data to see days of service and sick leave.</string>
-    <string name="home_no_school_action">Set up</string>
     <string name="home_sick">Sick leave in the last 3 years</string>
     <string name="home_sick_not_applicable">Tiered sick leave not applicable</string>
     <string name="home_next_credit">Next payment</string>
@@ -72,4 +65,15 @@
     </plurals>
     <string name="home_app_career">Career</string>
     <string name="home_app_career_hint">24 months, scores, qualifications</string>
+    <string name="home_no_service_title">Add your first service</string>
+    <string name="home_no_service_message">School, contract and days come from the service you add or import.</string>
+    <string name="home_no_service_action">Open Career</string>
+    <string name="home_service_running">Current service</string>
+    <string name="home_service_last">Latest service</string>
+    <string name="home_service_unnamed">School not specified</string>
+    <string name="home_service_days">Days served this year: %1$d of %2$d</string>
+    <string name="home_contract_permanent">Permanent</string>
+    <string name="home_contract_august">Until 31 August</string>
+    <string name="home_contract_june">Until 30 June</string>
+    <string name="home_contract_short">Short substitution</string>
 </resources>

@@ -6,7 +6,6 @@ import com.nunziotech.koradest.core.domain.calc.SchoolRecords
 import com.nunziotech.koradest.core.domain.repository.AbsenceRepository
 import com.nunziotech.koradest.core.domain.repository.NoipaRepository
 import com.nunziotech.koradest.core.model.Absence
-import com.nunziotech.koradest.core.model.AbsenceCategory
 import com.nunziotech.koradest.core.model.NoipaArchive
 import com.nunziotech.koradest.core.model.Outcome
 import com.nunziotech.koradest.module.schools.Management
@@ -80,7 +79,7 @@ class CareerViewModel @Inject constructor(
     }
 
     private fun intervals(list: List<Absence>): List<Interval> = list
-        .filter { it.category == AbsenceCategory.UNPAID_LEAVE }
+        .filter { it.excludedFromService }
         .map { it.startDate..it.endDate }
 
     private fun project(current: CareerUiState, scoring: ScoringProfile): CareerUiState {
@@ -149,9 +148,12 @@ class CareerViewModel @Inject constructor(
             }
             is CareerEvent.EditService -> mutableState.update {
                 val period = it.scoring.services.firstOrNull { service -> service.id == event.id }
-                it.copy(serviceForm = period?.let { found -> ServiceForm.of(found, it.scoring.target) })
+                it.copy(serviceForm = period?.let { found -> located(ServiceForm.of(found, it.scoring.target)) })
             }
-            is CareerEvent.ServiceChanged -> mutableState.update { it.copy(serviceForm = event.form) }
+            is CareerEvent.ServiceChanged -> mutableState.update {
+                val picked = event.form.schoolCode.isNotEmpty() && event.form.school?.code != event.form.schoolCode
+                it.copy(serviceForm = if (picked) located(event.form) else event.form)
+            }
             is CareerEvent.SchoolQueryChanged -> search(event.text)
             CareerEvent.NewTitle -> mutableState.update {
                 it.copy(titleForm = TitleForm(UUID.randomUUID().toString(), true))
@@ -182,7 +184,18 @@ class CareerViewModel @Inject constructor(
 
     private fun search(text: String) {
         mutableState.update {
-            it.copy(serviceForm = it.serviceForm?.copy(schoolName = text, schoolCode = "", results = emptyList()))
+            it.copy(
+                serviceForm = it.serviceForm?.copy(
+                    schoolName = text, schoolCode = "", results = emptyList(), school = null, branches = emptyList(),
+                ),
+            )
+        }
+        val exact = catalog.byCode(text)
+        if (exact != null) {
+            mutableState.update {
+                it.copy(serviceForm = it.serviceForm?.let { form -> located(form.copy(schoolCode = exact.code)) })
+            }
+            return
         }
         if (text.trim().length < MinQuery) return
         viewModelScope.launch {
@@ -198,6 +211,18 @@ class CareerViewModel @Inject constructor(
                 }
             }
         }
+    }
+
+    private fun located(form: ServiceForm): ServiceForm {
+        val school = catalog.byCode(form.schoolCode) ?: return form.copy(school = null, branches = emptyList())
+        val reference = school.referenceCode.ifEmpty { school.code }
+        return form.copy(
+            school = school,
+            schoolName = school.name,
+            sector = if (school.management == Management.STATE) SchoolSector.STATE else SchoolSector.NON_STATE,
+            results = emptyList(),
+            branches = catalog.branches(reference).filterNot { it.code == school.code },
+        )
     }
 
     private fun save(current: CareerUiState) {

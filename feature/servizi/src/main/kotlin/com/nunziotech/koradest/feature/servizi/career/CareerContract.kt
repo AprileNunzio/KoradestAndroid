@@ -2,6 +2,7 @@ package com.nunziotech.koradest.feature.servizi.career
 
 import com.nunziotech.koradest.core.domain.calc.SchoolContract
 import com.nunziotech.koradest.core.model.AppError
+import com.nunziotech.koradest.core.model.ContractType
 import com.nunziotech.koradest.module.schools.School
 import com.nunziotech.koradest.module.scoring.AtaProfile
 import com.nunziotech.koradest.module.scoring.GradeFraction
@@ -32,14 +33,29 @@ data class ServiceForm(
     val schoolName: String = "",
     val schoolCode: String = "",
     val results: List<School> = emptyList(),
+    val school: School? = null,
+    val branches: List<School> = emptyList(),
+    val contract: ContractType? = null,
+    val weeklyHours: String = "36",
+    val fullHours: String = "36",
+    val protocol: String = "",
+    val signedOn: LocalDate? = null,
+    val notes: String = "",
 ) {
+    private val hoursValid: Boolean
+        get() {
+            val full = fullHours.toIntOrNull() ?: return false
+            val worked = weeklyHours.toIntOrNull() ?: return false
+            return full in 1..48 && worked in 1..full
+        }
+
     val isReady: Boolean
-        get() = start != null && end != null && !end.isBefore(start)
+        get() = start != null && end != null && !end.isBefore(start) && hoursValid
 
     fun toPeriod(): ServicePeriod? {
         val from = start ?: return null
         val to = end ?: return null
-        if (to.isBefore(from)) return null
+        if (to.isBefore(from) || !hoursValid) return null
         return ServicePeriod(
             id = id,
             kind = when (nature) {
@@ -53,6 +69,12 @@ data class ServiceForm(
             end = to,
             schoolCode = schoolCode,
             schoolName = schoolName.trim(),
+            contract = contract,
+            weeklyHours = weeklyHours.toInt(),
+            fullHours = fullHours.toInt(),
+            protocol = protocol.trim(),
+            signedOn = signedOn,
+            notes = notes.trim(),
         )
     }
 
@@ -71,6 +93,12 @@ data class ServiceForm(
             end = period.end,
             schoolName = period.schoolName,
             schoolCode = period.schoolCode,
+            contract = period.contract,
+            weeklyHours = period.weeklyHours.toString(),
+            fullHours = period.fullHours.toString(),
+            protocol = period.protocol,
+            signedOn = period.signedOn,
+            notes = period.notes,
         )
     }
 }

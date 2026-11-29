@@ -1,5 +1,12 @@
 package com.nunziotech.koradest.feature.servizi.career
 
+import com.nunziotech.koradest.module.schools.School
+import com.nunziotech.koradest.core.designsystem.rich.SurfaceCard
+import com.nunziotech.koradest.core.designsystem.rich.LabelValue
+import com.nunziotech.koradest.core.model.ContractType
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.layout.Row
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -46,6 +53,7 @@ import com.nunziotech.koradest.module.scoring.SchoolSector
 import com.nunziotech.koradest.module.scoring.TitleKind
 
 private const val NameLength = 160
+private const val BranchesShown = 12
 private val ButtonHeight = 56.dp
 
 @Composable
@@ -153,22 +161,118 @@ internal fun ServiceFormScreen(
                 icon = Icons.Filled.School,
                 accent = Accent.NEUTRAL,
                 title = school.name,
-                subtitle = "${school.municipality} (${school.provinceCode}) · ${school.code}",
-                onClick = {
-                    change(
-                        form.copy(
-                            schoolName = school.name.take(NameLength),
-                            schoolCode = school.code,
-                            sector = if (school.management == Management.STATE) {
-                                SchoolSector.STATE
-                            } else {
-                                SchoolSector.NON_STATE
-                            },
-                            results = emptyList(),
-                        ),
-                    )
-                },
+                subtitle = "${school.type} · ${school.municipality} (${school.provinceCode}) · ${school.code}",
+                onClick = { change(form.copy(schoolCode = school.code, results = emptyList())) },
             )
+        }
+        form.school?.let { SchoolSheet(it, form.branches) { branch -> change(form.copy(schoolCode = branch.code)) } }
+        Text(stringResource(R.string.career_contract), style = MaterialTheme.typography.titleSmall)
+        ChoiceChips(
+            options = listOf<ContractType?>(null) + ContractType.entries,
+            selected = form.contract,
+            label = { stringResource(contractLabel(it)) },
+            onSelected = { change(form.copy(contract = it)) },
+        )
+        Explanation(stringResource(contractHelp(form.contract)))
+        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.Xs)) {
+            OutlinedTextField(
+                value = form.weeklyHours,
+                onValueChange = { change(form.copy(weeklyHours = it.filter(Char::isDigit).take(2))) },
+                label = { Text(stringResource(R.string.career_weekly_hours)) },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                modifier = Modifier.weight(1f),
+            )
+            OutlinedTextField(
+                value = form.fullHours,
+                onValueChange = { change(form.copy(fullHours = it.filter(Char::isDigit).take(2))) },
+                label = { Text(stringResource(R.string.career_full_hours)) },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                modifier = Modifier.weight(1f),
+            )
+        }
+        Explanation(stringResource(R.string.career_hours_help))
+        OutlinedTextField(
+            value = form.protocol,
+            onValueChange = { change(form.copy(protocol = it.take(60))) },
+            label = { Text(stringResource(R.string.career_protocol)) },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        DateField(
+            value = form.signedOn,
+            onValueChange = { change(form.copy(signedOn = it)) },
+            label = stringResource(R.string.career_signed),
+            modifier = Modifier.fillMaxWidth(),
+        )
+        OutlinedTextField(
+            value = form.notes,
+            onValueChange = { change(form.copy(notes = it.take(1000))) },
+            label = { Text(stringResource(R.string.career_notes)) },
+            minLines = 2,
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
+}
+
+internal fun contractLabel(contract: ContractType?): Int = when (contract) {
+    null -> R.string.career_contract_unknown
+    ContractType.PERMANENT -> R.string.career_contract_permanent
+    ContractType.FIXED_TERM_UNTIL_31_AUGUST -> R.string.career_contract_august
+    ContractType.FIXED_TERM_UNTIL_30_JUNE -> R.string.career_contract_june
+    ContractType.SHORT_SUBSTITUTION -> R.string.career_contract_short
+}
+
+private fun contractHelp(contract: ContractType?): Int = when (contract) {
+    null -> R.string.career_help_unknown
+    ContractType.PERMANENT -> R.string.career_help_permanent
+    ContractType.FIXED_TERM_UNTIL_31_AUGUST -> R.string.career_help_august
+    ContractType.FIXED_TERM_UNTIL_30_JUNE -> R.string.career_help_june
+    ContractType.SHORT_SUBSTITUTION -> R.string.career_help_short
+}
+
+@Composable
+private fun SchoolSheet(school: School, branches: List<School>, onBranch: (School) -> Unit) {
+    SurfaceCard {
+        Column(modifier = Modifier.padding(Spacing.S), verticalArrangement = Arrangement.spacedBy(Spacing.Xxs)) {
+            Text(school.name, style = MaterialTheme.typography.titleSmall)
+            LabelValue(stringResource(R.string.career_school_code), school.code)
+            LabelValue(stringResource(R.string.career_school_type), school.type)
+            LabelValue(
+                stringResource(R.string.career_school_management),
+                stringResource(
+                    if (school.management == Management.STATE) {
+                        R.string.career_sector_state
+                    } else {
+                        R.string.career_sector_non_state
+                    },
+                ),
+            )
+            LabelValue(stringResource(R.string.career_school_address), school.address)
+            LabelValue(
+                stringResource(R.string.career_school_town),
+                "${school.postalCode} ${school.municipality} (${school.provinceCode})",
+            )
+            LabelValue(stringResource(R.string.career_school_province), school.province)
+            LabelValue(stringResource(R.string.career_school_region), school.region)
+            if (!school.isMainOffice) {
+                LabelValue(
+                    stringResource(R.string.career_school_reference),
+                    "${school.referenceName} (${school.referenceCode})",
+                )
+            }
+            if (branches.isNotEmpty()) {
+                Text(
+                    pluralStringResource(R.plurals.career_branches, branches.size, branches.size),
+                    style = MaterialTheme.typography.labelLarge,
+                )
+                branches.take(BranchesShown).forEach { branch ->
+                    TextButton(onClick = { onBranch(branch) }) {
+                        Text("${branch.code} · ${branch.name} · ${branch.municipality}")
+                    }
+                }
+            }
         }
     }
 }

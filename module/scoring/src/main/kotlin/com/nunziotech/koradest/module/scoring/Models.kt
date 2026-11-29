@@ -2,6 +2,7 @@
 
 package com.nunziotech.koradest.module.scoring
 
+import com.nunziotech.koradest.core.model.ContractType
 import com.nunziotech.koradest.core.model.LocalDateSerializer
 import java.time.LocalDate
 import kotlinx.serialization.Serializable
@@ -45,7 +46,17 @@ data class ServicePeriod(
     val end: LocalDate,
     val schoolCode: String = "",
     val schoolName: String = "",
-)
+    val contract: ContractType? = null,
+    val weeklyHours: Int = FullTimeHours,
+    val fullHours: Int = FullTimeHours,
+    val protocol: String = "",
+    val signedOn: LocalDate? = null,
+    val notes: String = "",
+) {
+    companion object {
+        const val FullTimeHours = 36
+    }
+}
 
 enum class TitleKind(val culture: CultureItem?) {
     ACCESS_DIPLOMA(null),

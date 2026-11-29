@@ -15,6 +15,9 @@ data class AbsenceForm(
     val endDate: LocalDate? = null,
     val certificateProtocol: String = "",
     val notes: String = "",
+    val hours: String = "",
+    val documented: Boolean = false,
+    val excludedFromService: Boolean = false,
 ) {
     fun toAbsence(): Absence? {
         val start = startDate ?: return null
@@ -26,6 +29,9 @@ data class AbsenceForm(
             endDate = end,
             certificateProtocol = certificateProtocol.trim(),
             notes = notes.trim(),
+            hours = hours.toIntOrNull() ?: 0,
+            documented = documented,
+            excludedFromService = excludedFromService,
         )
     }
 }
@@ -37,6 +43,9 @@ internal fun Absence.toForm() = AbsenceForm(
     endDate = endDate,
     certificateProtocol = certificateProtocol,
     notes = notes,
+    hours = if (hours == 0) "" else hours.toString(),
+    documented = documented,
+    excludedFromService = excludedFromService,
 )
 
 data class AbsencesUiState(

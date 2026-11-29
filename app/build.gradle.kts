@@ -47,7 +47,6 @@ dependencies {
     implementation(projects.feature.home)
     implementation(projects.feature.noipa)
     implementation(projects.feature.bilancio)
-    implementation(projects.feature.scuola)
     implementation(projects.feature.assenze)
     implementation(projects.feature.privacy)
     implementation(projects.feature.anagrafica)

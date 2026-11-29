@@ -21,7 +21,6 @@ enum class HomeShortcut {
     NOIPA,
     PROFILE,
     FAMILY_HUB,
-    SCHOOL,
     BUDGET,
     FAMILY,
 }

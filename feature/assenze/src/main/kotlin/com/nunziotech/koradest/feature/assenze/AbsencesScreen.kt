@@ -1,5 +1,13 @@
 package com.nunziotech.koradest.feature.assenze
 
+import java.time.temporal.ChronoUnit
+import java.time.LocalDate
+import com.nunziotech.koradest.core.designsystem.rich.StatGrid
+import com.nunziotech.koradest.core.designsystem.rich.Stat
+import com.nunziotech.koradest.core.designsystem.rich.Explanation
+import androidx.compose.ui.Alignment
+import androidx.compose.material3.Switch
+import androidx.compose.foundation.selection.toggleable
 import com.nunziotech.koradest.core.designsystem.rich.GuideCard
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -141,6 +149,7 @@ private fun AbsencesContent(state: AbsencesUiState, onEvent: (AbsencesEvent) -> 
         state.stats?.let { stats ->
             item(key = "stats") { SickLeaveCard(stats) }
         }
+        item(key = "year") { Column(verticalArrangement = Arrangement.spacedBy(Spacing.Xxs)) { YearTotals(state.absences) } }
         item(key = "add") {
             ExtendedFloatingActionButton(
                 onClick = { onEvent(AbsencesEvent.AddClicked) },
@@ -222,17 +231,71 @@ private fun AbsenceRow(absence: Absence, onEvent: (AbsencesEvent) -> Unit) {
                     ),
                     style = MaterialTheme.typography.bodyMedium,
                 )
+                val hours = stringResource(R.string.absences_row_hours, absence.hours)
+                val documented = stringResource(R.string.absences_row_documented)
+                val excluded = stringResource(R.string.absences_row_excluded)
+                val protocol = stringResource(R.string.absences_row_protocol, absence.certificateProtocol)
+                val days = pluralStringResource(R.plurals.absences_days_count, absence.days, absence.days)
                 Text(
-                    text = pluralStringResource(R.plurals.absences_days_count, absence.days, absence.days),
+                    text = listOfNotNull(
+                        days,
+                        hours.takeIf { absence.hours > 0 },
+                        protocol.takeIf { absence.certificateProtocol.isNotBlank() },
+                        documented.takeIf { absence.documented },
+                        excluded.takeIf { absence.excludedFromService },
+                    ).joinToString(" · "),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+                if (absence.notes.isNotBlank()) {
+                    Text(absence.notes, style = MaterialTheme.typography.bodySmall)
+                }
             }
             IconButton(onClick = { onEvent(AbsencesEvent.DeleteRequested(absence)) }) {
                 Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.absences_delete))
             }
         }
     }
+}
+
+@Composable
+private fun Option(label: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = Dimensions.MinTouchTarget)
+            .toggleable(value = checked, role = Role.Switch, onValueChange = onChange),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.S),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(label, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+        Switch(checked = checked, onCheckedChange = null)
+    }
+}
+
+@Composable
+private fun YearTotals(absences: List<Absence>) {
+    val today = remember { LocalDate.now() }
+    val first = LocalDate.of(if (today.monthValue >= 9) today.year else today.year - 1, 9, 1)
+    val last = first.plusYears(1).minusDays(1)
+    val totals = absences.filter { !it.endDate.isBefore(first) && !it.startDate.isAfter(last) }
+        .groupBy { it.category }
+        .map { (category, items) ->
+            category to items.sumOf {
+                (ChronoUnit.DAYS.between(maxOf(it.startDate, first), minOf(it.endDate, last)) + 1).toInt()
+            }
+        }
+        .sortedByDescending { it.second }
+    if (totals.isEmpty()) return
+    Text(stringResource(R.string.absences_year_title), style = MaterialTheme.typography.titleSmall)
+    StatGrid(
+        totals.map { (category, days) ->
+            Stat(
+                stringResource(category.labelRes()),
+                pluralStringResource(R.plurals.absences_days_count, days, days),
+            )
+        },
+    )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -251,9 +314,13 @@ private fun AbsenceEditor(form: AbsenceForm, invalid: Set<String>, onEvent: (Abs
                 value = form.category,
                 options = AbsenceCategory.entries,
                 optionLabel = { stringResource(it.labelRes()) },
-                onSelect = { onEvent(AbsencesEvent.EditorChanged(form.copy(category = it))) },
+                onSelect = {
+                    val unpaid = it == AbsenceCategory.UNPAID_LEAVE
+                    onEvent(AbsencesEvent.EditorChanged(form.copy(category = it, excludedFromService = unpaid)))
+                },
                 label = stringResource(R.string.absences_category),
             )
+            Explanation(stringResource(form.category.helpRes()))
             if (form.category.isHealthData) {
                 Text(
                     text = stringResource(R.string.absences_health_notice),
@@ -283,6 +350,20 @@ private fun AbsenceEditor(form: AbsenceForm, invalid: Set<String>, onEvent: (Abs
                 )
             }
             KoradestTextField(
+                value = form.hours,
+                onValueChange = { typed ->
+                    onEvent(AbsencesEvent.EditorChanged(form.copy(hours = typed.filter { it.isDigit() }.take(4))))
+                },
+                label = stringResource(R.string.absences_hours),
+                errorMessage = stringResource(R.string.absences_error_hours).takeIf { "hours" in invalid },
+            )
+            Option(stringResource(R.string.absences_documented), form.documented) {
+                onEvent(AbsencesEvent.EditorChanged(form.copy(documented = it)))
+            }
+            Option(stringResource(R.string.absences_excluded), form.excludedFromService) {
+                onEvent(AbsencesEvent.EditorChanged(form.copy(excludedFromService = it)))
+            }
+            KoradestTextField(
                 value = form.notes,
                 onValueChange = { onEvent(AbsencesEvent.EditorChanged(form.copy(notes = it))) },
                 label = stringResource(R.string.absences_notes),
@@ -307,4 +388,39 @@ private fun AbsenceCategory.labelRes(): Int = when (this) {
     AbsenceCategory.PARENTAL_LEAVE -> R.string.absences_cat_parental
     AbsenceCategory.TRAINING -> R.string.absences_cat_training
     AbsenceCategory.UNPAID_LEAVE -> R.string.absences_cat_unpaid
+    AbsenceCategory.WORK_INJURY -> R.string.absences_cat_injury
+    AbsenceCategory.MATERNITY -> R.string.absences_cat_maternity
+    AbsenceCategory.CHILD_SICKNESS -> R.string.absences_cat_child
+    AbsenceCategory.DISABILITY_LEAVE -> R.string.absences_cat_disability
+    AbsenceCategory.STUDY_LEAVE -> R.string.absences_cat_study
+    AbsenceCategory.BEREAVEMENT -> R.string.absences_cat_bereavement
+    AbsenceCategory.MARRIAGE -> R.string.absences_cat_marriage
+    AbsenceCategory.BLOOD_DONATION -> R.string.absences_cat_blood
+    AbsenceCategory.PUBLIC_DUTY -> R.string.absences_cat_duty
+    AbsenceCategory.FORMER_HOLIDAYS -> R.string.absences_cat_former
+    AbsenceCategory.STRIKE -> R.string.absences_cat_strike
+    AbsenceCategory.OTHER -> R.string.absences_cat_other
+}
+
+private fun AbsenceCategory.helpRes(): Int = when (this) {
+    AbsenceCategory.SICK_LEAVE -> R.string.absences_help_sick
+    AbsenceCategory.MEDICAL_VISIT -> R.string.absences_help_visit
+    AbsenceCategory.ANNUAL_LEAVE -> R.string.absences_help_annual
+    AbsenceCategory.PERSONAL_LEAVE -> R.string.absences_help_personal
+    AbsenceCategory.LAW_104 -> R.string.absences_help_104
+    AbsenceCategory.PARENTAL_LEAVE -> R.string.absences_help_parental
+    AbsenceCategory.TRAINING -> R.string.absences_help_training
+    AbsenceCategory.UNPAID_LEAVE -> R.string.absences_help_unpaid
+    AbsenceCategory.WORK_INJURY -> R.string.absences_help_injury
+    AbsenceCategory.MATERNITY -> R.string.absences_help_maternity
+    AbsenceCategory.CHILD_SICKNESS -> R.string.absences_help_child
+    AbsenceCategory.DISABILITY_LEAVE -> R.string.absences_help_disability
+    AbsenceCategory.STUDY_LEAVE -> R.string.absences_help_study
+    AbsenceCategory.BEREAVEMENT -> R.string.absences_help_bereavement
+    AbsenceCategory.MARRIAGE -> R.string.absences_help_marriage
+    AbsenceCategory.BLOOD_DONATION -> R.string.absences_help_blood
+    AbsenceCategory.PUBLIC_DUTY -> R.string.absences_help_duty
+    AbsenceCategory.FORMER_HOLIDAYS -> R.string.absences_help_former
+    AbsenceCategory.STRIKE -> R.string.absences_help_strike
+    AbsenceCategory.OTHER -> R.string.absences_help_other
 }

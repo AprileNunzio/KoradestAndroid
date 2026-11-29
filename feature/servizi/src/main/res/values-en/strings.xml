@@ -142,4 +142,35 @@
         <item quantity="one">%d day</item>
         <item quantity="other">%d days</item>
     </plurals>
+    <string name="career_contract">Contract type</string>
+    <string name="career_contract_unknown">Not stated</string>
+    <string name="career_contract_permanent">Permanent</string>
+    <string name="career_contract_august">Until 31 August</string>
+    <string name="career_contract_june">Until 30 June</string>
+    <string name="career_contract_short">Short substitution</string>
+    <string name="career_help_unknown">Pick the type on your contract: used for your current school and sick leave.</string>
+    <string name="career_help_permanent">Permanent post. Use as end the date you want to calculate up to.</string>
+    <string name="career_help_august">Annual substitution on a vacant post, ending 31 August.</string>
+    <string name="career_help_june">Substitution until the end of teaching, 30 June.</string>
+    <string name="career_help_short">Short substitution replacing an absent colleague.</string>
+    <string name="career_weekly_hours">Weekly hours</string>
+    <string name="career_full_hours">Full-time hours</string>
+    <string name="career_hours_help">ATA full time is 36 hours. In third band rankings part time counts in full.</string>
+    <string name="career_hours_row">Hours %1$d of %2$d</string>
+    <string name="career_protocol">Contract reference</string>
+    <string name="career_protocol_row">Ref. %1$s</string>
+    <string name="career_signed">Contract date</string>
+    <string name="career_notes">Notes</string>
+    <string name="career_school_code">School code</string>
+    <string name="career_school_type">School type</string>
+    <string name="career_school_management">Management</string>
+    <string name="career_school_address">Address</string>
+    <string name="career_school_town">Town</string>
+    <string name="career_school_province">Province</string>
+    <string name="career_school_region">Region</string>
+    <string name="career_school_reference">Reference institute</string>
+    <plurals name="career_branches">
+        <item quantity="one">%d linked site</item>
+        <item quantity="other">%d linked sites</item>
+    </plurals>
 </resources>

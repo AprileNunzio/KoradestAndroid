@@ -32,6 +32,9 @@ data class AbsenceEntity(
     val endEpochDay: Long,
     val certificateProtocol: String,
     val notes: String,
+    @ColumnInfo(defaultValue = "0") val hours: Int = 0,
+    @ColumnInfo(defaultValue = "0") val documented: Boolean = false,
+    @ColumnInfo(defaultValue = "0") val excludedFromService: Boolean = false,
 )
 
 @Entity(

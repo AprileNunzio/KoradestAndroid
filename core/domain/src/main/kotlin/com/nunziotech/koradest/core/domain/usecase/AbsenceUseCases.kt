@@ -4,7 +4,7 @@ import com.nunziotech.koradest.core.domain.calc.SickLeaveCalculator
 import com.nunziotech.koradest.core.domain.calc.SickLeaveStats
 import com.nunziotech.koradest.core.domain.repository.AbsenceRepository
 import com.nunziotech.koradest.core.domain.repository.ConsentRepository
-import com.nunziotech.koradest.core.domain.repository.SchoolRepository
+import com.nunziotech.koradest.core.domain.repository.CurrentServiceSource
 import com.nunziotech.koradest.core.model.Absence
 import com.nunziotech.koradest.core.model.AppError
 import com.nunziotech.koradest.core.model.ConsentType
@@ -38,11 +38,11 @@ class DeleteAbsenceUseCase @Inject constructor(private val repository: AbsenceRe
 
 class ObserveSickLeaveStatsUseCase @Inject constructor(
     private val absences: AbsenceRepository,
-    private val school: SchoolRepository,
+    private val currentService: CurrentServiceSource,
     private val clock: Clock,
 ) {
     operator fun invoke(): Flow<SickLeaveStats> =
-        combine(absences.observeAll(), school.observe()) { list, profile ->
-            SickLeaveCalculator.calculate(list, profile?.contractType, LocalDate.now(clock))
+        combine(absences.observeAll(), currentService.observe()) { list, profile ->
+            SickLeaveCalculator.calculate(list, profile?.contract, LocalDate.now(clock))
         }
 }

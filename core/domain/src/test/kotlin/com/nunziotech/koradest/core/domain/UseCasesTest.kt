@@ -16,6 +16,8 @@ import com.nunziotech.koradest.core.model.AbsenceCategory
 import com.nunziotech.koradest.core.model.AppError
 import com.nunziotech.koradest.core.model.BudgetCategory
 import com.nunziotech.koradest.core.model.ConsentType
+import com.nunziotech.koradest.core.model.ContractType
+import com.nunziotech.koradest.core.model.CurrentService
 import com.nunziotech.koradest.core.model.Outcome
 import com.nunziotech.koradest.core.model.SalaryConfig
 import java.time.Clock
@@ -31,6 +33,10 @@ import org.junit.Test
 class UseCasesTest {
 
     private val clock = Clock.fixed(Instant.parse("2027-03-01T10:00:00Z"), ZoneOffset.UTC)
+
+    private val permanent = CurrentService(
+        "Scuola", "NAIS000000", LocalDate.of(2027, 2, 1), LocalDate.of(2027, 8, 31), ContractType.PERMANENT, 29,
+    )
 
     @Test
     fun invalidSchoolProfileIsRejectedWithoutPersisting() = runTest {
@@ -132,7 +138,7 @@ class UseCasesTest {
     @Test
     fun sickLeaveStatsFollowContractType() = runTest {
         val absences = FakeAbsenceRepository()
-        val school = FakeSchoolRepository(Fixtures.school())
+        val school = FakeCurrentService(permanent)
         absences.save(Fixtures.absence("a", AbsenceCategory.SICK_LEAVE, LocalDate.of(2027, 2, 1), LocalDate.of(2027, 2, 10)))
         ObserveSickLeaveStatsUseCase(absences, school, clock)().test {
             val stats = awaitItem()
@@ -144,7 +150,7 @@ class UseCasesTest {
 
     @Test
     fun dashboardCombinesAllSources() = runTest {
-        val school = FakeSchoolRepository(Fixtures.school(start = LocalDate.of(2027, 2, 1)))
+        val school = FakeCurrentService(permanent)
         val absences = FakeAbsenceRepository()
         val budget = FakeBudgetRepository()
         val noipa = FakeNoipaRepository()
@@ -159,7 +165,7 @@ class UseCasesTest {
         val familyBudget = ObserveFamilyBudgetUseCase(budget, FakeFamilyPlanRepository(), noipa)
         ObserveDashboardUseCase(school, absences, familyBudget, clock)().test {
             val dashboard = awaitItem()
-            assertEquals(29, dashboard.service?.daysServed)
+            assertEquals(29, dashboard.service?.daysThisYear)
             assertEquals(LocalDate.of(2027, 3, 23), dashboard.credits.next?.date)
             assertEquals(LocalDate.of(2027, 2, 23), dashboard.credits.last?.date)
             assertEquals(true, dashboard.budgetStarted)

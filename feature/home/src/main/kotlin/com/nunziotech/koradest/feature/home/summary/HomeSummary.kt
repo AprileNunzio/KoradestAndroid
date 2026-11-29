@@ -52,6 +52,7 @@ import com.nunziotech.koradest.core.designsystem.theme.Spacing
 import com.nunziotech.koradest.core.domain.calc.Credit
 import com.nunziotech.koradest.core.domain.calc.DueItem
 import com.nunziotech.koradest.core.domain.usecase.Dashboard
+import com.nunziotech.koradest.core.model.ContractType
 import com.nunziotech.koradest.core.model.MovementType
 import com.nunziotech.koradest.feature.home.HomeShortcut
 import com.nunziotech.koradest.feature.home.R
@@ -65,6 +66,7 @@ private const val Noon = 12
 private const val Evening = 18
 private const val FullCircle = 360f
 private const val TopAngle = -90f
+private const val ValidYearDays = 180
 
 internal fun greetingFor(hour: Int): Int = when {
     hour < Noon -> R.string.home_greeting_morning
@@ -324,53 +326,70 @@ private fun Ring(progress: Float, label: String, modifier: Modifier = Modifier) 
 }
 
 @Composable
-internal fun SchoolCard(dashboard: Dashboard, onOpen: (HomeShortcut) -> Unit, modifier: Modifier = Modifier) {
-    val school = dashboard.school
+internal fun ServiceCard(dashboard: Dashboard, onOpen: (HomeShortcut) -> Unit, modifier: Modifier = Modifier) {
+    val service = dashboard.service
+    val today = dashboard.now.toLocalDate()
     GradientCard(
         colors = Gradients.Violet,
         modifier = modifier.appear(4),
         watermark = Icons.Filled.School,
-        onClick = { onOpen(HomeShortcut.SCHOOL) },
+        onClick = { onOpen(HomeShortcut.CAREER) },
     ) {
-        if (school == null) {
+        if (service == null) {
             Column(modifier = Modifier.padding(Spacing.S), verticalArrangement = Arrangement.spacedBy(Spacing.Xxs)) {
-                CardHeader(Icons.Filled.School, stringResource(R.string.home_no_school_title))
+                CardHeader(Icons.Filled.School, stringResource(R.string.home_no_service_title))
                 Text(
-                    text = stringResource(R.string.home_no_school_message),
-                    style = MaterialTheme.typography.bodyLarge,
+                    text = stringResource(R.string.home_no_service_message),
+                    style = MaterialTheme.typography.bodyMedium,
                     color = OnGradient,
                 )
-                GlassPill(stringResource(R.string.home_no_school_action))
+                GlassPill(stringResource(R.string.home_no_service_action))
             }
         } else {
             Row(
                 modifier = Modifier.fillMaxWidth().padding(Spacing.S),
-                horizontalArrangement = Arrangement.spacedBy(Spacing.M),
+                horizontalArrangement = Arrangement.spacedBy(Spacing.S),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                val service = dashboard.service
-                if (service != null) Ring(service.progress, service.daysServed.toString())
+                Ring(service.daysThisYear.toFloat() / ValidYearDays, service.daysThisYear.toString())
                 Column(
                     modifier = Modifier.weight(1f),
                     verticalArrangement = Arrangement.spacedBy(Spacing.Xxs),
                 ) {
-                    Text(school.schoolName, style = MaterialTheme.typography.titleLarge, color = OnGradient)
                     Text(
-                        text = stringResource(R.string.home_school_code, school.mechanographicCode),
+                        text = stringResource(
+                            if (service.isRunning(today)) R.string.home_service_running else R.string.home_service_last,
+                        ),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = OnGradient,
+                    )
+                    Text(
+                        text = service.schoolName.ifBlank { stringResource(R.string.home_service_unnamed) },
+                        style = MaterialTheme.typography.titleMedium,
+                        color = OnGradient,
+                    )
+                    val details = listOfNotNull(
+                        service.schoolCode.takeIf { it.isNotBlank() },
+                        service.contract?.let { stringResource(contractLabel(it)) },
+                        "${shortDate(service.start)} → ${shortDate(service.end)}",
+                    )
+                    Text(details.joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = OnGradient)
+                    Text(
+                        text = stringResource(R.string.home_service_days, service.daysThisYear, ValidYearDays),
                         style = MaterialTheme.typography.bodyMedium,
                         color = OnGradient,
                     )
-                    if (service != null) {
-                        Text(
-                            text = stringResource(R.string.home_service_value, service.daysServed, service.daysRequired),
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = OnGradient,
-                        )
-                    }
                 }
             }
         }
     }
+}
+
+private fun contractLabel(contract: ContractType): Int = when (contract) {
+    ContractType.PERMANENT -> R.string.home_contract_permanent
+    ContractType.FIXED_TERM_UNTIL_31_AUGUST -> R.string.home_contract_august
+    ContractType.FIXED_TERM_UNTIL_30_JUNE -> R.string.home_contract_june
+    ContractType.SHORT_SUBSTITUTION -> R.string.home_contract_short
 }
 
 @Composable

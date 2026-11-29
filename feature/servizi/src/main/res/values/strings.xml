@@ -142,4 +142,35 @@
         <item quantity="one">%d giorno</item>
         <item quantity="other">%d giorni</item>
     </plurals>
+    <string name="career_contract">Tipo di contratto</string>
+    <string name="career_contract_unknown">Non indicato</string>
+    <string name="career_contract_permanent">Tempo indeterminato</string>
+    <string name="career_contract_august">Fino al 31 agosto</string>
+    <string name="career_contract_june">Fino al 30 giugno</string>
+    <string name="career_contract_short">Supplenza breve</string>
+    <string name="career_help_unknown">Scegli il tipo scritto sul contratto: serve per la scuola attuale e per il comporto.</string>
+    <string name="career_help_permanent">Contratto di ruolo, senza scadenza. Indica come fine la data fino a cui vuoi calcolare.</string>
+    <string name="career_help_august">Supplenza annuale su posto vacante, termina il 31 agosto.</string>
+    <string name="career_help_june">Supplenza fino al termine delle attività didattiche, 30 giugno.</string>
+    <string name="career_help_short">Supplenza breve e saltuaria per sostituire un assente.</string>
+    <string name="career_weekly_hours">Ore settimanali</string>
+    <string name="career_full_hours">Ore posto intero</string>
+    <string name="career_hours_help">Per il personale ATA il posto intero è di 36 ore. Nelle graduatorie di terza fascia il part-time vale per intero.</string>
+    <string name="career_hours_row">Orario %1$d/%2$d</string>
+    <string name="career_protocol">Protocollo del contratto</string>
+    <string name="career_protocol_row">Prot. %1$s</string>
+    <string name="career_signed">Data del contratto</string>
+    <string name="career_notes">Note</string>
+    <string name="career_school_code">Codice meccanografico</string>
+    <string name="career_school_type">Tipo di scuola</string>
+    <string name="career_school_management">Gestione</string>
+    <string name="career_school_address">Indirizzo</string>
+    <string name="career_school_town">Comune</string>
+    <string name="career_school_province">Provincia</string>
+    <string name="career_school_region">Regione</string>
+    <string name="career_school_reference">Istituto di riferimento</string>
+    <plurals name="career_branches">
+        <item quantity="one">%d altra sede collegata</item>
+        <item quantity="other">%d altre sedi collegate</item>
+    </plurals>
 </resources>

@@ -37,6 +37,7 @@ object ScoringValidator {
     val EarliestService: LocalDate = LocalDate.of(1970, 1, 1)
     const val MaxPlannedYears = 5L
     const val MaxTitles = 200
+    const val MaxHours = 48
 
     fun title(title: Title, today: LocalDate): AppError.Validation? = when {
         title.id.isBlank() -> AppError.Validation("id")
@@ -64,6 +65,8 @@ object ScoringValidator {
         period.kind == ServiceKind.PROFILE_SPECIFIC && period.role == null -> AppError.Validation("role")
         period.schoolCode.isNotEmpty() && !SchoolCode.matches(period.schoolCode) -> AppError.Validation("schoolCode")
         period.schoolName.length > 160 -> AppError.Validation("schoolName")
+        period.fullHours !in 1..MaxHours || period.weeklyHours !in 1..period.fullHours -> AppError.Validation("weeklyHours")
+        period.protocol.length > 60 || period.notes.length > 1000 -> AppError.Validation("notes")
         else -> null
     }
 }

@@ -42,7 +42,6 @@ class HomeViewModelTest {
         val dashboard = Dashboard(
             now = LocalDateTime.of(2026, 11, 29, 9, 0),
             userName = "",
-            school = null,
             service = null,
             sickLeave = SickLeaveStats(0, 0, 0, 0, 540, 0f, true),
             credits = CreditSchedule(null, null),

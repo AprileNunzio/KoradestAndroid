@@ -25,7 +25,6 @@ import com.nunziotech.koradest.feature.home.hub.HubKind
 import com.nunziotech.koradest.feature.home.hub.HubRoute as HubScreenRoute
 import com.nunziotech.koradest.feature.noipa.NoipaRoute as NoipaScreenRoute
 import com.nunziotech.koradest.feature.privacy.PrivacyRoute as PrivacyScreenRoute
-import com.nunziotech.koradest.feature.scuola.SchoolRoute as SchoolScreenRoute
 import com.nunziotech.koradest.feature.servizi.career.CareerRoute as CareerScreenRoute
 import com.nunziotech.koradest.navigation.BudgetRoute
 import com.nunziotech.koradest.navigation.CareerRoute
@@ -35,7 +34,6 @@ import com.nunziotech.koradest.navigation.HomeRoute
 import com.nunziotech.koradest.navigation.NoipaRoute
 import com.nunziotech.koradest.navigation.PrivacyRoute
 import com.nunziotech.koradest.navigation.ProfileRoute
-import com.nunziotech.koradest.navigation.SchoolRoute
 import com.nunziotech.koradest.navigation.TopLevelDestination
 import com.nunziotech.koradest.reminders.ReminderViewModel
 import kotlinx.collections.immutable.toImmutableList
@@ -75,7 +73,6 @@ fun KoradestApp(
             composable<CareerRoute> { CareerScreenRoute(absences = { AbsencesScreenRoute(embedded = true) }) }
             composable<BudgetRoute> { BudgetScreenRoute() }
             composable<NoipaRoute> { NoipaScreenRoute() }
-            composable<SchoolRoute> { SchoolScreenRoute(onBack = { navController.popBackStack() }) }
             composable<ProfileRoute> { ProfileScreenRoute(onBack = { navController.popBackStack() }) }
             composable<FamilyRoute> { FamilyScreenRoute(onBack = { navController.popBackStack() }) }
             composable<PrivacyRoute> { PrivacyScreenRoute(biometricAvailable = biometricAvailable, onErased = onErased) }
@@ -85,7 +82,6 @@ fun KoradestApp(
 
 private fun NavHostController.open(shortcut: HomeShortcut) {
     when (shortcut) {
-        HomeShortcut.SCHOOL -> navigate(SchoolRoute) { launchSingleTop = true }
         HomeShortcut.CAREER -> navigateTopLevel(TopLevelDestination.CAREER)
         HomeShortcut.BUDGET -> navigateTopLevel(TopLevelDestination.BUDGET)
         HomeShortcut.NOIPA -> navigateTopLevel(TopLevelDestination.NOIPA)

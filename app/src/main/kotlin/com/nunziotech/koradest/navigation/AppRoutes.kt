@@ -29,9 +29,6 @@ data object BudgetRoute
 data object NoipaRoute
 
 @Serializable
-data object SchoolRoute
-
-@Serializable
 data object ProfileRoute
 
 @Serializable

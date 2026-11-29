@@ -352,6 +352,11 @@ private fun ServiceRow(period: ServicePeriod, state: CareerUiState, onEvent: (Ca
             "${shortDate(period.start)} → ${shortDate(period.end)} · ${duration(days)}",
             period.schoolName.takeIf { it.isNotBlank() },
             stringResource(period.sector.labelRes()),
+            period.schoolCode.takeIf { it.isNotBlank() },
+            stringResource(contractLabel(period.contract)) + " · " +
+                stringResource(R.string.career_hours_row, period.weeklyHours, period.fullHours),
+            period.protocol.takeIf { it.isNotBlank() }?.let { stringResource(R.string.career_protocol_row, it) },
+            period.notes.takeIf { it.isNotBlank() },
         ).joinToString("\n"),
         onClick = { onEvent(CareerEvent.EditService(period.id)) },
     )

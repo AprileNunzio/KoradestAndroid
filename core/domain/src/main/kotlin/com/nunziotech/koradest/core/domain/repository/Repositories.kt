@@ -1,5 +1,6 @@
 package com.nunziotech.koradest.core.domain.repository
 
+import com.nunziotech.koradest.core.model.CurrentService
 import com.nunziotech.koradest.core.model.Absence
 import com.nunziotech.koradest.core.model.AppSettings
 import com.nunziotech.koradest.core.model.AuditAction
@@ -18,6 +19,10 @@ import com.nunziotech.koradest.core.model.SchoolProfile
 import com.nunziotech.koradest.core.model.TaxCertificate
 import java.time.Instant
 import kotlinx.coroutines.flow.Flow
+
+interface CurrentServiceSource {
+    fun observe(): Flow<CurrentService?>
+}
 
 interface SchoolRepository {
     fun observe(): Flow<SchoolProfile?>
