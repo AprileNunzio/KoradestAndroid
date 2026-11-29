@@ -13,6 +13,7 @@ import android.webkit.SslErrorHandler
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebSettings
+import android.webkit.WebStorage
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.activity.compose.BackHandler
@@ -56,11 +57,17 @@ private const val NoipaHost = "noipa.mef.gov.it"
 private const val FallbackExtra = "browser_fallback_url"
 private val SignedInPaths = listOf("/mobile", "/spa", "/profilo", "/group")
 private val BlockedSchemes = setOf("file", "content", "javascript", "data")
+private const val RefusedPage = "navigazione-non-consentita"
 
 internal fun isSignedInPage(url: String?): Boolean {
     val target = url?.let { runCatching { URI(it) }.getOrNull() } ?: return false
     return target.scheme == "https" && target.host == NoipaHost &&
         SignedInPaths.any { target.path.orEmpty().startsWith(it) }
+}
+
+internal fun isRefusedPage(url: String?): Boolean {
+    val target = url?.let { runCatching { URI(it) }.getOrNull() } ?: return false
+    return target.scheme == "https" && target.host == NoipaHost && target.path.orEmpty().contains(RefusedPage)
 }
 
 @Composable
@@ -172,6 +179,7 @@ private class WebViewHolder(
     private val onCie: (String) -> Unit,
 ) {
     private var view: WebView? = null
+    private var restarted = false
 
     @SuppressLint("SetJavaScriptEnabled")
     fun create(context: android.content.Context): WebView {
@@ -231,15 +239,26 @@ private class WebViewHolder(
 
             override fun onPageFinished(view: WebView, url: String?) {
                 if (isSignedInPage(url)) onSignedInPage()
+                if (isRefusedPage(url) && !restarted) {
+                    restarted = true
+                    startClean(view)
+                }
             }
 
             override fun onReceivedSslError(view: WebView, handler: SslErrorHandler, error: SslError) {
                 handler.cancel()
             }
         }
-        webView.loadUrl(loginUrl)
         view = webView
+        startClean(webView)
         return webView
+    }
+
+    private fun startClean(target: WebView) {
+        WebStorage.getInstance().deleteAllData()
+        CookieManager.getInstance().removeAllCookies {
+            if (view === target) target.loadUrl(loginUrl)
+        }
     }
 
     private fun openExternal(view: WebView, target: Uri) {

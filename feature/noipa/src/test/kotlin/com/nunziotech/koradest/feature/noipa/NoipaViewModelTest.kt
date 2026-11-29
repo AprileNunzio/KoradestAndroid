@@ -151,6 +151,8 @@ class NoipaViewModelTest {
 
     @Test
     fun onlyProtectedNoipaPagesCountAsSignedIn() {
+        assertTrue(isRefusedPage("https://noipa.mef.gov.it/cl/web/mypa/navigazione-non-consentita"))
+        assertFalse(isRefusedPage("https://example.org/navigazione-non-consentita"))
         assertTrue(isSignedInPage("https://noipa.mef.gov.it/spa/#!/"))
         assertTrue(isSignedInPage("https://noipa.mef.gov.it/mobilespid"))
         assertFalse(isSignedInPage("https://noipa.mef.gov.it/cl/web/guest/home"))
