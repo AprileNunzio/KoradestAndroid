@@ -10,4 +10,8 @@
     <string name="lock_screen_title">Koradest is locked</string>
     <string name="lock_screen_message">Use biometrics or device credentials to continue.</string>
     <string name="lock_screen_unlock">Unlock</string>
+    <string name="boot_expansion">Kernel Operativo e Architettura Dinamica per l\'Espansione e lo Sviluppo Tecnologico</string>
+    <string name="boot_author">App created by Nunzio Aprile</string>
+    <string name="boot_company">NunzioTech</string>
+    <string name="boot_skip">Tap to continue</string>
 </resources>

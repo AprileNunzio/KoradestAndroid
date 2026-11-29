@@ -6,12 +6,17 @@ import android.view.WindowManager
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.nunziotech.koradest.boot.BootScreen
 import com.nunziotech.koradest.core.designsystem.component.LoadingState
 import com.nunziotech.koradest.core.designsystem.theme.KoradestTheme
 import com.nunziotech.koradest.feature.privacy.OnboardingRoute
@@ -38,11 +43,18 @@ class MainActivity : FragmentActivity() {
             val biometricAvailable by viewModel.biometricAvailable.collectAsStateWithLifecycle()
             KoradestTheme(preferences = theme) {
                 Surface(modifier = Modifier.fillMaxSize()) {
-                    when (gate) {
-                        GateState.Loading -> LoadingState()
-                        GateState.Onboarding -> OnboardingRoute(onFinished = viewModel::onOnboardingFinished)
-                        GateState.Locked -> LockScreen(onAuthenticate = ::authenticate)
-                        GateState.Open -> KoradestApp(biometricAvailable = biometricAvailable, onErased = ::terminate)
+                    var booted by rememberSaveable { mutableStateOf(false) }
+                    Crossfade(targetState = booted, label = "boot") { started ->
+                        if (!started) {
+                            BootScreen(ready = gate != GateState.Loading, onFinished = { booted = true })
+                        } else {
+                            when (gate) {
+                                GateState.Loading -> LoadingState()
+                                GateState.Onboarding -> OnboardingRoute(onFinished = viewModel::onOnboardingFinished)
+                                GateState.Locked -> LockScreen(onAuthenticate = ::authenticate)
+                                GateState.Open -> KoradestApp(biometricAvailable = biometricAvailable, onErased = ::terminate)
+                            }
+                        }
                     }
                 }
             }
