@@ -26,10 +26,8 @@
     <string name="home_tomorrow">Domani</string>
     <string name="home_connect_title">Collega NoiPA</string>
     <string name="home_connect_message">Accedi con SPID o CIE per vedere qui stipendi e date di accredito.</string>
-    <string name="home_connect_action">Apri NoiPA</string>
     <string name="home_budget_start_title">Il tuo bilancio familiare</string>
     <string name="home_budget_start_message">Registra entrate e spese e scopri quanto puoi spendere ogni giorno.</string>
-    <string name="home_budget_start_action">Inizia ora</string>
     <string name="home_available_in">Disponibile a %1$s</string>
     <string name="home_missing_in">Mancano a %1$s</string>
     <string name="home_incomes">Entrate %1$s</string>

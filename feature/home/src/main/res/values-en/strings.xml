@@ -26,10 +26,8 @@
     <string name="home_tomorrow">Tomorrow</string>
     <string name="home_connect_title">Connect NoiPA</string>
     <string name="home_connect_message">Sign in with SPID or CIE to see salaries and payment dates here.</string>
-    <string name="home_connect_action">Open NoiPA</string>
     <string name="home_budget_start_title">Your family budget</string>
     <string name="home_budget_start_message">Record income and expenses and see how much you can spend each day.</string>
-    <string name="home_budget_start_action">Start now</string>
     <string name="home_available_in">Available in %1$s</string>
     <string name="home_missing_in">Short in %1$s</string>
     <string name="home_incomes">Income %1$s</string>

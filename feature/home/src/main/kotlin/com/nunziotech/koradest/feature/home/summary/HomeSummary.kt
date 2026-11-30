@@ -4,7 +4,6 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -80,30 +79,58 @@ internal fun displayName(raw: String, locale: Locale): String = raw.trim().split
 @Composable
 internal fun HeroCard(dashboard: Dashboard?, modifier: Modifier = Modifier) {
     val locale = LocalLocale.current.platformLocale
-    GradientCard(colors = Gradients.Hero, modifier = modifier.appear(0), watermark = Icons.Filled.Hub) {
-        Column(modifier = Modifier.padding(Spacing.S), verticalArrangement = Arrangement.spacedBy(Spacing.Xxs)) {
+    GradientCard(colors = Gradients.Hero, modifier = modifier.appear(0)) {
+        Column(modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.S, vertical = Spacing.Xs)) {
+            val greeting = dashboard?.let { stringResource(greetingFor(it.now.hour)) }
+                ?: stringResource(R.string.home_welcome)
+            val name = dashboard?.userName.orEmpty()
             Text(
-                text = dashboard?.let { stringResource(greetingFor(it.now.hour)) }
-                    ?: stringResource(R.string.home_welcome),
-                style = MaterialTheme.typography.headlineSmall,
+                text = if (name.isBlank()) greeting else "$greeting, ${displayName(name, locale)}",
+                style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 color = OnGradient,
             )
             if (dashboard != null) {
-                if (dashboard.userName.isNotBlank()) {
-                    Text(
-                        text = displayName(dashboard.userName, locale),
-                        style = MaterialTheme.typography.titleLarge,
-                        color = OnGradient,
-                    )
-                }
                 val day = dashboard.now.format(DateTimeFormatter.ofPattern("EEEE d MMMM", locale))
                 Text(
                     text = day.replaceFirstChar { it.titlecase(locale) },
-                    style = MaterialTheme.typography.bodyLarge,
+                    style = MaterialTheme.typography.bodySmall,
                     color = OnGradient,
                 )
             }
+        }
+    }
+}
+
+@Composable
+private fun CompactSummary(icon: ImageVector, title: String, lines: List<String>, cents: Long? = null) {
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.S, vertical = Spacing.Xs),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.Xs),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        GlassBadge(icon)
+        Column(modifier = Modifier.weight(1f)) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(Spacing.Xs),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = title,
+                    modifier = Modifier.weight(1f),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = OnGradient,
+                )
+                if (cents != null) {
+                    Text(
+                        text = MoneyFormatter.format(countingCents(cents)),
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = OnGradient,
+                    )
+                }
+            }
+            lines.forEach { Text(it, style = MaterialTheme.typography.bodySmall, color = OnGradient) }
         }
     }
 }
@@ -117,16 +144,6 @@ private fun CardHeader(icon: ImageVector, title: String) {
         GlassBadge(icon)
         Text(title, style = MaterialTheme.typography.titleMedium, color = OnGradient)
     }
-}
-
-@Composable
-private fun Amount(cents: Long) {
-    Text(
-        text = MoneyFormatter.format(countingCents(cents)),
-        style = MaterialTheme.typography.headlineLarge,
-        fontWeight = FontWeight.Bold,
-        color = OnGradient,
-    )
 }
 
 @Composable
@@ -144,37 +161,26 @@ internal fun CreditCard(dashboard: Dashboard, onOpen: (HomeShortcut) -> Unit, mo
     GradientCard(
         colors = Gradients.Ocean,
         modifier = modifier.appear(1),
-        watermark = Icons.Filled.Paid,
         onClick = { onOpen(HomeShortcut.NOIPA) },
     ) {
-        Column(modifier = Modifier.padding(Spacing.S), verticalArrangement = Arrangement.spacedBy(Spacing.Xxs)) {
-            when {
-                next != null -> {
-                    CardHeader(Icons.Filled.CalendarMonth, stringResource(R.string.home_next_credit))
-                    Amount(next.amountCents)
-                    CreditWhen(next, today)
-                    if (last != null) CreditLast(last)
-                }
-                last != null -> {
-                    CardHeader(Icons.Filled.Paid, stringResource(R.string.home_last_credit))
-                    Amount(last.amountCents)
-                    Text(creditDay(last), style = MaterialTheme.typography.titleMedium, color = OnGradient)
-                    Text(
-                        text = stringResource(R.string.home_no_next_credit),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = OnGradient,
-                    )
-                }
-                else -> {
-                    CardHeader(Icons.Filled.Sync, stringResource(R.string.home_connect_title))
-                    Text(
-                        text = stringResource(R.string.home_connect_message),
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = OnGradient,
-                    )
-                    GlassPill(stringResource(R.string.home_connect_action))
-                }
-            }
+        when {
+            next != null -> CompactSummary(
+                icon = Icons.Filled.CalendarMonth,
+                title = stringResource(R.string.home_next_credit),
+                lines = listOfNotNull(creditWhen(next, today), last?.let { creditLast(it) }),
+                cents = next.amountCents,
+            )
+            last != null -> CompactSummary(
+                icon = Icons.Filled.Paid,
+                title = stringResource(R.string.home_last_credit),
+                lines = listOf(creditDay(last), stringResource(R.string.home_no_next_credit)),
+                cents = last.amountCents,
+            )
+            else -> CompactSummary(
+                icon = Icons.Filled.Sync,
+                title = stringResource(R.string.home_connect_title),
+                lines = listOf(stringResource(R.string.home_connect_message)),
+            )
         }
     }
 }
@@ -187,41 +193,26 @@ private fun monthName(month: YearMonth): String =
 private fun creditDay(credit: Credit): String = credit.date?.let { shortDate(it) } ?: monthTitle(credit.month)
 
 @Composable
-private fun CreditWhen(credit: Credit, today: LocalDate) {
+private fun creditWhen(credit: Credit, today: LocalDate): String {
     val date = credit.date
-    Text(
-        text = if (date != null) {
-            stringResource(R.string.home_credit_on, shortDate(date))
-        } else {
-            stringResource(R.string.home_credit_month, monthName(credit.month))
-        },
-        style = MaterialTheme.typography.titleLarge,
-        color = OnGradient,
-    )
-    FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(Spacing.Xs),
-        verticalArrangement = Arrangement.spacedBy(Spacing.Xs),
-    ) {
-        val days = credit.daysFrom(today)
-        if (days != null) {
-            GlassPill(countdown(days), icon = Icons.Filled.Schedule)
-        } else {
-            GlassPill(stringResource(R.string.home_date_pending), icon = Icons.Filled.Schedule)
-        }
-        if (credit.count > 1) {
-            GlassPill(pluralStringResource(R.plurals.home_payments, credit.count, credit.count))
-        }
+    val day = if (date != null) {
+        stringResource(R.string.home_credit_on, shortDate(date))
+    } else {
+        stringResource(R.string.home_credit_month, monthName(credit.month))
     }
+    val days = credit.daysFrom(today)
+    val wait = if (days != null) countdown(days) else stringResource(R.string.home_date_pending)
+    val payments = if (credit.count > 1) {
+        pluralStringResource(R.plurals.home_payments, credit.count, credit.count)
+    } else {
+        null
+    }
+    return listOfNotNull(day, wait, payments).joinToString(" · ")
 }
 
 @Composable
-private fun CreditLast(last: Credit) {
-    Text(
-        text = stringResource(R.string.home_last_credit_line, MoneyFormatter.format(last.amountCents), creditDay(last)),
-        style = MaterialTheme.typography.bodyMedium,
-        color = OnGradient,
-    )
-}
+private fun creditLast(last: Credit): String =
+    stringResource(R.string.home_last_credit_line, MoneyFormatter.format(last.amountCents), creditDay(last))
 
 @Composable
 internal fun BudgetCard(dashboard: Dashboard, onOpen: (HomeShortcut) -> Unit, modifier: Modifier = Modifier) {
@@ -229,52 +220,44 @@ internal fun BudgetCard(dashboard: Dashboard, onOpen: (HomeShortcut) -> Unit, mo
     GradientCard(
         colors = if (picture.availableCents < 0L) Gradients.Sunset else Gradients.Emerald,
         modifier = modifier.appear(2),
-        watermark = Icons.Filled.AccountBalanceWallet,
         onClick = { onOpen(HomeShortcut.BUDGET) },
     ) {
-        Column(modifier = Modifier.padding(Spacing.S), verticalArrangement = Arrangement.spacedBy(Spacing.Xxs)) {
-            if (!dashboard.budgetStarted) {
-                CardHeader(Icons.Filled.AccountBalanceWallet, stringResource(R.string.home_budget_start_title))
-                Text(
-                    text = stringResource(R.string.home_budget_start_message),
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = OnGradient,
+        if (!dashboard.budgetStarted) {
+            CompactSummary(
+                icon = Icons.Filled.AccountBalanceWallet,
+                title = stringResource(R.string.home_budget_start_title),
+                lines = listOf(stringResource(R.string.home_budget_start_message)),
+            )
+        } else {
+            val daily = if (picture.dailyCents > 0L) {
+                pluralStringResource(
+                    R.plurals.home_per_day,
+                    picture.remainingDays,
+                    MoneyFormatter.format(picture.dailyCents),
+                    picture.remainingDays,
                 )
-                GlassPill(stringResource(R.string.home_budget_start_action))
             } else {
-                val month = monthName(picture.month)
-                CardHeader(
-                    Icons.Filled.AccountBalanceWallet,
-                    stringResource(
-                        if (picture.availableCents < 0L) R.string.home_missing_in else R.string.home_available_in,
-                        month,
-                    ),
-                )
-                Amount(kotlin.math.abs(picture.availableCents))
-                if (picture.dailyCents > 0L) {
-                    Text(
-                        text = pluralStringResource(
-                            R.plurals.home_per_day,
-                            picture.remainingDays,
-                            MoneyFormatter.format(picture.dailyCents),
-                            picture.remainingDays,
-                        ),
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = OnGradient,
-                    )
-                }
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(Spacing.Xs),
-                    verticalArrangement = Arrangement.spacedBy(Spacing.Xs),
-                ) {
-                    val income = picture.receivedCents + picture.expectedCents
-                    GlassPill(stringResource(R.string.home_incomes, MoneyFormatter.format(income)))
-                    GlassPill(stringResource(R.string.home_spent, MoneyFormatter.format(picture.spentCents)))
-                    if (picture.toPayCents > 0L) {
-                        GlassPill(stringResource(R.string.home_to_pay, MoneyFormatter.format(picture.toPayCents)))
-                    }
-                }
+                null
             }
+            val income = picture.receivedCents + picture.expectedCents
+            val totals = listOfNotNull(
+                stringResource(R.string.home_incomes, MoneyFormatter.format(income)),
+                stringResource(R.string.home_spent, MoneyFormatter.format(picture.spentCents)),
+                if (picture.toPayCents > 0L) {
+                    stringResource(R.string.home_to_pay, MoneyFormatter.format(picture.toPayCents))
+                } else {
+                    null
+                },
+            ).joinToString(" · ")
+            CompactSummary(
+                icon = Icons.Filled.AccountBalanceWallet,
+                title = stringResource(
+                    if (picture.availableCents < 0L) R.string.home_missing_in else R.string.home_available_in,
+                    monthName(picture.month),
+                ),
+                lines = listOfNotNull(daily, totals),
+                cents = kotlin.math.abs(picture.availableCents),
+            )
         }
     }
 }
