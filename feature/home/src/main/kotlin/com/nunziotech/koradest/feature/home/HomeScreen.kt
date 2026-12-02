@@ -31,6 +31,7 @@ import com.nunziotech.koradest.feature.home.summary.CreditCard
 import com.nunziotech.koradest.feature.home.summary.DueRow
 import com.nunziotech.koradest.feature.home.summary.HeroCard
 import com.nunziotech.koradest.feature.home.summary.ServiceCard
+import com.nunziotech.koradest.feature.home.summary.SetupChecklistCard
 import com.nunziotech.koradest.feature.home.summary.SickLeaveCard
 
 @Composable
@@ -40,7 +41,13 @@ fun HomeRoute(
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    HomeScreen(state = state, onOpen = onOpen, onToggleAmounts = viewModel::onToggleAmounts, modifier = modifier)
+    HomeScreen(
+        state = state,
+        onOpen = onOpen,
+        onToggleAmounts = viewModel::onToggleAmounts,
+        onDismissChecklist = viewModel::onDismissChecklist,
+        modifier = modifier,
+    )
 }
 
 @Composable
@@ -49,6 +56,7 @@ fun HomeScreen(
     onOpen: (HomeShortcut) -> Unit,
     modifier: Modifier = Modifier,
     onToggleAmounts: () -> Unit = {},
+    onDismissChecklist: () -> Unit = {},
 ) {
     val locale = LocalLocale.current.platformLocale
     val labelled = HomeApps.all.map { app -> app to stringResource(app.label) }
@@ -56,6 +64,8 @@ fun HomeScreen(
     val content = state as? HomeUiState.Content
     val dashboard = content?.dashboard
     val amountsHidden = content?.amountsHidden ?: false
+    val biometricEnabled = content?.biometricEnabled ?: true
+    val checklistDismissed = content?.checklistDismissed ?: false
     val hasAmounts = dashboard != null && (
         dashboard.credits.next != null ||
             dashboard.credits.last != null ||
@@ -84,9 +94,20 @@ fun HomeScreen(
                         amountsHidden = amountsHidden,
                         showAmountsToggle = hasAmounts,
                         onToggleAmounts = onToggleAmounts,
+                        onOpenSearch = { onOpen(HomeShortcut.SEARCH) },
                     )
                 }
                 item(key = "guide") { GuideCard(Guides.HOME) }
+                if (dashboard != null && !checklistDismissed) {
+                    item(key = "setup") {
+                        SetupChecklistCard(
+                            dashboard = dashboard,
+                            biometricEnabled = biometricEnabled,
+                            onOpen = onOpen,
+                            onDismiss = onDismissChecklist,
+                        )
+                    }
+                }
                 if (dashboard != null) {
                     item(key = "credit") { CreditCard(dashboard, amountsHidden, onOpen) }
                     item(key = "budget") { BudgetCard(dashboard, amountsHidden, onOpen) }

@@ -243,6 +243,9 @@ internal fun LazyListScope.summaryPage(
     state.checklist?.let { status ->
         item(key = "checklist") { CareerChecklistCard(status) }
     }
+    state.teacherSummary?.let { teacher ->
+        item(key = "teacher") { TeacherSummaryCard(teacher) }
+    }
     item(key = "export-pdf") {
         ActionButton(
             stringResource(R.string.career_export_pdf),
@@ -477,6 +480,9 @@ internal fun LazyListScope.titlesPage(state: CareerUiState, onEvent: (CareerEven
 internal fun LazyListScope.scoresPage(state: CareerUiState, onEvent: (CareerEvent) -> Unit) {
     val result = state.scoreToday ?: return
     item(key = "score") { ScoreCard(state, onEvent) }
+    state.teacherSummary?.let { teacher ->
+        item(key = "teacher-score") { TeacherSummaryCard(teacher) }
+    }
     title("breakdown-title", R.string.career_breakdown)
     item(key = "breakdown") { Breakdown(result) }
     title("profiles-title", R.string.career_profiles)

@@ -197,4 +197,17 @@
     <string name="career_check_schools">All school codes verified</string>
     <string name="career_export_pdf">Export Career Dossier (PDF)</string>
     <string name="career_pdf_exported">Career Dossier saved as PDF</string>
+    <string name="career_teacher_title">Teaching Summary (GPS / 180 days)</string>
+    <string name="career_teacher_valid_years">Valid school years</string>
+    <string name="career_teacher_specific">Specific GPS score (up to 12/yr)</string>
+    <string name="career_teacher_aspecific">Aspecific GPS score (up to 6/yr)</string>
+    <string name="career_teacher_february">Feb 1 – finals</string>
+    <string name="career_teacher_valid_tag">Valid year</string>
+    <string name="career_teacher_partial_tag">Partial</string>
+    <string name="career_teacher_year_row">S.Y. %1$d/%2$02d · %3$s (%4$s)</string>
+    <string name="career_teacher_note">Indicative O.M. 88/2024 estimate on non-ATA school service (16–166+ days = 2–12 specific points; valid year requires at least 180 days or continuous service from Feb 1 through final exams).</string>
+    <plurals name="career_years_count">
+        <item quantity="one">%d year</item>
+        <item quantity="other">%d years</item>
+    </plurals>
 </resources>

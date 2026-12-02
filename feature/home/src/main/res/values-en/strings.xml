@@ -131,4 +131,28 @@
     </plurals>
     <string name="home_show_amounts">Show amounts</string>
     <string name="home_hide_amounts">Hide amounts</string>
+    <string name="search_title">Global search</string>
+    <string name="search_back">Back</string>
+    <string name="search_clear">Clear search</string>
+    <string name="search_placeholder">Search payslips, expenses, schools, documents…</string>
+    <string name="search_hint">Type at least 2 characters to search locally across payslips, NoiPA payments, budget entries, absences, career, encrypted vault, and the 62,783 MIM schools.</string>
+    <string name="search_empty">No matching results found.</string>
+    <string name="search_section_payslips">NoiPA payslips</string>
+    <string name="search_section_payments">NoiPA payments &amp; installments</string>
+    <string name="search_section_budget">Family budget</string>
+    <string name="search_section_absences">Absences &amp; leave</string>
+    <string name="search_section_services">School services</string>
+    <string name="search_section_titles">Qualifications &amp; titles</string>
+    <string name="search_section_vault">Document vault</string>
+    <string name="search_section_schools">MIM schools catalog</string>
+    <string name="home_setup_title">Set up Koradest in 3 minutes</string>
+    <plurals name="home_setup_progress">
+        <item quantity="one">%1$d of %2$d step completed</item>
+        <item quantity="other">%1$d of %2$d steps completed</item>
+    </plurals>
+    <string name="home_setup_dismiss">Hide</string>
+    <string name="home_setup_biometric">Enable biometric lock in Settings</string>
+    <string name="home_setup_noipa">Connect and sync NoiPA (SPID/CIE)</string>
+    <string name="home_setup_career">Add or import services in Career</string>
+    <string name="home_setup_budget">Start your Family budget</string>
 </resources>

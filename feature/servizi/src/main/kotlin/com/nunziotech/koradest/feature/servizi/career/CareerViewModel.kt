@@ -101,6 +101,8 @@ class CareerViewModel @Inject constructor(
             scoring = scoring,
             requirement = requirement,
             checklist = com.nunziotech.koradest.module.scoring.CareerChecklist.evaluate(scoring, requirement),
+            teacherSummary = com.nunziotech.koradest.module.scoring.TeacherScoring.evaluate(scoring.services, today)
+                .takeIf { it.years.isNotEmpty() },
             scoreToday = CareerEngine.score(target, scoring, today, unpaid),
             permanentToday = PermanentRanking.score(target, scoring, today, unpaid),
             scoreEndOfYear = CareerEngine.score(target, scoring, endOfYear, unpaid),

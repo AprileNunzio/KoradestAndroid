@@ -14,13 +14,17 @@ import javax.inject.Inject
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 sealed interface HomeUiState {
     data object Loading : HomeUiState
-    data class Content(val dashboard: Dashboard, val amountsHidden: Boolean = false) : HomeUiState
+    data class Content(
+        val dashboard: Dashboard,
+        val amountsHidden: Boolean = false,
+        val biometricEnabled: Boolean = true,
+        val checklistDismissed: Boolean = false,
+    ) : HomeUiState
 }
 
 enum class HomeShortcut {
@@ -32,6 +36,8 @@ enum class HomeShortcut {
     FAMILY_HUB,
     BUDGET,
     FAMILY,
+    SEARCH,
+    SETTINGS,
 }
 
 @HiltViewModel
@@ -44,9 +50,14 @@ class HomeViewModel @Inject constructor(
 
     val state: StateFlow<HomeUiState> = combine(
         observeDashboard(),
-        observeSettings().map { it.hideAmounts },
-    ) { dashboard, amountsHidden ->
-        HomeUiState.Content(dashboard, amountsHidden) as HomeUiState
+        observeSettings(),
+    ) { dashboard, settings ->
+        HomeUiState.Content(
+            dashboard = dashboard,
+            amountsHidden = settings.hideAmounts,
+            biometricEnabled = settings.biometricLockEnabled,
+            checklistDismissed = settings.onboardingChecklistDismissed,
+        ) as HomeUiState
     }
         .flowOn(computation)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(StopTimeoutMillis), HomeUiState.Loading)
@@ -54,6 +65,12 @@ class HomeViewModel @Inject constructor(
     fun onToggleAmounts() {
         viewModelScope.launch {
             updateSettings { it.copy(hideAmounts = !it.hideAmounts) }
+        }
+    }
+
+    fun onDismissChecklist() {
+        viewModelScope.launch {
+            updateSettings { it.copy(onboardingChecklistDismissed = true) }
         }
     }
 

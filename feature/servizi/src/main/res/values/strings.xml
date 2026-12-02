@@ -197,4 +197,17 @@
     <string name="career_check_schools">Codici meccanografici scuole completi</string>
     <string name="career_export_pdf">Esporta Fascicolo Carriera (PDF)</string>
     <string name="career_pdf_exported">Fascicolo Carriera salvato in PDF</string>
+    <string name="career_teacher_title">Riepilogo Docenti (GPS / 180 giorni)</string>
+    <string name="career_teacher_valid_years">Anni scolastici validi</string>
+    <string name="career_teacher_specific">Punteggio GPS specifico (max 12/anno)</string>
+    <string name="career_teacher_aspecific">Punteggio GPS aspecifico (max 6/anno)</string>
+    <string name="career_teacher_february">1° feb – scrutinio</string>
+    <string name="career_teacher_valid_tag">Anno valido</string>
+    <string name="career_teacher_partial_tag">Parziale</string>
+    <string name="career_teacher_year_row">A.S. %1$d/%2$02d · %3$s (%4$s)</string>
+    <string name="career_teacher_note">Stima indicativa O.M. 88/2024 sui servizi scolastici non ATA (16–166+ giorni = 2–12 punti specifici; anno valido con almeno 180 giorni o servizio continuativo dal 1° febbraio allo scrutinio).</string>
+    <plurals name="career_years_count">
+        <item quantity="one">%d anno</item>
+        <item quantity="other">%d anni</item>
+    </plurals>
 </resources>

@@ -15,36 +15,45 @@
 
 ## Funzionalità principali
 
-### Home & Compilazione automatica
+### Home, Ricerca Globale, Widget & Onboarding
 - **Panoramica giornaliera compatta**: saluto personalizzato, **Prossimo accredito** (o ultimo accredito) da NoiPA, **Disponibilità del mese** del bilancio familiare, scadenze imminenti, riepilogo del servizio scolastico in corso e giorni di malattia.
-- **Modalità privacy rapida (icona occhio)**: nasconde e mostra istantaneamente tutti gli importi sensibili (`•••••`) direttamente dalla Home, da NoiPA e dal Bilancio.
+- **Ricerca Globale Unificata (icona lente)**: interroga istantaneamente in locale cedolini, pagamenti e rate NoiPA, movimenti del bilancio, assenze, servizi e titoli scolastici, documenti della cassaforte cifrata e le **62.783 scuole del catalogo MIM**.
+- **Widget Android per Schermata Home**: widget nativo ridimensionabile che mostra Prossimo accredito NoiPA, Disponibilità mensile e giorni di servizio, rispettando automaticamente la **modalità privacy globale** (`•••••`) e azzerandosi in caso di cancellazione GDPR.
+- **Checklist "Configura Koradest in 3 minuti"**: scheda iniziale discreta e nascondibile che guida tra blocco biometrico, sincronizzazione NoiPA, servizi Carriera e avvio Bilancio.
+- **Modalità privacy globale persistente (icona occhio)**: impostazione sincronizzata e ricordata tra le sessioni per mascherare istantaneamente tutti gli importi sensibili (`•••••`) su Home, NoiPA, Bilancio, Assenze, Ricerca e Widget.
 - **Compilazione automatica (`AutoFill`)**: propone l'importazione guidata dei dati già letti da NoiPA verso Profilo personale, Carriera e conto dello stipendio nel Bilancio.
 - **Il mio percorso (`Journey`)**: ricostruzione cronologica della carriera scolastica, traguardo 24 mesi, passaggi di ruolo e punteggio graduatoria ATA (O.M. 21/2009).
 
-### NoiPA
+### NoiPA Pro & Analisi Cedolini
 - **Accesso ufficiale SPID e CIE**: autenticazione tramite finestra interna HTTPS verso i portali ufficiali NoiPA, con supporto al flusso CIE tramite app `CieID`.
 - **Sincronizzazione locale cifrata**: pannello **Aggiorna (Dati salvati sul telefono)** in evidenza in cima alla schermata principale, con consultazione offline dei dati salvati.
+- **Lettore intelligente PDF Cedolini & Confronto mese su mese**: estrazione locale sul dispositivo delle principali voci dal PDF (tabellare, RPD/CIA, INPS, IRPEF, addizionali, detrazioni, sindacato/cessione, TFR) e confronto automatico con il cedolino del mese precedente (*"Perché ho preso di più o di meno?"*).
 - **Cedolini e Certificazione Unica (CU)**: elenco per anno, visualizzazione PDF integrata con zoom, stampa e salvataggio sicuro.
 - **Pagamenti e Rate (Monitoraggio Contratti Scuola)**:
   - **Prossimo pagamento** e **Ordini di pagamento** con timeline di emissione, data di esigibilità e data di riscossione, importo netto, IRPEF netta, coordinate di accredito (solo ultime 4 cifre del conto), estremi contabili, contratti e riduzioni collegate.
   - **Rate di competenza** cliccabili con schermata dedicata **Dettaglio rata**: mostra stato di autorizzazione/ordine di pagamento, timeline completa, date di esigibilità e riscossione, ordini collegati, contratti attivi nel periodo, voci della rata e cedolini collegati.
 - **Retribuzione annua, Contratti, TFR e Scatto di anzianità**: grafici di ripartizione lordo/netto, andamento mensile, stima del prossimo scatto di anzianità per personale di ruolo e suggerimenti contestuali.
 
-### Carriera scolastica e Assenze
-- **Servizi e contratti**: gestione dei servizi scolastici con ricerca istantanea nel catalogo pubblico ufficiale delle scuole italiane (62.783 istituti statali e paritari, inclusi codici meccanografici).
-- **Titoli e punteggi**: calcolo del punteggio per graduatoria 24 mesi ATA secondo le tabelle A/1–A/5 dell'O.M. 21/2009.
-- **Assenze e comporto malattia**: tracciamento di ferie, permessi e malattia con calcolo automatico del periodo di comporto negli ultimi 3 anni e delle fasce retributive.
+### Carriera Scolastica 360°, Istanze Online (POLIS) & Assenze Pro
+- **Importazione da NoiPA e da PDF Istanze Online (POLIS)**: classificazione automatica per singolo contratto del profilo ATA/scolastico, importazione offline di servizi e titoli dai PDF di Istanze Online con anteprima e deduplicazione intelligente.
+- **Servizi, Titoli e Graduatorie ATA (3ª fascia & 24 mesi)**: catalogo offline di 62.783 scuole statali e paritarie MIM, calcolo trasparente Terza Fascia e Graduatoria Permanente 24 mesi (O.M. 21/2009), simulatore *"Cosa succede se..."* e **Checklist Requisiti ATA** (voto di accesso, certificazione **CIAD**, soglia 23 mesi e 16 giorni, codici meccanografici).
+- **Supporto Docenti (GPS / 180 giorni)**: calcolo automatico O.M. 88/2024 su servizi scolastici non ATA con verifica anno valido (**180 giorni** o servizio continuativo dal **1° febbraio allo scrutinio**) e punteggi GPS specifico (max 12 pt/anno) e aspecifico (max 6 pt/anno).
+- **Esportazione Fascicolo Carriera in PDF**: generazione multipagina A4 ordinata cronologicamente pronta per sindacati, segreterie e controllo domande POLIS.
+- **Assenze, Ferie, Permessi 104, Brunetta & Assistente NASpI**:
+  - Calcolo automatico **Ferie maturate/residue** (30 o 32 giorni/anno + 4 festività soppresse) e stima monetizzabilità a fine supplenza.
+  - Contatori **Permessi retribuiti CCNL** (motivi personali, esami/concorsi, lutto, matrimonio, **Legge 104** mensile), evidenza **decurtazione Brunetta** (primi 10 giorni di malattia) e calcolo comporto triennale.
+  - **Assistente Fine Contratto & NASpI** per precari con conto alla rovescia scadenza, finestra domanda 8/68 giorni e stima durata/importo mensile.
 
-### Bilancio familiare e Gestione debiti
-- **Oggi e Movimenti**: calcolo automatico di quanto resta disponibile nel mese e della quota giornaliera spendibile, con integrazione opzionale degli stipendi e pagamenti attesi da NoiPA.
-- **Conti, Carte e Trasferimenti**: saldi multi-conto, carte di debito e credito (plafond, estratti conto, addebiti, interessi stimati) e trasferimenti interni.
-- **Casa e Debiti**: gestione affitti, mutui e prestiti (inclusa cessione del quinto), piano di ammortamento e simulatore di estinzione debiti con strategia **Valanga** o **Palla di neve**.
-- **Analisi e Piano**: distribuzione spese per categoria, regola 50/30/20, andamento 12 mesi, voci ricorrenti, limiti di spesa mensili e consigli personalizzati.
-- **Privacy importi**: pulsante occhio nella barra superiore per mascherare tutti i valori in tutte le schede e nei dettagli finanziamento.
+### Bilancio Familiare Pro, "Pronto per il 730" & Gestione Debiti
+- **Ponte 1-tap NoiPA → Bilancio**: propone la registrazione con un tocco degli stipendi/pagamenti NoiPA già riscossi con deduplicazione automatica.
+- **Importazione estratti conto bancari (CSV) & Ricerca movimenti**: importazione da file CSV bancari italiani con auto-rilevamento delimitatore, auto-categorizzazione, tag automatico `#730`, deduplicazione e barra di ricerca istantanea nei movimenti.
+- **Sezione "Pronto per il 730" & Fondo Estate / Precari**: flag **Detraibile 730** nei movimenti, riepilogo annuale per categoria (spese sanitarie con franchigia 129,11 €, istruzione, assicurazioni, interessi mutuo), collegamento alla CU NoiPA, stima recupero 19% e piano risparmio **Fondo Estate** per i mesi estivi.
+- **Conti, Carte, Casa, Debiti e Analisi**: saldi multi-conto, carte di debito/credito, affitti, mutui/prestiti (inclusa cessione del quinto), simulatore **Valanga / Palla di neve**, regola 50/30/20 e andamento 12 mesi.
 
-### Profilo personale, Privacy e Sicurezza
-- **Anagrafica locale**: dati personali, documenti di identità, titoli di studio, contatti, riferimenti bancari e nucleo familiare con validazione di codice fiscale e IBAN italiano.
-- **Centro Privacy & GDPR**: consensi granulari separati (sincronizzazione NoiPA art. 6.1.a e dati sulla salute art. 9.2.a), retention automatica configurabile (1–10 anni), registro locale degli accessi, esportazione cifrata e cancellazione irreversibile di tutti i dati.
+### Cassaforte Documenti, Ripristino Backup `.kdx` & Privacy GDPR
+- **Cassaforte Documenti Cifrata (con Scadenzario)**: archivio locale protetto con Streaming AEAD per contratti firmati, certificati di servizio, diplomi/CIAD, documenti d'identità e ricevute 730, con avvisi automatici di scadenza ed esportazione su richiesta.
+- **Backup & Ripristino completo `.kdx`**: esportazione cifrata (`PBKDF2-HMAC-SHA512` + `AES-256-GCM`) e **ripristino atomico in app** con verifica frase segreta e anteprima dettagliata dei dati prima della sovrascrittura.
+- **Anagrafica locale & Centro Privacy GDPR**: validazione codice fiscale e IBAN italiano, consensi granulari separati (art. 6.1.a e art. 9.2.a), retention configurabile (1–10 anni), audit log locale e cancellazione irreversibile di tutti i dati (inclusa cassaforte e cache widget).
 
 ---
 
@@ -56,11 +65,11 @@ Koradest adotta un'architettura **offline-first / zero-server** (nessun backend 
 | --- | --- |
 | **Database** | Room cifrato con **SQLCipher** (`AES-256`), passphrase gestita tramite **Google Tink** con chiave master nell'**Android Keystore** (con supporto **StrongBox** quando disponibile e vincolo dispositivo sbloccato). |
 | **Preferenze e Archivio** | DataStore cifrato con **AEAD** autenticato legato al nome della chiave. |
-| **Documenti PDF** | Cedolini e CU salvati localmente con **Streaming AEAD**; nessun backup cloud (`allowBackup=false`). |
+| **Documenti PDF & Cassaforte** | Cedolini, CU e documenti della Cassaforte salvati localmente con **Streaming AEAD**; nessun backup cloud (`allowBackup=false`). |
 | **Rete** | **OkHttp** con TLS 1.2/1.3, redirect automatici disabilitati e **Certificate Pinning** su `noipa.mef.gov.it` e `accessnoipa.mef.gov.it` con pin di backup. WebView di login isolata (`file://` e `content://` disabilitati, errori SSL bloccati). |
-| **Accesso e Schermo** | Blocco biometrico di Classe 3 (o credenziali del dispositivo) attivo di default con timeout configurabile e `FLAG_SECURE` globale contro screenshot di sistema. |
-| **Esportazione** | File `.kdx` cifrato con frase segreta utente (**PBKDF2-HMAC-SHA512**, 600.000 iterazioni + **AES-256-GCM**). Specifica completa in [`docs/export-format.md`](docs/export-format.md). |
-| **Permessi Android** | Solo `INTERNET` e `USE_BIOMETRIC` (più promemoria opzionali). |
+| **Accesso e Schermo** | Blocco biometrico di Classe 3 (o credenziali del dispositivo) attivo di default con timeout configurabile, `FLAG_SECURE` globale contro screenshot e modalità privacy persistente estesa al Widget. |
+| **Backup & Ripristino** | File `.kdx` cifrato con frase segreta utente (**PBKDF2-HMAC-SHA512**, 600.000 iterazioni + **AES-256-GCM**) con importazione e ripristino completo verificato. Specifica completa in [`docs/export-format.md`](docs/export-format.md). |
+| **Permessi Android** | Solo `INTERNET`, `USE_BIOMETRIC` e notifiche promemoria opzionali. |
 
 ---
 

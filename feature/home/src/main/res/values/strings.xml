@@ -131,4 +131,28 @@
     </plurals>
     <string name="home_show_amounts">Mostra gli importi</string>
     <string name="home_hide_amounts">Nascondi gli importi</string>
+    <string name="search_title">Ricerca globale</string>
+    <string name="search_back">Indietro</string>
+    <string name="search_clear">Cancella ricerca</string>
+    <string name="search_placeholder">Cerca cedolini, spese, scuole, documenti…</string>
+    <string name="search_hint">Scrivi almeno 2 caratteri per cercare in locale tra cedolini, pagamenti NoiPA, movimenti del bilancio, assenze, carriera, cassaforte documenti e le 62.783 scuole MIM.</string>
+    <string name="search_empty">Nessun risultato trovato per la ricerca inserita.</string>
+    <string name="search_section_payslips">Cedolini NoiPA</string>
+    <string name="search_section_payments">Pagamenti e rate NoiPA</string>
+    <string name="search_section_budget">Bilancio familiare</string>
+    <string name="search_section_absences">Assenze e permessi</string>
+    <string name="search_section_services">Servizi scolastici</string>
+    <string name="search_section_titles">Titoli e certificazioni</string>
+    <string name="search_section_vault">Cassaforte documenti</string>
+    <string name="search_section_schools">Catalogo scuole MIM</string>
+    <string name="home_setup_title">Configura Koradest in 3 minuti</string>
+    <plurals name="home_setup_progress">
+        <item quantity="one">%1$d di %2$d passaggio completato</item>
+        <item quantity="other">%1$d di %2$d passaggi completati</item>
+    </plurals>
+    <string name="home_setup_dismiss">Nascondi</string>
+    <string name="home_setup_biometric">Attiva blocco biometrico in Impostazioni</string>
+    <string name="home_setup_noipa">Collega e aggiorna NoiPA (SPID/CIE)</string>
+    <string name="home_setup_career">Inserisci o importa i servizi in Carriera</string>
+    <string name="home_setup_budget">Avvia il tuo Bilancio familiare</string>
 </resources>

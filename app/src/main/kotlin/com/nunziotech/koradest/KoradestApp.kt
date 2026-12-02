@@ -23,6 +23,7 @@ import com.nunziotech.koradest.feature.home.HomeRoute as HomeScreenRoute
 import com.nunziotech.koradest.feature.home.HomeShortcut
 import com.nunziotech.koradest.feature.home.hub.HubKind
 import com.nunziotech.koradest.feature.home.hub.HubRoute as HubScreenRoute
+import com.nunziotech.koradest.feature.home.search.GlobalSearchRoute as SearchScreenRoute
 import com.nunziotech.koradest.feature.noipa.NoipaRoute as NoipaScreenRoute
 import com.nunziotech.koradest.feature.privacy.PrivacyRoute as PrivacyScreenRoute
 import com.nunziotech.koradest.feature.servizi.career.CareerRoute as CareerScreenRoute
@@ -38,8 +39,10 @@ import com.nunziotech.koradest.navigation.HomeRoute
 import com.nunziotech.koradest.navigation.NoipaRoute
 import com.nunziotech.koradest.navigation.PrivacyRoute
 import com.nunziotech.koradest.navigation.ProfileRoute
+import com.nunziotech.koradest.navigation.SearchRoute
 import com.nunziotech.koradest.navigation.TopLevelDestination
 import com.nunziotech.koradest.reminders.ReminderViewModel
+import com.nunziotech.koradest.widget.WidgetSyncViewModel
 import kotlinx.collections.immutable.toImmutableList
 
 @Composable
@@ -50,6 +53,7 @@ fun KoradestApp(
     navController: NavHostController = rememberNavController(),
 ) {
     hiltViewModel<ReminderViewModel>()
+    hiltViewModel<WidgetSyncViewModel>()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val current = backStackEntry?.destination
     val selected = TopLevelDestination.entries.firstOrNull { top ->
@@ -74,6 +78,9 @@ fun KoradestApp(
             composable<FamilyHubRoute> {
                 HubScreenRoute(kind = HubKind.FAMILY, onOpen = { navController.open(it) }, onBack = { navController.popBackStack() })
             }
+            composable<SearchRoute> {
+                SearchScreenRoute(onOpen = { navController.open(it) }, onBack = { navController.popBackStack() })
+            }
             composable<AutoFillRoute> { AutoFillScreenRoute(onBack = { navController.popBackStack() }) }
             composable<JourneyRoute> { JourneyScreenRoute(onBack = { navController.popBackStack() }) }
             composable<CareerRoute> { CareerScreenRoute(absences = { AbsencesScreenRoute(embedded = true) }) }
@@ -96,6 +103,8 @@ private fun NavHostController.open(shortcut: HomeShortcut) {
         HomeShortcut.PROFILE -> navigate(ProfileRoute) { launchSingleTop = true }
         HomeShortcut.FAMILY -> navigate(FamilyRoute) { launchSingleTop = true }
         HomeShortcut.FAMILY_HUB -> navigate(FamilyHubRoute) { launchSingleTop = true }
+        HomeShortcut.SEARCH -> navigate(SearchRoute) { launchSingleTop = true }
+        HomeShortcut.SETTINGS -> navigateTopLevel(TopLevelDestination.PRIVACY)
     }
 }
 

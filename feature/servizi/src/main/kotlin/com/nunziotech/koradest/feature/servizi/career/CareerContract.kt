@@ -154,6 +154,7 @@ data class CareerUiState(
     val scoring: ScoringProfile = ScoringProfile(),
     val requirement: PermanentRequirement? = null,
     val checklist: com.nunziotech.koradest.module.scoring.CareerChecklistStatus? = null,
+    val teacherSummary: com.nunziotech.koradest.module.scoring.TeacherScoringSummary? = null,
     val scoreToday: ThirdBandResult? = null,
     val permanentToday: PermanentScore? = null,
     val scoreEndOfYear: ThirdBandResult? = null,

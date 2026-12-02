@@ -16,6 +16,7 @@ import androidx.compose.material.icons.filled.EventRepeat
 import androidx.compose.material.icons.filled.Hub
 import androidx.compose.material.icons.filled.Paid
 import androidx.compose.material.icons.filled.School
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
@@ -88,6 +89,7 @@ internal fun HeroCard(
     amountsHidden: Boolean,
     showAmountsToggle: Boolean,
     onToggleAmounts: () -> Unit,
+    onOpenSearch: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val locale = LocalLocale.current.platformLocale
@@ -115,6 +117,13 @@ internal fun HeroCard(
                         color = OnGradient,
                     )
                 }
+            }
+            IconButton(onClick = onOpenSearch) {
+                Icon(
+                    imageVector = Icons.Filled.Search,
+                    contentDescription = stringResource(R.string.search_title),
+                    tint = OnGradient,
+                )
             }
             if (showAmountsToggle) {
                 IconButton(onClick = onToggleAmounts) {

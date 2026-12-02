@@ -22,4 +22,14 @@
     <string name="reminder_due_text">Domani hai un pagamento in programma. Apri Koradest per i dettagli.</string>
     <string name="reminder_credit_title">Giorno di accredito</string>
     <string name="reminder_credit_text">Oggi è previsto un accredito. Apri Koradest per i dettagli.</string>
+    <string name="widget_label">Koradest Riepilogo</string>
+    <string name="widget_description">Prossimo accredito NoiPA, bilancio mensile e stato servizio con modalità privacy.</string>
+    <string name="widget_credit_placeholder">NoiPA: tocca per aggiornare</string>
+    <string name="widget_budget_placeholder">Bilancio: tocca per aprire</string>
+    <string name="widget_tap_open">Tocca per aprire Koradest</string>
+    <string name="widget_next_credit">Prossimo accredito: %1$s</string>
+    <string name="widget_last_credit">Ultimo accredito: %1$s</string>
+    <string name="widget_budget_available">Disponibile mese: %1$s</string>
+    <string name="widget_budget_short">Scoperto mese: %1$s</string>
+    <string name="widget_service_days">%1$s · %2$d/180 gg</string>
 </resources>

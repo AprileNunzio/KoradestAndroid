@@ -59,6 +59,7 @@ data class AppSettings(
     val retention: RetentionPolicy = RetentionPolicy.Disabled,
     val reminders: Boolean = false,
     val hideAmounts: Boolean = false,
+    val onboardingChecklistDismissed: Boolean = false,
 ) {
     companion object {
         val AllowedLockTimeouts = listOf(0, 30, 60, 300)
