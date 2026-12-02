@@ -17,6 +17,7 @@ import com.nunziotech.koradest.module.schools.SchoolQuery
 import com.nunziotech.koradest.module.scoring.AtaProfile
 import com.nunziotech.koradest.module.scoring.CareerEngine
 import com.nunziotech.koradest.module.scoring.Interval
+import com.nunziotech.koradest.module.scoring.NoipaServiceClassifier
 import com.nunziotech.koradest.module.scoring.SchoolSector
 import com.nunziotech.koradest.module.scoring.ScorePoint
 import com.nunziotech.koradest.module.scoring.PermanentRanking
@@ -61,23 +62,24 @@ class CareerViewModel @Inject constructor(
     val state: StateFlow<CareerUiState> = mutableState.asStateFlow()
     @Volatile private var unpaid: List<Interval> = emptyList()
     @Volatile private var archive = NoipaArchive()
+    @Volatile private var profileQualification = ""
     @Volatile private var gradeLoaded = false
 
     init {
         viewModelScope.launch(computation) {
-            combine(api.observe(), absences.observeAll(), noipa.observeArchive(), ::Triple)
-                .collect { (scoring, list, latest) ->
-                    unpaid = intervals(list)
-                    archive = latest
-                    val planned = list.count { it.startDate.isAfter(today) }
-                    val removed = CareerEngine.merge(unpaid).sumOf(CareerEngine::commercialDays)
-                    val first = !gradeLoaded
-                    gradeLoaded = true
-                    mutableState.update {
-                        val grade = if (first) GradeParser.format(scoring.grade, it.gradeScale) else it.gradeText
-                        project(it.copy(gradeText = grade, plannedAbsences = planned, unpaidDays = removed), scoring)
-                    }
+            combine(api.observe(), absences.observeAll(), noipa.observeArchive(), noipa.observeSnapshot()) { scoring, list, latest, snapshot ->
+                unpaid = intervals(list)
+                archive = latest
+                profileQualification = snapshot.profile?.qualification.orEmpty()
+                val planned = list.count { it.startDate.isAfter(today) }
+                val removed = CareerEngine.merge(unpaid).sumOf(CareerEngine::commercialDays)
+                val first = !gradeLoaded
+                gradeLoaded = true
+                mutableState.update {
+                    val grade = if (first) GradeParser.format(scoring.grade, it.gradeScale) else it.gradeText
+                    project(it.copy(gradeText = grade, plannedAbsences = planned, unpaidDays = removed), scoring)
                 }
+            }.collect {}
         }
     }
 
@@ -107,6 +109,7 @@ class CareerViewModel @Inject constructor(
             future = point(scoring, current.futureDate),
             scenarios = scenarios(scoring, current.futureDate),
             importable = SchoolRecords.contracts(archive.school).filterNot { (it.start to it.end) in known },
+            importFallbackRole = NoipaServiceClassifier.defaultRole(archive, profileQualification, target),
         )
     }
 
@@ -272,15 +275,28 @@ class CareerViewModel @Inject constructor(
         }
     }
 
-    private fun import(role: AtaProfile) {
+    private fun import(fallbackRole: AtaProfile) {
         val contracts = mutableState.value.importable
+        val latestArchive = archive
+        val qualification = profileQualification
         viewModelScope.launch(computation) {
             val periods = contracts.map { contract ->
                 val school: School? = catalog.byCode(contract.schoolCode)
+                val hours = contract.weeklyHours.substringBefore(':').toIntOrNull()
+                    ?.takeIf { it in 1..ServicePeriod.FullTimeHours } ?: ServicePeriod.FullTimeHours
+                val classified = NoipaServiceClassifier.classifyContract(
+                    start = contract.start,
+                    end = contract.end,
+                    schoolCode = contract.schoolCode,
+                    contractKind = contract.kind,
+                    archive = latestArchive,
+                    profileQualification = qualification,
+                    fallback = fallbackRole,
+                )
                 ServicePeriod(
                     id = "noipa:${contract.start}:${contract.end}",
-                    kind = ServiceKind.PROFILE_SPECIFIC,
-                    role = role,
+                    kind = classified.kind,
+                    role = classified.role,
                     sector = if (school?.management == Management.PRIVATE_EQUALIZED) {
                         SchoolSector.NON_STATE
                     } else {
@@ -290,12 +306,15 @@ class CareerViewModel @Inject constructor(
                     end = contract.end,
                     schoolCode = school?.code.orEmpty(),
                     schoolName = school?.name ?: contract.schoolCode,
+                    contract = NoipaServiceClassifier.contractType(contract.kind, contract.end),
+                    weeklyHours = hours,
+                    notes = contract.kind.take(200),
                 )
             }
-                when (val outcome = api.addServices(periods)) {
-                    is Outcome.Success -> mutableState.update { it.copy(importOpen = false, imported = outcome.value) }
-                    is Outcome.Failure -> mutableState.update { it.copy(importOpen = false, failure = outcome.error) }
-                }
+            when (val outcome = api.addServices(periods)) {
+                is Outcome.Success -> mutableState.update { it.copy(importOpen = false, imported = outcome.value) }
+                is Outcome.Failure -> mutableState.update { it.copy(importOpen = false, failure = outcome.error) }
+            }
         }
     }
 

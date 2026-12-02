@@ -123,8 +123,8 @@
         <item quantity="other">Importa %d contratti da NoiPA</item>
     </plurals>
     <plurals name="career_import_message">
-        <item quantity="one">Ho trovato %d contratto non ancora inserito. Scegli il profilo: potrai correggerlo.</item>
-        <item quantity="other">Ho trovato %d contratti non ancora inseriti. Scegli il profilo: potrai correggerli uno per uno.</item>
+        <item quantity="one">Ho trovato %d contratto non ancora inserito. Il profilo viene rilevato automaticamente da NoiPA; scegli quello predefinito solo se NoiPA non lo indica.</item>
+        <item quantity="other">Ho trovato %d contratti non ancora inseriti. Il profilo viene rilevato automaticamente da NoiPA per ogni contratto; scegli quello predefinito solo se NoiPA non lo indica.</item>
     </plurals>
     <plurals name="career_imported">
         <item quantity="one">%d servizio importato</item>

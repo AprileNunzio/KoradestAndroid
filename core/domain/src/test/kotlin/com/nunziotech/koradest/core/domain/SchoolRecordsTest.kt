@@ -87,4 +87,38 @@ class SchoolRecordsTest {
         assertEquals("TFR2", file.model)
         assertEquals(listOf("Termine Contratto", "Inviato"), file.details)
     }
+
+    @Test
+    fun installmentsPreserveStatusDetailsAndMatchPaymentsAndContracts() {
+        val rows = listOf(
+            SchoolPayrollRow(
+                SchoolPayrollSection.INSTALLMENTS,
+                listOf("ROSSI ANNA", "11 - 2025", "Autorizzato pagamento", "1.250,00"),
+                listOf("123", "202511", "0"),
+                2025,
+            ),
+            SchoolPayrollRow(
+                SchoolPayrollSection.PAYMENTS,
+                listOf("ROSSI ANNA", "123", "12/2025", "11/2025", "31 - EMISSIONE SPECIALE", "EMESSO", "1.250,00"),
+                listOf("123", "202512", "31"),
+                2025,
+            ),
+            row(
+                SchoolPayrollSection.CONTRACTS,
+                "ROSSI ANNA", "", "Supplenza breve", "Z0000001", "01/11/2025", "30/11/2025", "Acquisito",
+                "ABCD00000E", "18:00",
+            ),
+        )
+        val installment = SchoolRecords.installments(rows).single()
+        assertEquals(YearMonth.of(2025, 11), installment.period)
+        assertEquals("Autorizzato pagamento", installment.status)
+        assertEquals(listOf("Autorizzato pagamento"), installment.details)
+        assertEquals("123", installment.reference?.enrolment)
+        val linkedPayments = SchoolRecords.paymentsForInstallment(installment.period, SchoolRecords.payments(rows))
+        assertEquals(1, linkedPayments.size)
+        assertEquals("EMESSO", linkedPayments.single().status)
+        val linkedContracts = SchoolRecords.contractsForPeriod(installment.period, SchoolRecords.contracts(rows))
+        assertEquals(1, linkedContracts.size)
+        assertEquals("ABCD00000E", linkedContracts.single().schoolCode)
+    }
 }

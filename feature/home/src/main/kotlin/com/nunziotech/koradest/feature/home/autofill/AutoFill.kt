@@ -17,10 +17,9 @@ import com.nunziotech.koradest.module.profile.PersonalProfile
 import com.nunziotech.koradest.module.profile.ProfileValidator
 import com.nunziotech.koradest.module.schools.Management
 import com.nunziotech.koradest.module.schools.School
-import com.nunziotech.koradest.module.scoring.AtaProfile
+import com.nunziotech.koradest.module.scoring.NoipaServiceClassifier
 import com.nunziotech.koradest.module.scoring.SchoolSector
 import com.nunziotech.koradest.module.scoring.ScoringProfile
-import com.nunziotech.koradest.module.scoring.ServiceKind
 import com.nunziotech.koradest.module.scoring.ServicePeriod
 import java.time.LocalDate
 import java.util.Locale
@@ -62,18 +61,6 @@ data class AutoFillSources(
 )
 
 object AutoFill {
-
-    private val Roles = listOf(
-        "assistente amm" to AtaProfile.ADMINISTRATIVE_ASSISTANT,
-        "assistente tec" to AtaProfile.TECHNICAL_ASSISTANT,
-        "cuoco" to AtaProfile.COOK,
-        "infermier" to AtaProfile.NURSE,
-        "guardarob" to AtaProfile.WARDROBE_KEEPER,
-        "agrari" to AtaProfile.FARM_OPERATOR,
-        "operatore scol" to AtaProfile.SCHOOL_OPERATOR,
-        "collaboratore" to AtaProfile.SCHOOL_COLLABORATOR,
-    )
-    private val Teaching = listOf("docente", "insegnante", "professore")
 
     fun proposals(
         sources: AutoFillSources,
@@ -139,14 +126,7 @@ object AutoFill {
 
     private fun services(sources: AutoFillSources, school: (String) -> School?): List<Proposal> {
         val known = sources.scoring.services.map { it.start to it.end }.toSet()
-        val qualification = (
-            sources.archive.records.filter { it.kind == NoipaRecordKind.EMPLOYMENT }
-                .flatMap { it.fields }
-                .filter { it.key == NoipaFieldKey.QUALIFICATION }
-                .joinToString(" ") { it.value } + " " + sources.noipa.profile?.qualification.orEmpty()
-            ).lowercase()
-        val teacher = Teaching.any { it in qualification }
-        val role = Roles.firstOrNull { it.first in qualification }?.second ?: sources.scoring.target
+        val profileQualification = sources.noipa.profile?.qualification.orEmpty()
         return SchoolRecords.contracts(sources.archive.school)
             .filterNot { (it.start to it.end) in known }
             .distinctBy { it.start to it.end }
@@ -154,11 +134,20 @@ object AutoFill {
                 val found = school(contract.schoolCode)
                 val hours = contract.weeklyHours.substringBefore(':').toIntOrNull()
                     ?.takeIf { it in 1..ServicePeriod.FullTimeHours } ?: ServicePeriod.FullTimeHours
+                val classified = NoipaServiceClassifier.classifyContract(
+                    start = contract.start,
+                    end = contract.end,
+                    schoolCode = contract.schoolCode,
+                    contractKind = contract.kind,
+                    archive = sources.archive,
+                    profileQualification = profileQualification,
+                    fallback = sources.scoring.target,
+                )
                 Proposal.Service(
                     ServicePeriod(
                         id = "noipa:${contract.start}:${contract.end}",
-                        kind = if (teacher) ServiceKind.OTHER_SCHOOL else ServiceKind.PROFILE_SPECIFIC,
-                        role = role.takeUnless { teacher },
+                        kind = classified.kind,
+                        role = classified.role,
                         sector = if (found?.management == Management.PRIVATE_EQUALIZED) {
                             SchoolSector.NON_STATE
                         } else {
@@ -176,15 +165,8 @@ object AutoFill {
             }
     }
 
-    fun contractType(contract: SchoolContract): ContractType {
-        val kind = contract.kind.lowercase()
-        return when {
-            "indeterminato" in kind -> ContractType.PERMANENT
-            contract.end.monthValue == 8 && contract.end.dayOfMonth == 31 -> ContractType.FIXED_TERM_UNTIL_31_AUGUST
-            contract.end.monthValue == 6 && contract.end.dayOfMonth == 30 -> ContractType.FIXED_TERM_UNTIL_30_JUNE
-            else -> ContractType.SHORT_SUBSTITUTION
-        }
-    }
+    fun contractType(contract: SchoolContract): ContractType =
+        NoipaServiceClassifier.contractType(contract.kind, contract.end)
 
     private fun account(sources: AutoFillSources, today: LocalDate): Proposal? {
         if (sources.plan.accounts.any { it.receivesNoipa }) return null

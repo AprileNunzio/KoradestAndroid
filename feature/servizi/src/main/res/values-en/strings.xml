@@ -123,8 +123,8 @@
         <item quantity="other">Import %d contracts from NoiPA</item>
     </plurals>
     <plurals name="career_import_message">
-        <item quantity="one">Found %d contract not yet entered. Pick the profile: you can edit it.</item>
-        <item quantity="other">Found %d contracts not yet entered. Pick the profile: you can edit each one.</item>
+        <item quantity="one">Found %d contract not yet entered. The profile is detected automatically from NoiPA; pick a fallback only if NoiPA omits it.</item>
+        <item quantity="other">Found %d contracts not yet entered. The profile is detected automatically from NoiPA for each contract; pick a fallback only if NoiPA omits it.</item>
     </plurals>
     <plurals name="career_imported">
         <item quantity="one">%d service imported</item>

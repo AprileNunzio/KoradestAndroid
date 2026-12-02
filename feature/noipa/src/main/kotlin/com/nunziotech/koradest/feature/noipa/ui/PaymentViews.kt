@@ -16,9 +16,12 @@ import androidx.compose.material.icons.filled.Payments
 import androidx.compose.material.icons.filled.PictureAsPdf
 import androidx.compose.material.icons.filled.RadioButtonUnchecked
 import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
@@ -54,6 +57,20 @@ import com.nunziotech.koradest.feature.noipa.R
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 
+internal fun formatAmount(cents: Long, hidden: Boolean): String = if (hidden) HiddenAmount else MoneyFormatter.format(cents)
+
+@Composable
+internal fun NoipaAmountsToggle(hidden: Boolean, onToggle: () -> Unit) {
+    IconButton(onClick = onToggle) {
+        Icon(
+            imageVector = if (hidden) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
+            contentDescription = stringResource(
+                if (hidden) R.string.noipa_show_amounts else R.string.noipa_hide_amounts,
+            ),
+        )
+    }
+}
+
 @Composable
 internal fun UpcomingPaymentCard(
     payment: SchoolPayment,
@@ -74,7 +91,7 @@ internal fun UpcomingPaymentCard(
         Column(modifier = Modifier.padding(Spacing.S), verticalArrangement = Arrangement.spacedBy(Spacing.Xxs)) {
             Text(stringResource(R.string.noipa_upcoming_title), style = MaterialTheme.typography.labelLarge, color = OnGradient)
             Text(
-                text = if (hidden) "•••••" else MoneyFormatter.format(payment.amountCents),
+                text = formatAmount(payment.amountCents, hidden),
                 style = MaterialTheme.typography.headlineLarge,
                 color = OnGradient,
             )
@@ -94,6 +111,7 @@ internal fun PaymentDetailScreen(
     onEvent: (NoipaEvent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val hidden = state.amountsHidden
     val detail = state.archive.payments.firstOrNull { it.reference == payment.reference }
     val payslips = state.snapshot.payslips.filter { it.referenceMonth == payment.paidIn }
     val payslip = payslips.firstOrNull { it.netCents == payment.amountCents } ?: payslips.singleOrNull()
@@ -107,6 +125,7 @@ internal fun PaymentDetailScreen(
         modifier = modifier,
         onBack = { onEvent(NoipaEvent.PaymentSelected(null)) },
         snackbarHostState = snackbar,
+        actions = { NoipaAmountsToggle(hidden) { onEvent(NoipaEvent.AmountsToggled) } },
     ) { padding ->
         LazyColumn(
             modifier = Modifier.padding(padding).fillMaxSize(),
@@ -116,7 +135,7 @@ internal fun PaymentDetailScreen(
             item(key = "amount") {
                 SummaryCard(
                     label = sentence(payment.description),
-                    value = MoneyFormatter.format(amount),
+                    value = formatAmount(amount, hidden),
                     colors = Gradients.Ocean,
                     icon = Icons.Filled.Payments,
                     supporting = dueSentence(payment, detail, state.today),
@@ -152,14 +171,16 @@ internal fun PaymentDetailScreen(
                     title = stringResource(R.string.noipa_amounts),
                     hint = stringResource(R.string.noipa_amounts_hint),
                     rows = listOf(
-                        R.string.noipa_net to MoneyFormatter.format(amount),
-                        R.string.noipa_irpef to detail?.irpefCents?.let { MoneyFormatter.format(it) }.orEmpty(),
+                        R.string.noipa_net to formatAmount(amount, hidden),
+                        R.string.noipa_irpef to detail?.irpefCents?.let { formatAmount(it, hidden) }.orEmpty(),
                         R.string.noipa_previous_same_kind to previous?.let {
-                            monthTitle(it.paidIn) + " \u00b7 " + MoneyFormatter.format(it.amountCents)
+                            monthTitle(it.paidIn) + " \u00b7 " + formatAmount(it.amountCents, hidden)
                         }.orEmpty(),
                         R.string.noipa_difference to previous?.let {
-                            val difference = amount - it.amountCents
-                            (if (difference > 0L) "+" else "") + MoneyFormatter.format(difference)
+                            if (hidden) HiddenAmount else {
+                                val difference = amount - it.amountCents
+                                (if (difference > 0L) "+" else "") + MoneyFormatter.format(difference)
+                            }
                         }.orEmpty(),
                     ),
                 )
@@ -179,43 +200,14 @@ internal fun PaymentDetailScreen(
                 )
             }
             if (detail != null) {
-                item(key = "bank") {
-                    DetailCard(
-                        title = stringResource(R.string.noipa_credit_to),
-                        rows = listOf(
-                            R.string.noipa_method to detail.method,
-                            R.string.noipa_bank to detail.bank,
-                            R.string.noipa_branch to detail.branch,
-                            R.string.noipa_iban_prefix to detail.ibanPrefix,
-                            R.string.noipa_abi_cab to detail.abiCab,
-                            R.string.noipa_account to detail.accountLastFour.takeIf { it.isNotBlank() }
-                                ?.let { stringResource(R.string.noipa_account_ending, it) }.orEmpty(),
-                        ),
-                    )
-                }
-                item(key = "accounting") {
-                    DetailCard(
-                        title = stringResource(R.string.noipa_accounting),
-                        hint = stringResource(R.string.noipa_accounting_hint),
-                        rows = listOf(
-                            R.string.noipa_order_number to detail.orderNumber,
-                            R.string.noipa_receipt to detail.receipt,
-                            R.string.noipa_office_code to detail.officeCode,
-                            R.string.noipa_chapter to detail.chapter,
-                            R.string.noipa_spending_code to detail.spendingCode,
-                            R.string.noipa_bank_of_italy to detail.bankOfItalyId,
-                            R.string.noipa_mandate to detail.mandateNumber,
-                            R.string.noipa_reversal_code to detail.reversalCode,
-                            R.string.noipa_reversal_date to detail.reversalDate,
-                        ),
-                    )
-                }
+                item(key = "bank") { PaymentBankCard(detail) }
+                item(key = "accounting") { PaymentAccountingCard(detail) }
             }
             if (installments.isNotEmpty()) {
                 item(key = "installments") {
                     TableCard(
                         title = stringResource(R.string.noipa_installments_of, monthTitle(payment.competence)),
-                        rows = installments.map { MoneyFormatter.format(it.amountCents) },
+                        rows = installments.map { formatAmount(it.amountCents, hidden) },
                     )
                 }
             }
@@ -249,7 +241,42 @@ internal fun PaymentDetailScreen(
 }
 
 @Composable
-private fun dueSentence(payment: SchoolPayment, detail: PaymentDetail?, today: LocalDate): String {
+internal fun PaymentBankCard(detail: PaymentDetail) {
+    DetailCard(
+        title = stringResource(R.string.noipa_credit_to),
+        rows = listOf(
+            R.string.noipa_method to detail.method,
+            R.string.noipa_bank to detail.bank,
+            R.string.noipa_branch to detail.branch,
+            R.string.noipa_iban_prefix to detail.ibanPrefix,
+            R.string.noipa_abi_cab to detail.abiCab,
+            R.string.noipa_account to detail.accountLastFour.takeIf { it.isNotBlank() }
+                ?.let { stringResource(R.string.noipa_account_ending, it) }.orEmpty(),
+        ),
+    )
+}
+
+@Composable
+internal fun PaymentAccountingCard(detail: PaymentDetail) {
+    DetailCard(
+        title = stringResource(R.string.noipa_accounting),
+        hint = stringResource(R.string.noipa_accounting_hint),
+        rows = listOf(
+            R.string.noipa_order_number to detail.orderNumber,
+            R.string.noipa_receipt to detail.receipt,
+            R.string.noipa_office_code to detail.officeCode,
+            R.string.noipa_chapter to detail.chapter,
+            R.string.noipa_spending_code to detail.spendingCode,
+            R.string.noipa_bank_of_italy to detail.bankOfItalyId,
+            R.string.noipa_mandate to detail.mandateNumber,
+            R.string.noipa_reversal_code to detail.reversalCode,
+            R.string.noipa_reversal_date to detail.reversalDate,
+        ),
+    )
+}
+
+@Composable
+internal fun dueSentence(payment: SchoolPayment, detail: PaymentDetail?, today: LocalDate): String {
     val collected = detail?.collectedOn
     val due = detail?.payableOn
     return when {
@@ -288,7 +315,7 @@ private fun Timeline(payment: SchoolPayment, detail: PaymentDetail?, today: Loca
 }
 
 @Composable
-private fun Step(done: Boolean, title: String, value: String) {
+internal fun Step(done: Boolean, title: String, value: String) {
     Row(
         modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) {},
         horizontalArrangement = Arrangement.spacedBy(Spacing.S),
@@ -305,7 +332,7 @@ private fun Step(done: Boolean, title: String, value: String) {
 }
 
 @Composable
-private fun DetailCard(title: String, rows: List<Pair<Int, String>>, hint: String? = null) {
+internal fun DetailCard(title: String, rows: List<Pair<Int, String>>, hint: String? = null) {
     val shown = rows.filter { it.second.isNotBlank() }
     if (shown.isEmpty()) return
     SurfaceCard {
@@ -318,7 +345,7 @@ private fun DetailCard(title: String, rows: List<Pair<Int, String>>, hint: Strin
 }
 
 @Composable
-private fun TableCard(title: String, rows: List<String>) {
+internal fun TableCard(title: String, rows: List<String>) {
     SurfaceCard {
         Column(modifier = Modifier.padding(Spacing.S), verticalArrangement = Arrangement.spacedBy(Spacing.Xs)) {
             Text(title, style = MaterialTheme.typography.titleMedium)

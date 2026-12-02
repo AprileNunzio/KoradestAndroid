@@ -150,6 +150,7 @@ internal fun paymentsContent(
                 onSelected = { onChoice(it) },
             )
         }
+        val hidden = state.amountsHidden
         val years = (if (tab == PaymentsTab) payments.map { it.paidIn.year } else installments.map { it.period.year })
             .distinct().sortedDescending()
         if (years.isEmpty()) {
@@ -162,7 +163,7 @@ internal fun paymentsContent(
                 item(key = "total") {
                     SummaryCard(
                         label = stringResource(R.string.noipa_payments_total, year),
-                        value = MoneyFormatter.format(selected.sumOf { it.amountCents }),
+                        value = formatAmount(selected.sumOf { it.amountCents }, hidden),
                         colors = Gradients.Ocean,
                         icon = Icons.Filled.Payments,
                         supporting = pluralStringResource(R.plurals.noipa_payment_count, selected.size, selected.size),
@@ -170,14 +171,14 @@ internal fun paymentsContent(
                 }
                 selected.groupBy { it.paidIn }.forEach { (month, entries) ->
                     item(key = "month-$month") {
-                        GroupTitle(monthTitle(month), trailing = MoneyFormatter.format(entries.sumOf { it.amountCents }))
+                        GroupTitle(monthTitle(month), trailing = formatAmount(entries.sumOf { it.amountCents }, hidden))
                     }
                     items(entries.size, key = { "payment-$month-$it" }) { index ->
                         val payment = entries[index]
                         ListRow(
                             icon = Icons.Filled.Payments,
                             accent = Accent.SECONDARY,
-                            title = MoneyFormatter.format(payment.amountCents),
+                            title = formatAmount(payment.amountCents, hidden),
                             subtitle = listOf(sentence(payment.description), payment.status)
                                 .filter { it.isNotBlank() }.joinToString(" · "),
                             highlight = details[payment.reference]?.let { it.payableOn ?: it.collectedOn }
@@ -191,14 +192,49 @@ internal fun paymentsContent(
                 }
             } else {
                 item(key = "installments-hint") { Explanation(stringResource(R.string.noipa_installments_hint)) }
-                val selected = installments.filter { it.period.year == year }
-                items(selected.size, key = { "installment-$year-$it" }) { index ->
+                val contracts = SchoolRecords.contracts(state.archive.school)
+                val grouped = installments
+                    .filter { it.period.year == year }
+                    .groupBy { it.period }
+                    .entries.toList()
+                items(grouped.size, key = { "installment-${grouped[it].key}" }) { index ->
+                    val (period, entries) = grouped[index]
+                    val linked = SchoolRecords.paymentsForInstallment(period, payments)
+                    val primary = linked.firstOrNull()
+                    val detail = primary?.reference?.let(details::get)
+                    val date = detail?.let { it.collectedOn ?: it.payableOn }
+                    val highlight = when {
+                        date != null -> creditLabel(date, state.today)
+                        primary != null -> listOf(primary.status, monthTitle(primary.paidIn))
+                            .filter { it.isNotBlank() }.joinToString(" · ")
+                        entries.any { it.status.isNotBlank() } -> entries.first { it.status.isNotBlank() }.status
+                        else -> stringResource(R.string.noipa_installment_pending)
+                    }
+                    val subtitle = when {
+                        primary != null -> listOf(sentence(primary.description), primary.status)
+                            .filter { it.isNotBlank() }.joinToString(" · ")
+                        else -> SchoolRecords.contractsForPeriod(period, contracts).firstOrNull()?.let { contract ->
+                            listOf(contract.kind, contract.status).filter { it.isNotBlank() }.joinToString(" · ")
+                        }?.takeIf { it.isNotBlank() } ?: stringResource(R.string.noipa_installment_tap)
+                    }
                     ListRow(
                         icon = Icons.Filled.EventRepeat,
                         accent = Accent.SECONDARY,
-                        title = monthTitle(selected[index].period),
+                        title = monthTitle(period),
+                        subtitle = subtitle,
+                        highlight = highlight,
+                        onClick = { onEvent(NoipaEvent.InstallmentSelected(period)) },
                     ) {
-                        Text(MoneyFormatter.format(selected[index].amountCents), style = MaterialTheme.typography.titleMedium)
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(Spacing.Xxs),
+                        ) {
+                            Text(
+                                text = formatAmount(entries.sumOf { it.amountCents }, hidden),
+                                style = MaterialTheme.typography.titleMedium,
+                            )
+                            Icon(Icons.Filled.ChevronRight, contentDescription = null)
+                        }
                     }
                 }
             }

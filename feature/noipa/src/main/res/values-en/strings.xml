@@ -331,4 +331,21 @@
         <item quantity="one">%d day to go</item>
         <item quantity="other">%d days to go</item>
     </plurals>
+    <string name="noipa_installment_detail">Instalment details</string>
+    <string name="noipa_installment_competence">Competence instalment · %1$s</string>
+    <string name="noipa_installment_pending">Waiting for authorisation or issue</string>
+    <string name="noipa_installment_tap">Tap for status, authorisation and details</string>
+    <string name="noipa_installment_progress">Authorisation and payment status</string>
+    <string name="noipa_step_accrued">Accrued instalment</string>
+    <string name="noipa_step_authorization">Authorisation / Order</string>
+    <string name="noipa_not_issued_yet">Not yet issued on NoiPA</string>
+    <string name="noipa_installment_no_order_title">Payment order not issued yet</string>
+    <string name="noipa_installment_no_order_message">The instalment appears on NoiPA, but no authorised or settled payment order is recorded yet.</string>
+    <string name="noipa_installment_no_order_more">For short substitutions NoiPA first shows the accrued instalment; once authorised by the school and Treasury (e.g. Payment authorised / Issued), the payment order appears with the exact payment date.</string>
+    <string name="noipa_installment_linked_orders">Linked payment orders</string>
+    <string name="noipa_installment_open_order">Open full order details</string>
+    <string name="noipa_installment_amount">Instalment amount</string>
+    <string name="noipa_installment_entries">NoiPA instalment entries</string>
+    <string name="noipa_installment_contracts">Contracts in this period</string>
+    <string name="noipa_installment_authorized_waiting">Order issued, waiting for payment date</string>
 </resources>

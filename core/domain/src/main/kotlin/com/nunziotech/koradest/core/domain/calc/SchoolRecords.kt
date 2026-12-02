@@ -38,6 +38,10 @@ data class SchoolPayment(
 data class SchoolInstallment(
     val period: YearMonth,
     val amountCents: Long,
+    val status: String = "",
+    val details: List<String> = emptyList(),
+    val reference: PaymentReference? = null,
+    val detailRef: List<String> = emptyList(),
 )
 
 data class SeveranceFile(
@@ -93,11 +97,28 @@ object SchoolRecords {
         }.sortedWith(compareByDescending<SchoolPayment> { it.paidIn }.thenByDescending { it.competence })
 
     fun installments(rows: List<SchoolPayrollRow>): List<SchoolInstallment> =
-        cellsOf(rows, SchoolPayrollSection.INSTALLMENTS).mapNotNull { cells ->
-            val period = cells.firstNotNullOfOrNull(::month) ?: return@mapNotNull null
+        rows.filter { it.section == SchoolPayrollSection.INSTALLMENTS }.mapNotNull { row ->
+            val cells = row.cells.map(String::trim).filter(String::isNotEmpty)
+            val periodIndex = cells.indexOfFirst { month(it) != null }
+            if (periodIndex < 0) return@mapNotNull null
+            val period = month(cells[periodIndex]) ?: return@mapNotNull null
             val amount = cells.lastOrNull { AmountPattern.matches(it) }?.let(::cents) ?: return@mapNotNull null
-            SchoolInstallment(period, amount)
+            val trailing = cells.drop(periodIndex + 1).filterNot { AmountPattern.matches(it) }
+            SchoolInstallment(
+                period = period,
+                amountCents = amount,
+                status = trailing.firstOrNull().orEmpty(),
+                details = trailing,
+                reference = PaymentReference.from(row.detailRef),
+                detailRef = row.detailRef,
+            )
         }.sortedByDescending { it.period }
+
+    fun paymentsForInstallment(period: YearMonth, payments: List<SchoolPayment>): List<SchoolPayment> =
+        payments.filter { it.competence == period }.ifEmpty { payments.filter { it.paidIn == period } }
+
+    fun contractsForPeriod(period: YearMonth, contracts: List<SchoolContract>): List<SchoolContract> =
+        contracts.filter { !it.start.isAfter(period.atEndOfMonth()) && !it.end.isBefore(period.atDay(1)) }
 
     fun severance(rows: List<SchoolPayrollRow>): List<SeveranceFile> =
         cellsOf(rows, SchoolPayrollSection.SEVERANCE).mapNotNull { cells ->

@@ -22,6 +22,7 @@ import com.nunziotech.koradest.core.designsystem.component.message
 import com.nunziotech.koradest.core.domain.calc.SchoolRecords
 import com.nunziotech.koradest.feature.noipa.seniority.SeniorityRoute
 import com.nunziotech.koradest.feature.noipa.ui.AnalysisScreen
+import com.nunziotech.koradest.feature.noipa.ui.InstallmentDetailScreen
 import com.nunziotech.koradest.feature.noipa.ui.LoginChooserSheet
 import com.nunziotech.koradest.feature.noipa.ui.NoipaHome
 import com.nunziotech.koradest.feature.noipa.ui.NoipaSectionScreen
@@ -45,6 +46,7 @@ internal fun NoipaScreen(state: NoipaUiState, onEvent: (NoipaEvent) -> Unit, mod
             SchoolRecords.payments(state.archive.school).firstOrNull { it.reference == reference }
         }
     }
+    val selectedInstallment = state.selectedInstallment
     val snackbar = remember { SnackbarHostState() }
     val saved = rememberSaveableStateHolder()
     when {
@@ -76,6 +78,17 @@ internal fun NoipaScreen(state: NoipaUiState, onEvent: (NoipaEvent) -> Unit, mod
             Feedback(state, snackbar, onEvent)
             PaymentDetailScreen(
                 payment = payment,
+                state = state,
+                snackbar = snackbar,
+                onEvent = onEvent,
+                modifier = modifier,
+            )
+        }
+        selectedInstallment != null -> {
+            BackHandler { onEvent(NoipaEvent.InstallmentSelected(null)) }
+            Feedback(state, snackbar, onEvent)
+            InstallmentDetailScreen(
+                period = selectedInstallment,
                 state = state,
                 snackbar = snackbar,
                 onEvent = onEvent,

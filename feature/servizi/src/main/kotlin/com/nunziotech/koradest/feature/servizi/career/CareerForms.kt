@@ -333,7 +333,7 @@ internal fun TitleFormScreen(
 
 @Composable
 internal fun ImportDialog(state: CareerUiState, onEvent: (CareerEvent) -> Unit) {
-    var role by remember { mutableStateOf(state.scoring.target) }
+    var role by remember(state.importFallbackRole) { mutableStateOf(state.importFallbackRole) }
     AlertDialog(
         onDismissRequest = { onEvent(CareerEvent.ImportToggled(false)) },
         title = { Text(stringResource(R.string.career_import_title)) },

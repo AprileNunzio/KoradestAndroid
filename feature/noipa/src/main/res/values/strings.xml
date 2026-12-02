@@ -331,4 +331,21 @@
         <item quantity="one">Manca %d giorno</item>
         <item quantity="other">Mancano %d giorni</item>
     </plurals>
+    <string name="noipa_installment_detail">Dettaglio rata</string>
+    <string name="noipa_installment_competence">Rata di competenza · %1$s</string>
+    <string name="noipa_installment_pending">In attesa di autorizzazione o emissione</string>
+    <string name="noipa_installment_tap">Tocca per stato, autorizzazione e dettagli</string>
+    <string name="noipa_installment_progress">Stato autorizzazione e accredito</string>
+    <string name="noipa_step_accrued">Rata maturata</string>
+    <string name="noipa_step_authorization">Autorizzazione / Ordine</string>
+    <string name="noipa_not_issued_yet">Non ancora emesso su NoiPA</string>
+    <string name="noipa_installment_no_order_title">Ordine di pagamento non ancora emesso</string>
+    <string name="noipa_installment_no_order_message">La rata compare in NoiPA, ma non risulta ancora un ordine di pagamento autorizzato o liquidato.</string>
+    <string name="noipa_installment_no_order_more">Per le supplenze brevi NoiPA pubblica prima la rata maturata; dopo l\'autorizzazione della scuola e della Ragioneria (es. Autorizzato pagamento / Emesso) compare l\'ordine di pagamento con la data esatta di esigibilità.</string>
+    <string name="noipa_installment_linked_orders">Ordini di pagamento collegati</string>
+    <string name="noipa_installment_open_order">Apri dettaglio completo dell\'ordine</string>
+    <string name="noipa_installment_amount">Importo rata</string>
+    <string name="noipa_installment_entries">Voci della rata NoiPA</string>
+    <string name="noipa_installment_contracts">Contratti nel periodo</string>
+    <string name="noipa_installment_authorized_waiting">Ordine emesso, in attesa di data di accredito</string>
 </resources>

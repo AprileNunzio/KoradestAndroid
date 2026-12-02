@@ -218,4 +218,44 @@ class NoipaViewModelTest {
         coVerify(exactly = 1) { signOut() }
         assertFalse(model.state.value.signOutPrompt)
     }
+
+    @Test
+    fun openingAnInstallmentLoadsLinkedPaymentDetailWhenSignedIn() = runTest {
+        val reference = PaymentReference("1", "202612", "31")
+        coEvery { paymentDetail(reference) } returns Outcome.Success(Unit)
+        val observeNoipa = mockk<ObserveNoipaUseCase>()
+        every { observeNoipa() } returns flowOf(NoipaSnapshot(null, emptyList(), emptyList(), emptyList()))
+        val observeSession = mockk<ObserveNoipaSessionUseCase>()
+        every { observeSession() } returns session
+        val observeConsents = mockk<ObserveConsentsUseCase>()
+        every { observeConsents() } returns consents
+        val observeArchive = mockk<ObserveNoipaArchiveUseCase>()
+        every { observeArchive() } returns flowOf(
+            NoipaArchive(
+                school = listOf(
+                    com.nunziotech.koradest.core.model.SchoolPayrollRow(
+                        com.nunziotech.koradest.core.model.SchoolPayrollSection.INSTALLMENTS,
+                        listOf("ROSSI ANNA", "11 - 2026", "1.200,00"),
+                        emptyList(),
+                        2026,
+                    ),
+                    com.nunziotech.koradest.core.model.SchoolPayrollRow(
+                        com.nunziotech.koradest.core.model.SchoolPayrollSection.PAYMENTS,
+                        listOf("ROSSI ANNA", "1", "12/2026", "11/2026", "31 - EMISSIONE SPECIALE", "EMESSO", "1.200,00"),
+                        listOf("1", "202612", "31"),
+                        2026,
+                    ),
+                ),
+            ),
+        )
+        session.value = SessionState.Active(Instant.parse("2026-11-25T11:00:00Z"))
+        val model = NoipaViewModel(
+            observeNoipa, observeArchive, observeSession, observeConsents,
+            capture, sync, signOut, setConsent, applySalary, paymentDetail, ExternalSignInGuard(clock), clock,
+        )
+        model.onEvent(NoipaEvent.InstallmentSelected(java.time.YearMonth.of(2026, 11)))
+        assertEquals(java.time.YearMonth.of(2026, 11), model.state.value.selectedInstallment)
+        coVerify(exactly = 1) { paymentDetail(reference) }
+        assertFalse(model.state.value.detailLoading)
+    }
 }

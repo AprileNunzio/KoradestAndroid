@@ -160,6 +160,7 @@ data class CareerUiState(
     val unpaidDays: Int = 0,
     val plannedAbsences: Int = 0,
     val importable: List<SchoolContract> = emptyList(),
+    val importFallbackRole: AtaProfile = AtaProfile.ADMINISTRATIVE_ASSISTANT,
     val importOpen: Boolean = false,
     val gradeText: String = "",
     val gradeScale: Int = GradeParser.DefaultScale,

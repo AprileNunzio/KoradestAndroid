@@ -9,6 +9,7 @@ import com.nunziotech.koradest.core.model.PaymentReference
 import com.nunziotech.koradest.core.model.Payslip
 import com.nunziotech.koradest.core.model.TaxCertificate
 import java.time.LocalDate
+import java.time.YearMonth
 
 enum class NoipaPane { HUB, LOGIN }
 
@@ -46,6 +47,7 @@ data class NoipaUiState(
     val selectedPayslipId: String? = null,
     val selectedCertificateId: String? = null,
     val selectedPayment: PaymentReference? = null,
+    val selectedInstallment: YearMonth? = null,
     val detailLoading: Boolean = false,
     val amountsHidden: Boolean = false,
     val failure: AppError? = null,
@@ -79,6 +81,7 @@ sealed interface NoipaEvent {
     data class PayslipSelected(val id: String?) : NoipaEvent
     data class CertificateSelected(val id: String?) : NoipaEvent
     data class PaymentSelected(val reference: PaymentReference?) : NoipaEvent
+    data class InstallmentSelected(val period: YearMonth?) : NoipaEvent
     data class SalaryApplied(val salary: AnnualSalary) : NoipaEvent
     data object AmountsToggled : NoipaEvent
     data object FeedbackShown : NoipaEvent
