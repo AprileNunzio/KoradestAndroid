@@ -276,4 +276,7 @@
     <string name="budget_hero_liquid">In accounts %1$s</string>
     <string name="budget_show_amounts">Show amounts</string>
     <string name="budget_hide_amounts">Hide amounts</string>
+    <string name="budget_noipa_to_record">NoiPA credits ready to record</string>
+    <string name="budget_noipa_record_action">Record</string>
+    <string name="budget_noipa_ignore_action">Ignore</string>
 </resources>

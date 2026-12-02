@@ -73,6 +73,7 @@
     <string name="audit_consent_revoked">Consenso revocato</string>
     <string name="audit_payroll_sync">Sincronizzazione NoiPA</string>
     <string name="audit_data_export">Esportazione dati</string>
+    <string name="audit_data_restore">Ripristino backup</string>
     <string name="audit_data_erasure">Cancellazione dati</string>
     <string name="audit_retention_purge">Eliminazione per scadenza</string>
     <string name="audit_session_login">Accesso a NoiPA</string>
@@ -124,4 +125,27 @@
     <string name="about_package">Identificativo: %1$s</string>
     <string name="about_android">Richiede Android %1$s o successivo, ottimizzata per Android %2$s</string>
     <string name="about_language">Lingua dell\'app</string>
+    <string name="privacy_hide_amounts_title">Nascondi gli importi ovunque</string>
+    <string name="privacy_hide_amounts_description">Avvia Home, NoiPA e Bilancio con gli importi oscurati. Puoi comunque mostrarli al volo con l\'icona occhio.</string>
+    <string name="restore_title">Ripristina un backup cifrato</string>
+    <string name="restore_description">Importa un file .json.kdx esportato da Koradest su questo o su un altro telefono. I dati attuali verranno sostituiti dopo la tua conferma.</string>
+    <string name="restore_pick_file">Scegli file di backup (.kdx)</string>
+    <string name="restore_change_file">Cambia file di backup</string>
+    <string name="restore_file_ready">File selezionato. Inserisci la frase segreta usata durante l\'esportazione.</string>
+    <string name="restore_passphrase">Frase segreta del backup</string>
+    <string name="restore_inspect">Verifica backup</string>
+    <string name="restore_action">Ripristina tutti i dati</string>
+    <string name="restore_preview_title">Contenuto verificato del backup</string>
+    <string name="restore_preview_date">Creato il</string>
+    <string name="restore_preview_services">Servizi scolastici</string>
+    <string name="restore_preview_titles">Titoli</string>
+    <string name="restore_preview_absences">Assenze</string>
+    <string name="restore_preview_movements">Movimenti bilancio</string>
+    <string name="restore_preview_payslips">Cedolini NoiPA</string>
+    <string name="restore_confirm_title">Ripristinare il backup?</string>
+    <string name="restore_confirm_message">I dati locali attuali verranno sostituiti con quelli del backup verificato.</string>
+    <string name="restore_done">Backup ripristinato correttamente</string>
+    <string name="restore_error_empty">Inserisci la frase segreta del backup</string>
+    <string name="restore_error_security">Frase segreta errata o file danneggiato</string>
+    <string name="restore_error_format">File non valido: scegli un backup JSON cifrato (.json.kdx)</string>
 </resources>

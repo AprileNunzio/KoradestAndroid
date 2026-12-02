@@ -4,10 +4,12 @@ import kotlinx.coroutines.CoroutineDispatcher
 import com.nunziotech.koradest.core.domain.Computation
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.nunziotech.koradest.core.domain.calc.PdfTextExtractor
 import com.nunziotech.koradest.core.domain.calc.SchoolRecords
 import com.nunziotech.koradest.core.domain.repository.AbsenceRepository
 import com.nunziotech.koradest.core.domain.repository.NoipaRepository
 import com.nunziotech.koradest.core.model.Absence
+import com.nunziotech.koradest.core.model.AppError
 import com.nunziotech.koradest.core.model.NoipaArchive
 import com.nunziotech.koradest.core.model.Outcome
 import com.nunziotech.koradest.module.schools.Management
@@ -18,6 +20,7 @@ import com.nunziotech.koradest.module.scoring.AtaProfile
 import com.nunziotech.koradest.module.scoring.CareerEngine
 import com.nunziotech.koradest.module.scoring.Interval
 import com.nunziotech.koradest.module.scoring.NoipaServiceClassifier
+import com.nunziotech.koradest.module.scoring.PolisPdfParser
 import com.nunziotech.koradest.module.scoring.SchoolSector
 import com.nunziotech.koradest.module.scoring.ScorePoint
 import com.nunziotech.koradest.module.scoring.PermanentRanking
@@ -50,6 +53,7 @@ class CareerViewModel @Inject constructor(
     absences: AbsenceRepository,
     noipa: NoipaRepository,
     private val catalog: SchoolCatalog,
+    private val polisPdf: PolisPdfSource,
     clock: Clock,
     @Computation private val computation: CoroutineDispatcher,
 ) : ViewModel() {
@@ -191,7 +195,10 @@ class CareerViewModel @Inject constructor(
             }
             is CareerEvent.ImportToggled -> mutableState.update { it.copy(importOpen = event.open) }
             is CareerEvent.ImportConfirmed -> import(event.role)
-            CareerEvent.FeedbackShown -> mutableState.update { it.copy(failure = null, imported = null) }
+            is CareerEvent.PolisPdfChosen -> parsePolisPdf(event.uri)
+            CareerEvent.PolisConfirmed -> confirmPolisImport()
+            CareerEvent.PolisDismissed -> mutableState.update { it.copy(polisPreview = null) }
+            CareerEvent.FeedbackShown -> mutableState.update { it.copy(failure = null, imported = null, polisEmpty = false) }
         }
     }
 
@@ -315,6 +322,87 @@ class CareerViewModel @Inject constructor(
                 is Outcome.Success -> mutableState.update { it.copy(importOpen = false, imported = outcome.value) }
                 is Outcome.Failure -> mutableState.update { it.copy(importOpen = false, failure = outcome.error) }
             }
+        }
+    }
+
+    private fun parsePolisPdf(uri: String?) {
+        if (uri == null || mutableState.value.polisBusy) return
+        val current = mutableState.value
+        val knownPeriods = current.scoring.services.map { it.start to it.end }.toSet()
+        val knownTitles = current.scoring.titles.map { it.kind }.toSet()
+        mutableState.update { it.copy(polisBusy = true, polisEmpty = false) }
+        viewModelScope.launch(computation) {
+            val bytes = polisPdf.readBytes(uri)
+            if (bytes == null) {
+                mutableState.update { it.copy(polisBusy = false, failure = AppError.Storage) }
+                return@launch
+            }
+            val parsed = PolisPdfParser.parse(PdfTextExtractor.extract(bytes), current.importFallbackRole, today)
+            val newServices = parsed.services
+                .filterNot { (it.start to it.end) in knownPeriods }
+                .map { draft ->
+                    val school = draft.schoolCode.takeIf { it.isNotEmpty() }?.let(catalog::byCode)
+                    ServicePeriod(
+                        id = "polis:${draft.start}:${draft.end}:${draft.schoolCode}",
+                        kind = draft.kind,
+                        role = draft.role,
+                        sector = when {
+                            school?.management == Management.PRIVATE_EQUALIZED -> SchoolSector.NON_STATE
+                            school?.management == Management.STATE -> SchoolSector.STATE
+                            else -> draft.sector
+                        },
+                        start = draft.start,
+                        end = draft.end,
+                        schoolCode = school?.code ?: draft.schoolCode,
+                        schoolName = school?.name ?: draft.schoolName.ifBlank { draft.schoolCode },
+                        contract = draft.contract,
+                        notes = draft.notes,
+                    )
+                }
+            val newTitles = parsed.titles
+                .filterNot { it.kind in knownTitles }
+                .map { draft ->
+                    Title(
+                        id = "polis:title:${draft.kind.name}:${draft.date}",
+                        kind = draft.kind,
+                        name = draft.name,
+                        obtainedOn = draft.date,
+                    )
+                }
+            mutableState.update {
+                if (newServices.isEmpty() && newTitles.isEmpty()) {
+                    it.copy(polisBusy = false, polisEmpty = true)
+                } else {
+                    it.copy(polisBusy = false, polisPreview = PolisPreview(newServices, newTitles))
+                }
+            }
+        }
+    }
+
+    private fun confirmPolisImport() {
+        val preview = mutableState.value.polisPreview ?: return
+        mutableState.update { it.copy(polisPreview = null) }
+        viewModelScope.launch(computation) {
+            var importedCount = 0
+            if (preview.services.isNotEmpty()) {
+                when (val outcome = api.addServices(preview.services)) {
+                    is Outcome.Success -> importedCount += outcome.value
+                    is Outcome.Failure -> {
+                        mutableState.update { it.copy(failure = outcome.error) }
+                        return@launch
+                    }
+                }
+            }
+            for (title in preview.titles) {
+                when (val outcome = api.upsertTitle(title)) {
+                    is Outcome.Success -> importedCount++
+                    is Outcome.Failure -> {
+                        mutableState.update { it.copy(failure = outcome.error) }
+                        return@launch
+                    }
+                }
+            }
+            mutableState.update { it.copy(imported = importedCount) }
         }
     }
 

@@ -73,6 +73,7 @@
     <string name="audit_consent_revoked">Consent withdrawn</string>
     <string name="audit_payroll_sync">NoiPA sync</string>
     <string name="audit_data_export">Data export</string>
+    <string name="audit_data_restore">Backup restore</string>
     <string name="audit_data_erasure">Data erasure</string>
     <string name="audit_retention_purge">Retention purge</string>
     <string name="audit_session_login">NoiPA sign-in</string>
@@ -124,4 +125,27 @@
     <string name="about_package">Package: %1$s</string>
     <string name="about_android">Requires Android %1$s or later, optimised for Android %2$s</string>
     <string name="about_language">App language</string>
+    <string name="privacy_hide_amounts_title">Hide amounts everywhere</string>
+    <string name="privacy_hide_amounts_description">Start Home, NoiPA and Budget with amounts masked. You can still reveal them anytime with the eye icon.</string>
+    <string name="restore_title">Restore an encrypted backup</string>
+    <string name="restore_description">Import a .json.kdx file exported by Koradest on this or another phone. Current local data will be replaced after you confirm.</string>
+    <string name="restore_pick_file">Choose backup file (.kdx)</string>
+    <string name="restore_change_file">Change backup file</string>
+    <string name="restore_file_ready">File selected. Enter the passphrase used when exporting.</string>
+    <string name="restore_passphrase">Backup passphrase</string>
+    <string name="restore_inspect">Verify backup</string>
+    <string name="restore_action">Restore all data</string>
+    <string name="restore_preview_title">Verified backup contents</string>
+    <string name="restore_preview_date">Created on</string>
+    <string name="restore_preview_services">School services</string>
+    <string name="restore_preview_titles">Qualifications</string>
+    <string name="restore_preview_absences">Absences</string>
+    <string name="restore_preview_movements">Budget movements</string>
+    <string name="restore_preview_payslips">NoiPA payslips</string>
+    <string name="restore_confirm_title">Restore this backup?</string>
+    <string name="restore_confirm_message">Current local data will be replaced with the verified backup.</string>
+    <string name="restore_done">Backup restored successfully</string>
+    <string name="restore_error_empty">Enter the backup passphrase</string>
+    <string name="restore_error_security">Wrong passphrase or corrupted file</string>
+    <string name="restore_error_format">Invalid file: choose an encrypted JSON backup (.json.kdx)</string>
 </resources>

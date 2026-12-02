@@ -9,10 +9,13 @@ import com.nunziotech.koradest.core.domain.usecase.ObserveConsentsUseCase
 import com.nunziotech.koradest.core.domain.usecase.ObserveNoipaArchiveUseCase
 import com.nunziotech.koradest.core.domain.usecase.ObserveNoipaSessionUseCase
 import com.nunziotech.koradest.core.domain.usecase.ObserveNoipaUseCase
+import com.nunziotech.koradest.core.domain.usecase.ObserveSettingsUseCase
 import com.nunziotech.koradest.core.domain.usecase.SetConsentUseCase
 import com.nunziotech.koradest.core.domain.usecase.SignOutNoipaUseCase
 import com.nunziotech.koradest.core.domain.usecase.SyncNoipaUseCase
+import com.nunziotech.koradest.core.domain.usecase.UpdateSettingsUseCase
 import com.nunziotech.koradest.core.model.AppError
+import com.nunziotech.koradest.core.model.AppSettings
 import com.nunziotech.koradest.core.model.ConsentRecord
 import com.nunziotech.koradest.core.model.ConsentType
 import com.nunziotech.koradest.core.model.NoipaArchive
@@ -51,6 +54,14 @@ class NoipaViewModelTest {
     private val setConsent = mockk<SetConsentUseCase>()
     private val consents = MutableStateFlow(emptyList<ConsentRecord>())
     private val session = MutableStateFlow<SessionState>(SessionState.SignedOut)
+    private val settings = MutableStateFlow(AppSettings())
+    private val observeSettings = mockk<ObserveSettingsUseCase>().also { every { it() } returns settings }
+    private val updateSettings = mockk<UpdateSettingsUseCase>().also {
+        coEvery { it(any()) } answers {
+            settings.value = firstArg<(AppSettings) -> AppSettings>()(settings.value)
+            Outcome.Success(Unit)
+        }
+    }
     private val applySalary = mockk<ApplyAnnualSalaryToBudgetUseCase>()
     private val paymentDetail = mockk<LoadPaymentDetailUseCase>()
     private val clock = Clock.fixed(Instant.parse("2026-11-25T10:00:00Z"), ZoneOffset.UTC)
@@ -75,7 +86,7 @@ class NoipaViewModelTest {
         val observeArchive = mockk<ObserveNoipaArchiveUseCase>()
         every { observeArchive() } returns flowOf(NoipaArchive())
         return NoipaViewModel(
-            observeNoipa, observeArchive, observeSession, observeConsents,
+            observeNoipa, observeArchive, observeSession, observeConsents, observeSettings, updateSettings,
             capture, sync, signOut, setConsent, applySalary, paymentDetail, ExternalSignInGuard(clock), clock,
         )
     }
@@ -250,7 +261,7 @@ class NoipaViewModelTest {
         )
         session.value = SessionState.Active(Instant.parse("2026-11-25T11:00:00Z"))
         val model = NoipaViewModel(
-            observeNoipa, observeArchive, observeSession, observeConsents,
+            observeNoipa, observeArchive, observeSession, observeConsents, observeSettings, updateSettings,
             capture, sync, signOut, setConsent, applySalary, paymentDetail, ExternalSignInGuard(clock), clock,
         )
         model.onEvent(NoipaEvent.InstallmentSelected(java.time.YearMonth.of(2026, 11)))

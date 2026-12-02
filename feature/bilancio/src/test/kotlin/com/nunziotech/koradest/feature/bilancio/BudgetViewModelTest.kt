@@ -4,15 +4,18 @@ import com.nunziotech.koradest.core.domain.usecase.DeleteBudgetEntryUseCase
 import com.nunziotech.koradest.core.domain.usecase.DeletePlannedItemUseCase
 import com.nunziotech.koradest.core.domain.usecase.FamilyBudgetData
 import com.nunziotech.koradest.core.domain.usecase.ObserveFamilyBudgetUseCase
+import com.nunziotech.koradest.core.domain.usecase.ObserveSettingsUseCase
 import com.nunziotech.koradest.core.domain.usecase.SaveBudgetEntryUseCase
 import com.nunziotech.koradest.core.domain.usecase.SavePlannedItemUseCase
 import com.nunziotech.koradest.core.domain.usecase.SetNoipaIncomeUseCase
 import com.nunziotech.koradest.core.domain.usecase.SetSpendingLimitUseCase
+import com.nunziotech.koradest.core.domain.usecase.UpdateSettingsUseCase
 import com.nunziotech.koradest.core.domain.usecase.WalletItem
 import com.nunziotech.koradest.core.domain.usecase.DeleteWalletItemUseCase
 import com.nunziotech.koradest.core.domain.usecase.SaveWalletItemUseCase
 import com.nunziotech.koradest.core.domain.usecase.SetEntrySourceUseCase
 import com.nunziotech.koradest.core.domain.usecase.SettleDueUseCase
+import com.nunziotech.koradest.core.model.AppSettings
 import com.nunziotech.koradest.core.model.BudgetCategory
 import com.nunziotech.koradest.core.model.BudgetEntry
 import com.nunziotech.koradest.core.model.FamilyPlan
@@ -33,6 +36,7 @@ import java.time.LocalDate
 import java.time.ZoneOffset
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
@@ -73,8 +77,16 @@ class BudgetViewModelTest {
                 emptyList(), FamilyPlan(), NoipaSnapshot(null, emptyList(), emptyList(), emptyList()), NoipaArchive(),
             ),
         )
+        val settings = MutableStateFlow(AppSettings())
+        val observeSettings = mockk<ObserveSettingsUseCase>().also { every { it() } returns settings }
+        val updateSettings = mockk<UpdateSettingsUseCase>().also {
+            coEvery { it(any()) } answers {
+                settings.value = firstArg<(AppSettings) -> AppSettings>()(settings.value)
+                Outcome.Success(Unit)
+            }
+        }
         return BudgetViewModel(
-            observe, saveEntry, mockk<DeleteBudgetEntryUseCase>(), savePlanned, mockk<DeletePlannedItemUseCase>(),
+            observe, observeSettings, updateSettings, saveEntry, mockk<DeleteBudgetEntryUseCase>(), savePlanned, mockk<DeletePlannedItemUseCase>(),
             mockk<SettleDueUseCase>(), mockk<SaveWalletItemUseCase>(), mockk<DeleteWalletItemUseCase>(), setSource,
             mockk<SetSpendingLimitUseCase>(), mockk<SetNoipaIncomeUseCase>(), clock, kotlinx.coroutines.Dispatchers.Unconfined,
         )

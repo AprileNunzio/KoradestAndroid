@@ -276,4 +276,7 @@
     <string name="budget_hero_liquid">Sui conti %1$s</string>
     <string name="budget_show_amounts">Mostra gli importi</string>
     <string name="budget_hide_amounts">Nascondi gli importi</string>
+    <string name="budget_noipa_to_record">Accrediti NoiPA da registrare</string>
+    <string name="budget_noipa_record_action">Registra</string>
+    <string name="budget_noipa_ignore_action">Ignora</string>
 </resources>

@@ -30,6 +30,14 @@ data class DueItem(
     val settleable: Boolean,
 )
 
+data class NoipaCreditProposal(
+    val sourceId: String,
+    val date: LocalDate,
+    val description: String,
+    val amountCents: Long,
+    val category: BudgetCategory,
+)
+
 enum class SpendingGroup { NEEDS, WANTS, SAVINGS }
 
 data class LimitStatus(
@@ -89,6 +97,7 @@ object FamilyBudget {
     private const val NoipaPrefix = "noipa:"
     private const val DefaultCreditDay = 23
     private const val HistoryMonths = 12L
+    private const val RecentCreditDays = 90L
     private const val GoodSaving = 10
     private const val HeavyNeeds = 60
     private const val HeavyLoans = 30
@@ -105,6 +114,81 @@ object FamilyBudget {
         BudgetCategory.SAVINGS -> SpendingGroup.SAVINGS
         in Wants -> SpendingGroup.WANTS
         else -> SpendingGroup.NEEDS
+    }
+
+    fun paymentSourceId(payment: SchoolPayment): String =
+        payment.reference?.let { "noipa-pay:${it.enrolment}:${it.installment}:${it.emission}" }
+            ?: "noipa-pay:${payment.paidIn}:${payment.amountCents}"
+
+    fun unrecordedNoipaCredits(
+        snapshot: NoipaSnapshot,
+        archive: NoipaArchive,
+        manual: List<BudgetEntry>,
+        today: LocalDate,
+    ): List<NoipaCreditProposal> {
+        val cutoff = today.minusDays(RecentCreditDays)
+        val linked = manual.mapNotNull { it.sourcePayslipId }.toSet()
+        val manualMatches: (LocalDate, Long) -> Boolean = { date, amount ->
+            manual.any { entry ->
+                entry.type == MovementType.INCOME &&
+                    entry.amountCents == amount &&
+                    kotlin.math.abs(ChronoUnit.DAYS.between(entry.date, date)) <= 4L
+            }
+        }
+        val payments = SchoolRecords.payments(archive.school)
+        val credits = SchoolRecords.creditDates(payments, archive.payments)
+        val details = archive.payments.associateBy { it.reference }
+        val result = mutableListOf<NoipaCreditProposal>()
+        val seenKeys = mutableSetOf<Pair<YearMonth, Long>>()
+
+        snapshot.payslips
+            .filter { it.netCents > 0L && it.id !in linked }
+            .forEach { payslip ->
+                val date = payslip.payableOn
+                    ?: credits[payslip.referenceMonth to payslip.netCents]
+                    ?: payslip.referenceMonth.atDay(DefaultCreditDay)
+                if (!date.isAfter(today) && !date.isBefore(cutoff) && !manualMatches(date, payslip.netCents)) {
+                    val extra = payslip.issueType.contains("vari", ignoreCase = true)
+                    result.add(
+                        NoipaCreditProposal(
+                            sourceId = payslip.id,
+                            date = date,
+                            description = payslip.administration.ifBlank { payslip.issueType },
+                            amountCents = payslip.netCents,
+                            category = if (extra) BudgetCategory.EXTRA_INCOME else BudgetCategory.SALARY,
+                        ),
+                    )
+                    seenKeys.add(payslip.referenceMonth to payslip.netCents)
+                }
+            }
+
+        payments.forEach { payment ->
+            val sourceId = paymentSourceId(payment)
+            val detail = details[payment.reference] ?: return@forEach
+            val date = detail.collectedOn ?: detail.payableOn ?: return@forEach
+            val collected = detail.collectedOn != null || !date.isAfter(today)
+            if (
+                collected &&
+                payment.amountCents > 0L &&
+                sourceId !in linked &&
+                (payment.paidIn to payment.amountCents) !in seenKeys &&
+                !date.isAfter(today) &&
+                !date.isBefore(cutoff) &&
+                !manualMatches(date, payment.amountCents)
+            ) {
+                val extra = NoipaInsights.kindOf(payment.description) != PaymentKind.ORDINARY
+                result.add(
+                    NoipaCreditProposal(
+                        sourceId = sourceId,
+                        date = date,
+                        description = payment.description,
+                        amountCents = payment.amountCents,
+                        category = if (extra) BudgetCategory.EXTRA_INCOME else BudgetCategory.SALARY,
+                    ),
+                )
+            }
+        }
+        return result.sortedByDescending { it.date }
     }
 
     fun noipaIncome(
@@ -134,6 +218,7 @@ object FamilyBudget {
         val details = archive.payments.associateBy { it.reference }
         val upcoming = payments
             .filter { (it.paidIn to it.amountCents) !in covered }
+            .filterNot { paymentSourceId(it) in linked }
             .filter { it.isUpcoming(today, details[it.reference]) }
             .mapIndexed { index, payment ->
                 val detail = details[payment.reference]

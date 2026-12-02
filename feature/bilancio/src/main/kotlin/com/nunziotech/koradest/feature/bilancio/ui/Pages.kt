@@ -89,6 +89,34 @@ internal fun LazyListScope.todayPage(state: BudgetUiState, onEvent: (BudgetEvent
     val liquid = state.wallet?.takeIf { it.accounts.isNotEmpty() }?.liquidCents
     item(key = "hero") { Hero(picture, current, liquid, state.amountsHidden) }
     item(key = "actions") { QuickActions(onEvent) }
+    if (state.noipaToRecord.isNotEmpty()) {
+        item(key = "noipa-credits-title") {
+            GroupTitle(stringResource(R.string.budget_noipa_to_record), Modifier.semantics { heading() })
+        }
+        val credits = state.noipaToRecord.take(3)
+        items(credits.size, key = { "noipa-rec-${credits[it].sourceId}" }) { index ->
+            val proposal = credits[index]
+            ListRow(
+                icon = Icons.Filled.AccountBalanceWallet,
+                accent = Accent.PRIMARY,
+                title = proposal.description,
+                subtitle = "${shortDate(proposal.date)} · ${signed(proposal.amountCents, MovementType.INCOME, state.amountsHidden)}",
+                onClick = { onEvent(BudgetEvent.RecordNoipa(proposal.sourceId)) },
+                trailing = {
+                    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.Xxs), verticalAlignment = Alignment.CenterVertically) {
+                        FilledTonalButton(onClick = { onEvent(BudgetEvent.RecordNoipa(proposal.sourceId)) }) {
+                            Text(stringResource(R.string.budget_noipa_record_action))
+                        }
+                        androidx.compose.material3.TextButton(
+                            onClick = { onEvent(BudgetEvent.DismissNoipa(proposal.sourceId)) },
+                        ) {
+                            Text(stringResource(R.string.budget_noipa_ignore_action))
+                        }
+                    }
+                },
+            )
+        }
+    }
     if (state.upcoming.isNotEmpty()) {
         item(key = "upcoming-title") {
             GroupTitle(stringResource(R.string.budget_upcoming), Modifier.semantics { heading() })

@@ -19,10 +19,12 @@ import com.nunziotech.koradest.core.domain.usecase.SetEntrySourceUseCase
 import com.nunziotech.koradest.core.domain.usecase.SettleDueUseCase
 import com.nunziotech.koradest.core.domain.usecase.FamilyBudgetData
 import com.nunziotech.koradest.core.domain.usecase.ObserveFamilyBudgetUseCase
+import com.nunziotech.koradest.core.domain.usecase.ObserveSettingsUseCase
 import com.nunziotech.koradest.core.domain.usecase.SaveBudgetEntryUseCase
 import com.nunziotech.koradest.core.domain.usecase.SavePlannedItemUseCase
 import com.nunziotech.koradest.core.domain.usecase.SetNoipaIncomeUseCase
 import com.nunziotech.koradest.core.domain.usecase.SetSpendingLimitUseCase
+import com.nunziotech.koradest.core.domain.usecase.UpdateSettingsUseCase
 import com.nunziotech.koradest.core.model.AppError
 import com.nunziotech.koradest.core.model.BudgetCategory
 import com.nunziotech.koradest.core.model.BudgetEntry
@@ -48,6 +50,8 @@ private const val UpcomingDays = 45L
 @HiltViewModel
 class BudgetViewModel @Inject constructor(
     observeBudget: ObserveFamilyBudgetUseCase,
+    observeSettings: ObserveSettingsUseCase,
+    private val updateSettings: UpdateSettingsUseCase,
     private val saveEntry: SaveBudgetEntryUseCase,
     private val deleteEntry: DeleteBudgetEntryUseCase,
     private val savePlanned: SavePlannedItemUseCase,
@@ -66,12 +70,18 @@ class BudgetViewModel @Inject constructor(
     private val mutableState = MutableStateFlow(BudgetUiState(today = today, month = YearMonth.from(today)))
     val state: StateFlow<BudgetUiState> = mutableState.asStateFlow()
     @Volatile private var data: FamilyBudgetData? = null
+    @Volatile private var dismissedNoipa: Set<String> = emptySet()
 
     init {
         viewModelScope.launch(computation) {
             observeBudget().collect { latest ->
                 data = latest
                 mutableState.update { project(it, latest) }
+            }
+        }
+        viewModelScope.launch {
+            observeSettings().collect { settings ->
+                mutableState.update { it.copy(amountsHidden = settings.hideAmounts) }
             }
         }
     }
@@ -96,6 +106,8 @@ class BudgetViewModel @Inject constructor(
                 )
             }
         }
+        val noipaToRecord = FamilyBudget.unrecordedNoipaCredits(latest.noipa, latest.archive, latest.entries, today)
+            .filterNot { it.sourceId in dismissedNoipa }
         return current.copy(
             wallet = wallet,
             loans = latest.plan.loans.map(Debts::schedule),
@@ -107,6 +119,7 @@ class BudgetViewModel @Inject constructor(
             history = history,
             advice = FamilyBudget.advice(thisMonth, history, latest.plan, today),
             upcoming = (FamilyBudget.dueItems(latest.plan, limit) + cardDues + expected).sortedBy { it.date },
+            noipaToRecord = noipaToRecord,
         )
     }
 
@@ -150,13 +163,47 @@ class BudgetViewModel @Inject constructor(
             BudgetEvent.DeleteConfirmed -> delete()
             BudgetEvent.DeleteDismissed -> mutableState.update { it.copy(deletePrompt = false) }
             is BudgetEvent.Settle -> perform(BudgetNotice.SETTLED) { settleDue(event.plannedId, today) }
+            is BudgetEvent.RecordNoipa -> recordNoipa(event.sourceId)
+            is BudgetEvent.DismissNoipa -> dismissNoipa(event.sourceId)
             is BudgetEvent.LimitRequested -> mutableState.update { it.copy(limitEditor = event.category) }
             is BudgetEvent.LimitSaved -> saveLimit(event.monthlyCents)
             BudgetEvent.LimitDismissed -> mutableState.update { it.copy(limitEditor = null) }
             is BudgetEvent.NoipaIncomeToggled -> perform(BudgetNotice.SAVED) { setNoipaIncome(event.enabled) }
-            BudgetEvent.AmountsToggled -> mutableState.update { it.copy(amountsHidden = !it.amountsHidden) }
+            BudgetEvent.AmountsToggled -> toggleAmounts()
             BudgetEvent.FeedbackShown -> mutableState.update { it.copy(failure = null, notice = null) }
         }
+    }
+
+    private fun recordNoipa(sourceId: String) {
+        val proposal = mutableState.value.noipaToRecord.firstOrNull { it.sourceId == sourceId } ?: return
+        val accountId = defaultSource()
+        val entry = BudgetEntry(
+            id = "noipa-rec:${UUID.randomUUID()}",
+            date = proposal.date,
+            description = proposal.description,
+            amountCents = proposal.amountCents,
+            category = proposal.category,
+            recurring = false,
+            notes = "NoiPA",
+            sourcePayslipId = proposal.sourceId,
+        )
+        perform(BudgetNotice.SAVED) {
+            val saved = saveEntry(entry)
+            if (saved is Outcome.Failure) saved else setSource(entry.id, accountId)
+        }
+    }
+
+    private fun dismissNoipa(sourceId: String) {
+        dismissedNoipa = dismissedNoipa + sourceId
+        mutableState.update { current ->
+            current.copy(noipaToRecord = current.noipaToRecord.filterNot { it.sourceId == sourceId })
+        }
+    }
+
+    private fun toggleAmounts() {
+        val next = !mutableState.value.amountsHidden
+        mutableState.update { it.copy(amountsHidden = next) }
+        viewModelScope.launch { updateSettings { it.copy(hideAmounts = next) } }
     }
 
     private fun openForm(id: String) {

@@ -184,7 +184,10 @@ fun PrivacyRoute(
                                         SettingsPage.CONSENTS -> ConsentSection(state, settingsViewModel::onEvent)
                                         SettingsPage.RETENTION ->
                                             RetentionSection(state.settings, settingsViewModel::onEvent)
-                                        SettingsPage.EXPORT -> ExportSection()
+                                        SettingsPage.EXPORT -> {
+                                            ExportSection()
+                                            RestoreSection()
+                                        }
                                         SettingsPage.ERASURE -> ErasureSection(onErased = onErased)
                                         else -> Unit
                                     }
@@ -288,6 +291,12 @@ private fun SecuritySection(settings: AppSettings, biometricAvailable: Boolean, 
         optionLabel = { stringResource(lockTimeoutLabel(it)) },
         onSelect = { onEvent(PrivacySettingsEvent.LockTimeoutSelected(it)) },
         label = stringResource(R.string.lock_timeout),
+    )
+    ConsentSwitch(
+        title = stringResource(R.string.privacy_hide_amounts_title),
+        description = stringResource(R.string.privacy_hide_amounts_description),
+        checked = settings.hideAmounts,
+        onCheckedChange = { onEvent(PrivacySettingsEvent.HideAmountsChanged(it)) },
     )
 }
 

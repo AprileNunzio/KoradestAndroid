@@ -12,9 +12,11 @@ import com.nunziotech.koradest.core.domain.usecase.ObserveConsentsUseCase
 import com.nunziotech.koradest.core.domain.usecase.ObserveNoipaArchiveUseCase
 import com.nunziotech.koradest.core.domain.usecase.ObserveNoipaSessionUseCase
 import com.nunziotech.koradest.core.domain.usecase.ObserveNoipaUseCase
+import com.nunziotech.koradest.core.domain.usecase.ObserveSettingsUseCase
 import com.nunziotech.koradest.core.domain.usecase.SetConsentUseCase
 import com.nunziotech.koradest.core.domain.usecase.SignOutNoipaUseCase
 import com.nunziotech.koradest.core.domain.usecase.SyncNoipaUseCase
+import com.nunziotech.koradest.core.domain.usecase.UpdateSettingsUseCase
 import com.nunziotech.koradest.core.model.AnnualSalary
 import com.nunziotech.koradest.core.model.AppError
 import com.nunziotech.koradest.core.model.ConsentType
@@ -40,6 +42,8 @@ class NoipaViewModel @Inject constructor(
     observeArchive: ObserveNoipaArchiveUseCase,
     observeSession: ObserveNoipaSessionUseCase,
     observeConsents: ObserveConsentsUseCase,
+    observeSettings: ObserveSettingsUseCase,
+    private val updateSettings: UpdateSettingsUseCase,
     private val captureSession: CaptureNoipaSessionUseCase,
     private val sync: SyncNoipaUseCase,
     private val signOut: SignOutNoipaUseCase,
@@ -59,6 +63,9 @@ class NoipaViewModel @Inject constructor(
         }
         viewModelScope.launch { observeArchive().collect { archive -> mutableState.update { it.copy(archive = archive) } } }
         viewModelScope.launch { observeSession().collect { session -> mutableState.update { it.copy(session = session) } } }
+        viewModelScope.launch {
+            observeSettings().collect { settings -> mutableState.update { it.copy(amountsHidden = settings.hideAmounts) } }
+        }
         viewModelScope.launch {
             observeConsents().collect { records ->
                 val granted = records.any { it.type == ConsentType.PAYROLL_SYNC && it.granted }
@@ -91,9 +98,15 @@ class NoipaViewModel @Inject constructor(
             is NoipaEvent.PaymentSelected -> selectPayment(event.reference)
             is NoipaEvent.InstallmentSelected -> selectInstallment(event.period)
             is NoipaEvent.SalaryApplied -> useForBudget(event.salary)
-            NoipaEvent.AmountsToggled -> mutableState.update { it.copy(amountsHidden = !it.amountsHidden) }
+            NoipaEvent.AmountsToggled -> toggleAmounts()
             NoipaEvent.FeedbackShown -> mutableState.update { it.copy(failure = null, notice = null) }
         }
+    }
+
+    private fun toggleAmounts() {
+        val next = !mutableState.value.amountsHidden
+        mutableState.update { it.copy(amountsHidden = next) }
+        viewModelScope.launch { updateSettings { it.copy(hideAmounts = next) } }
     }
 
     private fun selectPayment(reference: PaymentReference?) {

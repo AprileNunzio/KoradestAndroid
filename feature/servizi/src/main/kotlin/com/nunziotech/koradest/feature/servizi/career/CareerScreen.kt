@@ -3,6 +3,8 @@ package com.nunziotech.koradest.feature.servizi.career
 import com.nunziotech.koradest.feature.servizi.Guides
 import com.nunziotech.koradest.core.designsystem.rich.GuideCard
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -62,8 +64,12 @@ fun CareerScreen(
     val snackbar = remember { SnackbarHostState() }
     val failure = state.failure?.message()
     val imported = state.imported?.let { pluralStringResource(R.plurals.career_imported, it, it) }
-    LaunchedEffect(failure, imported) {
-        val text = failure ?: imported ?: return@LaunchedEffect
+    val polisEmpty = stringResource(R.string.career_polis_empty).takeIf { state.polisEmpty }
+    val pdfPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        onEvent(CareerEvent.PolisPdfChosen(uri?.toString()))
+    }
+    LaunchedEffect(failure, imported, polisEmpty) {
+        val text = failure ?: imported ?: polisEmpty ?: return@LaunchedEffect
         snackbar.showSnackbar(text)
         onEvent(CareerEvent.FeedbackShown)
     }
@@ -72,9 +78,10 @@ fun CareerScreen(
     when {
         service != null -> ServiceFormScreen(service, snackbar, onEvent, modifier)
         title != null -> TitleFormScreen(title, snackbar, onEvent, modifier)
-        else -> Pages(state, snackbar, onEvent, absences, modifier)
+        else -> Pages(state, snackbar, onEvent, { pdfPicker.launch(arrayOf("application/pdf")) }, absences, modifier)
     }
     if (state.importOpen) ImportDialog(state, onEvent)
+    state.polisPreview?.let { PolisImportDialog(it, onEvent) }
     if (state.deletePrompt) {
         ConfirmDialog(
             title = stringResource(R.string.career_delete_title),
@@ -90,6 +97,7 @@ private fun Pages(
     state: CareerUiState,
     snackbar: SnackbarHostState,
     onEvent: (CareerEvent) -> Unit,
+    onPickPolisPdf: () -> Unit,
     absences: @Composable () -> Unit,
     modifier: Modifier,
 ) {
@@ -142,7 +150,7 @@ private fun Pages(
                             }
                             when (state.tab) {
                                 CareerTab.SUMMARY -> summaryPage(state, onEvent)
-                                CareerTab.SERVICES -> servicesPage(state, onEvent)
+                                CareerTab.SERVICES -> servicesPage(state, onEvent, onPickPolisPdf)
                                 CareerTab.TITLES -> titlesPage(state, onEvent)
                                 CareerTab.SCORES -> scoresPage(state, onEvent)
                                 CareerTab.FUTURE -> futurePage(state, onEvent)

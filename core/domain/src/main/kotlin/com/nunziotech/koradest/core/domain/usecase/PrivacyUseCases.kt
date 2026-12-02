@@ -4,13 +4,16 @@ import com.nunziotech.koradest.core.domain.repository.AuditRepository
 import com.nunziotech.koradest.core.domain.repository.ErasureRepository
 import com.nunziotech.koradest.core.domain.repository.ExportRepository
 import com.nunziotech.koradest.core.domain.repository.OnboardingRepository
+import com.nunziotech.koradest.core.domain.repository.RestoreRepository
 import com.nunziotech.koradest.core.domain.repository.RetentionRepository
 import com.nunziotech.koradest.core.domain.repository.SettingsRepository
 import com.nunziotech.koradest.core.model.AppError
 import com.nunziotech.koradest.core.model.AuditAction
 import com.nunziotech.koradest.core.model.AuditLogEntry
+import com.nunziotech.koradest.core.model.BackupSummary
 import com.nunziotech.koradest.core.model.ExportFormat
 import com.nunziotech.koradest.core.model.Outcome
+import java.io.InputStream
 import java.io.OutputStream
 import java.time.Clock
 import java.time.LocalDate
@@ -46,6 +49,26 @@ class ExportDataUseCase @Inject constructor(private val repository: ExportReposi
     companion object {
         const val MinPassphraseLength = 12
         const val PassphraseField = "passphrase"
+    }
+}
+
+class InspectBackupUseCase @Inject constructor(private val repository: RestoreRepository) {
+    suspend operator fun invoke(passphrase: CharArray, source: InputStream): Outcome<BackupSummary> {
+        if (passphrase.isEmpty()) {
+            passphrase.fill('\u0000')
+            return Outcome.Failure(AppError.Validation(ExportDataUseCase.PassphraseField))
+        }
+        return repository.inspect(passphrase, source)
+    }
+}
+
+class RestoreBackupUseCase @Inject constructor(private val repository: RestoreRepository) {
+    suspend operator fun invoke(passphrase: CharArray, source: InputStream): Outcome<BackupSummary> {
+        if (passphrase.isEmpty()) {
+            passphrase.fill('\u0000')
+            return Outcome.Failure(AppError.Validation(ExportDataUseCase.PassphraseField))
+        }
+        return repository.restore(passphrase, source)
     }
 }
 

@@ -6,7 +6,12 @@ import com.nunziotech.koradest.core.domain.calc.FamilyBudget
 import com.nunziotech.koradest.core.domain.calc.SickLeaveStats
 import com.nunziotech.koradest.core.domain.usecase.Dashboard
 import com.nunziotech.koradest.core.domain.usecase.ObserveDashboardUseCase
+import com.nunziotech.koradest.core.domain.usecase.ObserveSettingsUseCase
+import com.nunziotech.koradest.core.domain.usecase.UpdateSettingsUseCase
+import com.nunziotech.koradest.core.model.AppSettings
 import com.nunziotech.koradest.core.model.FamilyPlan
+import com.nunziotech.koradest.core.model.Outcome
+import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
 import java.time.LocalDate
@@ -14,6 +19,7 @@ import java.time.LocalDateTime
 import java.time.YearMonth
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
@@ -37,6 +43,19 @@ class HomeViewModelTest {
         Dispatchers.resetMain()
     }
 
+    private fun settingsUseCases(initial: AppSettings = AppSettings()): Pair<ObserveSettingsUseCase, UpdateSettingsUseCase> {
+        val state = MutableStateFlow(initial)
+        val observe = mockk<ObserveSettingsUseCase>()
+        every { observe() } returns state
+        val update = mockk<UpdateSettingsUseCase>()
+        coEvery { update(any()) } answers {
+            val transform = firstArg<(AppSettings) -> AppSettings>()
+            state.value = transform(state.value)
+            Outcome.Success(Unit)
+        }
+        return observe to update
+    }
+
     @Test
     fun emitsLoadingThenDashboard() = runTest {
         val dashboard = Dashboard(
@@ -51,7 +70,8 @@ class HomeViewModelTest {
         )
         val observe = mockk<ObserveDashboardUseCase>()
         every { observe() } returns flowOf(dashboard)
-        val model = HomeViewModel(observe, kotlinx.coroutines.Dispatchers.Unconfined)
+        val (observeSettings, updateSettings) = settingsUseCases()
+        val model = HomeViewModel(observe, observeSettings, updateSettings, kotlinx.coroutines.Dispatchers.Unconfined)
         model.state.test {
             val first = awaitItem()
             val content = if (first is HomeUiState.Content) first else awaitItem()
@@ -74,7 +94,8 @@ class HomeViewModelTest {
         )
         val observe = mockk<ObserveDashboardUseCase>()
         every { observe() } returns flowOf(dashboard)
-        val model = HomeViewModel(observe, kotlinx.coroutines.Dispatchers.Unconfined)
+        val (observeSettings, updateSettings) = settingsUseCases()
+        val model = HomeViewModel(observe, observeSettings, updateSettings, kotlinx.coroutines.Dispatchers.Unconfined)
         model.state.test {
             val first = awaitItem()
             val initial = (if (first is HomeUiState.Content) first else awaitItem()) as HomeUiState.Content

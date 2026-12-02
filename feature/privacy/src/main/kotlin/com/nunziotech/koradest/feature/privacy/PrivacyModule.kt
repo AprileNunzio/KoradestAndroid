@@ -20,4 +20,11 @@ internal object PrivacyModule {
         ExportDestination { destination ->
             withContext(Dispatchers.IO) { context.contentResolver.openOutputStream(destination.toUri(), "wt") }
         }
+
+    @SuppressLint("Recycle")
+    @Provides
+    fun restoreSource(@ApplicationContext context: Context): RestoreSource =
+        RestoreSource { uri ->
+            withContext(Dispatchers.IO) { context.contentResolver.openInputStream(uri.toUri()) }
+        }
 }

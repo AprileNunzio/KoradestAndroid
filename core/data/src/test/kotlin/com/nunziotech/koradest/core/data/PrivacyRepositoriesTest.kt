@@ -190,4 +190,50 @@ class PrivacyRepositoriesTest {
         assertEquals(Outcome.Success(Unit), repository.complete())
         assertTrue(repository.observeCompleted().first())
     }
+
+    private fun restorer() = RestoreRepositoryImpl(
+        database = env.database,
+        archive = env.archive,
+        familyPlan = FamilyPlanRepositoryImpl(env.streamingCipher, env.secureDirectory),
+        settings = SecureSettingsRepository(env.preferences),
+        audit = env.audit,
+        profileStore = SecureProfileStore(env.preferences),
+        familyStore = SecureFamilyStore(env.preferences),
+        scoringStore = SecureScoringStore(env.preferences),
+        cipher = cipher,
+    )
+
+    @Test
+    fun encryptedJsonBackupInspectsAndRestoresAllData() = runBlocking<Unit> {
+        seed()
+        SecureSettingsRepository(env.preferences).update { it.copy(hideAmounts = true) }
+        val sink = ByteArrayOutputStream()
+        assertEquals(Outcome.Success(Unit), exporter().export(ExportFormat.JSON, passphrase.copyOf(), sink))
+        val container = sink.toByteArray()
+
+        val inspected = restorer().inspect(passphrase.copyOf(), container.inputStream())
+        assertTrue(inspected is Outcome.Success)
+        val summary = (inspected as Outcome.Success).value
+        assertEquals(1, summary.absencesCount)
+        assertEquals(1, summary.movementsCount)
+        assertTrue(summary.hasProfile)
+
+        val wrong = restorer().inspect("passphrase completamente errata".toCharArray(), container.inputStream())
+        assertEquals(Outcome.Failure(AppError.Security), wrong)
+
+        env.database.schoolDao().clear()
+        env.database.absenceDao().clear()
+        env.database.budgetDao().clear()
+        SecureProfileStore(env.preferences).erase()
+        SecureSettingsRepository(env.preferences).update { it.copy(hideAmounts = false) }
+
+        val restored = restorer().restore(passphrase.copyOf(), container.inputStream())
+        assertTrue(restored is Outcome.Success)
+        assertEquals("IC Riservato", RoomSchoolRepository(env.database.schoolDao()).observe().first()?.schoolName)
+        assertEquals(1, RoomAbsenceRepository(env.database.absenceDao()).observeAll().first().size)
+        assertEquals(1, RoomBudgetRepository(env.database.budgetDao()).observeEntries().first().size)
+        assertEquals("NomeSegreto", DefaultProfileApi(SecureProfileStore(env.preferences)).observe().first().identity.firstName)
+        assertTrue(SecureSettingsRepository(env.preferences).observe().first().hideAmounts)
+        assertTrue(env.audit.observeRecent(10).first().any { it.action == AuditAction.DATA_RESTORE })
+    }
 }

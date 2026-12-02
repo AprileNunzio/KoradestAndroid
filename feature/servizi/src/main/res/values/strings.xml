@@ -176,4 +176,16 @@
     <string name="career_title_short_degree">Laurea triennale</string>
     <string name="career_permanent_score">Graduatoria 24 mesi (O.M. 21/2009)</string>
     <string name="career_permanent_detail">Titoli %1$s · Servizio %2$s. Verifica il bando provinciale.</string>
+    <string name="career_polis_import">Importa da PDF (Istanze Online)</string>
+    <string name="career_polis_dialog_title">Anteprima da Istanze Online</string>
+    <string name="career_polis_preview_summary">Trovati %1$s e %2$s nuovi nel PDF selezionato, con profilo rilevato automaticamente.</string>
+    <string name="career_polis_empty">Nessun nuovo servizio o titolo trovato nel PDF selezionato.</string>
+    <plurals name="career_polis_services">
+        <item quantity="one">%d servizio</item>
+        <item quantity="other">%d servizi</item>
+    </plurals>
+    <plurals name="career_polis_titles">
+        <item quantity="one">%d titolo</item>
+        <item quantity="other">%d titoli</item>
+    </plurals>
 </resources>

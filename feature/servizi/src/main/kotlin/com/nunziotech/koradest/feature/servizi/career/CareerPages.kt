@@ -21,6 +21,7 @@ import androidx.compose.material.icons.filled.EventAvailable
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.School
+import androidx.compose.material.icons.filled.UploadFile
 import androidx.compose.material.icons.filled.Work
 import androidx.compose.material.icons.filled.WorkspacePremium
 import androidx.compose.material3.FilledTonalButton
@@ -307,7 +308,11 @@ private fun LazyListScope.projectionRows(state: CareerUiState) {
     }
 }
 
-internal fun LazyListScope.servicesPage(state: CareerUiState, onEvent: (CareerEvent) -> Unit) {
+internal fun LazyListScope.servicesPage(
+    state: CareerUiState,
+    onEvent: (CareerEvent) -> Unit,
+    onPickPolisPdf: () -> Unit,
+) {
     item(key = "add") {
         ActionButton(stringResource(R.string.career_add_service), Icons.Filled.Add) { onEvent(CareerEvent.NewService) }
     }
@@ -318,6 +323,13 @@ internal fun LazyListScope.servicesPage(state: CareerUiState, onEvent: (CareerEv
                 Icons.Filled.CloudDownload,
             ) { onEvent(CareerEvent.ImportToggled(true)) }
         }
+    }
+    item(key = "import-polis") {
+        ActionButton(
+            stringResource(R.string.career_polis_import),
+            Icons.Filled.UploadFile,
+            onPickPolisPdf,
+        )
     }
     if (state.scoring.services.isEmpty()) {
         item(key = "empty") { Explanation(stringResource(R.string.career_services_empty)) }

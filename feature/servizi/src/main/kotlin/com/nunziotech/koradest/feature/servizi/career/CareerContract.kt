@@ -142,6 +142,11 @@ data class ScenarioResult(
     val deltaMilli: Int,
 )
 
+data class PolisPreview(
+    val services: List<ServicePeriod>,
+    val titles: List<Title>,
+)
+
 data class CareerUiState(
     val today: LocalDate,
     val loading: Boolean = true,
@@ -162,6 +167,9 @@ data class CareerUiState(
     val importable: List<SchoolContract> = emptyList(),
     val importFallbackRole: AtaProfile = AtaProfile.ADMINISTRATIVE_ASSISTANT,
     val importOpen: Boolean = false,
+    val polisBusy: Boolean = false,
+    val polisPreview: PolisPreview? = null,
+    val polisEmpty: Boolean = false,
     val gradeText: String = "",
     val gradeScale: Int = GradeParser.DefaultScale,
     val gradeInvalid: Boolean = false,
@@ -193,6 +201,9 @@ sealed interface CareerEvent {
     data class FutureDateSelected(val date: LocalDate) : CareerEvent
     data class ImportToggled(val open: Boolean) : CareerEvent
     data class ImportConfirmed(val role: AtaProfile) : CareerEvent
+    data class PolisPdfChosen(val uri: String?) : CareerEvent
+    data object PolisConfirmed : CareerEvent
+    data object PolisDismissed : CareerEvent
     data object FeedbackShown : CareerEvent
 }
 

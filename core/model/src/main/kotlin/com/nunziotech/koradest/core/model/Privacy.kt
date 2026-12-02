@@ -21,6 +21,7 @@ enum class AuditAction {
     CONSENT_REVOKED,
     PAYROLL_SYNC,
     DATA_EXPORT,
+    DATA_RESTORE,
     DATA_ERASURE,
     RETENTION_PURGE,
     SESSION_LOGIN,
@@ -57,6 +58,7 @@ data class AppSettings(
     val lockTimeoutSeconds: Int = 30,
     val retention: RetentionPolicy = RetentionPolicy.Disabled,
     val reminders: Boolean = false,
+    val hideAmounts: Boolean = false,
 ) {
     companion object {
         val AllowedLockTimeouts = listOf(0, 30, 60, 300)
@@ -64,3 +66,14 @@ data class AppSettings(
 }
 
 enum class ExportFormat { JSON, PDF }
+
+data class BackupSummary(
+    val formatVersion: Int,
+    val generatedAt: Instant,
+    val servicesCount: Int,
+    val titlesCount: Int,
+    val absencesCount: Int,
+    val movementsCount: Int,
+    val payslipsCount: Int,
+    val hasProfile: Boolean,
+)

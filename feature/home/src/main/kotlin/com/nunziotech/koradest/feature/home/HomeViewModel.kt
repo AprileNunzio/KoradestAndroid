@@ -7,14 +7,16 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.nunziotech.koradest.core.domain.usecase.Dashboard
 import com.nunziotech.koradest.core.domain.usecase.ObserveDashboardUseCase
+import com.nunziotech.koradest.core.domain.usecase.ObserveSettingsUseCase
+import com.nunziotech.koradest.core.domain.usecase.UpdateSettingsUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 
 sealed interface HomeUiState {
     data object Loading : HomeUiState
@@ -35,19 +37,24 @@ enum class HomeShortcut {
 @HiltViewModel
 class HomeViewModel @Inject constructor(
     observeDashboard: ObserveDashboardUseCase,
+    observeSettings: ObserveSettingsUseCase,
+    private val updateSettings: UpdateSettingsUseCase,
     @Computation computation: CoroutineDispatcher,
 ) : ViewModel() {
 
-    private val hidden = MutableStateFlow(false)
-
-    val state: StateFlow<HomeUiState> = combine(observeDashboard(), hidden) { dashboard, amountsHidden ->
+    val state: StateFlow<HomeUiState> = combine(
+        observeDashboard(),
+        observeSettings().map { it.hideAmounts },
+    ) { dashboard, amountsHidden ->
         HomeUiState.Content(dashboard, amountsHidden) as HomeUiState
     }
         .flowOn(computation)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(StopTimeoutMillis), HomeUiState.Loading)
 
     fun onToggleAmounts() {
-        hidden.update { !it }
+        viewModelScope.launch {
+            updateSettings { it.copy(hideAmounts = !it.hideAmounts) }
+        }
     }
 
     private companion object {

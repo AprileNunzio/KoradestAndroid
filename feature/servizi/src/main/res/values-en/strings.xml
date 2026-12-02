@@ -176,4 +176,16 @@
     <string name="career_title_short_degree">Three-year degree</string>
     <string name="career_permanent_score">24-month ranking (O.M. 21/2009)</string>
     <string name="career_permanent_detail">Titles %1$s · Service %2$s. Check the provincial call.</string>
+    <string name="career_polis_import">Import from PDF (Istanze Online)</string>
+    <string name="career_polis_dialog_title">Preview from Istanze Online</string>
+    <string name="career_polis_preview_summary">Found %1$s and %2$s new items in the selected PDF, with profiles detected automatically.</string>
+    <string name="career_polis_empty">No new services or qualifications found in the selected PDF.</string>
+    <plurals name="career_polis_services">
+        <item quantity="one">%d service</item>
+        <item quantity="other">%d services</item>
+    </plurals>
+    <plurals name="career_polis_titles">
+        <item quantity="one">%d qualification</item>
+        <item quantity="other">%d qualifications</item>
+    </plurals>
 </resources>

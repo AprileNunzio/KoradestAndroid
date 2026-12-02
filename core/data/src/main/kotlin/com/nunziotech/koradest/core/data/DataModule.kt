@@ -10,6 +10,7 @@ import com.nunziotech.koradest.core.domain.repository.ExportRepository
 import com.nunziotech.koradest.core.domain.repository.FamilyPlanRepository
 import com.nunziotech.koradest.core.domain.repository.NoipaRepository
 import com.nunziotech.koradest.core.domain.repository.OnboardingRepository
+import com.nunziotech.koradest.core.domain.repository.RestoreRepository
 import com.nunziotech.koradest.core.domain.repository.RetentionRepository
 import com.nunziotech.koradest.core.domain.repository.SchoolRepository
 import com.nunziotech.koradest.core.domain.repository.SettingsRepository
@@ -32,6 +33,7 @@ internal abstract class DataModule {
     @Binds abstract fun settings(impl: SecureSettingsRepository): SettingsRepository
     @Binds abstract fun onboarding(impl: PreferencesOnboardingRepository): OnboardingRepository
     @Binds abstract fun export(impl: ExportRepositoryImpl): ExportRepository
+    @Binds abstract fun restore(impl: RestoreRepositoryImpl): RestoreRepository
     @Binds abstract fun erasure(impl: ErasureRepositoryImpl): ErasureRepository
     @Binds abstract fun retention(impl: RetentionRepositoryImpl): RetentionRepository
 }

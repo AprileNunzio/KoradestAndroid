@@ -65,6 +65,7 @@ private fun AuditAction.labelRes(): Int = when (this) {
     AuditAction.CONSENT_REVOKED -> R.string.audit_consent_revoked
     AuditAction.PAYROLL_SYNC -> R.string.audit_payroll_sync
     AuditAction.DATA_EXPORT -> R.string.audit_data_export
+    AuditAction.DATA_RESTORE -> R.string.audit_data_restore
     AuditAction.DATA_ERASURE -> R.string.audit_data_erasure
     AuditAction.RETENTION_PURGE -> R.string.audit_retention_purge
     AuditAction.SESSION_LOGIN -> R.string.audit_session_login
