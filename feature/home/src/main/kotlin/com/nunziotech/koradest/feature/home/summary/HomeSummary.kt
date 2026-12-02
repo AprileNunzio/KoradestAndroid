@@ -16,8 +16,11 @@ import androidx.compose.material.icons.filled.EventRepeat
 import androidx.compose.material.icons.filled.Hub
 import androidx.compose.material.icons.filled.Paid
 import androidx.compose.material.icons.filled.School
-import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Sync
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.VisibilityOff
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -40,6 +43,7 @@ import com.nunziotech.koradest.core.designsystem.rich.GlassBadge
 import com.nunziotech.koradest.core.designsystem.rich.GlassPill
 import com.nunziotech.koradest.core.designsystem.rich.GradientCard
 import com.nunziotech.koradest.core.designsystem.rich.Gradients
+import com.nunziotech.koradest.core.designsystem.rich.HiddenAmount
 import com.nunziotech.koradest.core.designsystem.rich.ListRow
 import com.nunziotech.koradest.core.designsystem.rich.OnGradient
 import com.nunziotech.koradest.core.designsystem.rich.appear
@@ -67,6 +71,8 @@ private const val FullCircle = 360f
 private const val TopAngle = -90f
 private const val ValidYearDays = 180
 
+private fun money(cents: Long, hidden: Boolean): String = if (hidden) HiddenAmount else MoneyFormatter.format(cents)
+
 internal fun greetingFor(hour: Int): Int = when {
     hour < Noon -> R.string.home_greeting_morning
     hour < Evening -> R.string.home_greeting_afternoon
@@ -77,33 +83,62 @@ internal fun displayName(raw: String, locale: Locale): String = raw.trim().split
     .joinToString(" ") { word -> word.lowercase(locale).replaceFirstChar { it.titlecase(locale) } }
 
 @Composable
-internal fun HeroCard(dashboard: Dashboard?, modifier: Modifier = Modifier) {
+internal fun HeroCard(
+    dashboard: Dashboard?,
+    amountsHidden: Boolean,
+    showAmountsToggle: Boolean,
+    onToggleAmounts: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val locale = LocalLocale.current.platformLocale
     GradientCard(colors = Gradients.Hero, modifier = modifier.appear(0)) {
-        Column(modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.S, vertical = Spacing.Xs)) {
-            val greeting = dashboard?.let { stringResource(greetingFor(it.now.hour)) }
-                ?: stringResource(R.string.home_welcome)
-            val name = dashboard?.userName.orEmpty()
-            Text(
-                text = if (name.isBlank()) greeting else "$greeting, ${displayName(name, locale)}",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                color = OnGradient,
-            )
-            if (dashboard != null) {
-                val day = dashboard.now.format(DateTimeFormatter.ofPattern("EEEE d MMMM", locale))
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.S, vertical = Spacing.Xs),
+            horizontalArrangement = Arrangement.spacedBy(Spacing.Xs),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                val greeting = dashboard?.let { stringResource(greetingFor(it.now.hour)) }
+                    ?: stringResource(R.string.home_welcome)
+                val name = dashboard?.userName.orEmpty()
                 Text(
-                    text = day.replaceFirstChar { it.titlecase(locale) },
-                    style = MaterialTheme.typography.bodySmall,
+                    text = if (name.isBlank()) greeting else "$greeting, ${displayName(name, locale)}",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
                     color = OnGradient,
                 )
+                if (dashboard != null) {
+                    val day = dashboard.now.format(DateTimeFormatter.ofPattern("EEEE d MMMM", locale))
+                    Text(
+                        text = day.replaceFirstChar { it.titlecase(locale) },
+                        style = MaterialTheme.typography.bodySmall,
+                        color = OnGradient,
+                    )
+                }
+            }
+            if (showAmountsToggle) {
+                IconButton(onClick = onToggleAmounts) {
+                    Icon(
+                        imageVector = if (amountsHidden) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
+                        contentDescription = stringResource(
+                            if (amountsHidden) R.string.home_show_amounts else R.string.home_hide_amounts,
+                        ),
+                        tint = OnGradient,
+                    )
+                }
             }
         }
     }
 }
 
 @Composable
-private fun CompactSummary(icon: ImageVector, title: String, lines: List<String>, cents: Long? = null) {
+private fun CompactSummary(
+    icon: ImageVector,
+    title: String,
+    lines: List<String>,
+    cents: Long? = null,
+    amountsHidden: Boolean = false,
+) {
     Row(
         modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.S, vertical = Spacing.Xs),
         horizontalArrangement = Arrangement.spacedBy(Spacing.Xs),
@@ -122,8 +157,9 @@ private fun CompactSummary(icon: ImageVector, title: String, lines: List<String>
                     color = OnGradient,
                 )
                 if (cents != null) {
+                    val shown = countingCents(cents)
                     Text(
-                        text = MoneyFormatter.format(countingCents(cents)),
+                        text = if (amountsHidden) HiddenAmount else MoneyFormatter.format(shown),
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold,
                         color = OnGradient,
@@ -154,7 +190,12 @@ private fun countdown(days: Int): String = when (days) {
 }
 
 @Composable
-internal fun CreditCard(dashboard: Dashboard, onOpen: (HomeShortcut) -> Unit, modifier: Modifier = Modifier) {
+internal fun CreditCard(
+    dashboard: Dashboard,
+    amountsHidden: Boolean,
+    onOpen: (HomeShortcut) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val next = dashboard.credits.next
     val last = dashboard.credits.last
     val today = dashboard.now.toLocalDate()
@@ -167,14 +208,16 @@ internal fun CreditCard(dashboard: Dashboard, onOpen: (HomeShortcut) -> Unit, mo
             next != null -> CompactSummary(
                 icon = Icons.Filled.CalendarMonth,
                 title = stringResource(R.string.home_next_credit),
-                lines = listOfNotNull(creditWhen(next, today), last?.let { creditLast(it) }),
+                lines = listOfNotNull(creditWhen(next, today), last?.let { creditLast(it, amountsHidden) }),
                 cents = next.amountCents,
+                amountsHidden = amountsHidden,
             )
             last != null -> CompactSummary(
                 icon = Icons.Filled.Paid,
                 title = stringResource(R.string.home_last_credit),
                 lines = listOf(creditDay(last), stringResource(R.string.home_no_next_credit)),
                 cents = last.amountCents,
+                amountsHidden = amountsHidden,
             )
             else -> CompactSummary(
                 icon = Icons.Filled.Sync,
@@ -211,11 +254,16 @@ private fun creditWhen(credit: Credit, today: LocalDate): String {
 }
 
 @Composable
-private fun creditLast(last: Credit): String =
-    stringResource(R.string.home_last_credit_line, MoneyFormatter.format(last.amountCents), creditDay(last))
+private fun creditLast(last: Credit, amountsHidden: Boolean): String =
+    stringResource(R.string.home_last_credit_line, money(last.amountCents, amountsHidden), creditDay(last))
 
 @Composable
-internal fun BudgetCard(dashboard: Dashboard, onOpen: (HomeShortcut) -> Unit, modifier: Modifier = Modifier) {
+internal fun BudgetCard(
+    dashboard: Dashboard,
+    amountsHidden: Boolean,
+    onOpen: (HomeShortcut) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val picture = dashboard.month
     GradientCard(
         colors = if (picture.availableCents < 0L) Gradients.Sunset else Gradients.Emerald,
@@ -233,7 +281,7 @@ internal fun BudgetCard(dashboard: Dashboard, onOpen: (HomeShortcut) -> Unit, mo
                 pluralStringResource(
                     R.plurals.home_per_day,
                     picture.remainingDays,
-                    MoneyFormatter.format(picture.dailyCents),
+                    money(picture.dailyCents, amountsHidden),
                     picture.remainingDays,
                 )
             } else {
@@ -241,10 +289,10 @@ internal fun BudgetCard(dashboard: Dashboard, onOpen: (HomeShortcut) -> Unit, mo
             }
             val income = picture.receivedCents + picture.expectedCents
             val totals = listOfNotNull(
-                stringResource(R.string.home_incomes, MoneyFormatter.format(income)),
-                stringResource(R.string.home_spent, MoneyFormatter.format(picture.spentCents)),
+                stringResource(R.string.home_incomes, money(income, amountsHidden)),
+                stringResource(R.string.home_spent, money(picture.spentCents, amountsHidden)),
                 if (picture.toPayCents > 0L) {
-                    stringResource(R.string.home_to_pay, MoneyFormatter.format(picture.toPayCents))
+                    stringResource(R.string.home_to_pay, money(picture.toPayCents, amountsHidden))
                 } else {
                     null
                 },
@@ -257,13 +305,20 @@ internal fun BudgetCard(dashboard: Dashboard, onOpen: (HomeShortcut) -> Unit, mo
                 ),
                 lines = listOfNotNull(daily, totals),
                 cents = kotlin.math.abs(picture.availableCents),
+                amountsHidden = amountsHidden,
             )
         }
     }
 }
 
 @Composable
-internal fun DueRow(due: DueItem, today: LocalDate, onOpen: (HomeShortcut) -> Unit, modifier: Modifier = Modifier) {
+internal fun DueRow(
+    due: DueItem,
+    today: LocalDate,
+    amountsHidden: Boolean,
+    onOpen: (HomeShortcut) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val income = due.category.type == MovementType.INCOME
     val overdue = due.date.isBefore(today)
     ListRow(
@@ -277,7 +332,7 @@ internal fun DueRow(due: DueItem, today: LocalDate, onOpen: (HomeShortcut) -> Un
         onClick = { onOpen(HomeShortcut.BUDGET) },
         trailing = {
             Text(
-                text = (if (income) "+" else "-") + MoneyFormatter.format(due.amountCents),
+                text = if (amountsHidden) HiddenAmount else (if (income) "+" else "-") + MoneyFormatter.format(due.amountCents),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
             )

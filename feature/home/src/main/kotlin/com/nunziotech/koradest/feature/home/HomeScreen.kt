@@ -40,15 +40,28 @@ fun HomeRoute(
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    HomeScreen(state = state, onOpen = onOpen, modifier = modifier)
+    HomeScreen(state = state, onOpen = onOpen, onToggleAmounts = viewModel::onToggleAmounts, modifier = modifier)
 }
 
 @Composable
-fun HomeScreen(state: HomeUiState, onOpen: (HomeShortcut) -> Unit, modifier: Modifier = Modifier) {
+fun HomeScreen(
+    state: HomeUiState,
+    onOpen: (HomeShortcut) -> Unit,
+    modifier: Modifier = Modifier,
+    onToggleAmounts: () -> Unit = {},
+) {
     val locale = LocalLocale.current.platformLocale
     val labelled = HomeApps.all.map { app -> app to stringResource(app.label) }
     val apps = labelled.sortedByLabel(locale) { it.second }
-    val dashboard = (state as? HomeUiState.Content)?.dashboard
+    val content = state as? HomeUiState.Content
+    val dashboard = content?.dashboard
+    val amountsHidden = content?.amountsHidden ?: false
+    val hasAmounts = dashboard != null && (
+        dashboard.credits.next != null ||
+            dashboard.credits.last != null ||
+            dashboard.budgetStarted ||
+            dashboard.dueSoon.isNotEmpty()
+        )
     Scaffold(modifier = modifier) { padding ->
         BoxWithConstraints(
             modifier = Modifier.fillMaxSize().padding(padding),
@@ -65,11 +78,18 @@ fun HomeScreen(state: HomeUiState, onOpen: (HomeShortcut) -> Unit, modifier: Mod
                 contentPadding = PaddingValues(Spacing.S),
                 verticalArrangement = Arrangement.spacedBy(Spacing.Xs),
             ) {
-                item(key = "hero") { HeroCard(dashboard) }
+                item(key = "hero") {
+                    HeroCard(
+                        dashboard = dashboard,
+                        amountsHidden = amountsHidden,
+                        showAmountsToggle = hasAmounts,
+                        onToggleAmounts = onToggleAmounts,
+                    )
+                }
                 item(key = "guide") { GuideCard(Guides.HOME) }
                 if (dashboard != null) {
-                    item(key = "credit") { CreditCard(dashboard, onOpen) }
-                    item(key = "budget") { BudgetCard(dashboard, onOpen) }
+                    item(key = "credit") { CreditCard(dashboard, amountsHidden, onOpen) }
+                    item(key = "budget") { BudgetCard(dashboard, amountsHidden, onOpen) }
                 }
                 item(key = "autofill") {
                     ListRow(
@@ -88,7 +108,7 @@ fun HomeScreen(state: HomeUiState, onOpen: (HomeShortcut) -> Unit, modifier: Mod
                     if (dashboard.dueSoon.isNotEmpty()) {
                         item(key = "due") { GroupTitle(stringResource(R.string.home_due_title)) }
                         dashboard.dueSoon.forEachIndexed { index, due ->
-                            item(key = "due-$index") { DueRow(due, dashboard.now.toLocalDate(), onOpen) }
+                            item(key = "due-$index") { DueRow(due, dashboard.now.toLocalDate(), amountsHidden, onOpen) }
                         }
                     }
                     item(key = "school-title") { GroupTitle(stringResource(R.string.home_school_title)) }

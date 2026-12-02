@@ -147,4 +147,14 @@ class BudgetViewModelTest {
         model.onEvent(BudgetEvent.SaveDraft)
         coVerify(exactly = 0) { saveEntry(any()) }
     }
+
+    @Test
+    fun togglesAmountsVisibility() = runTest {
+        val model = viewModel()
+        assertFalse(model.state.value.amountsHidden)
+        model.onEvent(BudgetEvent.AmountsToggled)
+        assertEquals(true, model.state.value.amountsHidden)
+        model.onEvent(BudgetEvent.AmountsToggled)
+        assertFalse(model.state.value.amountsHidden)
+    }
 }

@@ -41,6 +41,7 @@ import com.nunziotech.koradest.core.designsystem.rich.GlassPill
 import com.nunziotech.koradest.core.designsystem.rich.GradientCard
 import com.nunziotech.koradest.core.designsystem.rich.Gradients
 import com.nunziotech.koradest.core.designsystem.rich.GroupTitle
+import com.nunziotech.koradest.core.designsystem.rich.HiddenAmount
 import com.nunziotech.koradest.core.designsystem.rich.ListRow
 import com.nunziotech.koradest.core.designsystem.rich.OnGradient
 import com.nunziotech.koradest.core.designsystem.rich.Pill
@@ -65,8 +66,10 @@ import java.time.YearMonth
 private const val UpcomingShown = 5
 private val BigButton = 72.dp
 
-internal fun signed(cents: Long, type: MovementType): String =
-    (if (type == MovementType.INCOME) "+" else "−") + MoneyFormatter.format(cents)
+internal fun money(cents: Long, hidden: Boolean): String = if (hidden) HiddenAmount else MoneyFormatter.format(cents)
+
+internal fun signed(cents: Long, type: MovementType, hidden: Boolean = false): String =
+    if (hidden) HiddenAmount else (if (type == MovementType.INCOME) "+" else "−") + MoneyFormatter.format(cents)
 
 @Composable
 internal fun entryTitle(description: String, categoryName: String, label: Int): String =
@@ -84,14 +87,14 @@ internal fun LazyListScope.todayPage(state: BudgetUiState, onEvent: (BudgetEvent
         }
     }
     val liquid = state.wallet?.takeIf { it.accounts.isNotEmpty() }?.liquidCents
-    item(key = "hero") { Hero(picture, current, liquid) }
+    item(key = "hero") { Hero(picture, current, liquid, state.amountsHidden) }
     item(key = "actions") { QuickActions(onEvent) }
     if (state.upcoming.isNotEmpty()) {
         item(key = "upcoming-title") {
             GroupTitle(stringResource(R.string.budget_upcoming), Modifier.semantics { heading() })
         }
         val shown = state.upcoming.take(UpcomingShown)
-        items(shown.size, key = { "due-$it" }) { index -> DueRow(shown[index], state.today, onEvent) }
+        items(shown.size, key = { "due-$it" }) { index -> DueRow(shown[index], state.today, state.amountsHidden, onEvent) }
         if (state.upcoming.size > UpcomingShown) {
             item(key = "upcoming-more") {
                 FilledTonalButton(
@@ -103,7 +106,7 @@ internal fun LazyListScope.todayPage(state: BudgetUiState, onEvent: (BudgetEvent
     }
     state.advice.firstOrNull()?.let { advice ->
         item(key = "advice-title") { GroupTitle(stringResource(R.string.budget_mentor), Modifier.semantics { heading() }) }
-        item(key = "advice") { BudgetAdviceCard(advice, Modifier.appear(3)) }
+        item(key = "advice") { BudgetAdviceCard(advice, state.amountsHidden, Modifier.appear(3)) }
     }
 }
 
@@ -113,7 +116,7 @@ private fun monthsBetween(shown: YearMonth, today: LocalDate): Long {
 }
 
 @Composable
-private fun Hero(picture: MonthPicture, current: Boolean, liquid: Long?) {
+private fun Hero(picture: MonthPicture, current: Boolean, liquid: Long?, hidden: Boolean) {
     val short = picture.availableCents < 0L
     GradientCard(
         colors = if (short) Gradients.Sunset else Gradients.Hero,
@@ -132,30 +135,31 @@ private fun Hero(picture: MonthPicture, current: Boolean, liquid: Long?) {
                     color = OnGradient,
                 )
             }
+            val shown = countingCents(kotlin.math.abs(picture.availableCents))
             Text(
-                text = MoneyFormatter.format(countingCents(kotlin.math.abs(picture.availableCents))),
+                text = if (hidden) HiddenAmount else MoneyFormatter.format(shown),
                 style = MaterialTheme.typography.headlineLarge,
                 fontWeight = FontWeight.ExtraBold,
                 color = OnGradient,
             )
             if (current && !short) {
                 GlassPill(
-                    pluralStringResource(R.plurals.budget_per_day, picture.remainingDays, MoneyFormatter.format(picture.dailyCents), picture.remainingDays),
+                    pluralStringResource(R.plurals.budget_per_day, picture.remainingDays, money(picture.dailyCents, hidden), picture.remainingDays),
                     icon = Icons.Filled.Schedule,
                 )
             }
             if (current && liquid != null) {
                 GlassPill(
-                    stringResource(R.string.budget_hero_liquid, MoneyFormatter.format(liquid)),
+                    stringResource(R.string.budget_hero_liquid, money(liquid, hidden)),
                     icon = Icons.Filled.AccountBalance,
                 )
             }
             GlassPill(
-                stringResource(R.string.budget_hero_income, MoneyFormatter.format(picture.receivedCents + picture.expectedCents)),
+                stringResource(R.string.budget_hero_income, money(picture.receivedCents + picture.expectedCents, hidden)),
                 icon = Icons.Filled.ArrowDownward,
             )
             GlassPill(
-                stringResource(R.string.budget_hero_expense, MoneyFormatter.format(picture.spentCents + picture.toPayCents)),
+                stringResource(R.string.budget_hero_expense, money(picture.spentCents + picture.toPayCents, hidden)),
                 icon = Icons.Filled.ArrowUpward,
             )
             Text(
@@ -192,7 +196,7 @@ private fun QuickActions(onEvent: (BudgetEvent) -> Unit) {
 }
 
 @Composable
-internal fun DueRow(due: DueItem, today: LocalDate, onEvent: (BudgetEvent) -> Unit) {
+internal fun DueRow(due: DueItem, today: LocalDate, hidden: Boolean, onEvent: (BudgetEvent) -> Unit) {
     val style = due.category.style()
     val income = due.category.type == MovementType.INCOME
     val whenText = when {
@@ -205,7 +209,7 @@ internal fun DueRow(due: DueItem, today: LocalDate, onEvent: (BudgetEvent) -> Un
         accent = if (income) Accent.PRIMARY else Accent.TERTIARY,
         title = entryTitle(due.description, due.category.name, style.label),
         highlight = whenText,
-        subtitle = signed(due.amountCents, due.category.type),
+        subtitle = signed(due.amountCents, due.category.type, hidden),
         onClick = due.plannedId?.let { id -> { onEvent(BudgetEvent.EditPlanned(id)) } },
     ) {
         val id = due.plannedId
@@ -262,19 +266,20 @@ internal fun LazyListScope.movementsPage(state: BudgetUiState, onEvent: (BudgetE
     }
     entries.groupBy { it.entry.date }.forEach { (date, ofDay) ->
         item(key = "day-$date") {
-            GroupTitle(shortDate(date), trailing = dayTotal(ofDay))
+            GroupTitle(shortDate(date), trailing = dayTotal(ofDay, state.amountsHidden))
         }
-        items(ofDay.size, key = { "entry-${ofDay[it].entry.id}" }) { index -> MovementRow(ofDay[index], onEvent) }
+        items(ofDay.size, key = { "entry-${ofDay[it].entry.id}" }) { index -> MovementRow(ofDay[index], state.amountsHidden, onEvent) }
     }
 }
 
-private fun dayTotal(entries: List<LedgerEntry>): String {
+private fun dayTotal(entries: List<LedgerEntry>, hidden: Boolean): String {
+    if (hidden) return HiddenAmount
     val total = entries.sumOf { it.entry.signedAmountCents }
     return (if (total > 0L) "+" else "") + MoneyFormatter.format(total)
 }
 
 @Composable
-private fun MovementRow(item: LedgerEntry, onEvent: (BudgetEvent) -> Unit) {
+private fun MovementRow(item: LedgerEntry, hidden: Boolean, onEvent: (BudgetEvent) -> Unit) {
     val entry = item.entry
     val style = entry.category.style()
     val category = stringResource(style.label)
@@ -291,6 +296,6 @@ private fun MovementRow(item: LedgerEntry, onEvent: (BudgetEvent) -> Unit) {
         subtitle = category,
         onClick = { onEvent(BudgetEvent.EditEntry(entry.id)) },
     ) {
-        Text(signed(entry.amountCents, entry.type), style = MaterialTheme.typography.titleMedium)
+        Text(signed(entry.amountCents, entry.type, hidden), style = MaterialTheme.typography.titleMedium)
     }
 }

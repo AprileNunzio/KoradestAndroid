@@ -174,6 +174,9 @@ private fun Dashboard(state: NoipaUiState, onEvent: (NoipaEvent) -> Unit) {
                     contentPadding = PaddingValues(Spacing.S),
                     verticalArrangement = Arrangement.spacedBy(Spacing.Xs),
                 ) {
+                    if (tab == NoipaTab.TODAY) {
+                        item(key = "sync") { SyncCard(state, onEvent) }
+                    }
                     item(key = "guide") {
                         GuideCard(
                             when (tab) {
@@ -247,7 +250,6 @@ private fun LazyListScope.todayPage(state: NoipaUiState, onEvent: (NoipaEvent) -
         }
         item(key = "top-advice") { AdviceCard(advice.first(), state.amountsHidden, Modifier.appear(4)) }
     }
-    item(key = "sync") { SyncCard(state, onEvent) }
 }
 
 @Composable

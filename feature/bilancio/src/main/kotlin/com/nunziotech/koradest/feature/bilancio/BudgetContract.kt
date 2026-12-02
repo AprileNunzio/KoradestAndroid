@@ -100,6 +100,7 @@ data class BudgetUiState(
     val openLoanId: String? = null,
     val form: WalletForm? = null,
     val deletePrompt: Boolean = false,
+    val amountsHidden: Boolean = false,
     val failure: AppError? = null,
     val notice: BudgetNotice? = null,
 ) {
@@ -132,5 +133,6 @@ sealed interface BudgetEvent {
     data class LimitSaved(val monthlyCents: Long) : BudgetEvent
     data object LimitDismissed : BudgetEvent
     data class NoipaIncomeToggled(val enabled: Boolean) : BudgetEvent
+    data object AmountsToggled : BudgetEvent
     data object FeedbackShown : BudgetEvent
 }

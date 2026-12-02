@@ -40,7 +40,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import com.nunziotech.koradest.core.designsystem.format.MoneyFormatter
 import com.nunziotech.koradest.core.designsystem.rich.Accent
 import com.nunziotech.koradest.core.designsystem.rich.ChoiceChips
 import com.nunziotech.koradest.core.designsystem.rich.DonutChart
@@ -79,8 +78,8 @@ private const val WantsTarget = 30
 private const val SavingsTarget = 20
 
 @Composable
-internal fun BudgetAdviceCard(advice: BudgetAdvice, modifier: Modifier = Modifier) {
-    val money = MoneyFormatter.format(advice.amountCents)
+internal fun BudgetAdviceCard(advice: BudgetAdvice, hidden: Boolean, modifier: Modifier = Modifier) {
+    val money = money(advice.amountCents, hidden)
     val category = advice.category?.let { stringResource(it.style().label) }.orEmpty()
     val (icon, accent) = when (advice.kind) {
         BudgetAdviceKind.START -> Icons.Filled.Lightbulb to Accent.PRIMARY
@@ -187,24 +186,24 @@ private fun Meter(label: String, value: String, progress: Float, color: Color) {
 }
 
 @Composable
-private fun Distribution(picture: MonthPicture) {
+private fun Distribution(picture: MonthPicture, hidden: Boolean) {
     val total = picture.byCategory.values.sum()
     ChartCard(stringResource(R.string.budget_where_title), stringResource(R.string.budget_where_hint)) {
         val rows = picture.byCategory.entries.toList()
         val slices = rows.take(SlicesShown).map { Slice(it.value, it.key.style().gradient.last()) } +
             Slice(rows.drop(SlicesShown).sumOf { it.value }, MaterialTheme.colorScheme.outline)
         Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
-            DonutChart(slices, stringResource(R.string.budget_where_spoken, MoneyFormatter.format(total))) {
+            DonutChart(slices, stringResource(R.string.budget_where_spoken, money(total, hidden))) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(stringResource(R.string.budget_expenses), style = MaterialTheme.typography.labelLarge)
-                    Text(MoneyFormatter.format(total), style = MaterialTheme.typography.headlineSmall)
+                    Text(money(total, hidden), style = MaterialTheme.typography.headlineSmall)
                 }
             }
         }
         rows.forEach { (category, cents) ->
             Meter(
                 stringResource(category.style().label) + " · " + (cents * 100 / total.coerceAtLeast(1L)) + "%",
-                MoneyFormatter.format(cents),
+                money(cents, hidden),
                 cents.toFloat() / total.coerceAtLeast(1L),
                 category.style().gradient.last(),
             )
@@ -213,7 +212,7 @@ private fun Distribution(picture: MonthPicture) {
 }
 
 @Composable
-private fun Balance(picture: MonthPicture) {
+private fun Balance(picture: MonthPicture, hidden: Boolean) {
     val income = picture.receivedCents + picture.expectedCents
     if (income <= 0L) return
     val needs = picture.byGroup[SpendingGroup.NEEDS] ?: 0L
@@ -229,7 +228,7 @@ private fun Balance(picture: MonthPicture) {
             val good = if (target == SavingsTarget) percent >= target else percent <= target
             Meter(
                 stringResource(label, target),
-                "$percent% · " + MoneyFormatter.format(cents),
+                "$percent% · " + money(cents, hidden),
                 percent / 100f,
                 if (good) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
             )
@@ -239,12 +238,13 @@ private fun Balance(picture: MonthPicture) {
 
 internal fun LazyListScope.analysisPage(state: BudgetUiState, onEvent: (BudgetEvent) -> Unit) {
     val picture = state.picture ?: return
+    val hidden = state.amountsHidden
     item(key = "month") { MonthSelector(state.month, onEvent) }
     if (picture.byCategory.isEmpty()) {
         item(key = "empty") { Explanation(stringResource(R.string.budget_analysis_empty)) }
     } else {
-        item(key = "distribution") { Distribution(picture) }
-        item(key = "rule") { Balance(picture) }
+        item(key = "distribution") { Distribution(picture, hidden) }
+        item(key = "rule") { Balance(picture, hidden) }
     }
     if (state.history.any { it.incomeCents > 0L || it.expenseCents > 0L }) {
         item(key = "history") {
@@ -256,8 +256,8 @@ internal fun LazyListScope.analysisPage(state: BudgetUiState, onEvent: (BudgetEv
                             spoken = stringResource(
                                 R.string.budget_history_spoken,
                                 monthTitle(flow.month),
-                                MoneyFormatter.format(flow.incomeCents),
-                                MoneyFormatter.format(flow.expenseCents),
+                                money(flow.incomeCents, hidden),
+                                money(flow.expenseCents, hidden),
                             ),
                             first = flow.incomeCents,
                             second = flow.expenseCents,
@@ -267,14 +267,14 @@ internal fun LazyListScope.analysisPage(state: BudgetUiState, onEvent: (BudgetEv
                     secondName = stringResource(R.string.budget_expenses),
                 )
                 val balance = state.history.sumOf { it.balanceCents }
-                LabelValue(stringResource(R.string.budget_history_balance), MoneyFormatter.format(balance))
+                LabelValue(stringResource(R.string.budget_history_balance), money(balance, hidden))
             }
         }
         val running = state.history.runningFold(0L) { sum, flow -> sum + flow.balanceCents }.drop(1)
         if (running.all { it >= 0L } && running.any { it > 0L }) {
             item(key = "flow") {
                 ChartCard(stringResource(R.string.budget_flow_title), stringResource(R.string.budget_flow_hint)) {
-                    FlowChart(running, stringResource(R.string.budget_flow_spoken, MoneyFormatter.format(running.last())))
+                    FlowChart(running, stringResource(R.string.budget_flow_spoken, money(running.last(), hidden)))
                 }
             }
         }
@@ -282,21 +282,22 @@ internal fun LazyListScope.analysisPage(state: BudgetUiState, onEvent: (BudgetEv
 }
 
 @Composable
-private fun RecurringRow(item: PlannedItem, onEvent: (BudgetEvent) -> Unit) {
+private fun RecurringRow(item: PlannedItem, hidden: Boolean, onEvent: (BudgetEvent) -> Unit) {
     val style = item.category.style()
     ListRow(
         icon = style.icon,
         accent = if (item.type == MovementType.INCOME) Accent.PRIMARY else Accent.TERTIARY,
         title = entryTitle(item.description, item.category.name, style.label),
         highlight = item.nextDue?.let { stringResource(R.string.budget_next_due, shortDate(it)) },
-        subtitle = stringResource(R.string.budget_monthly_equivalent, MoneyFormatter.format(item.monthlyCents)),
+        subtitle = stringResource(R.string.budget_monthly_equivalent, money(item.monthlyCents, hidden)),
         onClick = { onEvent(BudgetEvent.EditPlanned(item.id)) },
     ) {
-        Text(signed(item.amountCents, item.type), style = MaterialTheme.typography.titleMedium)
+        Text(signed(item.amountCents, item.type, hidden), style = MaterialTheme.typography.titleMedium)
     }
 }
 
 internal fun LazyListScope.planPage(state: BudgetUiState, onEvent: (BudgetEvent) -> Unit) {
+    val hidden = state.amountsHidden
     item(key = "noipa") {
         SurfaceCard {
             Row(
@@ -318,10 +319,10 @@ internal fun LazyListScope.planPage(state: BudgetUiState, onEvent: (BudgetEvent)
     item(key = "recurring-title") { GroupTitle(stringResource(R.string.budget_recurring_title)) }
     item(key = "recurring-hint") {
         val fixed = state.plan.items.filter { it.type == MovementType.EXPENSE }.sumOf { it.monthlyCents }
-        Explanation(stringResource(R.string.budget_recurring_hint, MoneyFormatter.format(fixed)))
+        Explanation(stringResource(R.string.budget_recurring_hint, money(fixed, hidden)))
     }
     val items = state.plan.items.sortedBy { it.nextDue }
-    items(items.size, key = { "planned-${items[it].id}" }) { index -> RecurringRow(items[index], onEvent) }
+    items(items.size, key = { "planned-${items[it].id}" }) { index -> RecurringRow(items[index], hidden, onEvent) }
     item(key = "recurring-add") {
         FilledTonalButton(
             onClick = { onEvent(BudgetEvent.NewEntry(MovementType.EXPENSE, DraftTarget.PLANNED)) },
@@ -340,7 +341,7 @@ internal fun LazyListScope.planPage(state: BudgetUiState, onEvent: (BudgetEvent)
             Column(modifier = Modifier.padding(Spacing.M)) {
                 Meter(
                     stringResource(status.category.style().label) + " · ${status.percent}%",
-                    MoneyFormatter.format(status.spentCents) + " / " + MoneyFormatter.format(status.limitCents),
+                    money(status.spentCents, hidden) + " / " + money(status.limitCents, hidden),
                     status.percent / 100f,
                     if (status.exceeded) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
                 )
@@ -359,7 +360,7 @@ internal fun LazyListScope.planPage(state: BudgetUiState, onEvent: (BudgetEvent)
     }
     item(key = "advice-title") { GroupTitle(stringResource(R.string.budget_mentor)) }
     items(state.advice.size, key = { "advice-$it" }) { index ->
-        BudgetAdviceCard(state.advice[index], Modifier.appear(index))
+        BudgetAdviceCard(state.advice[index], hidden, Modifier.appear(index))
     }
     item(key = "disclaimer") { Explanation(stringResource(R.string.budget_disclaimer)) }
 }

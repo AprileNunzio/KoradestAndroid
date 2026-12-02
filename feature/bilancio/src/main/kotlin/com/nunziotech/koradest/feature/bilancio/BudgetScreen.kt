@@ -15,8 +15,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.PrimaryScrollableTabRow
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Tab
@@ -75,12 +78,18 @@ fun BudgetScreen(state: BudgetUiState, onEvent: (BudgetEvent) -> Unit, modifier:
             modifier = modifier,
             onBack = { onEvent(BudgetEvent.LoanOpened(null)) },
             snackbarHostState = snackbar,
+            actions = {
+                AmountsToggleAction(
+                    hidden = state.amountsHidden,
+                    onToggle = { onEvent(BudgetEvent.AmountsToggled) },
+                )
+            },
         ) { padding ->
             LazyColumn(
                 modifier = Modifier.padding(padding).fillMaxSize(),
                 contentPadding = PaddingValues(Spacing.S),
                 verticalArrangement = Arrangement.spacedBy(Spacing.S),
-            ) { loanDetail(loan, onEvent) }
+            ) { loanDetail(loan, state.amountsHidden, onEvent) }
         }
     } else {
         Pages(state, snackbar, onEvent, modifier)
@@ -99,6 +108,18 @@ fun BudgetScreen(state: BudgetUiState, onEvent: (BudgetEvent) -> Unit, modifier:
             current = state.plan.limits.firstOrNull { it.category == category }?.monthlyCents ?: 0L,
             onSave = { onEvent(BudgetEvent.LimitSaved(it)) },
             onDismiss = { onEvent(BudgetEvent.LimitDismissed) },
+        )
+    }
+}
+
+@Composable
+private fun AmountsToggleAction(hidden: Boolean, onToggle: () -> Unit) {
+    IconButton(onClick = onToggle) {
+        Icon(
+            imageVector = if (hidden) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
+            contentDescription = stringResource(
+                if (hidden) R.string.budget_show_amounts else R.string.budget_hide_amounts,
+            ),
         )
     }
 }
@@ -138,7 +159,19 @@ private fun BudgetTab.label(): Int = when (this) {
 private fun Pages(state: BudgetUiState, snackbar: SnackbarHostState, onEvent: (BudgetEvent) -> Unit, modifier: Modifier) {
     val saved = rememberSaveableStateHolder()
     BackHandler(enabled = state.tab != BudgetTab.TODAY) { onEvent(BudgetEvent.TabSelected(BudgetTab.TODAY)) }
-    ScreenScaffold(title = stringResource(R.string.budget_title), modifier = modifier, snackbarHostState = snackbar) { padding ->
+    ScreenScaffold(
+        title = stringResource(R.string.budget_title),
+        modifier = modifier,
+        snackbarHostState = snackbar,
+        actions = {
+            if (!state.loading) {
+                AmountsToggleAction(
+                    hidden = state.amountsHidden,
+                    onToggle = { onEvent(BudgetEvent.AmountsToggled) },
+                )
+            }
+        },
+    ) { padding ->
         if (state.loading) {
             LoadingState(Modifier.padding(padding))
         } else {

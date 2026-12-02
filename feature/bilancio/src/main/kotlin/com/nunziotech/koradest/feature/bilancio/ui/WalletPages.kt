@@ -44,6 +44,7 @@ import com.nunziotech.koradest.core.designsystem.rich.GlassPill
 import com.nunziotech.koradest.core.designsystem.rich.GradientCard
 import com.nunziotech.koradest.core.designsystem.rich.Gradients
 import com.nunziotech.koradest.core.designsystem.rich.GroupTitle
+import com.nunziotech.koradest.core.designsystem.rich.HiddenAmount
 import com.nunziotech.koradest.core.designsystem.rich.LabelValue
 import com.nunziotech.koradest.core.designsystem.rich.ListRow
 import com.nunziotech.koradest.core.designsystem.rich.OnGradient
@@ -128,11 +129,13 @@ private fun Hero(
     title: String,
     cents: Long,
     pills: List<String>,
+    hidden: Boolean,
 ) {
     GradientCard(colors = colors, modifier = Modifier.appear(0), watermark = icon) {
         Column(modifier = Modifier.padding(Spacing.S), verticalArrangement = Arrangement.spacedBy(Spacing.Xxs)) {
             Header(icon, title)
-            Amount(MoneyFormatter.format(countingCents(cents)))
+            val shown = countingCents(cents)
+            Amount(if (hidden) HiddenAmount else MoneyFormatter.format(shown))
             Pills { pills.forEach { GlassPill(it) } }
         }
     }
@@ -140,6 +143,7 @@ private fun Hero(
 
 internal fun LazyListScope.accountsPage(state: BudgetUiState, onEvent: (BudgetEvent) -> Unit) {
     val wallet = state.wallet ?: return
+    val hidden = state.amountsHidden
     item(key = "wallet-hero") {
         Hero(
             colors = Gradients.Ocean,
@@ -148,15 +152,16 @@ internal fun LazyListScope.accountsPage(state: BudgetUiState, onEvent: (BudgetEv
             cents = wallet.liquidCents,
             pills = if (wallet.cardDebtCents > 0L) {
                 listOf(
-                    stringResource(R.string.budget_card_debt, MoneyFormatter.format(wallet.cardDebtCents)),
+                    stringResource(R.string.budget_card_debt, money(wallet.cardDebtCents, hidden)),
                     stringResource(
                         R.string.budget_net_after_cards,
-                        MoneyFormatter.format(wallet.liquidCents - wallet.cardDebtCents),
+                        money(wallet.liquidCents - wallet.cardDebtCents, hidden),
                     ),
                 )
             } else {
                 emptyList()
             },
+            hidden = hidden,
         )
     }
     if (wallet.unassigned > 0) {
@@ -185,7 +190,7 @@ internal fun LazyListScope.accountsPage(state: BudgetUiState, onEvent: (BudgetEv
             onClick = { onEvent(BudgetEvent.EditItem(account.id)) },
             trailing = {
                 Text(
-                    MoneyFormatter.format(row.balanceCents),
+                    money(row.balanceCents, hidden),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                 )
@@ -203,7 +208,7 @@ internal fun LazyListScope.accountsPage(state: BudgetUiState, onEvent: (BudgetEv
     }
     title("cards-title", R.string.budget_cards)
     items(wallet.cards.size, key = { "credit-" + wallet.cards[it].card.id }) { index ->
-        CreditCardView(wallet.cards[index], onEvent)
+        CreditCardView(wallet.cards[index], hidden, onEvent)
     }
     val debit = state.plan.cards.filter { it.kind == CardKind.DEBIT }
     items(debit.size, key = { "debit-" + debit[it].id }) { index ->
@@ -234,7 +239,7 @@ internal fun LazyListScope.accountsPage(state: BudgetUiState, onEvent: (BudgetEv
                 subtitle = shortDate(transfer.date),
                 onClick = { onEvent(BudgetEvent.EditItem(transfer.id)) },
                 trailing = {
-                    Text(MoneyFormatter.format(transfer.amountCents), style = MaterialTheme.typography.titleMedium)
+                    Text(money(transfer.amountCents, hidden), style = MaterialTheme.typography.titleMedium)
                 },
             )
         }
@@ -242,7 +247,7 @@ internal fun LazyListScope.accountsPage(state: BudgetUiState, onEvent: (BudgetEv
 }
 
 @Composable
-private fun CreditCardView(status: CardStatus, onEvent: (BudgetEvent) -> Unit) {
+private fun CreditCardView(status: CardStatus, hidden: Boolean, onEvent: (BudgetEvent) -> Unit) {
     val card = status.card
     GradientCard(
         colors = Gradients.Violet,
@@ -256,7 +261,7 @@ private fun CreditCardView(status: CardStatus, onEvent: (BudgetEvent) -> Unit) {
                     .joinToString("  "),
             )
             Text(stringResource(R.string.budget_card_used), style = MaterialTheme.typography.bodyMedium, color = OnGradient)
-            Amount(MoneyFormatter.format(status.debtCents))
+            Amount(money(status.debtCents, hidden))
             val percent = status.usedPercent
             val available = status.availableCents
             if (percent != null && available != null) {
@@ -267,25 +272,25 @@ private fun CreditCardView(status: CardStatus, onEvent: (BudgetEvent) -> Unit) {
                     drawStopIndicator = {},
                     modifier = Modifier.fillMaxWidth().heightIn(min = 8.dp),
                 )
-                GlassPill(stringResource(R.string.budget_card_available, MoneyFormatter.format(available), percent))
+                GlassPill(stringResource(R.string.budget_card_available, money(available, hidden), percent))
             }
             GlassPill(
                 stringResource(
                     R.string.budget_card_open,
-                    MoneyFormatter.format(status.openPurchasesCents),
+                    money(status.openPurchasesCents, hidden),
                     shortDate(status.nextClosing),
                 ),
             )
             if (status.monthlyInterestCents > 0L) {
                 GlassPill(
-                    stringResource(R.string.budget_card_interest, MoneyFormatter.format(status.monthlyInterestCents)),
+                    stringResource(R.string.budget_card_interest, money(status.monthlyInterestCents, hidden)),
                 )
             }
             status.statement?.let { statement ->
                 Text(
                     stringResource(
                         R.string.budget_card_statement,
-                        MoneyFormatter.format(statement.chargeCents),
+                        money(statement.chargeCents, hidden),
                         shortDate(statement.chargeOn),
                     ),
                     style = MaterialTheme.typography.titleMedium,
@@ -300,6 +305,7 @@ private fun CreditCardView(status: CardStatus, onEvent: (BudgetEvent) -> Unit) {
 }
 
 internal fun LazyListScope.debtsPage(state: BudgetUiState, onEvent: (BudgetEvent) -> Unit) {
+    val hidden = state.amountsHidden
     val loans = state.loans
     val monthly = loans.filter { it.loan.residualCents > 0L }.sumOf { it.loan.installmentCents }
     val housing = state.plan.leases.sumOf { it.monthlyCents } +
@@ -309,7 +315,7 @@ internal fun LazyListScope.debtsPage(state: BudgetUiState, onEvent: (BudgetEvent
     val income = picture?.let { it.receivedCents + it.expectedCents } ?: 0L
     item(key = "debt-hero") {
         val pills = ArrayList<String>()
-        if (monthly > 0L) pills += stringResource(R.string.budget_monthly_installments, MoneyFormatter.format(monthly))
+        if (monthly > 0L) pills += stringResource(R.string.budget_monthly_installments, money(monthly, hidden))
         if (housing > 0L && income > 0L) {
             pills += stringResource(R.string.budget_housing_weight, (housing * 100 / income).toInt())
         }
@@ -319,6 +325,7 @@ internal fun LazyListScope.debtsPage(state: BudgetUiState, onEvent: (BudgetEvent
             title = stringResource(R.string.budget_residual_debt),
             cents = loans.sumOf { it.loan.residualCents },
             pills = pills,
+            hidden = hidden,
         )
     }
     if (income > 0L && housing * 100 / income > HeavyHousing) {
@@ -330,13 +337,14 @@ internal fun LazyListScope.debtsPage(state: BudgetUiState, onEvent: (BudgetEvent
     }
     addButton("lease-add", R.string.budget_new_lease) { onEvent(BudgetEvent.NewItem(FormKind.LEASE)) }
     title("loan-title", R.string.budget_loans)
-    items(loans.size, key = { "loan-" + loans[it].loan.id }) { index -> LoanView(loans[index], onEvent) }
+    items(loans.size, key = { "loan-" + loans[it].loan.id }) { index -> LoanView(loans[index], hidden, onEvent) }
     addButton("loan-add", R.string.budget_new_loan) { onEvent(BudgetEvent.NewItem(FormKind.LOAN)) }
     payoffSection(state, onEvent)
 }
 
 @Composable
 private fun LeaseView(lease: Lease, state: BudgetUiState, onEvent: (BudgetEvent) -> Unit) {
+    val hidden = state.amountsHidden
     GradientCard(
         colors = Gradients.Ocean,
         watermark = Icons.Filled.Home,
@@ -344,7 +352,7 @@ private fun LeaseView(lease: Lease, state: BudgetUiState, onEvent: (BudgetEvent)
     ) {
         Column(modifier = Modifier.padding(Spacing.S), verticalArrangement = Arrangement.spacedBy(Spacing.Xxs)) {
             Header(Icons.Filled.Home, lease.name)
-            Amount(MoneyFormatter.format(lease.monthlyCents))
+            Amount(money(lease.monthlyCents, hidden))
             val active = lease.endsOn?.let { !lease.nextDue.isAfter(it) } != false
             Pills {
             if (active) {
@@ -356,12 +364,12 @@ private fun LeaseView(lease: Lease, state: BudgetUiState, onEvent: (BudgetEvent)
                 )
             }
             if (lease.chargesCents > 0L) {
-                GlassPill(stringResource(R.string.budget_lease_charges, MoneyFormatter.format(lease.chargesCents)))
+                GlassPill(stringResource(R.string.budget_lease_charges, money(lease.chargesCents, hidden)))
             }
-            GlassPill(stringResource(R.string.budget_lease_yearly, MoneyFormatter.format(lease.monthlyCents * 12)))
+            GlassPill(stringResource(R.string.budget_lease_yearly, money(lease.monthlyCents * 12, hidden)))
             lease.endsOn?.let { GlassPill(stringResource(R.string.budget_lease_ends, shortDate(it))) }
             if (lease.depositCents > 0L) {
-                GlassPill(stringResource(R.string.budget_lease_deposit, MoneyFormatter.format(lease.depositCents)))
+                GlassPill(stringResource(R.string.budget_lease_deposit, money(lease.depositCents, hidden)))
             }
             }
             if (active) {
@@ -374,7 +382,7 @@ private fun LeaseView(lease: Lease, state: BudgetUiState, onEvent: (BudgetEvent)
 }
 
 @Composable
-private fun LoanView(plan: LoanPlan, onEvent: (BudgetEvent) -> Unit) {
+private fun LoanView(plan: LoanPlan, hidden: Boolean, onEvent: (BudgetEvent) -> Unit) {
     val loan = plan.loan
     GradientCard(
         colors = if (loan.kind == LoanKind.MORTGAGE) Gradients.Emerald else Gradients.Berry,
@@ -383,7 +391,7 @@ private fun LoanView(plan: LoanPlan, onEvent: (BudgetEvent) -> Unit) {
     ) {
         Column(modifier = Modifier.padding(Spacing.S), verticalArrangement = Arrangement.spacedBy(Spacing.Xxs)) {
             Header(Icons.Filled.Payments, loan.name)
-            Amount(MoneyFormatter.format(loan.residualCents))
+            Amount(money(loan.residualCents, hidden))
             LinearProgressIndicator(
                 progress = { plan.paidPercent / 100f },
                 color = OnGradient,
@@ -396,7 +404,7 @@ private fun LoanView(plan: LoanPlan, onEvent: (BudgetEvent) -> Unit) {
             GlassPill(
                 stringResource(
                     R.string.budget_loan_installment,
-                    MoneyFormatter.format(loan.installmentCents),
+                    money(loan.installmentCents, hidden),
                     shortDate(loan.nextDue),
                 ),
             )
@@ -420,6 +428,7 @@ private fun LoanView(plan: LoanPlan, onEvent: (BudgetEvent) -> Unit) {
 }
 
 private fun LazyListScope.payoffSection(state: BudgetUiState, onEvent: (BudgetEvent) -> Unit) {
+    val hidden = state.amountsHidden
     val strategy = state.payoff
     val choice = state.payoffChoice
     val hasDebts = state.loans.any { it.loan.residualCents > 0L } || state.wallet?.cards.orEmpty()
@@ -443,7 +452,7 @@ private fun LazyListScope.payoffSection(state: BudgetUiState, onEvent: (BudgetEv
                         stringResource(R.string.budget_payoff_never)
                     },
                 )
-                LabelValue(stringResource(R.string.budget_payoff_interest), MoneyFormatter.format(outcome.interestCents))
+                LabelValue(stringResource(R.string.budget_payoff_interest), money(outcome.interestCents, hidden))
                 strategy.savedMonths?.let {
                     LabelValue(
                         stringResource(R.string.budget_payoff_saved_time),
@@ -451,7 +460,7 @@ private fun LazyListScope.payoffSection(state: BudgetUiState, onEvent: (BudgetEv
                     )
                 }
                 strategy.savedInterestCents?.let {
-                    LabelValue(stringResource(R.string.budget_payoff_saved_money), MoneyFormatter.format(it))
+                    LabelValue(stringResource(R.string.budget_payoff_saved_money), money(it, hidden))
                 }
             }
         }
@@ -469,7 +478,7 @@ private fun LazyListScope.payoffSection(state: BudgetUiState, onEvent: (BudgetEv
                 )
             } ?: stringResource(R.string.budget_payoff_never),
             trailing = {
-                Text(MoneyFormatter.format(step.debt.balanceCents), style = MaterialTheme.typography.titleMedium)
+                Text(money(step.debt.balanceCents, hidden), style = MaterialTheme.typography.titleMedium)
             },
         )
     }
@@ -506,17 +515,17 @@ private fun PayoffControls(choice: PayoffChoice, onEvent: (BudgetEvent) -> Unit)
     }
 }
 
-internal fun LazyListScope.loanDetail(plan: LoanPlan, onEvent: (BudgetEvent) -> Unit) {
-    item(key = "loan-card") { LoanView(plan, onEvent) }
+internal fun LazyListScope.loanDetail(plan: LoanPlan, hidden: Boolean, onEvent: (BudgetEvent) -> Unit) {
+    item(key = "loan-card") { LoanView(plan, hidden, onEvent) }
     item(key = "loan-summary") {
         SurfaceCard {
             Column(modifier = Modifier.padding(Spacing.S), verticalArrangement = Arrangement.spacedBy(Spacing.Xxs)) {
                 LabelValue(stringResource(R.string.budget_field_type), stringResource(plan.loan.kind.label()))
-                LabelValue(stringResource(R.string.budget_field_original), MoneyFormatter.format(plan.loan.originalCents))
+                LabelValue(stringResource(R.string.budget_field_original), money(plan.loan.originalCents, hidden))
                 LabelValue(stringResource(R.string.budget_loan_remaining), plan.installments.size.toString())
                 LabelValue(
                     stringResource(R.string.budget_loan_future_interest),
-                    MoneyFormatter.format(plan.futureInterestCents),
+                    money(plan.futureInterestCents, hidden),
                 )
             }
         }
@@ -536,12 +545,12 @@ internal fun LazyListScope.loanDetail(plan: LoanPlan, onEvent: (BudgetEvent) -> 
             title = "${row.number}. ${shortDate(row.date)}",
             subtitle = stringResource(
                 R.string.budget_loan_row,
-                MoneyFormatter.format(row.capitalCents),
-                MoneyFormatter.format(row.interestCents),
-                MoneyFormatter.format(row.residualCents),
+                money(row.capitalCents, hidden),
+                money(row.interestCents, hidden),
+                money(row.residualCents, hidden),
             ),
             trailing = {
-                Text(MoneyFormatter.format(row.amountCents), style = MaterialTheme.typography.titleMedium)
+                Text(money(row.amountCents, hidden), style = MaterialTheme.typography.titleMedium)
             },
         )
     }

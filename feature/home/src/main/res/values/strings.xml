@@ -129,4 +129,6 @@
         <item quantity="one">%d contratto</item>
         <item quantity="other">%d contratti</item>
     </plurals>
+    <string name="home_show_amounts">Mostra gli importi</string>
+    <string name="home_hide_amounts">Nascondi gli importi</string>
 </resources>

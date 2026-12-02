@@ -154,6 +154,7 @@ class BudgetViewModel @Inject constructor(
             is BudgetEvent.LimitSaved -> saveLimit(event.monthlyCents)
             BudgetEvent.LimitDismissed -> mutableState.update { it.copy(limitEditor = null) }
             is BudgetEvent.NoipaIncomeToggled -> perform(BudgetNotice.SAVED) { setNoipaIncome(event.enabled) }
+            BudgetEvent.AmountsToggled -> mutableState.update { it.copy(amountsHidden = !it.amountsHidden) }
             BudgetEvent.FeedbackShown -> mutableState.update { it.copy(failure = null, notice = null) }
         }
     }

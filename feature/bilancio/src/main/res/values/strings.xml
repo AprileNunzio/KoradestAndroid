@@ -274,4 +274,6 @@
         <item quantity="other">%d mesi</item>
     </plurals>
     <string name="budget_hero_liquid">Sui conti %1$s</string>
+    <string name="budget_show_amounts">Mostra gli importi</string>
+    <string name="budget_hide_amounts">Nascondi gli importi</string>
 </resources>
