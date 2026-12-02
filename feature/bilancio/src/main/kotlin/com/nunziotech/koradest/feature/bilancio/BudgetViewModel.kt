@@ -62,6 +62,7 @@ class BudgetViewModel @Inject constructor(
     private val setSource: SetEntrySourceUseCase,
     private val setLimit: SetSpendingLimitUseCase,
     private val setNoipaIncome: SetNoipaIncomeUseCase,
+    private val csvSource: BudgetCsvSource,
     clock: Clock,
     @Computation private val computation: CoroutineDispatcher,
 ) : ViewModel() {
@@ -108,6 +109,10 @@ class BudgetViewModel @Inject constructor(
         }
         val noipaToRecord = FamilyBudget.unrecordedNoipaCredits(latest.noipa, latest.archive, latest.entries, today)
             .filterNot { it.sourceId in dismissedNoipa }
+        val tax730 = com.nunziotech.koradest.core.domain.calc.Tax730Calculator.summarize(
+            latest.entries, latest.plan, latest.noipa.certificates, current.month.year,
+        )
+        val summerFund = com.nunziotech.koradest.core.domain.calc.Tax730Calculator.summerFund(history, today)
         return current.copy(
             wallet = wallet,
             loans = latest.plan.loans.map(Debts::schedule),
@@ -120,6 +125,8 @@ class BudgetViewModel @Inject constructor(
             advice = FamilyBudget.advice(thisMonth, history, latest.plan, today),
             upcoming = (FamilyBudget.dueItems(latest.plan, limit) + cardDues + expected).sortedBy { it.date },
             noipaToRecord = noipaToRecord,
+            tax730 = tax730,
+            summerFund = summerFund,
         )
     }
 
@@ -136,6 +143,8 @@ class BudgetViewModel @Inject constructor(
                 data?.let { project(moved, it) } ?: moved
             }
             is BudgetEvent.FilterSelected -> mutableState.update { it.copy(filter = event.type) }
+            is BudgetEvent.SearchChanged -> mutableState.update { it.copy(searchQuery = event.query) }
+            is BudgetEvent.CsvChosen -> importCsv(event.uri)
             is BudgetEvent.NewEntry -> newDraft(event.type, event.target)
             is BudgetEvent.EditEntry -> editEntry(event.id)
             is BudgetEvent.EditPlanned -> {
@@ -170,7 +179,32 @@ class BudgetViewModel @Inject constructor(
             BudgetEvent.LimitDismissed -> mutableState.update { it.copy(limitEditor = null) }
             is BudgetEvent.NoipaIncomeToggled -> perform(BudgetNotice.SAVED) { setNoipaIncome(event.enabled) }
             BudgetEvent.AmountsToggled -> toggleAmounts()
-            BudgetEvent.FeedbackShown -> mutableState.update { it.copy(failure = null, notice = null) }
+            BudgetEvent.FeedbackShown -> mutableState.update { it.copy(failure = null, notice = null, csvImported = null) }
+        }
+    }
+
+    private fun importCsv(uri: String?) {
+        if (uri == null) return
+        val existing = data?.entries.orEmpty()
+        val accountId = defaultSource()
+        viewModelScope.launch(computation) {
+            val text = csvSource.readText(uri)
+            if (text == null) {
+                mutableState.update { it.copy(failure = AppError.Storage) }
+                return@launch
+            }
+            val parsed = com.nunziotech.koradest.core.domain.calc.BankCsvImporter.parse(text, existing)
+            var count = 0
+            for (entry in parsed) {
+                val saved = saveEntry(entry)
+                if (saved is Outcome.Failure) {
+                    mutableState.update { it.copy(failure = saved.error) }
+                    return@launch
+                }
+                if (accountId.isNotEmpty()) setSource(entry.id, accountId)
+                count++
+            }
+            mutableState.update { it.copy(csvImported = count) }
         }
     }
 
@@ -257,6 +291,7 @@ class BudgetViewModel @Inject constructor(
                     date = entry.date,
                     note = entry.description,
                     sourceId = it.plan.sources[entry.id].orEmpty(),
+                    deductible730 = com.nunziotech.koradest.core.domain.calc.Tax730Calculator.Tag730 in entry.notes.lowercase(),
                 ),
             )
         }
@@ -307,6 +342,12 @@ class BudgetViewModel @Inject constructor(
 
     private fun entry(draft: EntryDraft, category: BudgetCategory, description: String, recurring: Boolean): BudgetEntry {
         val previous = mutableState.value.ledger.firstOrNull { it.entry.id == draft.id }?.entry
+        val cleanNotes = previous?.notes.orEmpty().replace(com.nunziotech.koradest.core.domain.calc.Tax730Calculator.Tag730, "", ignoreCase = true).trim()
+        val notes = if (draft.deductible730 && draft.type == MovementType.EXPENSE) {
+            listOf(cleanNotes, com.nunziotech.koradest.core.domain.calc.Tax730Calculator.Tag730).filter { it.isNotEmpty() }.joinToString(" ")
+        } else {
+            cleanNotes
+        }
         return BudgetEntry(
             id = draft.id,
             date = draft.date,
@@ -314,7 +355,7 @@ class BudgetViewModel @Inject constructor(
             amountCents = draft.amountCents,
             category = category,
             recurring = previous?.recurring ?: recurring,
-            notes = previous?.notes.orEmpty(),
+            notes = notes,
             sourcePayslipId = previous?.sourcePayslipId,
         )
     }

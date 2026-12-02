@@ -270,8 +270,29 @@ internal fun MonthSelector(month: YearMonth, onEvent: (BudgetEvent) -> Unit) {
     }
 }
 
-internal fun LazyListScope.movementsPage(state: BudgetUiState, onEvent: (BudgetEvent) -> Unit) {
+internal fun LazyListScope.movementsPage(
+    state: BudgetUiState,
+    onEvent: (BudgetEvent) -> Unit,
+    onImportCsv: () -> Unit,
+) {
     item(key = "month") { MonthSelector(state.month, onEvent) }
+    item(key = "search") {
+        androidx.compose.material3.OutlinedTextField(
+            value = state.searchQuery,
+            onValueChange = { onEvent(BudgetEvent.SearchChanged(it)) },
+            label = { Text(stringResource(R.string.budget_search_movements)) },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
+    item(key = "import-csv") {
+        FilledTonalButton(
+            onClick = onImportCsv,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Text(stringResource(R.string.budget_import_csv))
+        }
+    }
     item(key = "filter") {
         ChoiceChips(
             options = listOf(null, MovementType.EXPENSE, MovementType.INCOME),

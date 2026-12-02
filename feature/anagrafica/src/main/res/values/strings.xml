@@ -88,4 +88,24 @@
     <string name="anagrafica_delete">Elimina</string>
     <string name="anagrafica_confirm">Aggiungi</string>
     <string name="anagrafica_cancel">Annulla</string>
+    <string name="vault_title">Cassaforte documenti cifrata</string>
+    <string name="vault_description">Conserva in locale e cifrati contratti firmati, certificati di servizio, diplomi, attestati CIAD e ricevute 730 con scadenzario.</string>
+    <string name="vault_add">Aggiungi documento PDF o immagine</string>
+    <string name="vault_add_dialog_title">Salva nella cassaforte</string>
+    <string name="vault_field_title">Nome documento</string>
+    <string name="vault_field_category">Categoria</string>
+    <string name="vault_field_expiry">Scadenza (facoltativa)</string>
+    <string name="vault_saved">Documento salvato e cifrato sul telefono</string>
+    <string name="vault_exported">Copia del documento salvata</string>
+    <string name="vault_export_copy">Esporta copia</string>
+    <string name="vault_expired">Scaduto il %1$s</string>
+    <string name="vault_expiring">In scadenza il %1$s</string>
+    <string name="vault_valid_until">Valido fino al %1$s</string>
+    <string name="vault_cat_contract">Contratto scolastico</string>
+    <string name="vault_cat_certificate">Certificato di servizio</string>
+    <string name="vault_cat_title">Diploma / Attestato / CIAD</string>
+    <string name="vault_cat_id">Documento di identità</string>
+    <string name="vault_cat_medical">Certificato medico</string>
+    <string name="vault_cat_730">Ricevuta detraibile 730</string>
+    <string name="vault_cat_other">Altro documento</string>
 </resources>

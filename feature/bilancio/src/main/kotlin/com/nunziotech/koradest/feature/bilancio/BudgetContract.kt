@@ -38,6 +38,7 @@ data class EntryDraft(
     val note: String = "",
     val frequency: Frequency = Frequency.ONCE,
     val sourceId: String = "",
+    val deductible730: Boolean = false,
 ) {
     val amountCents: Long
         get() {
@@ -91,6 +92,10 @@ data class BudgetUiState(
     val advice: List<BudgetAdvice> = emptyList(),
     val upcoming: List<DueItem> = emptyList(),
     val noipaToRecord: List<com.nunziotech.koradest.core.domain.calc.NoipaCreditProposal> = emptyList(),
+    val tax730: com.nunziotech.koradest.core.domain.calc.Tax730Summary? = null,
+    val summerFund: com.nunziotech.koradest.core.domain.calc.SummerFundPlan? = null,
+    val searchQuery: String = "",
+    val csvImported: Int? = null,
     val filter: MovementType? = null,
     val draft: EntryDraft? = null,
     val limitEditor: BudgetCategory? = null,
@@ -106,13 +111,29 @@ data class BudgetUiState(
     val notice: BudgetNotice? = null,
 ) {
     val monthEntries: List<LedgerEntry>
-        get() = ledger.filter { YearMonth.from(it.entry.date) == month && (filter == null || it.entry.type == filter) }
+        get() {
+            val query = searchQuery.trim().lowercase()
+            return ledger.filter { item ->
+                val matchesType = filter == null || item.entry.type == filter
+                if (query.isNotEmpty()) {
+                    matchesType && (
+                        item.entry.description.lowercase().contains(query) ||
+                            item.entry.notes.lowercase().contains(query) ||
+                            item.entry.category.name.lowercase().contains(query)
+                        )
+                } else {
+                    YearMonth.from(item.entry.date) == month && matchesType
+                }
+            }
+        }
 }
 
 sealed interface BudgetEvent {
     data class TabSelected(val tab: BudgetTab) : BudgetEvent
     data class MonthShifted(val months: Long) : BudgetEvent
     data class FilterSelected(val type: MovementType?) : BudgetEvent
+    data class SearchChanged(val query: String) : BudgetEvent
+    data class CsvChosen(val uri: String?) : BudgetEvent
     data class NewEntry(val type: MovementType, val target: DraftTarget = DraftTarget.ENTRY) : BudgetEvent
     data class EditEntry(val id: String) : BudgetEvent
     data class EditPlanned(val id: String) : BudgetEvent

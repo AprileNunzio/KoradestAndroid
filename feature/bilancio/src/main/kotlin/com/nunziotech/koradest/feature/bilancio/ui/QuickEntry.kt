@@ -119,6 +119,23 @@ internal fun QuickEntryScreen(
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
+                if (draft.type == MovementType.EXPENSE && draft.target == DraftTarget.ENTRY) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            stringResource(R.string.budget_deductible_730),
+                            style = MaterialTheme.typography.bodyLarge,
+                            modifier = Modifier.weight(1f),
+                        )
+                        androidx.compose.material3.Switch(
+                            checked = draft.deductible730,
+                            onCheckedChange = { change(draft.copy(deductible730 = it)) },
+                        )
+                    }
+                }
             }
             SaveBar(draft.isReady) { onEvent(BudgetEvent.SaveDraft) }
         }

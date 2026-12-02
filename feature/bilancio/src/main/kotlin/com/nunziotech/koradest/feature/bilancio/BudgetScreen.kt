@@ -127,6 +127,10 @@ private fun AmountsToggleAction(hidden: Boolean, onToggle: () -> Unit) {
 @Composable
 private fun Feedback(state: BudgetUiState, snackbar: SnackbarHostState, onEvent: (BudgetEvent) -> Unit) {
     val failure = state.failure?.message()
+    val csv = state.csvImported?.let {
+        if (it == 0) stringResource(R.string.budget_csv_empty)
+        else androidx.compose.ui.res.pluralStringResource(R.plurals.budget_csv_imported, it, it)
+    }
     val notice = state.notice?.let {
         stringResource(
             when (it) {
@@ -138,8 +142,8 @@ private fun Feedback(state: BudgetUiState, snackbar: SnackbarHostState, onEvent:
             },
         )
     }
-    LaunchedEffect(failure, notice) {
-        val text = failure ?: notice ?: return@LaunchedEffect
+    LaunchedEffect(failure, notice, csv) {
+        val text = failure ?: csv ?: notice ?: return@LaunchedEffect
         snackbar.showSnackbar(text)
         onEvent(BudgetEvent.FeedbackShown)
     }
@@ -158,6 +162,11 @@ private fun BudgetTab.label(): Int = when (this) {
 @Composable
 private fun Pages(state: BudgetUiState, snackbar: SnackbarHostState, onEvent: (BudgetEvent) -> Unit, modifier: Modifier) {
     val saved = rememberSaveableStateHolder()
+    val csvPicker = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.OpenDocument(),
+    ) { uri ->
+        onEvent(BudgetEvent.CsvChosen(uri?.toString()))
+    }
     BackHandler(enabled = state.tab != BudgetTab.TODAY) { onEvent(BudgetEvent.TabSelected(BudgetTab.TODAY)) }
     ScreenScaffold(
         title = stringResource(R.string.budget_title),
@@ -214,7 +223,11 @@ private fun Pages(state: BudgetUiState, snackbar: SnackbarHostState, onEvent: (B
                                 }
                                 when (tab) {
                                     BudgetTab.TODAY -> todayPage(state, onEvent)
-                                    BudgetTab.MOVEMENTS -> movementsPage(state, onEvent)
+                                    BudgetTab.MOVEMENTS -> movementsPage(
+                                        state,
+                                        onEvent,
+                                        { csvPicker.launch(arrayOf("text/csv", "text/comma-separated-values", "text/plain", "*/*")) },
+                                    )
                                     BudgetTab.ACCOUNTS -> accountsPage(state, onEvent)
                                     BudgetTab.DEBTS -> debtsPage(state, onEvent)
                                     BudgetTab.ANALYSIS -> analysisPage(state, onEvent)

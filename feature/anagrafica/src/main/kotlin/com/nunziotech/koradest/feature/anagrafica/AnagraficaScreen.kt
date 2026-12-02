@@ -152,6 +152,7 @@ private fun AnagraficaContent(state: AnagraficaUiState, onEvent: (AnagraficaEven
             modifier = Modifier.fillMaxWidth(),
         ) { Text(stringResource(R.string.anagrafica_save)) }
         CollectionSections(state, onEvent)
+        VaultSection()
     }
 }
 

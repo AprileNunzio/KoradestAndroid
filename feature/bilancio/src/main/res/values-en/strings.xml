@@ -279,4 +279,27 @@
     <string name="budget_noipa_to_record">NoiPA credits ready to record</string>
     <string name="budget_noipa_record_action">Record</string>
     <string name="budget_noipa_ignore_action">Ignore</string>
+    <string name="budget_search_movements">Search movements, notes or #730</string>
+    <string name="budget_import_csv">Import bank statement (CSV)</string>
+    <string name="budget_csv_empty">No new movements found in the CSV file.</string>
+    <plurals name="budget_csv_imported">
+        <item quantity="one">%d movement imported from CSV</item>
+        <item quantity="other">%d movements imported from CSV</item>
+    </plurals>
+    <string name="budget_deductible_730">Tax-deductible expense (#730)</string>
+    <string name="budget_730_title">Tax return 730 summary (%1$d)</string>
+    <string name="budget_730_medical">Medical expenses</string>
+    <string name="budget_730_education">Education and training</string>
+    <string name="budget_730_insurance">Insurance</string>
+    <string name="budget_730_mortgage">Mortgage interest (est. annual)</string>
+    <string name="budget_730_other">Other #730 tagged expenses</string>
+    <string name="budget_730_eligible">Total eligible (after deductible)</string>
+    <string name="budget_730_recovery">Estimated IRPEF credit (19%%)</string>
+    <string name="budget_730_cu_income">NoiPA CU employment income</string>
+    <string name="budget_730_cu_irpef">NoiPA CU IRPEF withheld</string>
+    <string name="budget_730_hint">Indicative estimate (€129.11 medical threshold). Keep traceable receipts and verify with your tax advisor.</string>
+    <string name="budget_summer_title">Summer / Precarious Staff Fund</string>
+    <string name="budget_summer_target">2-month essential buffer target</string>
+    <string name="budget_summer_monthly">Suggested monthly saving</string>
+    <string name="budget_summer_hint">Estimate to cover July–August or short-substitution payment delays over the next %1$s.</string>
 </resources>

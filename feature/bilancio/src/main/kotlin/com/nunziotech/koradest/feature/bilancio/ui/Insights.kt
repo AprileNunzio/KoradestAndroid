@@ -246,6 +246,12 @@ internal fun LazyListScope.analysisPage(state: BudgetUiState, onEvent: (BudgetEv
         item(key = "distribution") { Distribution(picture, hidden) }
         item(key = "rule") { Balance(picture, hidden) }
     }
+    state.tax730?.takeIf { it.itemCount > 0 || it.mortgageInterestCents > 0L || it.certificate != null }?.let { tax ->
+        item(key = "tax730") { Tax730Card(tax, hidden) }
+    }
+    state.summerFund?.let { summer ->
+        item(key = "summer-fund") { SummerFundCard(summer, hidden) }
+    }
     if (state.history.any { it.incomeCents > 0L || it.expenseCents > 0L }) {
         item(key = "history") {
             ChartCard(stringResource(R.string.budget_history_title), stringResource(R.string.budget_history_hint)) {

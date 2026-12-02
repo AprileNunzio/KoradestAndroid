@@ -88,4 +88,24 @@
     <string name="anagrafica_delete">Delete</string>
     <string name="anagrafica_confirm">Add</string>
     <string name="anagrafica_cancel">Cancel</string>
+    <string name="vault_title">Encrypted document vault</string>
+    <string name="vault_description">Store signed contracts, service certificates, diplomas, CIAD certificates and 730 receipts encrypted locally with expiry tracking.</string>
+    <string name="vault_add">Add PDF or image document</string>
+    <string name="vault_add_dialog_title">Save to vault</string>
+    <string name="vault_field_title">Document name</string>
+    <string name="vault_field_category">Category</string>
+    <string name="vault_field_expiry">Expiry date (optional)</string>
+    <string name="vault_saved">Document encrypted and saved on device</string>
+    <string name="vault_exported">Document copy saved</string>
+    <string name="vault_export_copy">Export copy</string>
+    <string name="vault_expired">Expired on %1$s</string>
+    <string name="vault_expiring">Expiring on %1$s</string>
+    <string name="vault_valid_until">Valid until %1$s</string>
+    <string name="vault_cat_contract">School contract</string>
+    <string name="vault_cat_certificate">Service certificate</string>
+    <string name="vault_cat_title">Diploma / Certificate / CIAD</string>
+    <string name="vault_cat_id">Identity document</string>
+    <string name="vault_cat_medical">Medical certificate</string>
+    <string name="vault_cat_730">Tax-deductible 730 receipt</string>
+    <string name="vault_cat_other">Other document</string>
 </resources>

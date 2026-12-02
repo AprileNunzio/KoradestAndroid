@@ -279,4 +279,27 @@
     <string name="budget_noipa_to_record">Accrediti NoiPA da registrare</string>
     <string name="budget_noipa_record_action">Registra</string>
     <string name="budget_noipa_ignore_action">Ignora</string>
+    <string name="budget_search_movements">Cerca movimenti, note o #730</string>
+    <string name="budget_import_csv">Importa estratto conto (CSV)</string>
+    <string name="budget_csv_empty">Nessun nuovo movimento trovato nel file CSV.</string>
+    <plurals name="budget_csv_imported">
+        <item quantity="one">%d movimento importato dal CSV</item>
+        <item quantity="other">%d movimenti importati dal CSV</item>
+    </plurals>
+    <string name="budget_deductible_730">Spesa detraibile 730 (#730)</string>
+    <string name="budget_730_title">Pronto per il 730 (%1$d)</string>
+    <string name="budget_730_medical">Spese sanitarie</string>
+    <string name="budget_730_education">Istruzione e formazione</string>
+    <string name="budget_730_insurance">Assicurazioni</string>
+    <string name="budget_730_mortgage">Interessi mutuo (stima annua)</string>
+    <string name="budget_730_other">Altre spese taggate #730</string>
+    <string name="budget_730_eligible">Totale detraibile (al netto franchigia)</string>
+    <string name="budget_730_recovery">Recupero IRPEF stimato (19%%)</string>
+    <string name="budget_730_cu_income">Reddito CU NoiPA</string>
+    <string name="budget_730_cu_irpef">IRPEF trattenuta CU</string>
+    <string name="budget_730_hint">Stima indicativa (franchigia medica 129,11 €). Conserva sempre ricevute tracciabili e verifica con CAF o Agenzia delle Entrate.</string>
+    <string name="budget_summer_title">Fondo Estate / Precari</string>
+    <string name="budget_summer_target">Obiettivo 2 mesi essenziali</string>
+    <string name="budget_summer_monthly">Accantonamento mensile consigliato</string>
+    <string name="budget_summer_hint">Stima per coprire luglio–agosto o eventuali ritardi nei pagamenti delle supplenze brevi nei prossimi %1$s.</string>
 </resources>
