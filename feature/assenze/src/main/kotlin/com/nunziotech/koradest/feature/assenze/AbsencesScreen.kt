@@ -149,6 +149,12 @@ private fun AbsencesContent(state: AbsencesUiState, onEvent: (AbsencesEvent) -> 
         state.stats?.let { stats ->
             item(key = "stats") { SickLeaveCard(stats) }
         }
+        state.leave?.let { leave ->
+            item(key = "leave-summary") { LeaveSummaryCard(leave) }
+        }
+        state.naspi?.let { naspi ->
+            item(key = "naspi") { NaspiCard(naspi, state.amountsHidden) }
+        }
         item(key = "year") { Column(verticalArrangement = Arrangement.spacedBy(Spacing.Xxs)) { YearTotals(state.absences) } }
         item(key = "add") {
             ExtendedFloatingActionButton(

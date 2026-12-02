@@ -63,7 +63,17 @@ internal fun NoipaScreen(state: NoipaUiState, onEvent: (NoipaEvent) -> Unit, mod
         )
         payslip != null -> {
             BackHandler { onEvent(NoipaEvent.PayslipSelected(null)) }
-            PayslipDetailRoute(payslip = payslip, onBack = { onEvent(NoipaEvent.PayslipSelected(null)) }, modifier = modifier)
+            val previous = remember(payslip, state.snapshot.payslips) {
+                com.nunziotech.koradest.core.domain.calc.PayslipAnalyzer.previousOf(payslip, state.snapshot.payslips)
+            }
+            PayslipDetailRoute(
+                payslip = payslip,
+                previousPayslip = previous,
+                amountsHidden = state.amountsHidden,
+                onToggleAmounts = { onEvent(NoipaEvent.AmountsToggled) },
+                onBack = { onEvent(NoipaEvent.PayslipSelected(null)) },
+                modifier = modifier,
+            )
         }
         certificate != null -> {
             BackHandler { onEvent(NoipaEvent.CertificateSelected(null)) }

@@ -153,6 +153,7 @@ data class CareerUiState(
     val tab: CareerTab = CareerTab.SUMMARY,
     val scoring: ScoringProfile = ScoringProfile(),
     val requirement: PermanentRequirement? = null,
+    val checklist: com.nunziotech.koradest.module.scoring.CareerChecklistStatus? = null,
     val scoreToday: ThirdBandResult? = null,
     val permanentToday: PermanentScore? = null,
     val scoreEndOfYear: ThirdBandResult? = null,
@@ -170,6 +171,7 @@ data class CareerUiState(
     val polisBusy: Boolean = false,
     val polisPreview: PolisPreview? = null,
     val polisEmpty: Boolean = false,
+    val pdfExported: Boolean = false,
     val gradeText: String = "",
     val gradeScale: Int = GradeParser.DefaultScale,
     val gradeInvalid: Boolean = false,
@@ -204,6 +206,7 @@ sealed interface CareerEvent {
     data class PolisPdfChosen(val uri: String?) : CareerEvent
     data object PolisConfirmed : CareerEvent
     data object PolisDismissed : CareerEvent
+    data class ExportCareerPdf(val uri: String?) : CareerEvent
     data object FeedbackShown : CareerEvent
 }
 

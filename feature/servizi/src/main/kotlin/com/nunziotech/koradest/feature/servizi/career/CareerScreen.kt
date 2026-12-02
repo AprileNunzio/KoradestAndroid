@@ -65,11 +65,15 @@ fun CareerScreen(
     val failure = state.failure?.message()
     val imported = state.imported?.let { pluralStringResource(R.plurals.career_imported, it, it) }
     val polisEmpty = stringResource(R.string.career_polis_empty).takeIf { state.polisEmpty }
+    val pdfExported = stringResource(R.string.career_pdf_exported).takeIf { state.pdfExported }
     val pdfPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         onEvent(CareerEvent.PolisPdfChosen(uri?.toString()))
     }
-    LaunchedEffect(failure, imported, polisEmpty) {
-        val text = failure ?: imported ?: polisEmpty ?: return@LaunchedEffect
+    val pdfExporter = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/pdf")) { uri ->
+        onEvent(CareerEvent.ExportCareerPdf(uri?.toString()))
+    }
+    LaunchedEffect(failure, imported, polisEmpty, pdfExported) {
+        val text = failure ?: imported ?: polisEmpty ?: pdfExported ?: return@LaunchedEffect
         snackbar.showSnackbar(text)
         onEvent(CareerEvent.FeedbackShown)
     }
@@ -78,7 +82,15 @@ fun CareerScreen(
     when {
         service != null -> ServiceFormScreen(service, snackbar, onEvent, modifier)
         title != null -> TitleFormScreen(title, snackbar, onEvent, modifier)
-        else -> Pages(state, snackbar, onEvent, { pdfPicker.launch(arrayOf("application/pdf")) }, absences, modifier)
+        else -> Pages(
+            state = state,
+            snackbar = snackbar,
+            onEvent = onEvent,
+            onPickPolisPdf = { pdfPicker.launch(arrayOf("application/pdf")) },
+            onExportPdf = { pdfExporter.launch("koradest-carriera-${state.today}.pdf") },
+            absences = absences,
+            modifier = modifier,
+        )
     }
     if (state.importOpen) ImportDialog(state, onEvent)
     state.polisPreview?.let { PolisImportDialog(it, onEvent) }
@@ -98,6 +110,7 @@ private fun Pages(
     snackbar: SnackbarHostState,
     onEvent: (CareerEvent) -> Unit,
     onPickPolisPdf: () -> Unit,
+    onExportPdf: () -> Unit,
     absences: @Composable () -> Unit,
     modifier: Modifier,
 ) {
@@ -149,7 +162,7 @@ private fun Pages(
                                 )
                             }
                             when (state.tab) {
-                                CareerTab.SUMMARY -> summaryPage(state, onEvent)
+                                CareerTab.SUMMARY -> summaryPage(state, onEvent, onExportPdf)
                                 CareerTab.SERVICES -> servicesPage(state, onEvent, onPickPolisPdf)
                                 CareerTab.TITLES -> titlesPage(state, onEvent)
                                 CareerTab.SCORES -> scoresPage(state, onEvent)

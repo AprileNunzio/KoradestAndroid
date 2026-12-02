@@ -61,7 +61,7 @@
     <string name="career_profile_row">On %1$s: %2$s points. 24 months: %3$s</string>
     <string name="career_rules">Rules applied</string>
     <string name="career_rule_requirement">24 months: ATA service in state schools in the chosen profile or the one immediately above, 706 days with 30-day months. Unpaid leave excluded.</string>
-    <string name="career_rule_permanent">The permanent 24-month ranking uses a different table, not included yet.</string>
+    <string name="career_rule_permanent">The permanent 24-month ranking is calculated under O.M. 21/2009 tables: always verify your provincial call.</string>
     <string name="career_future_hint">Pick a date: contracts, qualifications and absences entered up to that day count.</string>
     <string name="career_future_date">Forecast date</string>
     <string name="career_future_at">On %1$s</string>
@@ -188,4 +188,13 @@
         <item quantity="one">%d qualification</item>
         <item quantity="other">%d qualifications</item>
     </plurals>
+    <string name="career_checklist_title">ATA ranking readiness checklist</string>
+    <string name="career_check_ok">Ready</string>
+    <string name="career_check_missing">Missing</string>
+    <string name="career_check_grade">Access qualification grade</string>
+    <string name="career_check_ciad">CIAD digital literacy certificate</string>
+    <string name="career_check_24m">24-month requirement (23 months 16 days)</string>
+    <string name="career_check_schools">All school codes verified</string>
+    <string name="career_export_pdf">Export Career Dossier (PDF)</string>
+    <string name="career_pdf_exported">Career Dossier saved as PDF</string>
 </resources>

@@ -348,4 +348,17 @@
     <string name="noipa_installment_entries">NoiPA instalment entries</string>
     <string name="noipa_installment_contracts">Contracts in this period</string>
     <string name="noipa_installment_authorized_waiting">Order issued, waiting for payment date</string>
+    <string name="noipa_payslip_compare_title">Compared with %1$s</string>
+    <string name="noipa_payslip_net_delta">Net difference</string>
+    <string name="noipa_payslip_compare_hint">Open the payslip PDF to extract key items locally on your device.</string>
+    <string name="noipa_pdf_analysis_title">Items read from PDF (offline)</string>
+    <string name="noipa_pdf_cat_base">Base salary</string>
+    <string name="noipa_pdf_cat_allowance">Allowances / RPD / CIA</string>
+    <string name="noipa_pdf_cat_arrears">Arrears / Adjustments</string>
+    <string name="noipa_pdf_cat_social">Pension contributions</string>
+    <string name="noipa_pdf_cat_irpef">IRPEF income tax</string>
+    <string name="noipa_pdf_cat_regional">Regional surtax</string>
+    <string name="noipa_pdf_cat_municipal">Municipal surtax</string>
+    <string name="noipa_pdf_cat_credit">Tax credits</string>
+    <string name="noipa_pdf_cat_other">Loans / Other deductions</string>
 </resources>

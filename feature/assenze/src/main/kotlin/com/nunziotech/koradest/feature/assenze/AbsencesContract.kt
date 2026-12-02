@@ -1,5 +1,7 @@
 package com.nunziotech.koradest.feature.assenze
 
+import com.nunziotech.koradest.core.domain.calc.LeaveSummary
+import com.nunziotech.koradest.core.domain.calc.NaspiEstimate
 import com.nunziotech.koradest.core.domain.calc.SickLeaveStats
 import com.nunziotech.koradest.core.model.Absence
 import com.nunziotech.koradest.core.model.AbsenceCategory
@@ -52,6 +54,9 @@ data class AbsencesUiState(
     val loading: Boolean = true,
     val absences: ImmutableList<Absence> = persistentListOf(),
     val stats: SickLeaveStats? = null,
+    val leave: LeaveSummary? = null,
+    val naspi: NaspiEstimate? = null,
+    val amountsHidden: Boolean = false,
     val editor: AbsenceForm? = null,
     val invalidFields: Set<String> = emptySet(),
     val consentPrompt: Boolean = false,

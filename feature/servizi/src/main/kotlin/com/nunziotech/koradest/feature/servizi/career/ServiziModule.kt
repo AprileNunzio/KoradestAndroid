@@ -1,5 +1,6 @@
 package com.nunziotech.koradest.feature.servizi.career
 
+import android.annotation.SuppressLint
 import android.content.Context
 import androidx.core.net.toUri
 import dagger.Module
@@ -8,11 +9,16 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import java.io.ByteArrayOutputStream
+import java.io.OutputStream
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 fun interface PolisPdfSource {
     suspend fun readBytes(uri: String): ByteArray?
+}
+
+fun interface CareerPdfSink {
+    suspend fun open(uri: String): OutputStream?
 }
 
 @Module
@@ -38,6 +44,14 @@ internal object ServiziModule {
                 }
                 out.toByteArray()
             }
+        }
+    }
+
+    @SuppressLint("Recycle")
+    @Provides
+    fun careerPdfSink(@ApplicationContext context: Context): CareerPdfSink = CareerPdfSink { uri ->
+        withContext(Dispatchers.IO) {
+            context.contentResolver.openOutputStream(uri.toUri(), "wt")
         }
     }
 }

@@ -4,6 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.nunziotech.koradest.core.domain.usecase.DeleteAbsenceUseCase
 import com.nunziotech.koradest.core.domain.usecase.ObserveAbsencesUseCase
+import com.nunziotech.koradest.core.domain.usecase.ObserveLeaveAndNaspiUseCase
+import com.nunziotech.koradest.core.domain.usecase.ObserveSettingsUseCase
 import com.nunziotech.koradest.core.domain.usecase.ObserveSickLeaveStatsUseCase
 import com.nunziotech.koradest.core.domain.usecase.SaveAbsenceUseCase
 import com.nunziotech.koradest.core.domain.usecase.SetConsentUseCase
@@ -25,6 +27,8 @@ import kotlinx.coroutines.launch
 class AbsencesViewModel @Inject constructor(
     observeAbsences: ObserveAbsencesUseCase,
     observeStats: ObserveSickLeaveStatsUseCase,
+    observeLeaveAndNaspi: ObserveLeaveAndNaspiUseCase,
+    observeSettings: ObserveSettingsUseCase,
     private val saveAbsence: SaveAbsenceUseCase,
     private val deleteAbsence: DeleteAbsenceUseCase,
     private val setConsent: SetConsentUseCase,
@@ -35,12 +39,18 @@ class AbsencesViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
-            combine(observeAbsences(), observeStats()) { absences, stats -> absences to stats }
-                .collect { (absences, stats) ->
-                    mutableState.update {
-                        it.copy(loading = false, absences = absences.toImmutableList(), stats = stats)
-                    }
+            combine(observeAbsences(), observeStats(), observeLeaveAndNaspi(), observeSettings()) { absences, stats, overview, settings ->
+                mutableState.update {
+                    it.copy(
+                        loading = false,
+                        absences = absences.toImmutableList(),
+                        stats = stats,
+                        leave = overview.leave,
+                        naspi = overview.naspi,
+                        amountsHidden = settings.hideAmounts,
+                    )
                 }
+            }.collect {}
         }
     }
 

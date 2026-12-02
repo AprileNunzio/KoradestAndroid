@@ -61,7 +61,7 @@
     <string name="career_profile_row">Al %1$s: %2$s punti. 24 mesi: %3$s</string>
     <string name="career_rules">Regole applicate</string>
     <string name="career_rule_requirement">24 mesi: servizio ATA in scuole statali nel profilo scelto o in quello immediatamente superiore, 706 giorni con mesi di 30 giorni. Escluse le assenze non retribuite.</string>
-    <string name="career_rule_permanent">Il punteggio della graduatoria permanente 24 mesi usa una tabella diversa, non ancora inclusa.</string>
+    <string name="career_rule_permanent">La graduatoria permanente 24 mesi è calcolata secondo le tabelle dell\'O.M. 21/2009: verifica sempre il bando provinciale.</string>
     <string name="career_future_hint">Scegli una data: contano i contratti, i titoli e le assenze inseriti fino a quel giorno.</string>
     <string name="career_future_date">Data della previsione</string>
     <string name="career_future_at">Al %1$s</string>
@@ -188,4 +188,13 @@
         <item quantity="one">%d titolo</item>
         <item quantity="other">%d titoli</item>
     </plurals>
+    <string name="career_checklist_title">Checklist requisiti graduatorie ATA</string>
+    <string name="career_check_ok">OK</string>
+    <string name="career_check_missing">Mancante</string>
+    <string name="career_check_grade">Voto titolo di accesso</string>
+    <string name="career_check_ciad">Certificazione CIAD (alfabetizzazione digitale)</string>
+    <string name="career_check_24m">Requisito 24 mesi (23 mesi e 16 giorni)</string>
+    <string name="career_check_schools">Codici meccanografici scuole completi</string>
+    <string name="career_export_pdf">Esporta Fascicolo Carriera (PDF)</string>
+    <string name="career_pdf_exported">Fascicolo Carriera salvato in PDF</string>
 </resources>

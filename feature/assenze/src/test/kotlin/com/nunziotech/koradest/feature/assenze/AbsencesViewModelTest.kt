@@ -1,14 +1,19 @@
 package com.nunziotech.koradest.feature.assenze
 
+import com.nunziotech.koradest.core.domain.calc.LeaveSummary
 import com.nunziotech.koradest.core.domain.calc.SickLeaveStats
 import com.nunziotech.koradest.core.domain.usecase.DeleteAbsenceUseCase
+import com.nunziotech.koradest.core.domain.usecase.LeaveAndNaspiOverview
 import com.nunziotech.koradest.core.domain.usecase.ObserveAbsencesUseCase
+import com.nunziotech.koradest.core.domain.usecase.ObserveLeaveAndNaspiUseCase
+import com.nunziotech.koradest.core.domain.usecase.ObserveSettingsUseCase
 import com.nunziotech.koradest.core.domain.usecase.ObserveSickLeaveStatsUseCase
 import com.nunziotech.koradest.core.domain.usecase.SaveAbsenceUseCase
 import com.nunziotech.koradest.core.domain.usecase.SetConsentUseCase
 import com.nunziotech.koradest.core.model.Absence
 import com.nunziotech.koradest.core.model.AbsenceCategory
 import com.nunziotech.koradest.core.model.AppError
+import com.nunziotech.koradest.core.model.AppSettings
 import com.nunziotech.koradest.core.model.ConsentType
 import com.nunziotech.koradest.core.model.Outcome
 import io.mockk.coEvery
@@ -37,11 +42,14 @@ class AbsencesViewModelTest {
 
     private val observeAbsences = mockk<ObserveAbsencesUseCase>()
     private val observeStats = mockk<ObserveSickLeaveStatsUseCase>()
+    private val observeLeave = mockk<ObserveLeaveAndNaspiUseCase>()
+    private val observeSettings = mockk<ObserveSettingsUseCase>()
     private val save = mockk<SaveAbsenceUseCase>()
     private val delete = mockk<DeleteAbsenceUseCase>()
     private val consent = mockk<SetConsentUseCase>()
 
     private val stats = SickLeaveStats(0, 0, 0, 0, 540, 0f, true)
+    private val leave = LeaveSummary(30, 1, 29, 4, 0, 4, 0, 3, 0, 3, 0, false)
     private val day = LocalDate.of(2026, 10, 5)
 
     private val existing = Absence("a1", AbsenceCategory.ANNUAL_LEAVE, day, day, "", "")
@@ -51,6 +59,8 @@ class AbsencesViewModelTest {
         Dispatchers.setMain(UnconfinedTestDispatcher())
         every { observeAbsences() } returns flowOf(listOf(existing))
         every { observeStats() } returns flowOf(stats)
+        every { observeLeave() } returns flowOf(LeaveAndNaspiOverview(leave, null))
+        every { observeSettings() } returns flowOf(AppSettings())
     }
 
     @After
@@ -58,7 +68,7 @@ class AbsencesViewModelTest {
         Dispatchers.resetMain()
     }
 
-    private fun viewModel() = AbsencesViewModel(observeAbsences, observeStats, save, delete, consent)
+    private fun viewModel() = AbsencesViewModel(observeAbsences, observeStats, observeLeave, observeSettings, save, delete, consent)
 
     private fun AbsencesViewModel.fillSick() {
         onEvent(AbsencesEvent.AddClicked)

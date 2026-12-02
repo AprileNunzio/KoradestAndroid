@@ -217,7 +217,11 @@ private fun ScoreCard(state: CareerUiState, onEvent: (CareerEvent) -> Unit) {
     }
 }
 
-internal fun LazyListScope.summaryPage(state: CareerUiState, onEvent: (CareerEvent) -> Unit) {
+internal fun LazyListScope.summaryPage(
+    state: CareerUiState,
+    onEvent: (CareerEvent) -> Unit,
+    onExportPdf: () -> Unit,
+) {
     val requirement = state.requirement ?: return
     item(key = "requirement") { RequirementCard(requirement) }
     state.permanentToday?.let { permanent ->
@@ -236,6 +240,16 @@ internal fun LazyListScope.summaryPage(state: CareerUiState, onEvent: (CareerEve
         }
     }
     item(key = "score") { ScoreCard(state, onEvent) }
+    state.checklist?.let { status ->
+        item(key = "checklist") { CareerChecklistCard(status) }
+    }
+    item(key = "export-pdf") {
+        ActionButton(
+            stringResource(R.string.career_export_pdf),
+            Icons.Filled.CloudDownload,
+            onExportPdf,
+        )
+    }
     val missing = buildList {
         if (state.scoring.services.isEmpty()) add(R.string.career_missing_services to CareerTab.SERVICES)
         if (state.scoring.grade == null) add(R.string.career_missing_grade to CareerTab.TITLES)

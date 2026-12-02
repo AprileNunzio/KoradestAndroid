@@ -83,4 +83,25 @@
     <string name="absences_help_parental">Congedo facoltativo per seguire i figli nei primi anni.</string>
     <string name="absences_help_training">Assenza per formazione o aggiornamento.</string>
     <string name="absences_help_unpaid">Aspettativa o permesso senza stipendio: di norma non vale come servizio.</string>
+    <string name="absences_leave_title">Ferie, permessi e L.104 (A.S. in corso)</string>
+    <string name="absences_leave_vacation">Ferie residue / maturate</string>
+    <string name="absences_leave_former">Festività soppresse residue</string>
+    <string name="absences_leave_personal">Permessi personali usati</string>
+    <string name="absences_leave_104">Legge 104 questo mese</string>
+    <string name="absences_leave_brunetta">Giorni malattia con decurtazione (primi 10 gg)</string>
+    <string name="absences_leave_ratio">%1$d su %2$d gg</string>
+    <string name="absences_leave_used">%1$d / %2$d gg</string>
+    <string name="absences_leave_days_short">%1$d gg</string>
+    <string name="absences_leave_monetizable">Con il tuo contratto a termine le ferie non godute (al netto della sospensione lezioni) possono risultare monetizzabili a fine servizio.</string>
+    <string name="absences_naspi_title">Fine contratto e stima NASpI</string>
+    <string name="absences_naspi_end">Scadenza contratto</string>
+    <string name="absences_naspi_window">Domanda NASpI (entro)</string>
+    <string name="absences_naspi_window_value">%1$s (ottimale) · %2$s (limite)</string>
+    <string name="absences_naspi_duration">Durata stimata</string>
+    <plurals name="absences_naspi_weeks">
+        <item quantity="one">circa %d settimana</item>
+        <item quantity="other">circa %d settimane</item>
+    </plurals>
+    <string name="absences_naspi_monthly">Stima mensile lorda iniziale</string>
+    <string name="absences_naspi_disclaimer">Stima indicativa calcolata sui contratti e cedolini salvati: fai sempre riferimento al portale INPS o al patronato.</string>
 </resources>

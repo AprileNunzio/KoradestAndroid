@@ -348,4 +348,17 @@
     <string name="noipa_installment_entries">Voci della rata NoiPA</string>
     <string name="noipa_installment_contracts">Contratti nel periodo</string>
     <string name="noipa_installment_authorized_waiting">Ordine emesso, in attesa di data di accredito</string>
+    <string name="noipa_payslip_compare_title">Confronto con %1$s</string>
+    <string name="noipa_payslip_net_delta">Differenza netto</string>
+    <string name="noipa_payslip_compare_hint">Apri il PDF del cedolino per estrarre le voci principali sul dispositivo.</string>
+    <string name="noipa_pdf_analysis_title">Voci lette dal PDF (offline)</string>
+    <string name="noipa_pdf_cat_base">Stipendio tabellare</string>
+    <string name="noipa_pdf_cat_allowance">Indennità / RPD / CIA</string>
+    <string name="noipa_pdf_cat_arrears">Arretrati / Conguagli</string>
+    <string name="noipa_pdf_cat_social">Ritenute previdenziali</string>
+    <string name="noipa_pdf_cat_irpef">IRPEF</string>
+    <string name="noipa_pdf_cat_regional">Addizionale regionale</string>
+    <string name="noipa_pdf_cat_municipal">Addizionale comunale</string>
+    <string name="noipa_pdf_cat_credit">Detrazioni / Trattamento integrativo</string>
+    <string name="noipa_pdf_cat_other">Prestiti / Altre trattenute</string>
 </resources>

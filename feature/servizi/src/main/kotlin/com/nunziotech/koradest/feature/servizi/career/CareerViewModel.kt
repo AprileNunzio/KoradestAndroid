@@ -54,6 +54,7 @@ class CareerViewModel @Inject constructor(
     noipa: NoipaRepository,
     private val catalog: SchoolCatalog,
     private val polisPdf: PolisPdfSource,
+    private val pdfSink: CareerPdfSink,
     clock: Clock,
     @Computation private val computation: CoroutineDispatcher,
 ) : ViewModel() {
@@ -94,10 +95,12 @@ class CareerViewModel @Inject constructor(
     private fun project(current: CareerUiState, scoring: ScoringProfile): CareerUiState {
         val target = scoring.target
         val known = scoring.services.map { it.start to it.end }.toSet()
+        val requirement = CareerEngine.requirement(target, scoring, today, unpaid)
         return current.copy(
             loading = false,
             scoring = scoring,
-            requirement = CareerEngine.requirement(target, scoring, today, unpaid),
+            requirement = requirement,
+            checklist = com.nunziotech.koradest.module.scoring.CareerChecklist.evaluate(scoring, requirement),
             scoreToday = CareerEngine.score(target, scoring, today, unpaid),
             permanentToday = PermanentRanking.score(target, scoring, today, unpaid),
             scoreEndOfYear = CareerEngine.score(target, scoring, endOfYear, unpaid),
@@ -198,7 +201,10 @@ class CareerViewModel @Inject constructor(
             is CareerEvent.PolisPdfChosen -> parsePolisPdf(event.uri)
             CareerEvent.PolisConfirmed -> confirmPolisImport()
             CareerEvent.PolisDismissed -> mutableState.update { it.copy(polisPreview = null) }
-            CareerEvent.FeedbackShown -> mutableState.update { it.copy(failure = null, imported = null, polisEmpty = false) }
+            is CareerEvent.ExportCareerPdf -> exportPdf(event.uri)
+            CareerEvent.FeedbackShown -> mutableState.update {
+                it.copy(failure = null, imported = null, polisEmpty = false, pdfExported = false)
+            }
         }
     }
 
@@ -403,6 +409,33 @@ class CareerViewModel @Inject constructor(
                 }
             }
             mutableState.update { it.copy(imported = importedCount) }
+        }
+    }
+
+    private fun exportPdf(uri: String?) {
+        if (uri == null) return
+        val snapshot = mutableState.value
+        viewModelScope.launch(computation) {
+            try {
+                val stream = pdfSink.open(uri)
+                if (stream == null) {
+                    mutableState.update { it.copy(failure = AppError.Storage) }
+                    return@launch
+                }
+                stream.use {
+                    CareerPdfExporter.write(
+                        profile = snapshot.scoring,
+                        today = today,
+                        scoreToday = snapshot.scoreToday,
+                        permanentToday = snapshot.permanentToday,
+                        requirement = snapshot.requirement,
+                        sink = it,
+                    )
+                }
+                mutableState.update { it.copy(pdfExported = true) }
+            } catch (_: java.io.IOException) {
+                mutableState.update { it.copy(failure = AppError.Storage) }
+            }
         }
     }
 

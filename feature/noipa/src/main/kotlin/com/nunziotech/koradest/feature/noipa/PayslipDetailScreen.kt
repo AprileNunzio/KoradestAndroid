@@ -34,18 +34,32 @@ import com.nunziotech.koradest.core.designsystem.component.AmountText
 import com.nunziotech.koradest.core.designsystem.component.ScreenScaffold
 import com.nunziotech.koradest.core.designsystem.component.SectionHeader
 import com.nunziotech.koradest.core.designsystem.component.message
+import com.nunziotech.koradest.core.designsystem.rich.HiddenAmount
+import com.nunziotech.koradest.core.designsystem.rich.LabelValue
+import com.nunziotech.koradest.core.designsystem.rich.SurfaceCard
+import com.nunziotech.koradest.core.designsystem.rich.monthTitle
 import com.nunziotech.koradest.core.designsystem.theme.Dimensions
 import com.nunziotech.koradest.core.designsystem.theme.Spacing
+import com.nunziotech.koradest.core.domain.calc.PayslipAnalyzer
+import com.nunziotech.koradest.core.domain.calc.PayslipComparison
+import com.nunziotech.koradest.core.domain.calc.PayslipPdfAnalysis
+import com.nunziotech.koradest.core.domain.calc.PayslipPdfCategory
 import com.nunziotech.koradest.core.model.MovementType
 import com.nunziotech.koradest.core.model.Payslip
 import com.nunziotech.koradest.core.model.PayslipLine
 import com.nunziotech.koradest.feature.noipa.pdf.PdfViewerScreen
+import com.nunziotech.koradest.feature.noipa.ui.NoipaAmountsToggle
+import com.nunziotech.koradest.feature.noipa.ui.formatAmount
 import java.time.format.TextStyle
 import java.util.Locale
+import kotlin.math.abs
 
 @Composable
 internal fun PayslipDetailRoute(
     payslip: Payslip,
+    previousPayslip: Payslip?,
+    amountsHidden: Boolean,
+    onToggleAmounts: () -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: PayslipDetailViewModel = hiltViewModel(key = payslip.id),
@@ -55,6 +69,9 @@ internal fun PayslipDetailRoute(
     val failure = state.failure?.message()
     val addedMessage = stringResource(R.string.noipa_added_to_budget)
     val description = stringResource(R.string.noipa_budget_description, monthLabel(payslip))
+    val comparison = remember(payslip, previousPayslip) {
+        previousPayslip?.let { PayslipAnalyzer.compare(payslip, it) }
+    }
     LaunchedEffect(state.failure, state.addedToBudget) {
         when {
             failure != null -> snackbar.showSnackbar(failure)
@@ -77,9 +94,12 @@ internal fun PayslipDetailRoute(
         modifier = modifier,
         onBack = onBack,
         snackbarHostState = snackbar,
+        actions = { NoipaAmountsToggle(hidden = amountsHidden, onToggle = onToggleAmounts) },
     ) { padding ->
         PayslipDetailContent(
             payslip = payslip,
+            comparison = comparison,
+            amountsHidden = amountsHidden,
             state = state,
             onViewPdf = { viewModel.loadPdf(payslip) },
             onAddToBudget = { viewModel.addToBudget(payslip, description) },
@@ -91,6 +111,8 @@ internal fun PayslipDetailRoute(
 @Composable
 private fun PayslipDetailContent(
     payslip: Payslip,
+    comparison: PayslipComparison?,
+    amountsHidden: Boolean,
     state: PayslipDetailState,
     onViewPdf: () -> Unit,
     onAddToBudget: () -> Unit,
@@ -103,10 +125,10 @@ private fun PayslipDetailContent(
     ) {
         item(key = "totals") {
             Column(verticalArrangement = Arrangement.spacedBy(Spacing.Xs)) {
-                TotalRow(stringResource(R.string.noipa_net), payslip.netCents, MovementType.INCOME)
+                TotalRow(stringResource(R.string.noipa_net), payslip.netCents, MovementType.INCOME, amountsHidden)
                 if (payslip.hasBreakdown) {
-                    TotalRow(stringResource(R.string.noipa_gross), payslip.grossCents, null)
-                    TotalRow(stringResource(R.string.noipa_deductions), payslip.deductionsCents, MovementType.EXPENSE)
+                    TotalRow(stringResource(R.string.noipa_gross), payslip.grossCents, null, amountsHidden)
+                    TotalRow(stringResource(R.string.noipa_deductions), payslip.deductionsCents, MovementType.EXPENSE, amountsHidden)
                 }
             }
         }
@@ -130,38 +152,119 @@ private fun PayslipDetailContent(
                 }
             }
         }
+        comparison?.let { diff ->
+            item(key = "comparison") { ComparisonCard(diff, amountsHidden) }
+        }
+        state.pdfAnalysis?.takeIf { it.items.isNotEmpty() }?.let { analysis ->
+            item(key = "pdf-analysis") { PdfAnalysisCard(analysis, amountsHidden) }
+        }
         if (payslip.earnings.isNotEmpty()) {
             item(key = "earnings-header") { SectionHeader(stringResource(R.string.noipa_earnings)) }
-            items(payslip.earnings, key = { "e-${it.code}-${it.description}" }) { line -> LineRow(line, MovementType.INCOME) }
+            items(payslip.earnings, key = { "e-${it.code}-${it.description}" }) { line ->
+                LineRow(line, MovementType.INCOME, amountsHidden)
+            }
         }
         if (payslip.deductions.isNotEmpty()) {
             item(key = "deductions-header") { SectionHeader(stringResource(R.string.noipa_deductions)) }
-            items(payslip.deductions, key = { "d-${it.code}-${it.description}" }) { line -> LineRow(line, MovementType.EXPENSE) }
+            items(payslip.deductions, key = { "d-${it.code}-${it.description}" }) { line ->
+                LineRow(line, MovementType.EXPENSE, amountsHidden)
+            }
         }
     }
 }
 
 @Composable
-private fun TotalRow(label: String, cents: Long, type: MovementType?) {
+private fun ComparisonCard(comparison: PayslipComparison, hidden: Boolean) {
+    val deltaText = when {
+        hidden -> HiddenAmount
+        comparison.netDeltaCents > 0L -> "+${formatAmount(comparison.netDeltaCents, false)}"
+        comparison.netDeltaCents < 0L -> "−${formatAmount(abs(comparison.netDeltaCents), false)}"
+        else -> formatAmount(0L, false)
+    }
+    SurfaceCard {
+        Column(modifier = Modifier.padding(Spacing.S), verticalArrangement = Arrangement.spacedBy(Spacing.Xxs)) {
+            Text(
+                stringResource(R.string.noipa_payslip_compare_title, monthTitle(comparison.previousMonth)),
+                style = MaterialTheme.typography.titleSmall,
+            )
+            LabelValue(stringResource(R.string.noipa_payslip_net_delta), deltaText)
+            if (comparison.topChanges.isNotEmpty()) {
+                comparison.topChanges.forEach { change ->
+                    val sign = if (change.deltaCents > 0L) "+" else "−"
+                    val amount = if (hidden) HiddenAmount else "$sign${formatAmount(abs(change.deltaCents), false)}"
+                    LabelValue(change.description, amount)
+                }
+            } else {
+                Text(
+                    stringResource(R.string.noipa_payslip_compare_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun PdfAnalysisCard(analysis: PayslipPdfAnalysis, hidden: Boolean) {
+    SurfaceCard {
+        Column(modifier = Modifier.padding(Spacing.S), verticalArrangement = Arrangement.spacedBy(Spacing.Xxs)) {
+            Text(stringResource(R.string.noipa_pdf_analysis_title), style = MaterialTheme.typography.titleSmall)
+            analysis.items.forEach { item ->
+                val value = if (hidden) {
+                    HiddenAmount
+                } else {
+                    val prefix = if (item.isDeduction) "−" else ""
+                    "$prefix${formatAmount(item.amountCents, false)}"
+                }
+                LabelValue(stringResource(pdfCategoryLabel(item.category)), value)
+            }
+        }
+    }
+}
+
+private fun pdfCategoryLabel(category: PayslipPdfCategory): Int = when (category) {
+    PayslipPdfCategory.BASE_PAY -> R.string.noipa_pdf_cat_base
+    PayslipPdfCategory.ALLOWANCE -> R.string.noipa_pdf_cat_allowance
+    PayslipPdfCategory.ARREARS -> R.string.noipa_pdf_cat_arrears
+    PayslipPdfCategory.SOCIAL_SECURITY -> R.string.noipa_pdf_cat_social
+    PayslipPdfCategory.IRPEF -> R.string.noipa_pdf_cat_irpef
+    PayslipPdfCategory.REGIONAL_TAX -> R.string.noipa_pdf_cat_regional
+    PayslipPdfCategory.MUNICIPAL_TAX -> R.string.noipa_pdf_cat_municipal
+    PayslipPdfCategory.TAX_CREDIT -> R.string.noipa_pdf_cat_credit
+    PayslipPdfCategory.LOAN_OR_UNION -> R.string.noipa_pdf_cat_other
+    PayslipPdfCategory.NET -> R.string.noipa_net
+}
+
+@Composable
+private fun TotalRow(label: String, cents: Long, type: MovementType?, hidden: Boolean) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(label, style = MaterialTheme.typography.titleMedium)
-        AmountText(cents = cents, type = type, style = MaterialTheme.typography.titleLarge)
+        if (hidden) {
+            Text(HiddenAmount, style = MaterialTheme.typography.titleLarge)
+        } else {
+            AmountText(cents = cents, type = type, style = MaterialTheme.typography.titleLarge)
+        }
     }
 }
 
 @Composable
-private fun LineRow(line: PayslipLine, type: MovementType) {
+private fun LineRow(line: PayslipLine, type: MovementType, hidden: Boolean) {
     Row(
         modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.M),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(line.description, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f).padding(end = Spacing.S))
-        AmountText(cents = line.amountCents, type = type, style = MaterialTheme.typography.bodyMedium)
+        if (hidden) {
+            Text(HiddenAmount, style = MaterialTheme.typography.bodyMedium)
+        } else {
+            AmountText(cents = line.amountCents, type = type, style = MaterialTheme.typography.bodyMedium)
+        }
     }
 }
 
