@@ -39,10 +39,8 @@
     <string name="career_edit_service">Modifica servizio</string>
     <string name="career_services_empty">Inserisci ogni contratto con le date di inizio e fine, anche quelli in corso o già assegnati per il futuro.</string>
     <string name="career_school_year">A.S. %1$d/%2$02d</string>
-    <string name="career_grade">Titolo di accesso</string>
     <string name="career_scale">su %1$d</string>
     <string name="career_grade_points">Punti dal voto</string>
-    <string name="career_titles">Diplomi, certificati e titoli</string>
     <string name="career_add_title">Aggiungi titolo</string>
     <string name="career_edit_title">Modifica titolo</string>
     <string name="career_titles_empty">Aggiungi i titoli con la data di conseguimento: quelli futuri contano nelle previsioni.</string>

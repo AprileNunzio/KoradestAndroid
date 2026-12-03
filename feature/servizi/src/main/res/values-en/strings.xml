@@ -39,10 +39,8 @@
     <string name="career_edit_service">Edit service</string>
     <string name="career_services_empty">Enter every contract with start and end dates, including ongoing or already assigned future ones.</string>
     <string name="career_school_year">School year %1$d/%2$02d</string>
-    <string name="career_grade">Access qualification</string>
     <string name="career_scale">out of %1$d</string>
     <string name="career_grade_points">Points from grade</string>
-    <string name="career_titles">Diplomas, certificates and qualifications</string>
     <string name="career_add_title">Add qualification</string>
     <string name="career_edit_title">Edit qualification</string>
     <string name="career_titles_empty">Add qualifications with their date: future ones count in forecasts.</string>
