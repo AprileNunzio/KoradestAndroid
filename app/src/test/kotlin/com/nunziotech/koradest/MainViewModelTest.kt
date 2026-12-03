@@ -59,8 +59,16 @@ class MainViewModelTest {
         every { observeSettings() } returns settings
         val observeOnboarding = mockk<ObserveOnboardingUseCase>()
         every { observeOnboarding() } returns onboarding
+        val observeSyncProgress = mockk<com.nunziotech.koradest.core.domain.usecase.ObserveNoipaSyncProgressUseCase>()
+        every { observeSyncProgress() } returns MutableStateFlow(com.nunziotech.koradest.core.model.NoipaSyncProgress())
         return MainViewModel(
-            observeSettings, observeOnboarding, retention, AuthAvailability { available }, guard, clock,
+            observeSettings,
+            observeOnboarding,
+            observeSyncProgress,
+            retention,
+            AuthAvailability { available },
+            guard,
+            clock,
         )
     }
 

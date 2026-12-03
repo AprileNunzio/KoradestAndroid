@@ -51,9 +51,7 @@ internal fun ServiceFormScreen(
     modifier: Modifier = Modifier,
 ) {
     val change: (ServiceForm) -> Unit = { onEvent(CareerEvent.ServiceChanged(it)) }
-    val profileOptions = remember(activeProfiles, form.role) {
-        if (form.role in activeProfiles) activeProfiles else activeProfiles + form.role
-    }
+    val profileOptions = AtaProfile.entries
     CareerFormScaffold(
         title = stringResource(if (form.isNew) R.string.career_add_service else R.string.career_edit_service),
         isNew = form.isNew,
@@ -73,6 +71,15 @@ internal fun ServiceFormScreen(
                 optionLabel = { stringResource(it.labelRes()) },
                 onSelect = { change(form.copy(role = it)) },
                 label = stringResource(R.string.career_role),
+            )
+        } else if (form.nature == ServiceNature.SCHOOL) {
+            OutlinedTextField(
+                value = form.teachingClassCode,
+                onValueChange = { change(form.copy(teachingClassCode = it.take(40))) },
+                label = { Text(stringResource(R.string.career_teaching_class_label)) },
+                supportingText = { Text(stringResource(R.string.career_teaching_class_hint)) },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth(),
             )
         }
         DateField(
@@ -223,9 +230,6 @@ private fun SchoolSheet(school: School, branches: List<School>, onBranch: (Schoo
 
 @Composable
 internal fun ImportDialog(state: CareerUiState, onEvent: (CareerEvent) -> Unit) {
-    val options = state.activeProfiles
-    val initial = if (state.importFallbackRole in options) state.importFallbackRole else options.first()
-    var role by remember(initial) { mutableStateOf(initial) }
     AlertDialog(
         onDismissRequest = { onEvent(CareerEvent.ImportToggled(false)) },
         title = { Text(stringResource(R.string.career_import_title)) },
@@ -239,17 +243,15 @@ internal fun ImportDialog(state: CareerUiState, onEvent: (CareerEvent) -> Unit) 
                     ),
                     style = MaterialTheme.typography.bodyMedium,
                 )
-                ChoiceField(
-                    value = role,
-                    options = options,
-                    optionLabel = { stringResource(it.labelRes()) },
-                    onSelect = { role = it },
-                    label = stringResource(R.string.career_role),
+                Text(
+                    stringResource(R.string.career_import_unclassified_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         },
         confirmButton = {
-            TextButton(onClick = { onEvent(CareerEvent.ImportConfirmed(role)) }) {
+            TextButton(onClick = { onEvent(CareerEvent.ImportConfirmed) }) {
                 Text(stringResource(R.string.career_import_confirm))
             }
         },

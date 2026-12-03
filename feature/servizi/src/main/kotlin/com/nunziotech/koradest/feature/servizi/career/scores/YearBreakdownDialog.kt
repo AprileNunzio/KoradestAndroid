@@ -98,6 +98,7 @@ internal fun YearBreakdownDialog(
                                 ServiceKind.PROFILE_SPECIFIC -> R.string.career_service_kind_specific
                                 ServiceKind.OTHER_SCHOOL -> R.string.career_service_kind_other_school
                                 ServiceKind.STATE_ADMINISTRATION -> R.string.career_service_kind_pa
+                                ServiceKind.UNCLASSIFIED -> R.string.career_unclassified_badge
                             },
                         )
                         val sectorLabel = stringResource(

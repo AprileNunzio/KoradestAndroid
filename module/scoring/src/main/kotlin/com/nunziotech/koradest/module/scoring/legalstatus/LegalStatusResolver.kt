@@ -71,8 +71,9 @@ object LegalStatusResolver {
     }
 
     fun resolve(services: List<ServicePeriod>, asOf: LocalDate): ResolvedLegalStatus? {
-        if (services.isEmpty()) return null
-        val running = services.filter { !asOf.isBefore(it.start) && !asOf.isAfter(it.end) }
+        val classified = services.filter { it.isClassified }
+        if (classified.isEmpty()) return null
+        val running = classified.filter { !asOf.isBefore(it.start) && !asOf.isAfter(it.end) }
 
         val activePermanent = running
             .filter { inferContractType(it) == ContractType.PERMANENT }
@@ -89,8 +90,8 @@ object LegalStatusResolver {
             isArt70 -> activeNonPermanent
             activePermanent != null -> activePermanent
             activeNonPermanent != null -> activeNonPermanent
-            else -> services.filter { !it.start.isAfter(asOf) }.maxByOrNull { it.end }
-                ?: services.minByOrNull { it.start }
+            else -> classified.filter { !it.start.isAfter(asOf) }.maxByOrNull { it.end }
+                ?: classified.minByOrNull { it.start }
                 ?: return null
         }
 
@@ -105,7 +106,7 @@ object LegalStatusResolver {
         val sy = ThirdBandEngine.schoolYearOf(asOf)
         val syStart = LocalDate.of(sy, 9, 1)
         val syEnd = LocalDate.of(sy + 1, 8, 31)
-        val yearIntervals = services.flatMap {
+        val yearIntervals = classified.flatMap {
             CareerEngine.pieces(maxOf(it.start, syStart), minOf(it.end, minOf(asOf, syEnd)), emptyList())
         }
         val daysThisYear = CareerEngine.merge(yearIntervals)
@@ -114,7 +115,7 @@ object LegalStatusResolver {
 
         val seniorTier = effectiveContract == ContractType.PERMANENT ||
             keptTenure != null ||
-            hasThreeValidServiceYears(services, asOf)
+            hasThreeValidServiceYears(classified, asOf)
 
         val staffCategory = if (primary.role == null && primary.kind == ServiceKind.OTHER_SCHOOL) {
             StaffCategory.TEACHER
@@ -141,7 +142,8 @@ object LegalStatusResolver {
      */
     fun hasThreeValidServiceYears(services: List<ServicePeriod>, asOf: LocalDate): Boolean {
         val schoolServices = services.filter {
-            it.kind != ServiceKind.STATE_ADMINISTRATION &&
+            it.isClassified &&
+                it.kind != ServiceKind.STATE_ADMINISTRATION &&
                 it.sector == SchoolSector.STATE &&
                 !it.start.isAfter(asOf)
         }

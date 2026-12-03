@@ -39,13 +39,14 @@ object CareerEngine {
         }
 
     fun countsForRequirement(target: AtaProfile, period: ServicePeriod): Boolean {
+        if (!period.isClassified) return false
         val role = period.role ?: return false
         return period.sector == SchoolSector.STATE && period.kind != ServiceKind.STATE_ADMINISTRATION &&
             (role == target || role.level == target.level + 1)
     }
 
     fun prepare(target: AtaProfile, input: ScoringProfile, asOf: LocalDate, unpaid: List<Interval>): ScoringProfile {
-        val services = input.services.flatMap { period ->
+        val services = input.services.filter { it.isClassified }.flatMap { period ->
             val role = period.role
             val kind = when {
                 period.kind == ServiceKind.STATE_ADMINISTRATION -> ServiceKind.STATE_ADMINISTRATION

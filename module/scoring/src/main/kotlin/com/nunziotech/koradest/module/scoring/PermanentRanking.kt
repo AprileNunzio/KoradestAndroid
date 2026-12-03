@@ -105,7 +105,7 @@ object PermanentRanking {
         asOf: LocalDate,
         unpaid: List<Interval>,
     ): List<PermanentServiceLine> {
-        val grouped = input.services.groupBy { period ->
+        val grouped = input.services.filter { it.isClassified }.groupBy { period ->
             val category = when {
                 period.kind == ServiceKind.STATE_ADMINISTRATION -> PermanentService.PUBLIC_ADMINISTRATION
                 period.role == profile -> PermanentService.SAME_PROFILE

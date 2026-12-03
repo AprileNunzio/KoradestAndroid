@@ -48,6 +48,7 @@ import kotlinx.collections.immutable.toImmutableList
 @Composable
 fun KoradestApp(
     biometricAvailable: Boolean,
+    syncProgress: com.nunziotech.koradest.core.model.NoipaSyncProgress,
     onErased: () -> Unit,
     modifier: Modifier = Modifier,
     navController: NavHostController = rememberNavController(),
@@ -71,29 +72,36 @@ fun KoradestApp(
         onSelect = { key -> navController.navigateTopLevel(TopLevelDestination.valueOf(key)) },
         modifier = modifier,
     ) {
-        NavHost(navController = navController, startDestination = HomeRoute) {
-            composable<HomeRoute> {
-                HomeScreenRoute(onOpen = { shortcut -> navController.open(shortcut) })
-            }
-            composable<FamilyHubRoute> {
-                HubScreenRoute(kind = HubKind.FAMILY, onOpen = { navController.open(it) }, onBack = { navController.popBackStack() })
-            }
-            composable<SearchRoute> {
-                SearchScreenRoute(onOpen = { navController.open(it) }, onBack = { navController.popBackStack() })
-            }
-            composable<AutoFillRoute> { AutoFillScreenRoute(onBack = { navController.popBackStack() }) }
-            composable<JourneyRoute> { JourneyScreenRoute(onBack = { navController.popBackStack() }) }
-            composable<CareerRoute> { CareerScreenRoute(absences = { AbsencesScreenRoute(embedded = true) }) }
-            composable<BudgetRoute> { BudgetScreenRoute() }
-            composable<NoipaRoute> { NoipaScreenRoute() }
-            composable<ProfileRoute> { ProfileScreenRoute(onBack = { navController.popBackStack() }) }
-            composable<FamilyRoute> { FamilyScreenRoute(onBack = { navController.popBackStack() }) }
-            composable<PrivacyRoute> {
-                PrivacyScreenRoute(
-                    biometricAvailable = biometricAvailable,
-                    onErased = onErased,
-                    appVersion = BuildConfig.VERSION_NAME,
-                )
+        androidx.compose.foundation.layout.Column {
+            com.nunziotech.koradest.ui.NoipaLiveSyncBar(progress = syncProgress)
+            NavHost(
+                navController = navController,
+                startDestination = HomeRoute,
+                modifier = Modifier.weight(1f),
+            ) {
+                composable<HomeRoute> {
+                    HomeScreenRoute(onOpen = { shortcut -> navController.open(shortcut) })
+                }
+                composable<FamilyHubRoute> {
+                    HubScreenRoute(kind = HubKind.FAMILY, onOpen = { navController.open(it) }, onBack = { navController.popBackStack() })
+                }
+                composable<SearchRoute> {
+                    SearchScreenRoute(onOpen = { navController.open(it) }, onBack = { navController.popBackStack() })
+                }
+                composable<AutoFillRoute> { AutoFillScreenRoute(onBack = { navController.popBackStack() }) }
+                composable<JourneyRoute> { JourneyScreenRoute(onBack = { navController.popBackStack() }) }
+                composable<CareerRoute> { CareerScreenRoute(absences = { AbsencesScreenRoute(embedded = true) }) }
+                composable<BudgetRoute> { BudgetScreenRoute() }
+                composable<NoipaRoute> { NoipaScreenRoute() }
+                composable<ProfileRoute> { ProfileScreenRoute(onBack = { navController.popBackStack() }) }
+                composable<FamilyRoute> { FamilyScreenRoute(onBack = { navController.popBackStack() }) }
+                composable<PrivacyRoute> {
+                    PrivacyScreenRoute(
+                        biometricAvailable = biometricAvailable,
+                        onErased = onErased,
+                        appVersion = BuildConfig.VERSION_NAME,
+                    )
+                }
             }
         }
     }

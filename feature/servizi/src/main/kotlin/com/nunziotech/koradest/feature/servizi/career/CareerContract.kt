@@ -50,6 +50,7 @@ data class ServiceForm(
     val protocol: String = "",
     val signedOn: LocalDate? = null,
     val notes: String = "",
+    val teachingClassCode: String = "",
 ) {
     private val hoursValid: Boolean
         get() {
@@ -84,6 +85,7 @@ data class ServiceForm(
             protocol = protocol.trim(),
             signedOn = signedOn,
             notes = notes.trim(),
+            teachingClassCode = if (nature == ServiceNature.SCHOOL) teachingClassCode.trim() else "",
         )
     }
 
@@ -92,6 +94,7 @@ data class ServiceForm(
             id = period.id,
             isNew = false,
             nature = when {
+                period.kind == ServiceKind.UNCLASSIFIED -> ServiceNature.ATA
                 period.role != null -> ServiceNature.ATA
                 period.kind == ServiceKind.STATE_ADMINISTRATION -> ServiceNature.ADMINISTRATION
                 else -> ServiceNature.SCHOOL
@@ -108,6 +111,7 @@ data class ServiceForm(
             protocol = period.protocol,
             signedOn = period.signedOn,
             notes = period.notes,
+            teachingClassCode = period.teachingClassCode,
         )
     }
 }
@@ -325,7 +329,7 @@ sealed interface CareerEvent {
     data object DeleteDismissed : CareerEvent
     data class FutureDateSelected(val date: LocalDate) : CareerEvent
     data class ImportToggled(val open: Boolean) : CareerEvent
-    data class ImportConfirmed(val role: AtaProfile) : CareerEvent
+    data object ImportConfirmed : CareerEvent
     data class PolisPdfChosen(val uri: String?) : CareerEvent
     data object PolisConfirmed : CareerEvent
     data object PolisDismissed : CareerEvent

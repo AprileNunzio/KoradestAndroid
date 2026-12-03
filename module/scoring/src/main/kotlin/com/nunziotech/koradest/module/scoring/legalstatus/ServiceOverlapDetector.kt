@@ -21,7 +21,7 @@ data class ServiceOverlap(
 object ServiceOverlapDetector {
 
     fun detect(services: List<ServicePeriod>): List<ServiceOverlap> {
-        val sorted = services.sortedBy { it.start }
+        val sorted = services.filter { it.isClassified }.sortedBy { it.start }
         val result = mutableListOf<ServiceOverlap>()
         for (i in sorted.indices) {
             for (j in i + 1 until sorted.size) {

@@ -27,6 +27,8 @@ object NoipaServiceClassifier {
         "ass. amm" to AtaProfile.ADMINISTRATIVE_ASSISTANT,
         "ass amm" to AtaProfile.ADMINISTRATIVE_ASSISTANT,
         "direttore dei servizi" to AtaProfile.ADMINISTRATIVE_ASSISTANT,
+        "funzionario" to AtaProfile.ADMINISTRATIVE_ASSISTANT,
+        "elevata qualificazione" to AtaProfile.ADMINISTRATIVE_ASSISTANT,
         "dsga" to AtaProfile.ADMINISTRATIVE_ASSISTANT,
         "assistente tec" to AtaProfile.TECHNICAL_ASSISTANT,
         "ass.te tec" to AtaProfile.TECHNICAL_ASSISTANT,
@@ -47,7 +49,25 @@ object NoipaServiceClassifier {
         "collab. scol" to AtaProfile.SCHOOL_COLLABORATOR,
         "collaboratore" to AtaProfile.SCHOOL_COLLABORATOR,
     )
-    private val Teaching = listOf("docente", "insegnante", "professore", "prof.", "doc.")
+    private val Teaching = listOf(
+        "docente",
+        "insegnante",
+        "professore",
+        "prof.",
+        "doc.",
+        "scuola dell'infanzia",
+        "scuola infanzia",
+        "scuola primaria",
+        "scuola secondaria",
+        "scuola materna",
+        "scuola elementare",
+        "scuola media",
+        "sostegno",
+        "educatore",
+        "personale educativo",
+        "posto comune",
+    )
+    private val TeachingClassCode = Regex("\\b(?:AAAA|EEEE|ADAA|ADEE|ADMM|ADSS|A0\\d{2}|A-\\d{2}|B0\\d{2}|B-\\d{2}|K0\\d{2})\\b")
     private val CodePrefix = Regex("^(AA|AT|CS|OS|CO|IF|GU|CR)(?:$|\\s*[-/:])")
     private val CodeLabeled = Regex("\\b(?:PROFILO|ATA|QUALIFICA)\\s*:?\\s*(AA|AT|CS|OS|CO|IF|GU|CR)\\b")
 
@@ -69,14 +89,29 @@ object NoipaServiceClassifier {
         Roles.firstOrNull { it.first in lower }?.let { (_, role) ->
             return ClassifiedService(ServiceKind.PROFILE_SPECIFIC, role)
         }
-        if (Teaching.any { it in lower }) {
+        val upper = cleaned.uppercase()
+        if (Teaching.any { it in lower } || TeachingClassCode.containsMatchIn(upper)) {
             return ClassifiedService(ServiceKind.OTHER_SCHOOL, null)
         }
-        val upper = cleaned.uppercase()
         val code = CodePrefix.find(upper)?.groupValues?.get(1)
             ?: CodeLabeled.find(upper)?.groupValues?.get(1)
         return code?.let { Codes[it] }?.let { ClassifiedService(ServiceKind.PROFILE_SPECIFIC, it) }
     }
+
+    /**
+     * Classifica un contratto usando solo dati certi del contratto stesso o dei record
+     * d'impiego/pagamento sovrapposti. Se il profilo non è determinabile restituisce `null`
+     * così che l'utente possa assegnarlo manualmente (nessun fallback arbitrario).
+     */
+    fun classifyContractOrNull(
+        start: LocalDate,
+        end: LocalDate,
+        schoolCode: String,
+        contractKind: String,
+        archive: NoipaArchive,
+    ): ClassifiedService? = classifyText(contractKind)
+        ?: fromEmployment(start, end, archive.records)
+        ?: fromPaymentContracts(start, end, schoolCode, archive)
 
     fun classifyContract(
         start: LocalDate,
@@ -87,9 +122,7 @@ object NoipaServiceClassifier {
         profileQualification: String,
         fallback: AtaProfile,
     ): ClassifiedService {
-        classifyText(contractKind)?.let { return it }
-        fromEmployment(start, end, archive.records)?.let { return it }
-        fromPaymentContracts(start, end, schoolCode, archive)?.let { return it }
+        classifyContractOrNull(start, end, schoolCode, contractKind, archive)?.let { return it }
         classifyText(profileQualification)?.let { return it }
         latestEmployment(archive.records)?.let { return it }
         return ClassifiedService(ServiceKind.PROFILE_SPECIFIC, fallback)

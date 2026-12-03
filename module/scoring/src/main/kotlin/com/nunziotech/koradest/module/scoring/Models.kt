@@ -31,7 +31,7 @@ enum class CultureItem {
     DIGITAL_CERTIFICATION,
 }
 
-enum class ServiceKind { PROFILE_SPECIFIC, OTHER_SCHOOL, STATE_ADMINISTRATION }
+enum class ServiceKind { PROFILE_SPECIFIC, OTHER_SCHOOL, STATE_ADMINISTRATION, UNCLASSIFIED }
 
 enum class SchoolSector { STATE, NON_STATE }
 
@@ -64,6 +64,9 @@ data class ServicePeriod(
     val mobilityKind: MobilityKind = MobilityKind.NONE,
     val teachingClassCode: String = "",
 ) {
+    val isClassified: Boolean
+        get() = kind != ServiceKind.UNCLASSIFIED
+
     companion object {
         const val FullTimeHours = 36
     }

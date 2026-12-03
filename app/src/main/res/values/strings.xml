@@ -33,4 +33,10 @@
     <string name="widget_budget_available">Disponibile mese: %1$s</string>
     <string name="widget_budget_short">Scoperto mese: %1$s</string>
     <string name="widget_service_days">%1$s · %2$d/180 gg</string>
+    <string name="sync_bar_generic">Aggiornamento dati NoiPA in background…</string>
+    <string name="sync_bar_profile_payslips">Caricamento profilo e ultimi cedolini…</string>
+    <string name="sync_bar_contracts">Aggiornamento contratti e servizi recenti…</string>
+    <string name="sync_bar_payments">Aggiornamento date accrediti e pagamenti…</string>
+    <string name="sync_bar_documents">Caricamento CU, stipendi e dati anagrafici…</string>
+    <string name="sync_bar_history">Completamento storico anni precedenti…</string>
 </resources>

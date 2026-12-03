@@ -40,6 +40,7 @@ sealed interface GateState {
 class MainViewModel @Inject constructor(
     observeSettings: ObserveSettingsUseCase,
     observeOnboarding: ObserveOnboardingUseCase,
+    observeNoipaSyncProgress: com.nunziotech.koradest.core.domain.usecase.ObserveNoipaSyncProgressUseCase,
     private val applyRetention: ApplyRetentionUseCase,
     private val authAvailability: AuthAvailability,
     private val externalSignIn: ExternalSignInGuard,
@@ -58,6 +59,13 @@ class MainViewModel @Inject constructor(
     val themePreferences: StateFlow<ThemePreferences> = settings
         .map { (it ?: AppSettings()).toThemePreferences() }
         .stateIn(viewModelScope, SharingStarted.Eagerly, AppSettings().toThemePreferences())
+
+    val syncProgress: StateFlow<com.nunziotech.koradest.core.model.NoipaSyncProgress> =
+        observeNoipaSyncProgress().stateIn(
+            viewModelScope,
+            SharingStarted.Eagerly,
+            com.nunziotech.koradest.core.model.NoipaSyncProgress(),
+        )
 
     val gate: StateFlow<GateState> = combine(
         onboarding,

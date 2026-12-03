@@ -117,4 +117,41 @@ class NoipaServiceClassifierTest {
         )
         assertEquals(AtaProfile.TECHNICAL_ASSISTANT, resolved.role)
     }
+
+    @Test
+    fun classifyContractOrNullReturnsNullWhenUnknownAndRecognizesTeacherCodes() {
+        val unknown = NoipaServiceClassifier.classifyContractOrNull(
+            start = LocalDate.of(2025, 10, 1),
+            end = LocalDate.of(2025, 10, 31),
+            schoolCode = "RMIC800001",
+            contractKind = "N11 - Supplenza breve",
+            archive = NoipaArchive(),
+        )
+        assertEquals(null, unknown)
+
+        val teacher = NoipaServiceClassifier.classifyContractOrNull(
+            start = LocalDate.of(2025, 10, 1),
+            end = LocalDate.of(2026, 6, 30),
+            schoolCode = "RMIS001001",
+            contractKind = "Contratto A046 Sostegno",
+            archive = NoipaArchive(),
+        )
+        assertEquals(ServiceKind.OTHER_SCHOOL, teacher?.kind)
+        assertEquals(null, teacher?.role)
+
+        val unclassified = ServicePeriod(
+            id = "u1",
+            kind = ServiceKind.UNCLASSIFIED,
+            role = null,
+            start = LocalDate.of(2025, 9, 1),
+            end = LocalDate.of(2026, 6, 30),
+        )
+        val result = CareerEngine.score(
+            AtaProfile.SCHOOL_COLLABORATOR,
+            ScoringProfile(services = listOf(unclassified)),
+            LocalDate.of(2026, 6, 30),
+            emptyList(),
+        )
+        assertEquals(0, result.totalMilli)
+    }
 }

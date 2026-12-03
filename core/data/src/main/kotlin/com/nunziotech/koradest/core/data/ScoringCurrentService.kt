@@ -20,6 +20,6 @@ internal class ScoringCurrentService @Inject constructor(
     }
 
     override fun observeServiceIntervals(): Flow<List<ClosedRange<LocalDate>>> = store.observe().map { profile ->
-        profile?.services.orEmpty().map { it.start..it.end }
+        profile?.services.orEmpty().filter { it.isClassified }.map { it.start..it.end }
     }
 }

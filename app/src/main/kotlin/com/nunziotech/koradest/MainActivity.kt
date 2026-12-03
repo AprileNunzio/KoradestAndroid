@@ -49,6 +49,7 @@ class MainActivity : FragmentActivity() {
             val theme by viewModel.themePreferences.collectAsStateWithLifecycle()
             val gate by viewModel.gate.collectAsStateWithLifecycle()
             val biometricAvailable by viewModel.biometricAvailable.collectAsStateWithLifecycle()
+            val syncProgress by viewModel.syncProgress.collectAsStateWithLifecycle()
             KoradestTheme(preferences = theme) {
                 Surface(modifier = Modifier.fillMaxSize()) {
                     var booted by rememberSaveable { mutableStateOf(false) }
@@ -63,7 +64,11 @@ class MainActivity : FragmentActivity() {
                                 GateState.Login -> com.nunziotech.koradest.feature.noipa.login.StartupLoginRoute(
                                     onProceed = viewModel::onLoginProceed,
                                 )
-                                GateState.Open -> KoradestApp(biometricAvailable = biometricAvailable, onErased = ::terminate)
+                                GateState.Open -> KoradestApp(
+                                    biometricAvailable = biometricAvailable,
+                                    syncProgress = syncProgress,
+                                    onErased = ::terminate,
+                                )
                             }
                         }
                     }

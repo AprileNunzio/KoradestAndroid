@@ -5,12 +5,12 @@ import androidx.lifecycle.viewModelScope
 import com.nunziotech.koradest.core.domain.calc.ExternalSignInGuard
 import com.nunziotech.koradest.core.domain.repository.SessionState
 import com.nunziotech.koradest.core.domain.usecase.CaptureNoipaSessionUseCase
+import com.nunziotech.koradest.core.domain.usecase.NoipaBackgroundSyncCoordinator
 import com.nunziotech.koradest.core.domain.usecase.ObserveConsentsUseCase
 import com.nunziotech.koradest.core.domain.usecase.ObserveNoipaArchiveUseCase
 import com.nunziotech.koradest.core.domain.usecase.ObserveNoipaSessionUseCase
 import com.nunziotech.koradest.core.domain.usecase.ObserveNoipaUseCase
 import com.nunziotech.koradest.core.domain.usecase.SetConsentUseCase
-import com.nunziotech.koradest.core.domain.usecase.SyncNoipaUseCase
 import com.nunziotech.koradest.core.model.AppError
 import com.nunziotech.koradest.core.model.ConsentType
 import com.nunziotech.koradest.core.model.Outcome
@@ -24,9 +24,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withTimeoutOrNull
-
-private const val StartupSyncMillis = 150_000L
 
 data class StartupLoginUiState(
     val loading: Boolean = true,
@@ -59,7 +56,7 @@ class StartupLoginViewModel @Inject constructor(
     observeSession: ObserveNoipaSessionUseCase,
     observeConsents: ObserveConsentsUseCase,
     private val captureSession: CaptureNoipaSessionUseCase,
-    private val sync: SyncNoipaUseCase,
+    private val backgroundSync: NoipaBackgroundSyncCoordinator,
     private val setConsent: SetConsentUseCase,
     private val externalSignIn: ExternalSignInGuard,
 ) : ViewModel() {
@@ -139,15 +136,9 @@ class StartupLoginViewModel @Inject constructor(
             when (val outcome = captureSession()) {
                 is Outcome.Success -> {
                     mutableState.update { it.copy(pane = NoipaPane.HUB, busy = false, syncing = true) }
-                    val syncOutcome = withTimeoutOrNull(StartupSyncMillis) { sync() }
-                        ?: Outcome.Failure(AppError.Network)
-                    when (syncOutcome) {
-                        is Outcome.Success -> mutableState.update {
-                            it.copy(syncing = false, hasCachedData = true, readyToProceed = true)
-                        }
-                        is Outcome.Failure -> mutableState.update {
-                            it.copy(syncing = false, failure = syncOutcome.error)
-                        }
+                    backgroundSync.startAndAwaitInitialData()
+                    mutableState.update {
+                        it.copy(syncing = false, hasCachedData = true, readyToProceed = true)
                     }
                 }
                 is Outcome.Failure -> mutableState.update {

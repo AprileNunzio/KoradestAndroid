@@ -219,7 +219,7 @@ class CareerViewModel @Inject constructor(
                 )
             }
             is CareerEvent.ImportToggled -> mutableState.update { it.copy(importOpen = event.open) }
-            is CareerEvent.ImportConfirmed -> import(event.role)
+            CareerEvent.ImportConfirmed -> import()
             is CareerEvent.PolisPdfChosen -> parsePolisPdf(event.uri)
             CareerEvent.PolisConfirmed -> confirmPolisImport()
             CareerEvent.PolisDismissed -> mutableState.update { it.copy(polisPreview = null) }
@@ -307,28 +307,25 @@ class CareerViewModel @Inject constructor(
         }
     }
 
-    private fun import(fallbackRole: AtaProfile) {
+    private fun import() {
         val contracts = mutableState.value.importable
         val latestArchive = archive
-        val qualification = profileQualification
         viewModelScope.launch(computation) {
             val periods = contracts.map { contract ->
                 val school: School? = catalog.byCode(contract.schoolCode)
                 val hours = contract.weeklyHours.substringBefore(':').toIntOrNull()
                     ?.takeIf { it in 1..ServicePeriod.FullTimeHours } ?: ServicePeriod.FullTimeHours
-                val classified = NoipaServiceClassifier.classifyContract(
+                val classified = NoipaServiceClassifier.classifyContractOrNull(
                     start = contract.start,
                     end = contract.end,
                     schoolCode = contract.schoolCode,
                     contractKind = contract.kind,
                     archive = latestArchive,
-                    profileQualification = qualification,
-                    fallback = fallbackRole,
                 )
                 ServicePeriod(
                     id = "noipa:${contract.start}:${contract.end}",
-                    kind = classified.kind,
-                    role = classified.role,
+                    kind = classified?.kind ?: com.nunziotech.koradest.module.scoring.ServiceKind.UNCLASSIFIED,
+                    role = classified?.role,
                     sector = if (school?.management == Management.PRIVATE_EQUALIZED) {
                         SchoolSector.NON_STATE
                     } else {

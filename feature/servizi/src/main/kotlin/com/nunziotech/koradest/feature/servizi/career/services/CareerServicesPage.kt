@@ -56,6 +56,14 @@ internal fun LazyListScope.servicesPage(
         item(key = "empty") { Explanation(stringResource(R.string.career_services_empty)) }
         return
     }
+    val unclassifiedCount = state.scoring.services.count { !it.isClassified }
+    if (unclassifiedCount > 0) {
+        item(key = "unclassified-banner") {
+            Explanation(
+                pluralStringResource(R.plurals.career_unclassified_banner, unclassifiedCount, unclassifiedCount),
+            )
+        }
+    }
     val years = state.scoring.services.groupBy { ThirdBandEngine.schoolYearOf(it.start) }.toSortedMap(reverseOrder())
     years.forEach { (year, services) ->
         item(key = "year-$year") {
@@ -73,25 +81,29 @@ internal fun LazyListScope.servicesPage(
 
 @Composable
 private fun ServiceRow(period: ServicePeriod, state: CareerUiState, onEvent: (CareerEvent) -> Unit) {
+    val unclassified = !period.isClassified
     val future = period.start.isAfter(state.today)
     val running = !future && !period.end.isBefore(state.today)
-    val role = period.role?.let { stringResource(it.labelRes()) } ?: stringResource(
-        if (period.kind == ServiceKind.STATE_ADMINISTRATION) {
-            R.string.career_nature_administration
-        } else {
-            R.string.career_nature_school
-        },
-    )
+    val role = when {
+        unclassified -> stringResource(R.string.career_unclassified_role)
+        period.role != null -> stringResource(period.role!!.labelRes())
+        period.kind == ServiceKind.STATE_ADMINISTRATION -> stringResource(R.string.career_nature_administration)
+        period.teachingClassCode.isNotBlank() ->
+            "${stringResource(R.string.career_nature_school)} · ${period.teachingClassCode}"
+        else -> stringResource(R.string.career_nature_school)
+    }
     val days = CareerEngine.commercialDays(period.start..period.end)
     ListRow(
         icon = Icons.Filled.Work,
         accent = when {
+            unclassified -> Accent.TERTIARY
             future -> Accent.TERTIARY
             running -> Accent.PRIMARY
             else -> Accent.NEUTRAL
         },
         title = role,
         highlight = when {
+            unclassified -> stringResource(R.string.career_unclassified_badge)
             future -> stringResource(R.string.career_planned)
             running -> stringResource(R.string.career_ongoing)
             else -> null

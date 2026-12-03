@@ -47,7 +47,7 @@ internal fun LazyListScope.summaryPage(
     onEvent: (CareerEvent) -> Unit,
     onExportPdf: () -> Unit,
 ) {
-    val servedPieces = state.scoring.services.flatMap {
+    val servedPieces = state.scoring.services.filter { it.isClassified }.flatMap {
         CareerEngine.pieces(it.start, minOf(it.end, state.today), emptyList())
     }
     val totalServedDays = CareerEngine.merge(servedPieces).sumOf(CareerEngine::commercialDays)

@@ -32,4 +32,10 @@
     <string name="widget_budget_available">Available this month: %1$s</string>
     <string name="widget_budget_short">Short this month: %1$s</string>
     <string name="widget_service_days">%1$s · %2$d/180 d</string>
+    <string name="sync_bar_generic">Updating NoiPA data in background…</string>
+    <string name="sync_bar_profile_payslips">Loading profile and latest payslips…</string>
+    <string name="sync_bar_contracts">Updating recent contracts and services…</string>
+    <string name="sync_bar_payments">Updating payment and credit dates…</string>
+    <string name="sync_bar_documents">Loading tax certificates, salaries and records…</string>
+    <string name="sync_bar_history">Completing historical archive…</string>
 </resources>

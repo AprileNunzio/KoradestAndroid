@@ -86,7 +86,7 @@
     <string name="career_import_title">Importa da NoiPA</string>
     <string name="career_import_confirm">Importa</string>
     <string name="career_nature_ata">Servizio ATA</string>
-    <string name="career_nature_school">Insegnamento o altro a scuola</string>
+    <string name="career_nature_school">Docente</string>
     <string name="career_nature_administration">Altra amministrazione pubblica</string>
     <string name="career_sector_state">Scuola statale</string>
     <string name="career_sector_non_state">Scuola paritaria</string>
@@ -200,5 +200,14 @@
     <plurals name="career_years_count">
         <item quantity="one">%d anno</item>
         <item quantity="other">%d anni</item>
+    </plurals>
+    <string name="career_teaching_class_label">Classe di concorso o ordine (opzionale)</string>
+    <string name="career_teaching_class_hint">Es. Infanzia, Primaria, Sostegno, A046</string>
+    <string name="career_import_unclassified_hint">I profili rilevati con certezza verranno assegnati automaticamente. Quelli non rilevati compariranno come «Profilo non rilevato» e non verranno conteggiati finché non li completerai uno a uno.</string>
+    <string name="career_unclassified_role">Profilo non rilevato · Tocca per assegnare</string>
+    <string name="career_unclassified_badge">Non conteggiato</string>
+    <plurals name="career_unclassified_banner">
+        <item quantity="one">1 contratto importato da NoiPA non ha un profilo rilevato: toccalo per assegnarlo, altrimenti non viene conteggiato.</item>
+        <item quantity="other">%1$d contratti importati da NoiPA non hanno un profilo rilevato: toccali uno a uno per assegnarli, altrimenti non vengono conteggiati.</item>
     </plurals>
 </resources>

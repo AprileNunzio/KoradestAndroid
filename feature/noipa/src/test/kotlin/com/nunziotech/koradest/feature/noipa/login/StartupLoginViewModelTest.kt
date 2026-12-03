@@ -44,7 +44,7 @@ class StartupLoginViewModelTest {
     private val session = MutableStateFlow<SessionState>(SessionState.SignedOut)
     private val consents = MutableStateFlow<List<ConsentRecord>>(emptyList())
     private val captureSession = mockk<CaptureNoipaSessionUseCase>()
-    private val sync = mockk<SyncNoipaUseCase>()
+    private val backgroundSync = mockk<com.nunziotech.koradest.core.domain.usecase.NoipaBackgroundSyncCoordinator>()
     private val setConsent = mockk<SetConsentUseCase>()
     private val clock = Clock.fixed(Instant.parse("2026-12-01T10:00:00Z"), ZoneOffset.UTC)
 
@@ -69,7 +69,7 @@ class StartupLoginViewModelTest {
             observeSession = observeSession,
             observeConsents = observeConsents,
             captureSession = captureSession,
-            sync = sync,
+            backgroundSync = backgroundSync,
             setConsent = setConsent,
             externalSignIn = ExternalSignInGuard(clock),
         )
@@ -89,10 +89,10 @@ class StartupLoginViewModelTest {
     }
 
     @Test
-    fun spidLoginCapturesSyncsAndProceedsAutomatically() = runTest {
+    fun spidLoginCapturesStartsBackgroundSyncAndProceedsAfterInitialData() = runTest {
         consents.value = listOf(ConsentRecord(ConsentType.PAYROLL_SYNC, true, Instant.EPOCH, 1))
         coEvery { captureSession() } returns Outcome.Success(Unit)
-        coEvery { sync() } returns Outcome.Success(Unit)
+        coEvery { backgroundSync.startAndAwaitInitialData(any()) } returns Unit
 
         val model = viewModel()
         model.onEvent(StartupLoginEvent.ProviderClicked(LoginProvider.SPID))

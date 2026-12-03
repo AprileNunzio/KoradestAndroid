@@ -30,7 +30,7 @@ object ThirdBandEngine {
             asOf = asOf,
         )
         val applicable = input.services
-            .filter { it.kind != ServiceKind.PROFILE_SPECIFIC || it.role == profile }
+            .filter { it.isClassified && (it.kind != ServiceKind.PROFILE_SPECIFIC || it.role == profile) }
             .filterNot { it.end.isBefore(it.start) }
         val claimed = HashSet<Long>()
         val buckets = HashMap<Triple<Int, ServiceKind, SchoolSector>, Int>()
