@@ -66,9 +66,13 @@ internal fun NoipaScreen(state: NoipaUiState, onEvent: (NoipaEvent) -> Unit, mod
             val previous = remember(payslip, state.snapshot.payslips) {
                 com.nunziotech.koradest.core.domain.calc.PayslipAnalyzer.previousOf(payslip, state.snapshot.payslips)
             }
+            val lastYear = remember(payslip, state.snapshot.payslips) {
+                com.nunziotech.koradest.core.domain.calc.PayslipAnalyzer.sameMonthLastYearOf(payslip, state.snapshot.payslips)
+            }
             PayslipDetailRoute(
                 payslip = payslip,
                 previousPayslip = previous,
+                lastYearPayslip = lastYear,
                 amountsHidden = state.amountsHidden,
                 onToggleAmounts = { onEvent(NoipaEvent.AmountsToggled) },
                 onBack = { onEvent(NoipaEvent.PayslipSelected(null)) },

@@ -353,7 +353,6 @@
     <string name="noipa_installment_entries">NoiPA instalment entries</string>
     <string name="noipa_installment_contracts">Contracts in this period</string>
     <string name="noipa_installment_authorized_waiting">Order issued, waiting for payment date</string>
-    <string name="noipa_payslip_compare_title">Compared with %1$s</string>
     <string name="noipa_payslip_net_delta">Net difference</string>
     <string name="noipa_payslip_compare_hint">Open the payslip PDF to extract key items locally on your device.</string>
     <string name="noipa_pdf_analysis_title">Items read from PDF (offline)</string>
@@ -384,4 +383,8 @@
     <string name="noipa_startup_syncing">Syncing NoiPA data…</string>
     <string name="noipa_startup_continue_cached">Continue without signing in</string>
     <string name="noipa_startup_cached_hint">Load the data already saved on this device</string>
+    <string name="noipa_payslip_compare_prev_month_title">Previous month · %1$s</string>
+    <string name="noipa_payslip_compare_last_year_title">Previous year · %1$s</string>
+    <string name="noipa_payslip_compare_ref_net">Net %1$s</string>
+    <string name="noipa_payslip_compare_missing">No payslip available for %1$s.</string>
 </resources>

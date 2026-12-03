@@ -42,6 +42,7 @@ data class PayslipComparison(
     val grossDeltaCents: Long,
     val deductionsDeltaCents: Long,
     val topChanges: List<PayslipLineDelta>,
+    val previousNetCents: Long = 0L,
 )
 
 object PayslipAnalyzer {
@@ -84,9 +85,17 @@ object PayslipAnalyzer {
     }
 
     fun previousOf(current: Payslip, all: List<Payslip>): Payslip? =
-        all.filter { it.id != current.id && !it.referenceMonth.isAfter(current.referenceMonth) }
-            .filter { it.referenceMonth.isBefore(current.referenceMonth) }
+        all.filter { it.id != current.id && it.referenceMonth.isBefore(current.referenceMonth) }
             .maxWithOrNull(compareBy({ it.referenceMonth }, { it.producedOn }))
+
+    fun sameMonthLastYearOf(current: Payslip, all: List<Payslip>): Payslip? {
+        val target = current.referenceMonth.minusYears(1)
+        val candidates = all.filter { it.id != current.id && it.referenceMonth == target }
+        if (candidates.isEmpty()) return null
+        val sameIssue = candidates.filter { it.issueType.equals(current.issueType, ignoreCase = true) }
+        return (sameIssue.ifEmpty { candidates })
+            .maxWithOrNull(compareBy({ it.producedOn }, { it.netCents }))
+    }
 
     fun compare(current: Payslip, previous: Payslip): PayslipComparison {
         val earningDeltas = compareGroup(current.earnings, previous.earnings, isDeduction = false)
@@ -101,6 +110,7 @@ object PayslipAnalyzer {
             grossDeltaCents = current.grossCents - previous.grossCents,
             deductionsDeltaCents = current.deductionsCents - previous.deductionsCents,
             topChanges = top,
+            previousNetCents = previous.netCents,
         )
     }
 

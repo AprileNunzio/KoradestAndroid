@@ -53,7 +53,7 @@ internal class SecureSettingsRepository @Inject constructor(
     override suspend fun update(transform: (AppSettings) -> AppSettings): Outcome<Unit> = guardedStorage {
         val defaults = AppSettings()
         val current = AppSettings(
-            theme = preferences.getString(Theme)?.let { name -> ThemeSetting.entries.firstOrNull { it.name == name } } ?: ThemeSetting.SYSTEM,
+            theme = preferences.getString(Theme)?.let { name -> ThemeSetting.entries.firstOrNull { it.name == name } } ?: ThemeSetting.LIGHT,
             dynamicColor = preferences.getBoolean(Dynamic, defaults.dynamicColor),
             highContrast = preferences.getBoolean(HighContrast, defaults.highContrast),
             biometricLockEnabled = preferences.getBoolean(Lock, defaults.biometricLockEnabled),

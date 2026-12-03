@@ -62,10 +62,20 @@ class PayslipAnalyzerTest {
             ),
             deductions = listOf(PayslipLine("900", "IRPEF", 42_000L)),
         )
-        assertEquals("p1", PayslipAnalyzer.previousOf(curr, listOf(prev, curr))?.id)
+        val lastYear = prev.copy(
+            id = "p0",
+            referenceMonth = YearMonth.of(2025, 10),
+            netCents = 130_000L,
+        )
+        assertEquals("p1", PayslipAnalyzer.previousOf(curr, listOf(lastYear, prev, curr))?.id)
+        assertEquals("p0", PayslipAnalyzer.sameMonthLastYearOf(curr, listOf(lastYear, prev, curr))?.id)
         val comparison = PayslipAnalyzer.compare(curr, prev)
+        assertEquals(135_000L, comparison.previousNetCents)
         assertEquals(13_000L, comparison.netDeltaCents)
         assertEquals("Arretrati", comparison.topChanges.first().description)
         assertEquals(15_000L, comparison.topChanges.first().deltaCents)
+        val yearComparison = PayslipAnalyzer.compare(curr, lastYear)
+        assertEquals(130_000L, yearComparison.previousNetCents)
+        assertEquals(18_000L, yearComparison.netDeltaCents)
     }
 }

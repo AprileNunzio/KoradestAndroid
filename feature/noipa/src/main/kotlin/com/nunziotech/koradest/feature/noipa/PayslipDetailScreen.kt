@@ -58,6 +58,7 @@ import kotlin.math.abs
 internal fun PayslipDetailRoute(
     payslip: Payslip,
     previousPayslip: Payslip?,
+    lastYearPayslip: Payslip?,
     amountsHidden: Boolean,
     onToggleAmounts: () -> Unit,
     onBack: () -> Unit,
@@ -69,8 +70,11 @@ internal fun PayslipDetailRoute(
     val failure = state.failure?.message()
     val addedMessage = stringResource(R.string.noipa_added_to_budget)
     val description = stringResource(R.string.noipa_budget_description, monthLabel(payslip))
-    val comparison = remember(payslip, previousPayslip) {
+    val previousComparison = remember(payslip, previousPayslip) {
         previousPayslip?.let { PayslipAnalyzer.compare(payslip, it) }
+    }
+    val lastYearComparison = remember(payslip, lastYearPayslip) {
+        lastYearPayslip?.let { PayslipAnalyzer.compare(payslip, it) }
     }
     LaunchedEffect(state.failure, state.addedToBudget) {
         when {
@@ -98,7 +102,8 @@ internal fun PayslipDetailRoute(
     ) { padding ->
         PayslipDetailContent(
             payslip = payslip,
-            comparison = comparison,
+            previousComparison = previousComparison,
+            lastYearComparison = lastYearComparison,
             amountsHidden = amountsHidden,
             state = state,
             onViewPdf = { viewModel.loadPdf(payslip) },
@@ -111,7 +116,8 @@ internal fun PayslipDetailRoute(
 @Composable
 private fun PayslipDetailContent(
     payslip: Payslip,
-    comparison: PayslipComparison?,
+    previousComparison: PayslipComparison?,
+    lastYearComparison: PayslipComparison?,
     amountsHidden: Boolean,
     state: PayslipDetailState,
     onViewPdf: () -> Unit,
@@ -152,8 +158,41 @@ private fun PayslipDetailContent(
                 }
             }
         }
-        comparison?.let { diff ->
-            item(key = "comparison") { ComparisonCard(diff, amountsHidden) }
+        item(key = "comparison-prev-month") {
+            val expectedMonth = payslip.referenceMonth.minusMonths(1)
+            if (previousComparison != null) {
+                ComparisonCard(
+                    title = stringResource(
+                        R.string.noipa_payslip_compare_prev_month_title,
+                        monthTitle(previousComparison.previousMonth),
+                    ),
+                    comparison = previousComparison,
+                    hidden = amountsHidden,
+                )
+            } else {
+                MissingComparisonCard(
+                    title = stringResource(R.string.noipa_payslip_compare_prev_month_title, monthTitle(expectedMonth)),
+                    monthName = monthTitle(expectedMonth),
+                )
+            }
+        }
+        item(key = "comparison-last-year") {
+            val expectedLastYear = payslip.referenceMonth.minusYears(1)
+            if (lastYearComparison != null) {
+                ComparisonCard(
+                    title = stringResource(
+                        R.string.noipa_payslip_compare_last_year_title,
+                        monthTitle(lastYearComparison.previousMonth),
+                    ),
+                    comparison = lastYearComparison,
+                    hidden = amountsHidden,
+                )
+            } else {
+                MissingComparisonCard(
+                    title = stringResource(R.string.noipa_payslip_compare_last_year_title, monthTitle(expectedLastYear)),
+                    monthName = monthTitle(expectedLastYear),
+                )
+            }
         }
         state.pdfAnalysis?.takeIf { it.items.isNotEmpty() }?.let { analysis ->
             item(key = "pdf-analysis") { PdfAnalysisCard(analysis, amountsHidden) }
@@ -174,18 +213,20 @@ private fun PayslipDetailContent(
 }
 
 @Composable
-private fun ComparisonCard(comparison: PayslipComparison, hidden: Boolean) {
+private fun ComparisonCard(title: String, comparison: PayslipComparison, hidden: Boolean) {
     val deltaText = when {
         hidden -> HiddenAmount
         comparison.netDeltaCents > 0L -> "+${formatAmount(comparison.netDeltaCents, false)}"
         comparison.netDeltaCents < 0L -> "−${formatAmount(abs(comparison.netDeltaCents), false)}"
         else -> formatAmount(0L, false)
     }
+    val refNetText = if (hidden) HiddenAmount else formatAmount(comparison.previousNetCents, false)
     SurfaceCard {
         Column(modifier = Modifier.padding(Spacing.S), verticalArrangement = Arrangement.spacedBy(Spacing.Xxs)) {
-            Text(
-                stringResource(R.string.noipa_payslip_compare_title, monthTitle(comparison.previousMonth)),
-                style = MaterialTheme.typography.titleSmall,
+            Text(title, style = MaterialTheme.typography.titleSmall)
+            LabelValue(
+                stringResource(R.string.noipa_payslip_compare_ref_net, monthTitle(comparison.previousMonth)),
+                refNetText,
             )
             LabelValue(stringResource(R.string.noipa_payslip_net_delta), deltaText)
             if (comparison.topChanges.isNotEmpty()) {
@@ -201,6 +242,20 @@ private fun ComparisonCard(comparison: PayslipComparison, hidden: Boolean) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+        }
+    }
+}
+
+@Composable
+private fun MissingComparisonCard(title: String, monthName: String) {
+    SurfaceCard {
+        Column(modifier = Modifier.padding(Spacing.S), verticalArrangement = Arrangement.spacedBy(Spacing.Xxs)) {
+            Text(title, style = MaterialTheme.typography.titleSmall)
+            Text(
+                stringResource(R.string.noipa_payslip_compare_missing, monthName),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }

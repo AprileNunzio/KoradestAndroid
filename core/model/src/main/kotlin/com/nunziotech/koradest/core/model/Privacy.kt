@@ -51,7 +51,7 @@ enum class ThemeSetting { SYSTEM, LIGHT, DARK }
 
 @Serializable
 data class AppSettings(
-    val theme: ThemeSetting = ThemeSetting.SYSTEM,
+    val theme: ThemeSetting = ThemeSetting.LIGHT,
     val dynamicColor: Boolean = true,
     val highContrast: Boolean = false,
     val biometricLockEnabled: Boolean = true,

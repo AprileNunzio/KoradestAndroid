@@ -16,7 +16,7 @@ import androidx.compose.ui.platform.LocalContext
 enum class ThemeMode { SYSTEM, LIGHT, DARK }
 
 data class ThemePreferences(
-    val mode: ThemeMode = ThemeMode.SYSTEM,
+    val mode: ThemeMode = ThemeMode.LIGHT,
     val dynamicColor: Boolean = true,
     val highContrast: Boolean = false,
 )
