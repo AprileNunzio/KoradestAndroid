@@ -89,9 +89,18 @@ class BudgetViewModel @Inject constructor(
 
     private fun project(current: BudgetUiState, latest: FamilyBudgetData): BudgetUiState {
         val ledger = FamilyBudget.ledger(latest.entries, latest.noipa, latest.archive, latest.plan, today)
-        val picture = FamilyBudget.picture(ledger, latest.plan, current.month, today)
+        val spendingStats = com.nunziotech.koradest.core.domain.calc.SpendingStatisticsCalculator.analyze(
+            ledger, current.month, today,
+        )
+        val currentMonth = YearMonth.from(today)
+        val currentStats = if (current.month == currentMonth) {
+            spendingStats
+        } else {
+            com.nunziotech.koradest.core.domain.calc.SpendingStatisticsCalculator.analyze(ledger, currentMonth, today)
+        }
+        val picture = FamilyBudget.picture(ledger, latest.plan, current.month, today, spendingStats.totalRecommendedReserveCents)
         val history = FamilyBudget.history(ledger, today)
-        val thisMonth = FamilyBudget.picture(ledger, latest.plan, YearMonth.from(today), today)
+        val thisMonth = FamilyBudget.picture(ledger, latest.plan, currentMonth, today, currentStats.totalRecommendedReserveCents)
         val limit = today.plusDays(UpcomingDays)
         val expected = ledger
             .filter { it.expected && !it.entry.date.isAfter(limit) }
@@ -127,6 +136,7 @@ class BudgetViewModel @Inject constructor(
             noipaToRecord = noipaToRecord,
             tax730 = tax730,
             summerFund = summerFund,
+            spendingStats = spendingStats,
         )
     }
 

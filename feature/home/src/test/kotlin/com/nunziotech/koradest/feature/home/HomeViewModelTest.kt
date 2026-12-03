@@ -133,4 +133,30 @@ class HomeViewModelTest {
             cancelAndIgnoreRemainingEvents()
         }
     }
+
+    @Test
+    fun dismissesWelcomeGuide() = runTest {
+        val dashboard = Dashboard(
+            now = LocalDateTime.of(2026, 11, 29, 9, 0),
+            userName = "",
+            service = null,
+            sickLeave = SickLeaveStats(0, 0, 0, 0, 540, 0f, true),
+            credits = CreditSchedule(null, null),
+            month = FamilyBudget.picture(emptyList(), FamilyPlan(), YearMonth.of(2026, 11), LocalDate.of(2026, 11, 29)),
+            budgetStarted = false,
+            dueSoon = emptyList(),
+        )
+        val observe = mockk<ObserveDashboardUseCase>()
+        every { observe() } returns flowOf(dashboard)
+        val (observeSettings, updateSettings) = settingsUseCases()
+        val model = HomeViewModel(observe, observeSettings, updateSettings, kotlinx.coroutines.Dispatchers.Unconfined)
+        model.state.test {
+            val first = awaitItem()
+            val initial = (if (first is HomeUiState.Content) first else awaitItem()) as HomeUiState.Content
+            assertEquals(false, initial.welcomeDismissed)
+            model.onDismissWelcome()
+            assertEquals(true, (awaitItem() as HomeUiState.Content).welcomeDismissed)
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
 }

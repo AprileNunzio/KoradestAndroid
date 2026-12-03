@@ -29,4 +29,5 @@
     <string name="ds_guide_how">Come funziona</string>
     <string name="ds_guide_todo">Cosa fare</string>
     <string name="ds_guide_words">Parole difficili</string>
+    <string name="ds_guide_mark_read">Ho letto, nascondi</string>
 </resources>

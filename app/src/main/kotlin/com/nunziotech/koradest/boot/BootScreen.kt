@@ -12,7 +12,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -35,17 +35,8 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.StrokeJoin
-import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -57,31 +48,23 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.nunziotech.koradest.BuildConfig
 import com.nunziotech.koradest.R
 import com.nunziotech.koradest.core.designsystem.theme.rememberReduceMotion
-import kotlin.math.PI
-import kotlin.math.cos
-import kotlin.math.sin
 import kotlinx.coroutines.delay
 
 private const val BootMillis = 3800
 private const val StillMillis = 1800L
 private const val Title = "KORADEST"
 private const val Initials = "KOADEST"
-private const val FullTurn = 360f
-private const val Sparks = 26
-
-private val Deep = Color(0xFF00100D)
-private val Night = Color(0xFF00382F)
-private val Abyss = Color(0xFF061A33)
-private val Mint = Color(0xFF5CF2C9)
-private val Sky = Color(0xFF58A6FF)
-private val Soft = Color(0xFFD9FFF4)
-
-private fun stage(progress: Float, from: Float, to: Float): Float = ((progress - from) / (to - from)).coerceIn(0f, 1f)
 
 @Composable
-fun BootScreen(ready: Boolean, onFinished: () -> Unit, modifier: Modifier = Modifier) {
+fun BootScreen(
+    ready: Boolean,
+    onFinished: () -> Unit,
+    modifier: Modifier = Modifier,
+    versionName: String = BuildConfig.VERSION_NAME,
+) {
     val still = rememberReduceMotion()
     val progress = remember { Animatable(if (still) 1f else 0f) }
     var done by remember { mutableStateOf(false) }
@@ -96,16 +79,29 @@ fun BootScreen(ready: Boolean, onFinished: () -> Unit, modifier: Modifier = Modi
         done = true
     }
     LaunchedEffect(done, ready) { if (done && ready) finish() }
-    BootContent(progress.value, still, onSkip = { done = true }, modifier = modifier)
+    BootContent(
+        progress = progress.value,
+        still = still,
+        versionName = versionName,
+        onSkip = { done = true },
+        modifier = modifier,
+    )
 }
 
 @Composable
-internal fun BootContent(progress: Float, still: Boolean, onSkip: () -> Unit, modifier: Modifier = Modifier) {
+internal fun BootContent(
+    progress: Float,
+    still: Boolean,
+    versionName: String,
+    onSkip: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val expansion = stringResource(R.string.boot_expansion)
     val author = stringResource(R.string.boot_author)
     val company = stringResource(R.string.boot_company)
+    val versionLabel = stringResource(R.string.boot_version, versionName)
     val skip = stringResource(R.string.boot_skip)
-    val spoken = "$Title. $expansion. $author, $company. $skip"
+    val spoken = "$Title. $expansion. $author, $company. $versionLabel. $skip"
     val turn = if (still) {
         0f
     } else {
@@ -118,27 +114,33 @@ internal fun BootContent(progress: Float, still: Boolean, onSkip: () -> Unit, mo
         )
         angle
     }
-    Box(
+    BoxWithConstraints(
         modifier = modifier
             .fillMaxSize()
-            .background(Brush.verticalGradient(listOf(Deep, Night, Abyss)))
+            .background(Brush.verticalGradient(listOf(BootDeep, BootNight, BootAbyss)))
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onSkip)
             .clearAndSetSemantics { contentDescription = spoken },
     ) {
-        Canvas(Modifier.fillMaxSize()) { sparks(progress, turn) }
+        val compactHeight = maxHeight < 640.dp
+        val kernelSize = if (compactHeight) 150.dp else 210.dp
+        val titleFontSize = if (maxWidth < 360.dp || compactHeight) 32.sp else 42.sp
+        Canvas(Modifier.fillMaxSize()) { drawBootSparks(progress, turn) }
         Column(
-            modifier = Modifier.fillMaxSize().safeDrawingPadding().padding(24.dp),
+            modifier = Modifier
+                .fillMaxSize()
+                .safeDrawingPadding()
+                .padding(horizontal = 24.dp, vertical = if (compactHeight) 16.dp else 24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Spacer(Modifier.weight(1f))
-            Canvas(Modifier.size(220.dp)) { kernel(progress, turn) }
-            Spacer(Modifier.height(28.dp))
+            Canvas(Modifier.size(kernelSize)) { drawBootKernel(progress, turn) }
+            Spacer(Modifier.height(if (compactHeight) 16.dp else 26.dp))
             Row {
                 Title.forEachIndexed { index, letter ->
-                    val shown = stage(progress, 0.2f + index * 0.035f, 0.32f + index * 0.035f)
+                    val shown = bootStage(progress, 0.2f + index * 0.035f, 0.32f + index * 0.035f)
                     Text(
                         text = letter.toString(),
-                        fontSize = 42.sp,
+                        fontSize = titleFontSize,
                         fontWeight = FontWeight.Black,
                         letterSpacing = 2.sp,
                         color = Color.White,
@@ -151,40 +153,49 @@ internal fun BootContent(progress: Float, still: Boolean, onSkip: () -> Unit, mo
                     )
                 }
             }
-            Spacer(Modifier.height(14.dp))
+            Spacer(Modifier.height(12.dp))
             Text(
                 text = highlighted(expansion),
                 style = MaterialTheme.typography.titleMedium,
-                color = Soft,
+                color = BootSoft,
                 textAlign = TextAlign.Center,
                 modifier = Modifier
                     .widthIn(max = 420.dp)
                     .graphicsLayer {
-                        val shown = stage(progress, 0.5f, 0.68f)
+                        val shown = bootStage(progress, 0.5f, 0.68f)
                         alpha = shown
                         translationY = (1f - shown) * 24.dp.toPx()
                     },
             )
             Spacer(Modifier.weight(1f))
             Column(
-                modifier = Modifier.alpha(stage(progress, 0.64f, 0.8f)),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-                Text(author, style = MaterialTheme.typography.bodyLarge, color = Color.White)
+                Text(
+                    text = author,
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = Color.White,
+                    textAlign = TextAlign.Center,
+                )
                 Text(
                     text = company,
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
                     letterSpacing = 4.sp,
-                    color = Mint,
+                    color = BootMint,
+                )
+                Text(
+                    text = versionLabel,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = BootSoft.copy(alpha = 0.85f),
                 )
             }
-            Spacer(Modifier.height(20.dp))
+            Spacer(Modifier.height(16.dp))
             LinearProgressIndicator(
                 progress = { progress },
                 modifier = Modifier.width(180.dp).height(4.dp),
-                color = Mint,
+                color = BootMint,
                 trackColor = Color.White.copy(alpha = 0.15f),
                 drawStopIndicator = {},
             )
@@ -197,76 +208,11 @@ private fun highlighted(text: String) = buildAnnotatedString {
     var wordStart = true
     text.forEach { letter ->
         if (wordStart && pending.isNotEmpty() && letter == pending.first()) {
-            withStyle(SpanStyle(color = Mint, fontWeight = FontWeight.Black)) { append(letter) }
+            withStyle(SpanStyle(color = BootMint, fontWeight = FontWeight.Black)) { append(letter) }
             pending = pending.drop(1)
         } else {
             append(letter)
         }
         wordStart = letter == ' ' || letter == '\'' || letter == '’'
     }
-}
-
-private fun DrawScope.sparks(progress: Float, turn: Float) {
-    val appear = stage(progress, 0f, 0.4f)
-    repeat(Sparks) { index ->
-        val seed = index * 137.508f
-        val x = (index * 0.754877f % 1f) * size.width
-        val drift = (turn / FullTurn + index / Sparks.toFloat()) % 1f
-        val y = ((index * 0.569840f % 1f + 1f - drift * 0.35f) % 1f) * size.height
-        val pulse = 0.35f + 0.65f * ((sin((turn * 4f + seed) * PI.toFloat() / 180f) + 1f) / 2f)
-        drawCircle(
-            color = (if (index % 3 == 0) Sky else Mint).copy(alpha = 0.5f * pulse * appear),
-            radius = (1.5f + index % 4) * density,
-            center = Offset(x, y),
-        )
-    }
-}
-
-private fun DrawScope.kernel(progress: Float, turn: Float) {
-    val centre = Offset(size.width / 2f, size.height / 2f)
-    val radius = size.minDimension / 2f
-    val core = stage(progress, 0f, 0.22f)
-    drawCircle(
-        Brush.radialGradient(listOf(Mint.copy(alpha = 0.45f * core), Color.Transparent), centre, radius),
-        radius,
-        centre,
-    )
-    listOf(Triple(0.96f, 1f, Mint), Triple(0.8f, -1.6f, Sky), Triple(0.64f, 2.4f, Mint)).forEachIndexed { index, ring ->
-        val (scale, speed, color) = ring
-        val reveal = stage(progress, 0.04f * index, 0.34f + 0.04f * index)
-        val ringRadius = radius * scale
-        rotate(turn * speed + index * 70f, centre) {
-            val corner = Offset(centre.x - ringRadius, centre.y - ringRadius)
-            val box = Size(ringRadius * 2f, ringRadius * 2f)
-            val stroke = Stroke((3 - index).coerceAtLeast(1) * density, cap = StrokeCap.Round)
-            drawArc(color.copy(alpha = 0.85f), 0f, 110f * reveal, false, corner, box, style = stroke)
-            drawArc(color.copy(alpha = 0.45f), 180f, 70f * reveal, false, corner, box, style = stroke)
-            drawCircle(color, 4f * density * reveal, Offset(centre.x + ringRadius, centre.y))
-        }
-    }
-    val hexagon = Path().apply {
-        repeat(6) { index ->
-            val angle = PI.toFloat() / 3f * index - PI.toFloat() / 2f
-            val point = Offset(centre.x + cos(angle) * radius * 0.46f * core, centre.y + sin(angle) * radius * 0.46f * core)
-            if (index == 0) moveTo(point.x, point.y) else lineTo(point.x, point.y)
-        }
-        close()
-    }
-    drawPath(hexagon, Brush.linearGradient(listOf(Color(0xFF00796B), Color(0xFF1456A8))))
-    drawPath(hexagon, Mint.copy(alpha = core), style = Stroke(2f * density, join = StrokeJoin.Round))
-    val letter = stage(progress, 0.16f, 0.36f)
-    val unit = radius * 0.0092f
-    fun at(x: Float, y: Float) = Offset(centre.x + (x - 55f) * unit * letter, centre.y + (y - 54f) * unit * letter)
-    val glyph = Path().apply {
-        val points = listOf(
-            38f to 30f, 46f to 30f, 46f to 49f, 62f to 30f, 72.5f to 30f, 55.5f to 50f, 73.5f to 78f, 63f to 78f,
-            49.5f to 57.5f, 46f to 61.5f, 46f to 78f, 38f to 78f,
-        )
-        points.forEachIndexed { index, (x, y) ->
-            val point = at(x, y)
-            if (index == 0) moveTo(point.x, point.y) else lineTo(point.x, point.y)
-        }
-        close()
-    }
-    drawPath(glyph, Color.White.copy(alpha = letter))
 }

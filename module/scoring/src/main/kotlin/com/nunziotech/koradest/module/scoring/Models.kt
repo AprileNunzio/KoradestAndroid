@@ -33,6 +33,13 @@ enum class ServiceKind { PROFILE_SPECIFIC, OTHER_SCHOOL, STATE_ADMINISTRATION }
 
 enum class SchoolSector { STATE, NON_STATE }
 
+enum class TitleCategory {
+    ACADEMIC,
+    DIGITAL,
+    QUALIFICATION,
+    COMPETITION_AND_TRAINING,
+}
+
 @Serializable
 data class GradeFraction(val numerator: Int, val denominator: Int)
 
@@ -58,20 +65,34 @@ data class ServicePeriod(
     }
 }
 
-enum class TitleKind(val culture: CultureItem?) {
-    ACCESS_DIPLOMA(null),
-    DEGREE(CultureItem.DEGREE),
-    SHORT_DEGREE(CultureItem.DEGREE),
-    DIPLOMA(CultureItem.DIPLOMA),
-    OFFICE_QUALIFICATION(CultureItem.PROFESSIONAL_QUALIFICATION_OFFICE),
-    TYPING(CultureItem.TYPING_CERTIFICATE),
-    CONTEST(CultureItem.CONTEST_ELIGIBILITY),
-    SOCIAL_CARE(CultureItem.SOCIAL_CARE_QUALIFICATION),
-    DIGITAL_CERTIFICATION(CultureItem.DIGITAL_CERTIFICATION),
-    DIGITAL_LITERACY(null),
-    TRAINING_COURSE(null),
-    LANGUAGE(null),
-    OTHER(null),
+enum class TitleKind(
+    val culture: CultureItem?,
+    val category: TitleCategory,
+    val selectable: Boolean = true,
+) {
+    ACCESS_DIPLOMA(null, TitleCategory.ACADEMIC, selectable = false),
+    DIPLOMA(CultureItem.DIPLOMA, TitleCategory.ACADEMIC),
+    PROFESSIONAL_DIPLOMA(CultureItem.DIPLOMA, TitleCategory.ACADEMIC),
+    SHORT_DEGREE(CultureItem.DEGREE, TitleCategory.ACADEMIC),
+    DEGREE(CultureItem.DEGREE, TitleCategory.ACADEMIC),
+    POSTGRADUATE(CultureItem.DEGREE, TitleCategory.ACADEMIC),
+    DIGITAL_LITERACY(null, TitleCategory.DIGITAL),
+    DIGITAL_CERTIFICATION(CultureItem.DIGITAL_CERTIFICATION, TitleCategory.DIGITAL),
+    OFFICE_QUALIFICATION(CultureItem.PROFESSIONAL_QUALIFICATION_OFFICE, TitleCategory.QUALIFICATION),
+    TYPING(CultureItem.TYPING_CERTIFICATE, TitleCategory.QUALIFICATION),
+    SOCIAL_CARE(CultureItem.SOCIAL_CARE_QUALIFICATION, TitleCategory.QUALIFICATION),
+    LANGUAGE(null, TitleCategory.QUALIFICATION),
+    CONTEST(CultureItem.CONTEST_ELIGIBILITY, TitleCategory.COMPETITION_AND_TRAINING),
+    TRAINING_COURSE(null, TitleCategory.COMPETITION_AND_TRAINING),
+    OTHER(null, TitleCategory.COMPETITION_AND_TRAINING),
+    ;
+
+    val isAcademic: Boolean
+        get() = category == TitleCategory.ACADEMIC
+
+    companion object {
+        val Selectable: List<TitleKind> = entries.filter { it.selectable }
+    }
 }
 
 @Serializable
@@ -82,7 +103,39 @@ data class Title(
     val obtainedOn: LocalDate,
     val issuer: String = "",
     val grade: String = "",
-)
+    val gradeScale: Int? = null,
+    val honors: Boolean = false,
+    val hours: Int? = null,
+    val certificateCode: String = "",
+    val expiresOn: LocalDate? = null,
+    val notes: String = "",
+) {
+    fun parsedGradeFraction(): GradeFraction? {
+        val raw = grade.trim()
+        if (raw.isEmpty()) return null
+        val slash = raw.indexOf('/')
+        val valuePart: String
+        val scale: Int
+        if (slash > 0) {
+            valuePart = raw.substring(0, slash).trim()
+            scale = raw.substring(slash + 1).trim().takeWhile(Char::isDigit).toIntOrNull() ?: return null
+        } else {
+            valuePart = raw
+            scale = gradeScale ?: return null
+        }
+        if (scale !in 1..1000) return null
+        val normalized = valuePart.replace(',', '.')
+        if (!GradePattern.matches(normalized)) return null
+        val whole = normalized.substringBefore('.').toIntOrNull() ?: return null
+        val fraction = normalized.substringAfter('.', "").padEnd(2, '0').toIntOrNull() ?: return null
+        val parsed = GradeFraction(whole * 100 + fraction, scale * 100)
+        return parsed.takeIf { ScoringValidator.grade(it) == null }
+    }
+
+    private companion object {
+        val GradePattern = Regex("^\\d{1,3}(\\.\\d{1,2})?$")
+    }
+}
 
 @Serializable
 data class SenioritySettings(
@@ -99,6 +152,7 @@ data class ScoringProfile(
     val services: List<ServicePeriod> = emptyList(),
     val titles: List<Title> = emptyList(),
     val seniority: SenioritySettings = SenioritySettings(),
+    val applications: List<CareerApplication> = emptyList(),
 )
 
 data class CultureLine(val item: CultureItem, val milli: Int)

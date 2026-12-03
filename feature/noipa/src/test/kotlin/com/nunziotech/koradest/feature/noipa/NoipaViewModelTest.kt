@@ -8,6 +8,7 @@ import com.nunziotech.koradest.core.domain.usecase.LoadPaymentDetailUseCase
 import com.nunziotech.koradest.core.domain.usecase.ObserveConsentsUseCase
 import com.nunziotech.koradest.core.domain.usecase.ObserveNoipaArchiveUseCase
 import com.nunziotech.koradest.core.domain.usecase.ObserveNoipaSessionUseCase
+import com.nunziotech.koradest.core.domain.usecase.ObserveNoipaSyncProgressUseCase
 import com.nunziotech.koradest.core.domain.usecase.ObserveNoipaUseCase
 import com.nunziotech.koradest.core.domain.usecase.ObserveSettingsUseCase
 import com.nunziotech.koradest.core.domain.usecase.SetConsentUseCase
@@ -18,16 +19,24 @@ import com.nunziotech.koradest.core.model.AppError
 import com.nunziotech.koradest.core.model.AppSettings
 import com.nunziotech.koradest.core.model.ConsentRecord
 import com.nunziotech.koradest.core.model.ConsentType
+import com.nunziotech.koradest.core.model.ContractType
 import com.nunziotech.koradest.core.model.NoipaArchive
 import com.nunziotech.koradest.core.model.NoipaSnapshot
+import com.nunziotech.koradest.core.model.NoipaSyncProgress
 import com.nunziotech.koradest.core.model.Outcome
 import com.nunziotech.koradest.core.model.PaymentReference
+import com.nunziotech.koradest.module.scoring.AtaProfile
+import com.nunziotech.koradest.module.scoring.ScoringApi
+import com.nunziotech.koradest.module.scoring.ScoringProfile
+import com.nunziotech.koradest.module.scoring.ServiceKind
+import com.nunziotech.koradest.module.scoring.ServicePeriod
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import java.time.Clock
 import java.time.Instant
+import java.time.LocalDate
 import java.time.ZoneOffset
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -55,7 +64,11 @@ class NoipaViewModelTest {
     private val consents = MutableStateFlow(emptyList<ConsentRecord>())
     private val session = MutableStateFlow<SessionState>(SessionState.SignedOut)
     private val settings = MutableStateFlow(AppSettings())
+    private val scoringProfile = MutableStateFlow(ScoringProfile())
+    private val syncProgress = MutableStateFlow(NoipaSyncProgress())
     private val observeSettings = mockk<ObserveSettingsUseCase>().also { every { it() } returns settings }
+    private val observeSyncProgress = mockk<ObserveNoipaSyncProgressUseCase>().also { every { it() } returns syncProgress }
+    private val scoring = mockk<ScoringApi>().also { every { it.observe() } returns scoringProfile }
     private val updateSettings = mockk<UpdateSettingsUseCase>().also {
         coEvery { it(any()) } answers {
             settings.value = firstArg<(AppSettings) -> AppSettings>()(settings.value)
@@ -86,8 +99,9 @@ class NoipaViewModelTest {
         val observeArchive = mockk<ObserveNoipaArchiveUseCase>()
         every { observeArchive() } returns flowOf(NoipaArchive())
         return NoipaViewModel(
-            observeNoipa, observeArchive, observeSession, observeConsents, observeSettings, updateSettings,
-            capture, sync, signOut, setConsent, applySalary, paymentDetail, ExternalSignInGuard(clock), clock,
+            observeNoipa, observeArchive, observeSyncProgress, observeSession, observeConsents, observeSettings,
+            scoring, updateSettings, capture, sync, signOut, setConsent, applySalary, paymentDetail,
+            ExternalSignInGuard(clock), clock,
         )
     }
 
@@ -261,12 +275,45 @@ class NoipaViewModelTest {
         )
         session.value = SessionState.Active(Instant.parse("2026-11-25T11:00:00Z"))
         val model = NoipaViewModel(
-            observeNoipa, observeArchive, observeSession, observeConsents, observeSettings, updateSettings,
-            capture, sync, signOut, setConsent, applySalary, paymentDetail, ExternalSignInGuard(clock), clock,
+            observeNoipa, observeArchive, observeSyncProgress, observeSession, observeConsents, observeSettings,
+            scoring, updateSettings, capture, sync, signOut, setConsent, applySalary, paymentDetail,
+            ExternalSignInGuard(clock), clock,
         )
         model.onEvent(NoipaEvent.InstallmentSelected(java.time.YearMonth.of(2026, 11)))
         assertEquals(java.time.YearMonth.of(2026, 11), model.state.value.selectedInstallment)
         coVerify(exactly = 1) { paymentDetail(reference) }
         assertFalse(model.state.value.detailLoading)
+    }
+
+    @Test
+    fun seniorityHiddenForTemporaryStaffAndShownForPermanent() = runTest {
+        val model = viewModel()
+        assertFalse(model.state.value.isPermanentStaff)
+        scoringProfile.value = ScoringProfile(
+            services = listOf(
+                ServicePeriod(
+                    id = "s1",
+                    kind = ServiceKind.PROFILE_SPECIFIC,
+                    role = AtaProfile.ADMINISTRATIVE_ASSISTANT,
+                    start = LocalDate.of(2025, 9, 1),
+                    end = LocalDate.of(2026, 6, 30),
+                    contract = ContractType.FIXED_TERM_UNTIL_30_JUNE,
+                ),
+            ),
+        )
+        assertFalse(model.state.value.isPermanentStaff)
+        scoringProfile.value = ScoringProfile(
+            services = listOf(
+                ServicePeriod(
+                    id = "s2",
+                    kind = ServiceKind.PROFILE_SPECIFIC,
+                    role = AtaProfile.ADMINISTRATIVE_ASSISTANT,
+                    start = LocalDate.of(2026, 9, 1),
+                    end = LocalDate.of(2027, 8, 31),
+                    contract = ContractType.PERMANENT,
+                ),
+            ),
+        )
+        assertTrue(model.state.value.isPermanentStaff)
     }
 }

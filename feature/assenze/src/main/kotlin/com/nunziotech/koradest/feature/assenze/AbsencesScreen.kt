@@ -56,15 +56,15 @@ import com.nunziotech.koradest.core.designsystem.component.ConfirmDialog
 import com.nunziotech.koradest.core.designsystem.component.DateField
 import com.nunziotech.koradest.core.designsystem.component.EmptyState
 import com.nunziotech.koradest.core.designsystem.component.KoradestTextField
-import com.nunziotech.koradest.core.designsystem.component.LabeledProgress
 import com.nunziotech.koradest.core.designsystem.component.LoadingState
 import com.nunziotech.koradest.core.designsystem.component.ScreenScaffold
 import com.nunziotech.koradest.core.designsystem.component.message
 import com.nunziotech.koradest.core.designsystem.theme.Dimensions
 import com.nunziotech.koradest.core.designsystem.theme.Spacing
-import com.nunziotech.koradest.core.domain.calc.SickLeaveStats
 import com.nunziotech.koradest.core.model.Absence
 import com.nunziotech.koradest.core.model.AbsenceCategory
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.widthIn
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 
@@ -140,73 +140,43 @@ fun AbsencesScreen(
 
 @Composable
 private fun AbsencesContent(state: AbsencesUiState, onEvent: (AbsencesEvent) -> Unit) {
-    LazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(Spacing.M),
-        verticalArrangement = Arrangement.spacedBy(Spacing.S),
-    ) {
-        item(key = "guide") { GuideCard(Guides.ABSENCES) }
-        state.stats?.let { stats ->
-            item(key = "stats") { SickLeaveCard(stats) }
-        }
-        state.leave?.let { leave ->
-            item(key = "leave-summary") { LeaveSummaryCard(leave) }
-        }
-        state.naspi?.let { naspi ->
-            item(key = "naspi") { NaspiCard(naspi, state.amountsHidden) }
-        }
-        item(key = "year") { Column(verticalArrangement = Arrangement.spacedBy(Spacing.Xxs)) { YearTotals(state.absences) } }
-        item(key = "add") {
-            ExtendedFloatingActionButton(
-                onClick = { onEvent(AbsencesEvent.AddClicked) },
-                icon = { Icon(Icons.Filled.Add, contentDescription = null) },
-                text = { Text(stringResource(R.string.absences_add)) },
-            )
-        }
-        if (state.absences.isEmpty()) {
-            item(key = "empty") {
-                EmptyState(
-                    icon = Icons.Filled.EventBusy,
-                    title = stringResource(R.string.absences_empty_title),
-                    message = stringResource(R.string.absences_empty_message),
+    BoxWithConstraints(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+        val horizontalPadding = if (maxWidth >= Dimensions.MediumWidthLimit) Spacing.L else Spacing.M
+        LazyColumn(
+            modifier = Modifier.widthIn(max = Dimensions.ContentMaxWidth).fillMaxSize(),
+            contentPadding = PaddingValues(horizontal = horizontalPadding, vertical = Spacing.M),
+            verticalArrangement = Arrangement.spacedBy(Spacing.S),
+        ) {
+            item(key = "guide") { GuideCard(Guides.ABSENCES) }
+            state.stats?.let { stats ->
+                item(key = "stats") { SickLeaveCard(stats) }
+            }
+            state.leave?.let { leave ->
+                item(key = "leave-summary") { LeaveSummaryCard(leave) }
+            }
+            state.naspi?.let { naspi ->
+                item(key = "naspi") { NaspiCard(naspi, state.amountsHidden) }
+            }
+            item(key = "year") { Column(verticalArrangement = Arrangement.spacedBy(Spacing.Xxs)) { YearTotals(state.absences) } }
+            item(key = "add") {
+                ExtendedFloatingActionButton(
+                    onClick = { onEvent(AbsencesEvent.AddClicked) },
+                    icon = { Icon(Icons.Filled.Add, contentDescription = null) },
+                    text = { Text(stringResource(R.string.absences_add)) },
                 )
             }
-        } else {
-            items(state.absences, key = { it.id }) { absence ->
-                AbsenceRow(absence = absence, onEvent = onEvent)
-            }
-        }
-    }
-}
-
-@Composable
-private fun SickLeaveCard(stats: SickLeaveStats) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
-    ) {
-        Column(modifier = Modifier.padding(Spacing.S), verticalArrangement = Arrangement.spacedBy(Spacing.Xs)) {
-            Text(stringResource(R.string.absences_sick_title), style = MaterialTheme.typography.titleMedium)
-            if (!stats.tiersApplicable) {
-                Text(
-                    text = stringResource(R.string.absences_sick_not_applicable),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            LabeledProgress(
-                label = stringResource(R.string.absences_sick_window),
-                valueText = pluralStringResource(R.plurals.absences_days_count, stats.daysInWindow, stats.daysInWindow),
-                progress = stats.progress,
-            )
-            if (stats.tiersApplicable) {
-                Text(stringResource(R.string.absences_tier_full, stats.daysAtFullPay), style = MaterialTheme.typography.bodyMedium)
-                Text(stringResource(R.string.absences_tier_ninety, stats.daysAtNinetyPercent), style = MaterialTheme.typography.bodyMedium)
-                Text(stringResource(R.string.absences_tier_fifty, stats.daysAtFiftyPercent), style = MaterialTheme.typography.bodyMedium)
-                Text(
-                    text = pluralStringResource(R.plurals.absences_remaining, stats.daysRemaining, stats.daysRemaining),
-                    style = MaterialTheme.typography.titleSmall,
-                )
+            if (state.absences.isEmpty()) {
+                item(key = "empty") {
+                    EmptyState(
+                        icon = Icons.Filled.EventBusy,
+                        title = stringResource(R.string.absences_empty_title),
+                        message = stringResource(R.string.absences_empty_message),
+                    )
+                }
+            } else {
+                items(state.absences, key = { it.id }) { absence ->
+                    AbsenceRow(absence = absence, onEvent = onEvent)
+                }
             }
         }
     }

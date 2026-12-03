@@ -5,6 +5,7 @@ import com.nunziotech.koradest.core.model.AnnualSalary
 import com.nunziotech.koradest.core.model.AppError
 import com.nunziotech.koradest.core.model.NoipaArchive
 import com.nunziotech.koradest.core.model.NoipaSnapshot
+import com.nunziotech.koradest.core.model.NoipaSyncProgress
 import com.nunziotech.koradest.core.model.PaymentReference
 import com.nunziotech.koradest.core.model.Payslip
 import com.nunziotech.koradest.core.model.TaxCertificate
@@ -33,6 +34,8 @@ data class NoipaUiState(
     val loading: Boolean = true,
     val snapshot: NoipaSnapshot = NoipaSnapshot(null, emptyList(), emptyList(), emptyList()),
     val archive: NoipaArchive = NoipaArchive(),
+    val syncProgress: NoipaSyncProgress = NoipaSyncProgress(),
+    val isPermanentStaff: Boolean = false,
     val session: SessionState = SessionState.SignedOut,
     val consentGranted: Boolean = false,
     val pane: NoipaPane = NoipaPane.HUB,
@@ -60,7 +63,13 @@ data class NoipaUiState(
         get() = snapshot.certificates.firstOrNull { it.id == selectedCertificateId }
 
     val hasData: Boolean
-        get() = snapshot.payslips.isNotEmpty() || snapshot.certificates.isNotEmpty() || archive.syncedAt != null
+        get() = snapshot.profile != null ||
+            snapshot.payslips.isNotEmpty() ||
+            snapshot.certificates.isNotEmpty() ||
+            archive.school.isNotEmpty() ||
+            archive.salaries.isNotEmpty() ||
+            archive.records.isNotEmpty() ||
+            archive.syncedAt != null
 }
 
 sealed interface NoipaEvent {

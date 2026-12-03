@@ -59,7 +59,8 @@ object CareerEngine {
         val culture = input.culture + input.titles
             .filter { !it.obtainedOn.isAfter(asOf) }
             .mapNotNull { it.kind.culture }
-        return input.copy(services = services, culture = culture)
+        val resolvedGrade = CareerApplications.resolvedAccessGrade(input, target)
+        return input.copy(grade = resolvedGrade, services = services, culture = culture)
     }
 
     fun score(target: AtaProfile, input: ScoringProfile, asOf: LocalDate, unpaid: List<Interval>): ThirdBandResult =

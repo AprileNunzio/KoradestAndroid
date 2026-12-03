@@ -41,7 +41,9 @@ internal fun LeaveSummaryCard(leave: LeaveSummary) {
                 ),
             )
             LabelValue(
-                stringResource(R.string.absences_leave_personal),
+                stringResource(
+                    if (leave.personalLeavePaid) R.string.absences_leave_personal else R.string.absences_leave_personal_unpaid,
+                ),
                 stringResource(
                     R.string.absences_leave_used,
                     leave.personalLeaveUsed,

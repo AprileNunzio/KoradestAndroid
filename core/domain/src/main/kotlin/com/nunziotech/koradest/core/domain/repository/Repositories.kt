@@ -56,6 +56,7 @@ sealed interface SessionState {
 interface NoipaRepository {
     fun observeSnapshot(): Flow<NoipaSnapshot>
     fun observeArchive(): Flow<NoipaArchive>
+    fun observeSyncProgress(): Flow<com.nunziotech.koradest.core.model.NoipaSyncProgress> = kotlinx.coroutines.flow.emptyFlow()
     suspend fun paymentDetail(reference: PaymentReference): Outcome<Unit>
     fun observeSession(): Flow<SessionState>
     suspend fun captureSession(): Outcome<Unit>

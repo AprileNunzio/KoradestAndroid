@@ -13,6 +13,7 @@
     <string name="boot_expansion">Kernel Operativo e Architettura Dinamica per l\'Espansione e lo Sviluppo Tecnologico</string>
     <string name="boot_author">App created by Nunzio Aprile</string>
     <string name="boot_company">NunzioTech</string>
+    <string name="boot_version">Version %1$s</string>
     <string name="boot_skip">Tap to continue</string>
     <string name="app_description">School, NoiPA and family budget in a private, encrypted app.</string>
     <string name="reminder_channel">Reminders</string>

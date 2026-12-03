@@ -1,25 +1,32 @@
 package com.nunziotech.koradest.feature.servizi.career
 
+import com.nunziotech.koradest.core.domain.calc.ContractEntitlementsSummary
 import com.nunziotech.koradest.core.domain.calc.SchoolContract
 import com.nunziotech.koradest.core.model.AppError
 import com.nunziotech.koradest.core.model.ContractType
 import com.nunziotech.koradest.module.schools.School
+import com.nunziotech.koradest.module.scoring.ApplicationStatus
 import com.nunziotech.koradest.module.scoring.AtaProfile
+import com.nunziotech.koradest.module.scoring.CareerApplication
+import com.nunziotech.koradest.module.scoring.CareerChecklistStatus
 import com.nunziotech.koradest.module.scoring.GradeFraction
 import com.nunziotech.koradest.module.scoring.PermanentRequirement
 import com.nunziotech.koradest.module.scoring.PermanentScore
+import com.nunziotech.koradest.module.scoring.RankingType
 import com.nunziotech.koradest.module.scoring.RuleSource
 import com.nunziotech.koradest.module.scoring.SchoolSector
 import com.nunziotech.koradest.module.scoring.ScorePoint
 import com.nunziotech.koradest.module.scoring.ScoringProfile
 import com.nunziotech.koradest.module.scoring.ServiceKind
 import com.nunziotech.koradest.module.scoring.ServicePeriod
+import com.nunziotech.koradest.module.scoring.TeacherScoringSummary
 import com.nunziotech.koradest.module.scoring.ThirdBandResult
 import com.nunziotech.koradest.module.scoring.Title
+import com.nunziotech.koradest.module.scoring.TitleCategory
 import com.nunziotech.koradest.module.scoring.TitleKind
 import java.time.LocalDate
 
-enum class CareerTab { SUMMARY, SERVICES, TITLES, ABSENCES, SCORES, FUTURE }
+enum class CareerTab { SUMMARY, APPLICATIONS, SERVICES, TITLES, ABSENCES, SCORES, FUTURE }
 
 enum class ServiceNature { ATA, SCHOOL, ADMINISTRATION }
 
@@ -107,22 +114,115 @@ data class ServiceForm(
 data class TitleForm(
     val id: String,
     val isNew: Boolean,
-    val kind: TitleKind = TitleKind.DIGITAL_CERTIFICATION,
+    val kind: TitleKind = TitleKind.DIPLOMA,
     val name: String = "",
     val date: LocalDate? = null,
     val issuer: String = "",
     val grade: String = "",
+    val gradeScale: Int? = 100,
+    val honors: Boolean = false,
+    val hours: String = "",
+    val certificateCode: String = "",
+    val expiresOn: LocalDate? = null,
+    val notes: String = "",
 ) {
-    val isReady: Boolean
-        get() = name.isNotBlank() && date != null
+    private val hoursValid: Boolean
+        get() = hours.isBlank() || (hours.toIntOrNull()?.let { it in 1..5000 } == true)
 
-    fun toTitle(): Title? = date?.takeIf { name.isNotBlank() }?.let {
-        Title(id, kind, name.trim(), it, issuer.trim(), grade.trim())
+    val isReady: Boolean
+        get() = name.isNotBlank() && date != null && hoursValid
+
+    fun toTitle(): Title? {
+        val obtained = date?.takeIf { name.isNotBlank() && hoursValid } ?: return null
+        return Title(
+            id = id,
+            kind = kind,
+            name = name.trim(),
+            obtainedOn = obtained,
+            issuer = issuer.trim(),
+            grade = grade.trim(),
+            gradeScale = gradeScale.takeIf { kind.isAcademic },
+            honors = honors && kind.isAcademic,
+            hours = hours.toIntOrNull(),
+            certificateCode = certificateCode.trim(),
+            expiresOn = expiresOn,
+            notes = notes.trim(),
+        )
     }
 
     companion object {
-        fun of(title: Title) = TitleForm(
-            title.id, false, title.kind, title.name, title.obtainedOn, title.issuer, title.grade,
+        fun of(title: Title): TitleForm {
+            val normalizedKind = if (title.kind == TitleKind.ACCESS_DIPLOMA) TitleKind.DIPLOMA else title.kind
+            return TitleForm(
+                id = title.id,
+                isNew = false,
+                kind = normalizedKind,
+                name = title.name,
+                date = title.obtainedOn,
+                issuer = title.issuer,
+                grade = title.grade,
+                gradeScale = title.gradeScale ?: if (normalizedKind.isAcademic) 100 else null,
+                honors = title.honors,
+                hours = title.hours?.toString().orEmpty(),
+                certificateCode = title.certificateCode,
+                expiresOn = title.expiresOn,
+                notes = title.notes,
+            )
+        }
+    }
+}
+
+data class ApplicationForm(
+    val id: String,
+    val isNew: Boolean,
+    val rankingType: RankingType = RankingType.THIRD_BAND_ATA,
+    val title: String = "",
+    val periodLabel: String = "2024/2027",
+    val province: String = "",
+    val submittedOn: LocalDate? = null,
+    val protocol: String = "",
+    val profiles: Set<AtaProfile> = emptySet(),
+    val accessTitleId: String? = null,
+    val attachedTitleIds: Set<String> = emptySet(),
+    val status: ApplicationStatus = ApplicationStatus.SUBMITTED,
+    val notes: String = "",
+) {
+    val isReady: Boolean
+        get() = title.isNotBlank()
+
+    fun toApplication(): CareerApplication? {
+        if (title.isBlank()) return null
+        return CareerApplication(
+            id = id,
+            rankingType = rankingType,
+            title = title.trim(),
+            periodLabel = periodLabel.trim(),
+            province = province.trim(),
+            submittedOn = submittedOn,
+            protocol = protocol.trim(),
+            profiles = profiles,
+            accessTitleId = accessTitleId,
+            attachedTitleIds = attachedTitleIds,
+            status = status,
+            notes = notes.trim(),
+        )
+    }
+
+    companion object {
+        fun of(application: CareerApplication) = ApplicationForm(
+            id = application.id,
+            isNew = false,
+            rankingType = application.rankingType,
+            title = application.title,
+            periodLabel = application.periodLabel,
+            province = application.province,
+            submittedOn = application.submittedOn,
+            protocol = application.protocol,
+            profiles = application.profiles,
+            accessTitleId = application.accessTitleId,
+            attachedTitleIds = application.attachedTitleIds,
+            status = application.status,
+            notes = application.notes,
         )
     }
 }
@@ -152,9 +252,16 @@ data class CareerUiState(
     val loading: Boolean = true,
     val tab: CareerTab = CareerTab.SUMMARY,
     val scoring: ScoringProfile = ScoringProfile(),
+    val effectiveTarget: AtaProfile = AtaProfile.SCHOOL_COLLABORATOR,
+    val activeProfiles: List<AtaProfile> = AtaProfile.entries,
+    val hasDeclaredProfiles: Boolean = false,
+    val titlesInApplications: Set<String> = emptySet(),
+    val titleCategoryFilter: TitleCategory? = null,
+    val entitlements: ContractEntitlementsSummary? = null,
+    val hasChildren: Boolean = false,
     val requirement: PermanentRequirement? = null,
-    val checklist: com.nunziotech.koradest.module.scoring.CareerChecklistStatus? = null,
-    val teacherSummary: com.nunziotech.koradest.module.scoring.TeacherScoringSummary? = null,
+    val checklist: CareerChecklistStatus? = null,
+    val teacherSummary: TeacherScoringSummary? = null,
     val scoreToday: ThirdBandResult? = null,
     val permanentToday: PermanentScore? = null,
     val scoreEndOfYear: ThirdBandResult? = null,
@@ -173,11 +280,9 @@ data class CareerUiState(
     val polisPreview: PolisPreview? = null,
     val polisEmpty: Boolean = false,
     val pdfExported: Boolean = false,
-    val gradeText: String = "",
-    val gradeScale: Int = GradeParser.DefaultScale,
-    val gradeInvalid: Boolean = false,
     val serviceForm: ServiceForm? = null,
     val titleForm: TitleForm? = null,
+    val applicationForm: ApplicationForm? = null,
     val deletePrompt: Boolean = false,
     val rules: RuleSource? = null,
     val failure: AppError? = null,
@@ -187,6 +292,8 @@ data class CareerUiState(
 sealed interface CareerEvent {
     data class TabSelected(val tab: CareerTab) : CareerEvent
     data class TargetChanged(val profile: AtaProfile) : CareerEvent
+    data class TitleCategorySelected(val category: TitleCategory?) : CareerEvent
+    data class HasChildrenToggled(val hasChildren: Boolean) : CareerEvent
     data object NewService : CareerEvent
     data class EditService(val id: String) : CareerEvent
     data class ServiceChanged(val form: ServiceForm) : CareerEvent
@@ -194,13 +301,14 @@ sealed interface CareerEvent {
     data object NewTitle : CareerEvent
     data class EditTitle(val id: String) : CareerEvent
     data class TitleChanged(val form: TitleForm) : CareerEvent
+    data object NewApplication : CareerEvent
+    data class EditApplication(val id: String) : CareerEvent
+    data class ApplicationChanged(val form: ApplicationForm) : CareerEvent
     data object FormSaved : CareerEvent
     data object FormDismissed : CareerEvent
     data object DeleteRequested : CareerEvent
     data object DeleteConfirmed : CareerEvent
     data object DeleteDismissed : CareerEvent
-    data class GradeChanged(val text: String, val scale: Int) : CareerEvent
-    data object GradeSaved : CareerEvent
     data class FutureDateSelected(val date: LocalDate) : CareerEvent
     data class ImportToggled(val open: Boolean) : CareerEvent
     data class ImportConfirmed(val role: AtaProfile) : CareerEvent

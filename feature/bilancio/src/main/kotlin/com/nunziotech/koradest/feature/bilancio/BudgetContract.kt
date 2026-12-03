@@ -94,6 +94,7 @@ data class BudgetUiState(
     val noipaToRecord: List<com.nunziotech.koradest.core.domain.calc.NoipaCreditProposal> = emptyList(),
     val tax730: com.nunziotech.koradest.core.domain.calc.Tax730Summary? = null,
     val summerFund: com.nunziotech.koradest.core.domain.calc.SummerFundPlan? = null,
+    val spendingStats: com.nunziotech.koradest.core.domain.calc.SpendingStatisticsSummary? = null,
     val searchQuery: String = "",
     val csvImported: Int? = null,
     val filter: MovementType? = null,

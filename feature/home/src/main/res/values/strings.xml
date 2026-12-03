@@ -28,9 +28,12 @@
     <string name="home_connect_message">Accedi con SPID o CIE per vedere qui stipendi e date di accredito.</string>
     <string name="home_budget_start_title">Il tuo bilancio familiare</string>
     <string name="home_budget_start_message">Registra entrate e spese e scopri quanto puoi spendere ogni giorno.</string>
-    <string name="home_available_in">Disponibile a %1$s</string>
+    <string name="home_available_in">Disponibile reale a %1$s</string>
     <string name="home_missing_in">Mancano a %1$s</string>
-    <string name="home_incomes">Entrate %1$s</string>
+    <string name="home_accounts_pool">Conti inclusi %1$s</string>
+    <string name="home_budget_expected">In arrivo: %1$s</string>
+    <string name="home_budget_expected_on">In arrivo %1$s dal %2$s</string>
+    <string name="home_incomes">Incassate %1$s</string>
     <string name="home_spent">Spese %1$s</string>
     <string name="home_to_pay">Da pagare %1$s</string>
     <string name="home_due_title">In programma</string>

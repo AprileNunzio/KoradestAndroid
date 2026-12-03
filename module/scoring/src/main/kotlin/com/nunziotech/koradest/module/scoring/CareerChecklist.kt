@@ -14,13 +14,15 @@ data class CareerChecklistStatus(
 
 object CareerChecklist {
 
-    fun evaluate(profile: ScoringProfile, requirement: PermanentRequirement?): CareerChecklistStatus =
-        CareerChecklistStatus(
+    fun evaluate(profile: ScoringProfile, requirement: PermanentRequirement?): CareerChecklistStatus {
+        val target = CareerApplications.effectiveTarget(profile)
+        return CareerChecklistStatus(
             hasServices = profile.services.isNotEmpty(),
-            hasAccessGrade = profile.grade != null,
+            hasAccessGrade = CareerApplications.resolvedAccessGrade(profile, target) != null,
             hasCiad = profile.titles.any { it.kind == TitleKind.DIGITAL_LITERACY },
-            ciadRequired = profile.target != AtaProfile.SCHOOL_COLLABORATOR,
+            ciadRequired = target != AtaProfile.SCHOOL_COLLABORATOR,
             has24Months = requirement?.reached == true,
             allSchoolsCoded = profile.services.isNotEmpty() && profile.services.all { it.schoolCode.isNotBlank() },
         )
+    }
 }

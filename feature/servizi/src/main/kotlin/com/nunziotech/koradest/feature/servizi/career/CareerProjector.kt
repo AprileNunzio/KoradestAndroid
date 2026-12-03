@@ -1,0 +1,134 @@
+package com.nunziotech.koradest.feature.servizi.career
+
+import com.nunziotech.koradest.core.domain.calc.ContractEntitlementsCalculator
+import com.nunziotech.koradest.core.domain.calc.SchoolRecords
+import com.nunziotech.koradest.core.model.Absence
+import com.nunziotech.koradest.core.model.CurrentService
+import com.nunziotech.koradest.core.model.NoipaArchive
+import com.nunziotech.koradest.core.model.StaffCategory
+import com.nunziotech.koradest.module.scoring.AtaProfile
+import com.nunziotech.koradest.module.scoring.CareerApplications
+import com.nunziotech.koradest.module.scoring.CareerChecklist
+import com.nunziotech.koradest.module.scoring.CareerEngine
+import com.nunziotech.koradest.module.scoring.Interval
+import com.nunziotech.koradest.module.scoring.NoipaServiceClassifier
+import com.nunziotech.koradest.module.scoring.PermanentRanking
+import com.nunziotech.koradest.module.scoring.SchoolSector
+import com.nunziotech.koradest.module.scoring.ScorePoint
+import com.nunziotech.koradest.module.scoring.ScoringProfile
+import com.nunziotech.koradest.module.scoring.ServiceKind
+import com.nunziotech.koradest.module.scoring.ServicePeriod
+import com.nunziotech.koradest.module.scoring.TeacherScoring
+import com.nunziotech.koradest.module.scoring.Title
+import com.nunziotech.koradest.module.scoring.TitleKind
+import java.time.LocalDate
+import java.time.temporal.ChronoUnit
+
+private const val ScenarioMonthDays = 30L
+
+internal object CareerProjector {
+
+    fun project(
+        current: CareerUiState,
+        scoring: ScoringProfile,
+        absences: List<Absence>,
+        unpaid: List<Interval>,
+        archive: NoipaArchive,
+        profileQualification: String,
+        currentService: CurrentService?,
+        hasChildren: Boolean,
+        today: LocalDate,
+        endOfYear: LocalDate,
+    ): CareerUiState {
+        val activeProfiles = CareerApplications.activeProfiles(scoring)
+        val target = CareerApplications.effectiveTarget(scoring)
+        val known = scoring.services.map { it.start to it.end }.toSet()
+        val requirement = CareerEngine.requirement(target, scoring, today, unpaid)
+        val seniorDays = scoring.services.sumOf {
+            ChronoUnit.DAYS.between(it.start, minOf(it.end, today)).coerceAtLeast(0L) + 1L
+        }
+        val entitlements = ContractEntitlementsCalculator.evaluate(
+            contractType = currentService?.contract,
+            staffCategory = currentService?.staffCategory ?: StaffCategory.ATA,
+            hasChildren = hasChildren,
+            seniorVacationTier = seniorDays >= 3L * 365L,
+            absences = absences,
+            today = today,
+        )
+        return current.copy(
+            loading = false,
+            scoring = scoring,
+            effectiveTarget = target,
+            activeProfiles = activeProfiles,
+            hasDeclaredProfiles = CareerApplications.hasDeclaredProfiles(scoring),
+            titlesInApplications = CareerApplications.titlesUsedInApplications(scoring),
+            entitlements = entitlements,
+            hasChildren = hasChildren,
+            requirement = requirement,
+            checklist = CareerChecklist.evaluate(scoring, requirement),
+            teacherSummary = TeacherScoring.evaluate(scoring.services, today).takeIf { it.years.isNotEmpty() },
+            scoreToday = CareerEngine.score(target, scoring, today, unpaid),
+            permanentToday = PermanentRanking.score(target, scoring, today, unpaid),
+            scoreEndOfYear = CareerEngine.score(target, scoring, endOfYear, unpaid),
+            projection = CareerEngine.projection(target, scoring, today, unpaid),
+            profiles = activeProfiles.map { profile ->
+                ProfileScore(
+                    profile = profile,
+                    todayMilli = CareerEngine.score(profile, scoring, today, unpaid).totalMilli,
+                    endOfYearMilli = CareerEngine.score(profile, scoring, endOfYear, unpaid).totalMilli,
+                    requirementDays = CareerEngine.requirementDays(profile, scoring, today, unpaid),
+                )
+            }.sortedByDescending { it.endOfYearMilli },
+            future = scorePoint(target, scoring, current.futureDate, unpaid),
+            scenarios = scenarios(target, scoring, current.futureDate, unpaid),
+            importable = SchoolRecords.contracts(archive.school).filterNot { (it.start to it.end) in known },
+            importFallbackRole = NoipaServiceClassifier.defaultRole(archive, profileQualification, target),
+        )
+    }
+
+    fun scorePoint(
+        target: AtaProfile,
+        scoring: ScoringProfile,
+        date: LocalDate,
+        unpaid: List<Interval>,
+    ): ScorePoint = ScorePoint(
+        date = date,
+        result = CareerEngine.score(target, scoring, date, unpaid),
+        requirementDays = CareerEngine.requirementDays(target, scoring, date, unpaid),
+    )
+
+    fun scenarios(
+        target: AtaProfile,
+        scoring: ScoringProfile,
+        date: LocalDate,
+        unpaid: List<Interval>,
+    ): List<ScenarioResult> {
+        val base = CareerEngine.score(target, scoring, date, unpaid).totalMilli
+        val lastBusy = scoring.services.maxOfOrNull { it.end }?.takeIf { it.isAfter(date) } ?: date
+        return Scenario.entries.map { scenario ->
+            val months = when (scenario) {
+                Scenario.ONE_MONTH -> 1L
+                Scenario.SIX_MONTHS -> 6L
+                Scenario.ONE_YEAR -> 12L
+                else -> 0L
+            }
+            val changed = if (months > 0L) {
+                val start = lastBusy.plusDays(1)
+                val extra = ServicePeriod(
+                    id = "scenario",
+                    kind = ServiceKind.PROFILE_SPECIFIC,
+                    role = target,
+                    sector = SchoolSector.STATE,
+                    start = start,
+                    end = start.plusDays(months * ScenarioMonthDays - 1),
+                )
+                CareerEngine.score(target, scoring.copy(services = scoring.services + extra), extra.end, unpaid)
+            } else {
+                val kind = if (scenario == Scenario.DEGREE) TitleKind.DEGREE else TitleKind.DIGITAL_CERTIFICATION
+                val extra = Title("scenario", kind, "scenario", date)
+                CareerEngine.score(target, scoring.copy(titles = scoring.titles + extra), date, unpaid)
+            }
+            ScenarioResult(scenario, changed.totalMilli, changed.totalMilli - base)
+        }
+    }
+}

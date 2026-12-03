@@ -48,9 +48,9 @@
         <item quantity="one">%1$s al giorno per %2$d giorno</item>
         <item quantity="other">%1$s al giorno per %2$d giorni</item>
     </plurals>
-    <string name="budget_hero_income">Entrate %1$s</string>
+    <string name="budget_hero_income">Incassate %1$s</string>
     <string name="budget_hero_expense">Uscite %1$s</string>
-    <string name="budget_hero_explain">Entrate del mese, anche in arrivo, meno spese fatte e da pagare.</string>
+    <string name="budget_hero_explain">Entrate già incassate meno spese fatte e da pagare. Gli accrediti futuri compaiono come previsione fino alla data di incasso.</string>
     <string name="budget_back_to_current">Torna al mese in corso</string>
     <string name="budget_upcoming">In programma</string>
     <string name="budget_see_plan">Vedi tutto il piano</string>
@@ -302,4 +302,44 @@
     <string name="budget_summer_target">Obiettivo 2 mesi essenziali</string>
     <string name="budget_summer_monthly">Accantonamento mensile consigliato</string>
     <string name="budget_summer_hint">Stima per coprire luglio–agosto o eventuali ritardi nei pagamenti delle supplenze brevi nei prossimi %1$s.</string>
+    <string name="budget_real_available_in">Disponibile reale a %1$s</string>
+    <string name="budget_hero_explain_accounts">Calcolato sui soldi realmente presenti nei conti inclusi, meno spese da pagare e carte incluse. Le entrate in arrivo contano solo quando incassate.</string>
+    <string name="budget_hero_cards_included">Carte incluse %1$s</string>
+    <string name="budget_hero_excluded">Esclusi dal budget %1$s</string>
+    <string name="budget_hero_forecast">In arrivo %1$s → previsti %2$s</string>
+    <string name="budget_hero_forecast_with_date">In arrivo %1$s dal %2$s → previsti %3$s</string>
+    <string name="budget_liquidity_budget_pool">Nel budget mensile: %1$s</string>
+    <string name="budget_liquidity_excluded">Esclusi dal budget: %1$s</string>
+    <string name="budget_flag_included">incluso nel budget</string>
+    <string name="budget_flag_excluded">escluso dal budget</string>
+    <string name="budget_flag_card_included">Conteggiata nelle spese mensili</string>
+    <string name="budget_flag_card_excluded">Esclusa dalle spese mensili</string>
+    <string name="budget_field_include_account">Includi nel budget mensile (soldi spendibili)</string>
+    <string name="budget_field_include_card">Conteggia nelle spese mensili</string>
+    <string name="budget_seasonal_reserve_title">Da tenere da parte a %1$s</string>
+    <string name="budget_seasonal_reserve_hint">In base alle spese degli anni precedenti a %1$s, dovresti accantonare circa %2$s.</string>
+    <string name="budget_seasonal_prudent_total">Disponibile al netto storico: %1$s</string>
+    <string name="budget_seasonal_prudent_daily">Prudenziale: %1$s/giorno</string>
+    <string name="budget_stats_seasonal_title">Previsioni stagionali (%1$s)</string>
+    <plurals name="budget_stats_seasonal_hint">
+        <item quantity="one">Media delle spese registrate a %1$s in %2$d anno precedente.</item>
+        <item quantity="other">Media delle spese registrate a %1$s negli ultimi %2$d anni precedenti.</item>
+    </plurals>
+    <string name="budget_stats_seasonal_avg_total">Media storica di %1$s</string>
+    <string name="budget_stats_seasonal_reserve_total">Totale da tenere da parte</string>
+    <plurals name="budget_stats_years">
+        <item quantity="one">%d anno</item>
+        <item quantity="other">%d anni</item>
+    </plurals>
+    <string name="budget_stats_seasonal_detail">Media %1$s (%2$s): %3$s · già pagato %4$s</string>
+    <string name="budget_stats_keep_aside">Tieni %1$s</string>
+    <string name="budget_stats_covered">Coperto</string>
+    <string name="budget_stats_monthly_title">Medie mensili storiche</string>
+    <plurals name="budget_stats_monthly_hint">
+        <item quantity="one">Confronto tra questo mese e la media di %d mese precedente.</item>
+        <item quantity="other">Confronto tra questo mese e la media di %d mesi precedenti.</item>
+    </plurals>
+    <string name="budget_stats_monthly_overall_avg">Spesa media mensile</string>
+    <string name="budget_stats_monthly_row">Media %1$s/mese · questo mese %2$s</string>
+    <string name="budget_stats_current_zero">0 €</string>
 </resources>

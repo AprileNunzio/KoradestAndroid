@@ -2,8 +2,10 @@ package com.nunziotech.koradest.core.data
 
 import com.nunziotech.koradest.core.domain.repository.CurrentServiceSource
 import com.nunziotech.koradest.core.model.CurrentService
+import com.nunziotech.koradest.core.model.StaffCategory
 import com.nunziotech.koradest.module.scoring.CareerEngine
 import com.nunziotech.koradest.module.scoring.ScoringStore
+import com.nunziotech.koradest.module.scoring.ServiceKind
 import com.nunziotech.koradest.module.scoring.ServicePeriod
 import com.nunziotech.koradest.module.scoring.ThirdBandEngine
 import java.time.Clock
@@ -33,8 +35,19 @@ internal class ScoringCurrentService @Inject constructor(
             CareerEngine.pieces(maxOf(it.start, first), minOf(it.end, today), emptyList())
         }
         val days = CareerEngine.merge(worked).sumOf { ChronoUnit.DAYS.between(it.start, it.endInclusive) + 1 }
+        val category = if (latest.role == null && latest.kind == ServiceKind.OTHER_SCHOOL) {
+            StaffCategory.TEACHER
+        } else {
+            StaffCategory.ATA
+        }
         return CurrentService(
-            latest.schoolName, latest.schoolCode, latest.start, latest.end, latest.contract, days.toInt(),
+            schoolName = latest.schoolName,
+            schoolCode = latest.schoolCode,
+            start = latest.start,
+            end = latest.end,
+            contract = latest.contract,
+            daysThisYear = days.toInt(),
+            staffCategory = category,
         )
     }
 }

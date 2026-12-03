@@ -1,17 +1,23 @@
 package com.nunziotech.koradest.feature.servizi.career
 
-import kotlinx.coroutines.CoroutineDispatcher
-import com.nunziotech.koradest.core.domain.Computation
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.nunziotech.koradest.core.domain.Computation
 import com.nunziotech.koradest.core.domain.calc.PdfTextExtractor
-import com.nunziotech.koradest.core.domain.calc.SchoolRecords
 import com.nunziotech.koradest.core.domain.repository.AbsenceRepository
+import com.nunziotech.koradest.core.domain.repository.CurrentServiceSource
 import com.nunziotech.koradest.core.domain.repository.NoipaRepository
+import com.nunziotech.koradest.core.domain.usecase.ObserveSettingsUseCase
+import com.nunziotech.koradest.core.domain.usecase.UpdateSettingsUseCase
 import com.nunziotech.koradest.core.model.Absence
 import com.nunziotech.koradest.core.model.AppError
+import com.nunziotech.koradest.core.model.CurrentService
 import com.nunziotech.koradest.core.model.NoipaArchive
 import com.nunziotech.koradest.core.model.Outcome
+import com.nunziotech.koradest.module.family.FamilyApi
+import com.nunziotech.koradest.module.family.MemberRole
+import com.nunziotech.koradest.module.profile.ProfileApi
+import com.nunziotech.koradest.module.profile.Relationship
 import com.nunziotech.koradest.module.schools.Management
 import com.nunziotech.koradest.module.schools.School
 import com.nunziotech.koradest.module.schools.SchoolCatalog
@@ -22,20 +28,16 @@ import com.nunziotech.koradest.module.scoring.Interval
 import com.nunziotech.koradest.module.scoring.NoipaServiceClassifier
 import com.nunziotech.koradest.module.scoring.PolisPdfParser
 import com.nunziotech.koradest.module.scoring.SchoolSector
-import com.nunziotech.koradest.module.scoring.ScorePoint
-import com.nunziotech.koradest.module.scoring.PermanentRanking
 import com.nunziotech.koradest.module.scoring.ScoringApi
-import com.nunziotech.koradest.module.scoring.ScoringProfile
-import com.nunziotech.koradest.module.scoring.ServiceKind
 import com.nunziotech.koradest.module.scoring.ServicePeriod
 import com.nunziotech.koradest.module.scoring.ThirdBandEngine
 import com.nunziotech.koradest.module.scoring.Title
-import com.nunziotech.koradest.module.scoring.TitleKind
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.Clock
 import java.time.LocalDate
 import java.util.UUID
 import javax.inject.Inject
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -45,13 +47,17 @@ import kotlinx.coroutines.launch
 
 private const val MinQuery = 3
 private const val ResultLimit = 6
-private const val ScenarioMonthDays = 30L
 
 @HiltViewModel
 class CareerViewModel @Inject constructor(
     private val api: ScoringApi,
     absences: AbsenceRepository,
     noipa: NoipaRepository,
+    currentService: CurrentServiceSource,
+    observeSettings: ObserveSettingsUseCase,
+    private val updateSettings: UpdateSettingsUseCase,
+    profileApi: ProfileApi,
+    familyApi: FamilyApi,
     private val catalog: SchoolCatalog,
     private val polisPdf: PolisPdfSource,
     private val pdfSink: CareerPdfSink,
@@ -65,24 +71,56 @@ class CareerViewModel @Inject constructor(
         CareerUiState(today = today, futureDate = endOfYear, endOfYear = endOfYear, rules = api.rules()),
     )
     val state: StateFlow<CareerUiState> = mutableState.asStateFlow()
+
     @Volatile private var unpaid: List<Interval> = emptyList()
+    @Volatile private var latestAbsences: List<Absence> = emptyList()
     @Volatile private var archive = NoipaArchive()
     @Volatile private var profileQualification = ""
-    @Volatile private var gradeLoaded = false
+    @Volatile private var latestService: CurrentService? = null
+    @Volatile private var latestHasChildren: Boolean = false
 
     init {
+        val childrenFlow = combine(
+            observeSettings(),
+            profileApi.observe(),
+            familyApi.observeLedger(),
+        ) { settings, profile, family ->
+            settings.hasChildrenDeclared ||
+                profile.dependents.any { it.relationship == Relationship.CHILD } ||
+                family.members.any { it.role == MemberRole.CHILD }
+        }
+        val noipaFlow = combine(noipa.observeArchive(), noipa.observeSnapshot()) { latest, snapshot ->
+            latest to snapshot.profile?.qualification.orEmpty()
+        }
         viewModelScope.launch(computation) {
-            combine(api.observe(), absences.observeAll(), noipa.observeArchive(), noipa.observeSnapshot()) { scoring, list, latest, snapshot ->
+            combine(
+                api.observe(),
+                absences.observeAll(),
+                noipaFlow,
+                currentService.observe(),
+                childrenFlow,
+            ) { scoring, list, noipaPair, service, hasChildren ->
                 unpaid = intervals(list)
-                archive = latest
-                profileQualification = snapshot.profile?.qualification.orEmpty()
+                latestAbsences = list
+                archive = noipaPair.first
+                profileQualification = noipaPair.second
+                latestService = service
+                latestHasChildren = hasChildren
                 val planned = list.count { it.startDate.isAfter(today) }
                 val removed = CareerEngine.merge(unpaid).sumOf(CareerEngine::commercialDays)
-                val first = !gradeLoaded
-                gradeLoaded = true
-                mutableState.update {
-                    val grade = if (first) GradeParser.format(scoring.grade, it.gradeScale) else it.gradeText
-                    project(it.copy(gradeText = grade, plannedAbsences = planned, unpaidDays = removed), scoring)
+                mutableState.update { current ->
+                    CareerProjector.project(
+                        current = current.copy(plannedAbsences = planned, unpaidDays = removed),
+                        scoring = scoring,
+                        absences = list,
+                        unpaid = unpaid,
+                        archive = archive,
+                        profileQualification = profileQualification,
+                        currentService = service,
+                        hasChildren = hasChildren,
+                        today = today,
+                        endOfYear = endOfYear,
+                    )
                 }
             }.collect {}
         }
@@ -92,79 +130,19 @@ class CareerViewModel @Inject constructor(
         .filter { it.excludedFromService }
         .map { it.startDate..it.endDate }
 
-    private fun project(current: CareerUiState, scoring: ScoringProfile): CareerUiState {
-        val target = scoring.target
-        val known = scoring.services.map { it.start to it.end }.toSet()
-        val requirement = CareerEngine.requirement(target, scoring, today, unpaid)
-        return current.copy(
-            loading = false,
-            scoring = scoring,
-            requirement = requirement,
-            checklist = com.nunziotech.koradest.module.scoring.CareerChecklist.evaluate(scoring, requirement),
-            teacherSummary = com.nunziotech.koradest.module.scoring.TeacherScoring.evaluate(scoring.services, today)
-                .takeIf { it.years.isNotEmpty() },
-            scoreToday = CareerEngine.score(target, scoring, today, unpaid),
-            permanentToday = PermanentRanking.score(target, scoring, today, unpaid),
-            scoreEndOfYear = CareerEngine.score(target, scoring, endOfYear, unpaid),
-            projection = CareerEngine.projection(target, scoring, today, unpaid),
-            profiles = AtaProfile.entries.map { profile ->
-                ProfileScore(
-                    profile,
-                    CareerEngine.score(profile, scoring, today, unpaid).totalMilli,
-                    CareerEngine.score(profile, scoring, endOfYear, unpaid).totalMilli,
-                    CareerEngine.requirementDays(profile, scoring, today, unpaid),
-                )
-            }.sortedByDescending { it.endOfYearMilli },
-            future = point(scoring, current.futureDate),
-            scenarios = scenarios(scoring, current.futureDate),
-            importable = SchoolRecords.contracts(archive.school).filterNot { (it.start to it.end) in known },
-            importFallbackRole = NoipaServiceClassifier.defaultRole(archive, profileQualification, target),
-        )
-    }
-
-    private fun point(scoring: ScoringProfile, date: LocalDate) = ScorePoint(
-        date,
-        CareerEngine.score(scoring.target, scoring, date, unpaid),
-        CareerEngine.requirementDays(scoring.target, scoring, date, unpaid),
-    )
-
-    private fun scenarios(scoring: ScoringProfile, date: LocalDate): List<ScenarioResult> {
-        val base = CareerEngine.score(scoring.target, scoring, date, unpaid).totalMilli
-        val lastBusy = scoring.services.maxOfOrNull { it.end }?.takeIf { it.isAfter(date) } ?: date
-        return Scenario.entries.map { scenario ->
-            val months = when (scenario) {
-                Scenario.ONE_MONTH -> 1L
-                Scenario.SIX_MONTHS -> 6L
-                Scenario.ONE_YEAR -> 12L
-                else -> 0L
-            }
-            val changed = if (months > 0L) {
-                val start = lastBusy.plusDays(1)
-                val extra = ServicePeriod(
-                    "scenario", ServiceKind.PROFILE_SPECIFIC, scoring.target, SchoolSector.STATE, start,
-                    start.plusDays(months * ScenarioMonthDays - 1),
-                )
-                CareerEngine.score(scoring.target, scoring.copy(services = scoring.services + extra), extra.end, unpaid)
-            } else {
-                val kind = if (scenario == Scenario.DEGREE) TitleKind.DEGREE else TitleKind.DIGITAL_CERTIFICATION
-                val extra = Title("scenario", kind, "scenario", date)
-                CareerEngine.score(scoring.target, scoring.copy(titles = scoring.titles + extra), date, unpaid)
-            }
-            ScenarioResult(scenario, changed.totalMilli, changed.totalMilli - base)
-        }
-    }
-
     fun onEvent(event: CareerEvent) {
         val current = mutableState.value
         when (event) {
             is CareerEvent.TabSelected -> mutableState.update { it.copy(tab = event.tab) }
             is CareerEvent.TargetChanged -> perform { api.setTarget(event.profile) }
+            is CareerEvent.TitleCategorySelected -> mutableState.update { it.copy(titleCategoryFilter = event.category) }
+            is CareerEvent.HasChildrenToggled -> toggleHasChildren(event.hasChildren)
             CareerEvent.NewService -> mutableState.update {
-                it.copy(serviceForm = ServiceForm(UUID.randomUUID().toString(), true, role = it.scoring.target))
+                it.copy(serviceForm = ServiceForm(UUID.randomUUID().toString(), true, role = it.effectiveTarget))
             }
             is CareerEvent.EditService -> compute {
                 val period = it.scoring.services.firstOrNull { service -> service.id == event.id }
-                it.copy(serviceForm = period?.let { found -> located(ServiceForm.of(found, it.scoring.target)) })
+                it.copy(serviceForm = period?.let { found -> located(ServiceForm.of(found, it.effectiveTarget)) })
             }
             is CareerEvent.ServiceChanged -> {
                 val picked = event.form.schoolCode.isNotEmpty() && event.form.school?.code != event.form.schoolCode
@@ -184,19 +162,40 @@ class CareerViewModel @Inject constructor(
                 it.copy(titleForm = it.scoring.titles.firstOrNull { title -> title.id == event.id }?.let(TitleForm::of))
             }
             is CareerEvent.TitleChanged -> mutableState.update { it.copy(titleForm = event.form) }
+            CareerEvent.NewApplication -> mutableState.update {
+                it.copy(
+                    applicationForm = ApplicationForm(
+                        id = UUID.randomUUID().toString(),
+                        isNew = true,
+                        profiles = setOf(it.effectiveTarget),
+                    ),
+                )
+            }
+            is CareerEvent.EditApplication -> mutableState.update {
+                val found = it.scoring.applications.firstOrNull { app -> app.id == event.id }
+                it.copy(applicationForm = found?.let(ApplicationForm::of))
+            }
+            is CareerEvent.ApplicationChanged -> mutableState.update { it.copy(applicationForm = event.form) }
             CareerEvent.FormSaved -> save(current)
             CareerEvent.FormDismissed -> mutableState.update {
-                it.copy(serviceForm = null, titleForm = null, deletePrompt = false)
+                it.copy(serviceForm = null, titleForm = null, applicationForm = null, deletePrompt = false)
             }
             CareerEvent.DeleteRequested -> mutableState.update { it.copy(deletePrompt = true) }
             CareerEvent.DeleteDismissed -> mutableState.update { it.copy(deletePrompt = false) }
             CareerEvent.DeleteConfirmed -> delete(current)
-            is CareerEvent.GradeChanged -> mutableState.update {
-                it.copy(gradeText = event.text, gradeScale = event.scale, gradeInvalid = false)
-            }
-            CareerEvent.GradeSaved -> saveGrade(current)
             is CareerEvent.FutureDateSelected -> compute {
-                project(it.copy(futureDate = event.date), it.scoring)
+                CareerProjector.project(
+                    current = it.copy(futureDate = event.date),
+                    scoring = it.scoring,
+                    absences = latestAbsences,
+                    unpaid = unpaid,
+                    archive = archive,
+                    profileQualification = profileQualification,
+                    currentService = latestService,
+                    hasChildren = latestHasChildren,
+                    today = today,
+                    endOfYear = endOfYear,
+                )
             }
             is CareerEvent.ImportToggled -> mutableState.update { it.copy(importOpen = event.open) }
             is CareerEvent.ImportConfirmed -> import(event.role)
@@ -207,6 +206,12 @@ class CareerViewModel @Inject constructor(
             CareerEvent.FeedbackShown -> mutableState.update {
                 it.copy(failure = null, imported = null, polisEmpty = false, pdfExported = false)
             }
+        }
+    }
+
+    private fun toggleHasChildren(declared: Boolean) {
+        viewModelScope.launch {
+            updateSettings { it.copy(hasChildrenDeclared = declared) }
         }
     }
 
@@ -223,11 +228,7 @@ class CareerViewModel @Inject constructor(
             if (exact != null) {
                 mutableState.update {
                     val form = it.serviceForm
-                    if (form?.schoolName == text) {
-                        it.copy(serviceForm = located(form.copy(schoolCode = exact.code)))
-                    } else {
-                        it
-                    }
+                    if (form?.schoolName == text) it.copy(serviceForm = located(form.copy(schoolCode = exact.code))) else it
                 }
                 return@launch
             }
@@ -259,34 +260,22 @@ class CareerViewModel @Inject constructor(
     private fun save(current: CareerUiState) {
         val service = current.serviceForm?.toPeriod()
         val title = current.titleForm?.toTitle()
+        val application = current.applicationForm?.toApplication()
         when {
             service != null -> perform { api.upsertService(service) }
             title != null -> perform { api.upsertTitle(title) }
+            application != null -> perform { api.upsertApplication(application) }
         }
     }
 
     private fun delete(current: CareerUiState) {
         val service = current.serviceForm
         val title = current.titleForm
+        val application = current.applicationForm
         when {
             service != null -> perform { api.removeService(service.id) }
             title != null -> perform { api.removeTitle(title.id) }
-        }
-    }
-
-    private fun saveGrade(current: CareerUiState) {
-        if (current.gradeText.isBlank()) {
-            perform { api.setGrade(null) }
-            return
-        }
-        val parsed = GradeParser.parse(current.gradeText, current.gradeScale)
-        if (parsed == null) {
-            mutableState.update { it.copy(gradeInvalid = true) }
-            return
-        }
-        viewModelScope.launch {
-            val outcome = api.setGrade(parsed)
-            if (outcome is Outcome.Failure) mutableState.update { it.copy(gradeInvalid = true) }
+            application != null -> perform { api.removeApplication(application.id) }
         }
     }
 
@@ -449,7 +438,7 @@ class CareerViewModel @Inject constructor(
         viewModelScope.launch {
             when (val outcome = action()) {
                 is Outcome.Success -> mutableState.update {
-                    it.copy(serviceForm = null, titleForm = null, deletePrompt = false)
+                    it.copy(serviceForm = null, titleForm = null, applicationForm = null, deletePrompt = false)
                 }
                 is Outcome.Failure -> mutableState.update { it.copy(deletePrompt = false, failure = outcome.error) }
             }

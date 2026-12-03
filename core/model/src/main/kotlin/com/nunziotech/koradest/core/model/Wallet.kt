@@ -22,7 +22,11 @@ data class Account(
     val bank: String = "",
     val lastFour: String = "",
     val receivesNoipa: Boolean = false,
+    val includeInMonthlyBudget: Boolean? = null,
 ) {
+    val countsInMonthlyBudget: Boolean
+        get() = includeInMonthlyBudget ?: (kind != AccountKind.SAVINGS)
+
     companion object {
         fun validate(account: Account): AppError.Validation? = when {
             account.name.isBlank() -> AppError.Validation("name")
@@ -48,9 +52,13 @@ data class Card(
     val installmentCents: Long = 0L,
     val rateBps: Int = 0,
     val openingDebtCents: Long = 0L,
+    val includeInMonthlyBudget: Boolean? = null,
 ) {
     val paysInInstallments: Boolean
         get() = kind == CardKind.CREDIT && installmentCents > 0L
+
+    val countsInMonthlyBudget: Boolean
+        get() = kind == CardKind.CREDIT && (includeInMonthlyBudget ?: false)
 
     companion object {
         fun validate(card: Card): AppError.Validation? = when {

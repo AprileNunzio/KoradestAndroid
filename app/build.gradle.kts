@@ -8,10 +8,22 @@ plugins {
 android {
     namespace = "com.nunziotech.koradest"
 
+    val gitCommitCount = providers.exec {
+        commandLine("git", "rev-list", "--count", "HEAD")
+        isIgnoreExitValue = true
+    }.standardOutput.asText.map { it.trim().toIntOrNull() ?: 63 }
+
+    val resolvedVersionCode = providers.gradleProperty("versionCode")
+        .map(String::toInt)
+        .orElse(gitCommitCount)
+
+    val resolvedVersionName = providers.gradleProperty("versionName")
+        .orElse(resolvedVersionCode.map { "2.0.$it" })
+
     defaultConfig {
         applicationId = "com.nunziotech.koradest"
-        versionCode = providers.gradleProperty("versionCode").map(String::toInt).getOrElse(2)
-        versionName = providers.gradleProperty("versionName").getOrElse("2.0.0")
+        versionCode = resolvedVersionCode.get()
+        versionName = resolvedVersionName.get()
     }
 
     val keystorePath = providers.environmentVariable("KORADEST_KEYSTORE_PATH").orNull

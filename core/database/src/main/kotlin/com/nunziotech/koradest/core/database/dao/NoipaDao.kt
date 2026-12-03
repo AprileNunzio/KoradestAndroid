@@ -88,6 +88,27 @@ abstract class NoipaDao {
     abstract suspend fun storedPdfIds(): List<String>
 
     @Transaction
+    open suspend fun upsertProfile(entity: NoipaProfileEntity) {
+        insertProfile(entity)
+    }
+
+    @Transaction
+    open suspend fun upsertPayslips(payslips: List<PayslipWithLines>) {
+        if (payslips.isEmpty()) return
+        val storedPdfs = storedPdfIds().toSet()
+        val ids = payslips.map { it.payslip.id }
+        ids.chunked(SqlVariableChunk).forEach { deleteLines(it) }
+        insertPayslips(payslips.map { it.payslip.copy(pdfStored = it.payslip.id in storedPdfs) })
+        insertLines(payslips.flatMap { it.lines })
+    }
+
+    @Transaction
+    open suspend fun upsertCertificates(certificates: List<TaxCertificateEntity>) {
+        if (certificates.isEmpty()) return
+        insertCertificates(certificates)
+    }
+
+    @Transaction
     open suspend fun replaceSnapshot(
         profile: NoipaProfileEntity?,
         payslips: List<PayslipWithLines>,

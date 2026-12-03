@@ -91,9 +91,32 @@ class CalculatorsTest {
     }
 
     @Test
-    fun tiersAreNotApplicableToFixedTermContracts() {
-        val stats = SickLeaveCalculator.calculate(emptyList(), ContractType.FIXED_TERM_UNTIL_30_JUNE, today)
-        assertFalse(stats.tiersApplicable)
+    fun fixedTermAppliesNineMonthsTrienniumAndThreePaidMonthsPerYear() {
+        val absence = Fixtures.absence("a", AbsenceCategory.SICK_LEAVE, LocalDate.of(2026, 10, 1), LocalDate.of(2026, 11, 19))
+        val stats = SickLeaveCalculator.calculate(listOf(absence), ContractType.FIXED_TERM_UNTIL_30_JUNE, today)
+        assertTrue(stats.tiersApplicable)
+        assertEquals(com.nunziotech.koradest.core.domain.calc.SickLeaveRegime.FIXED_TERM, stats.regime)
+        assertEquals(50, stats.daysInCurrentSchoolYear)
+        assertEquals(30, stats.daysAtFullPay)
+        assertEquals(0, stats.daysAtNinetyPercent)
+        assertEquals(20, stats.daysAtFiftyPercent)
+        assertEquals(220, stats.daysRemaining)
+    }
+
+    @Test
+    fun shortSubstitutionAppliesThirtyDaysAtFiftyPercentPerYear() {
+        val absence = Fixtures.absence("a", AbsenceCategory.SICK_LEAVE, LocalDate.of(2026, 11, 1), LocalDate.of(2026, 11, 12))
+        val stats = SickLeaveCalculator.calculate(listOf(absence), ContractType.SHORT_SUBSTITUTION, today)
+        assertTrue(stats.tiersApplicable)
+        assertEquals(com.nunziotech.koradest.core.domain.calc.SickLeaveRegime.SHORT_SUBSTITUTION, stats.regime)
+        assertEquals(12, stats.daysInWindow)
+        assertEquals(0, stats.daysAtFullPay)
+        assertEquals(12, stats.daysAtFiftyPercent)
+        assertEquals(18, stats.daysRemaining)
+    }
+
+    @Test
+    fun tiersAreNotApplicableWithoutContract() {
         assertFalse(SickLeaveCalculator.calculate(emptyList(), null, today).tiersApplicable)
     }
 

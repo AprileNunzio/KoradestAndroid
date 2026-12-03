@@ -22,7 +22,6 @@
     <string name="career_score_service">Service %1$s</string>
     <string name="career_missing">Complete your record</string>
     <string name="career_missing_services">Add your service periods</string>
-    <string name="career_missing_grade">Add your access diploma grade</string>
     <string name="career_missing_titles">Add diplomas, certificates and other qualifications</string>
     <string name="career_numbers">Your figures</string>
     <string name="career_total_service">Service to date</string>
@@ -41,11 +40,7 @@
     <string name="career_services_empty">Enter every contract with start and end dates, including ongoing or already assigned future ones.</string>
     <string name="career_school_year">School year %1$d/%2$02d</string>
     <string name="career_grade">Access qualification</string>
-    <string name="career_grade_hint">The grade of your access qualification is converted to a scale of ten.</string>
     <string name="career_scale">out of %1$d</string>
-    <string name="career_grade_value">Grade</string>
-    <string name="career_grade_invalid">Invalid grade: a pass mark is required.</string>
-    <string name="career_grade_save">Save grade</string>
     <string name="career_grade_points">Points from grade</string>
     <string name="career_titles">Diplomas, certificates and qualifications</string>
     <string name="career_add_title">Add qualification</string>
@@ -106,7 +101,6 @@
     <string name="career_profile_farm">Farm operator</string>
     <string name="career_profile_collaborator">School collaborator</string>
     <string name="career_profile_operator">School operator</string>
-    <string name="career_title_access">Access qualification</string>
     <string name="career_title_degree">Degree</string>
     <string name="career_title_diploma">Upper secondary diploma</string>
     <string name="career_title_office">Office professional qualification</string>

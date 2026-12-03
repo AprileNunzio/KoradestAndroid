@@ -60,6 +60,8 @@ data class AppSettings(
     val reminders: Boolean = false,
     val hideAmounts: Boolean = false,
     val onboardingChecklistDismissed: Boolean = false,
+    val homeWelcomeDismissed: Boolean = false,
+    val hasChildrenDeclared: Boolean = false,
 ) {
     companion object {
         val AllowedLockTimeouts = listOf(0, 30, 60, 300)

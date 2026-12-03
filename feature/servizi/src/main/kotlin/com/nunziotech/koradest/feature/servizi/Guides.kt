@@ -11,6 +11,14 @@ internal object Guides {
         R.string.guide_servizi_summary_todo,
         R.string.guide_servizi_summary_words,
     )
+    val APPLICATIONS = Guide(
+        R.string.guide_servizi_applications_title,
+        R.string.guide_servizi_applications_summary,
+        R.string.guide_servizi_applications_what,
+        R.string.guide_servizi_applications_how,
+        R.string.guide_servizi_applications_todo,
+        R.string.guide_servizi_applications_words,
+    )
     val SERVICES = Guide(
         R.string.guide_servizi_services_title,
         R.string.guide_servizi_services_summary,

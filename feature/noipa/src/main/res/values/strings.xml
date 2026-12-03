@@ -90,8 +90,13 @@
     <string name="noipa_show_amounts">Mostra gli importi</string>
     <string name="noipa_hide_amounts">Nascondi gli importi</string>
     <string name="noipa_saved_on_phone">Dati salvati sul telefono</string>
-    <string name="noipa_syncing">Aggiornamento in corso</string>
-    <string name="noipa_sync_wait">Sto leggendo le novità da NoiPA. Può richiedere un minuto.</string>
+    <string name="noipa_syncing">Caricamento live in corso</string>
+    <string name="noipa_sync_wait">Caricamento live dei dati NoiPA: le novità più recenti compaiono subito.</string>
+    <string name="noipa_sync_stage_profile">1/%1$d · Caricamento profilo e ultimi cedolini…</string>
+    <string name="noipa_sync_stage_recent">2/%1$d · Caricamento contratti e pagamenti recenti…</string>
+    <string name="noipa_sync_stage_details">3/%1$d · Verifica date di accredito…</string>
+    <string name="noipa_sync_stage_docs">4/%1$d · Caricamento CU, retribuzioni e anagrafica…</string>
+    <string name="noipa_sync_stage_history">5/%1$d · Completamento storico anni precedenti…</string>
     <string name="noipa_last_sync">Ultimo aggiornamento: %1$s</string>
     <string name="noipa_never_synced">Tocca Aggiorna per completare i dati</string>
     <string name="noipa_update">Aggiorna</string>

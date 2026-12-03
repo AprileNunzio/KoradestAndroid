@@ -24,6 +24,8 @@ data class LeaveSummary(
     val law104MonthAllowance: Int,
     val brunettaDaysThisYear: Int,
     val monetizableLeavePossible: Boolean,
+    val personalLeavePaid: Boolean = true,
+    val contractType: ContractType? = null,
 )
 
 data class NaspiEstimate(
@@ -41,7 +43,8 @@ object LeaveAndNaspiCalculator {
     private const val BaseVacationDays = 30
     private const val SeniorVacationDays = 32
     private const val FormerHolidayAllowance = 4
-    private const val PersonalLeaveLimit = 3
+    private const val PaidPersonalLeaveLimit = 3
+    private const val ShortSubUnpaidPersonalLeaveLimit = 6
     private const val Law104MonthlyLimit = 3
     private const val BrunettaPerEventCap = 10
     private const val CommercialYearDays = 360.0
@@ -90,7 +93,11 @@ object LeaveAndNaspiCalculator {
             .filter { it.category == AbsenceCategory.SICK_LEAVE }
             .sumOf { minOf(it.days, BrunettaPerEventCap) }
 
-        val monetizable = currentService?.contract in setOf(
+        val contract = currentService?.contract
+        val isShortSub = contract == ContractType.SHORT_SUBSTITUTION
+        val personalLimit = if (isShortSub) ShortSubUnpaidPersonalLeaveLimit else PaidPersonalLeaveLimit
+        val personalPaid = !isShortSub
+        val monetizable = contract in setOf(
             ContractType.FIXED_TERM_UNTIL_30_JUNE,
             ContractType.SHORT_SUBSTITUTION,
         )
@@ -103,11 +110,13 @@ object LeaveAndNaspiCalculator {
             usedFormerHolidays = usedFormer,
             remainingFormerHolidays = (accruedFormer - usedFormer).coerceAtLeast(0),
             personalLeaveUsed = personalUsed,
-            personalLeaveAllowance = PersonalLeaveLimit,
+            personalLeaveAllowance = personalLimit,
             law104MonthDays = law104Month,
             law104MonthAllowance = Law104MonthlyLimit,
             brunettaDaysThisYear = brunettaDays,
             monetizableLeavePossible = monetizable,
+            personalLeavePaid = personalPaid,
+            contractType = contract,
         )
     }
 

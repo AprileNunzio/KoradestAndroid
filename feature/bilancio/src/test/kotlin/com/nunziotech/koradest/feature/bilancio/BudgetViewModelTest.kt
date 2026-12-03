@@ -169,4 +169,18 @@ class BudgetViewModelTest {
         model.onEvent(BudgetEvent.AmountsToggled)
         assertFalse(model.state.value.amountsHidden)
     }
+
+    @Test
+    fun savingsAccountDefaultsToExcludedFromMonthlyBudgetUntilFlagged() {
+        val today = LocalDate.of(2026, 11, 20)
+        val form = WalletForm.blank("sav", FormKind.ACCOUNT, FamilyPlan(), today)
+            .with(Field.NAME, "Conto Deposito")
+            .with(Field.ACCOUNT_TYPE, com.nunziotech.koradest.core.model.AccountKind.SAVINGS.name)
+            .with(Field.OPENING, "5000")
+        val excluded = form.toItem(FamilyPlan(), today) as WalletItem.OfAccount
+        assertFalse(excluded.account.countsInMonthlyBudget)
+
+        val included = form.with(Field.INCLUDE_IN_BUDGET, "true").toItem(FamilyPlan(), today) as WalletItem.OfAccount
+        assertEquals(true, included.account.countsInMonthlyBudget)
+    }
 }

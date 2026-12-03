@@ -41,11 +41,12 @@ object PermanentRanking {
 
     fun score(profile: AtaProfile, input: ScoringProfile, asOf: LocalDate, unpaid: List<Interval>): PermanentScore? {
         if (!supports(profile)) return null
-        val grade = gradeMilli(profile, input.grade)
+        val resolvedGrade = CareerApplications.resolvedAccessGrade(input, profile)
+        val grade = gradeMilli(profile, resolvedGrade)
         return PermanentScore(
             profile = profile,
             gradeMilli = grade,
-            gradeMissing = input.grade == null,
+            gradeMissing = resolvedGrade == null,
             culture = culture(profile, input, asOf),
             services = services(profile, input, asOf, unpaid),
         )

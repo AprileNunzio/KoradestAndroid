@@ -90,4 +90,90 @@ class FamilyBudgetTest {
         val advice = FamilyBudget.advice(picture, FamilyBudget.history(emptyList(), today), FamilyPlan(), today)
         assertEquals(listOf(BudgetAdviceKind.START), advice.map { it.kind })
     }
+
+    @Test
+    fun futureNoipaSalaryIsNotAvailableBeforeCreditDate() {
+        val dec3 = LocalDate.of(2026, 12, 3)
+        val checking = com.nunziotech.koradest.core.model.Account(
+            id = "checking",
+            name = "Conto corrente",
+            kind = com.nunziotech.koradest.core.model.AccountKind.CHECKING,
+            openingCents = 58_000L,
+            openingDate = LocalDate.of(2026, 12, 1),
+            receivesNoipa = true,
+        )
+        val deposit = com.nunziotech.koradest.core.model.Account(
+            id = "deposit",
+            name = "Conto deposito",
+            kind = com.nunziotech.koradest.core.model.AccountKind.SAVINGS,
+            openingCents = 500_000L,
+            openingDate = LocalDate.of(2026, 12, 1),
+        )
+        val plan = FamilyPlan(accounts = listOf(checking, deposit))
+        val decPayslip = payslip("dec", 12, 200_000L) // payable on Dec 23
+
+        val ledgerDec3 = FamilyBudget.ledger(emptyList(), snapshot(decPayslip), NoipaArchive(), plan, dec3)
+        val picDec3 = FamilyBudget.picture(ledgerDec3, plan, YearMonth.of(2026, 12), dec3)
+
+        assertTrue(picDec3.accountBased)
+        assertEquals(58_000L, picDec3.accountsPoolCents)
+        assertEquals(58_000L, picDec3.availableCents)
+        assertEquals(200_000L, picDec3.expectedCents)
+        assertEquals(258_000L, picDec3.projectedEndOfMonthCents)
+        assertEquals(LocalDate.of(2026, 12, 23), picDec3.nextExpectedIncomeDate)
+        assertEquals(29, picDec3.remainingDays)
+        assertEquals(2_000L, picDec3.dailyCents)
+
+        val dec23 = LocalDate.of(2026, 12, 23)
+        val ledgerDec23 = FamilyBudget.ledger(emptyList(), snapshot(decPayslip), NoipaArchive(), plan, dec23)
+        val picDec23 = FamilyBudget.picture(ledgerDec23, plan, YearMonth.of(2026, 12), dec23)
+        assertEquals(258_000L, picDec23.availableCents)
+        assertEquals(0L, picDec23.expectedCents)
+    }
+
+    @Test
+    fun depositAccountAndCreditCardFlagsControlMonthlySpendablePool() {
+        val dec3 = LocalDate.of(2026, 12, 3)
+        val checking = com.nunziotech.koradest.core.model.Account(
+            id = "checking",
+            name = "Conto",
+            kind = com.nunziotech.koradest.core.model.AccountKind.CHECKING,
+            openingCents = 100_000L,
+            openingDate = LocalDate.of(2026, 12, 1),
+        )
+        val depositIncluded = com.nunziotech.koradest.core.model.Account(
+            id = "deposit",
+            name = "Deposito libero",
+            kind = com.nunziotech.koradest.core.model.AccountKind.SAVINGS,
+            openingCents = 50_000L,
+            openingDate = LocalDate.of(2026, 12, 1),
+            includeInMonthlyBudget = true,
+        )
+        val cardExcluded = com.nunziotech.koradest.core.model.Card(
+            id = "c1",
+            name = "Carta esclusa",
+            kind = com.nunziotech.koradest.core.model.CardKind.CREDIT,
+            accountId = "checking",
+            openingDate = LocalDate.of(2026, 11, 1),
+            openingDebtCents = 20_000L,
+            includeInMonthlyBudget = false,
+        )
+        val cardIncluded = com.nunziotech.koradest.core.model.Card(
+            id = "c2",
+            name = "Carta inclusa",
+            kind = com.nunziotech.koradest.core.model.CardKind.CREDIT,
+            accountId = "checking",
+            openingDate = LocalDate.of(2026, 11, 1),
+            openingDebtCents = 30_000L,
+            includeInMonthlyBudget = true,
+        )
+        val plan = FamilyPlan(
+            accounts = listOf(checking, depositIncluded),
+            cards = listOf(cardExcluded, cardIncluded),
+        )
+        val pic = FamilyBudget.picture(emptyList(), plan, YearMonth.of(2026, 12), dec3)
+        assertEquals(150_000L, pic.accountsPoolCents)
+        assertEquals(30_000L, pic.includedCardExpenseCents)
+        assertEquals(120_000L, pic.availableCents)
+    }
 }

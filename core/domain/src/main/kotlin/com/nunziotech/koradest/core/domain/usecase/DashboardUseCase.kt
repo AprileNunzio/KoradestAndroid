@@ -6,6 +6,7 @@ import com.nunziotech.koradest.core.domain.calc.FamilyBudget
 import com.nunziotech.koradest.core.domain.calc.MonthPicture
 import com.nunziotech.koradest.core.domain.calc.SickLeaveCalculator
 import com.nunziotech.koradest.core.domain.calc.SickLeaveStats
+import com.nunziotech.koradest.core.domain.calc.SpendingStatisticsCalculator
 import com.nunziotech.koradest.core.domain.repository.AbsenceRepository
 import com.nunziotech.koradest.core.domain.repository.CurrentServiceSource
 import com.nunziotech.koradest.core.model.FamilyPlan
@@ -41,14 +42,16 @@ class ObserveDashboardUseCase @Inject constructor(
     ) { current, absenceList, data ->
         val now = LocalDateTime.now(clock)
         val today = now.toLocalDate()
+        val currentMonth = YearMonth.from(today)
         val ledger = FamilyBudget.ledger(data.entries, data.noipa, data.archive, data.plan, today)
+        val stats = SpendingStatisticsCalculator.analyze(ledger, currentMonth, today)
         Dashboard(
             now = now,
             userName = data.noipa.profile?.displayName.orEmpty(),
             service = current,
             sickLeave = SickLeaveCalculator.calculate(absenceList, current?.contract, today),
             credits = CreditSchedule.of(data.noipa, data.archive, today),
-            month = FamilyBudget.picture(ledger, data.plan, YearMonth.from(today), today),
+            month = FamilyBudget.picture(ledger, data.plan, currentMonth, today, stats.totalRecommendedReserveCents),
             budgetStarted = ledger.isNotEmpty() || data.plan != FamilyPlan(noipaIncome = data.plan.noipaIncome),
             dueSoon = FamilyBudget.dueItems(data.plan, today.plusDays(DueWindowDays))
                 .filter { it.settleable || !it.date.isBefore(today) }

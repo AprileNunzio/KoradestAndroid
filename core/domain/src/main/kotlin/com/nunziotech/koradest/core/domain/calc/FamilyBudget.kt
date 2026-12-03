@@ -69,7 +69,19 @@ data class MonthPicture(
     val byCategory: Map<BudgetCategory, Long>,
     val byGroup: Map<SpendingGroup, Long>,
     val limits: List<LimitStatus>,
-)
+    val accountBased: Boolean = false,
+    val accountsPoolCents: Long = 0L,
+    val includedCardExpenseCents: Long = 0L,
+    val projectedEndOfMonthCents: Long = availableCents + expectedCents,
+    val seasonalReserveCents: Long = 0L,
+    val nextExpectedIncomeDate: LocalDate? = null,
+) {
+    val prudentlyAvailableCents: Long
+        get() = availableCents - seasonalReserveCents
+
+    val prudentDailyCents: Long
+        get() = if (remainingDays > 0 && prudentlyAvailableCents > 0L) prudentlyAvailableCents / remainingDays else 0L
+}
 
 enum class BudgetAdviceKind {
     START,
@@ -303,7 +315,13 @@ object FamilyBudget {
             .toList()
     }
 
-    fun picture(ledger: List<LedgerEntry>, plan: FamilyPlan, month: YearMonth, today: LocalDate): MonthPicture {
+    fun picture(
+        ledger: List<LedgerEntry>,
+        plan: FamilyPlan,
+        month: YearMonth,
+        today: LocalDate,
+        seasonalReserveCents: Long = 0L,
+    ): MonthPicture {
         val entries = ledger.filter { YearMonth.from(it.entry.date) == month }
         val incomes = entries.filter { it.entry.type == MovementType.INCOME }
         val expenses = entries.filter { it.entry.type == MovementType.EXPENSE }
@@ -318,9 +336,22 @@ object FamilyBudget {
             expenses.filter { it.expected }.sumOf { it.entry.amountCents }
         val received = incomes.filterNot { it.expected }.sumOf { it.entry.amountCents }
         val expected = incomes.filter { it.expected }.sumOf { it.entry.amountCents } + plannedIncome
+        val nextExpectedIncomeDate = (
+            incomes.filter { it.expected }.map { it.entry.date } +
+                due.filter { it.category.type == MovementType.INCOME }.map { it.date }
+            ).minOrNull()
         val done = expenses.filterNot { it.expected }
         val spent = done.sumOf { it.entry.amountCents }
-        val available = received + expected - spent - toPay
+        val wallet = if (month == current && plan.accounts.isNotEmpty()) Wallet.picture(plan, ledger, today) else null
+        val accountBased = wallet != null
+        val accountsPool = wallet?.budgetLiquidCents ?: 0L
+        val includedCards = wallet?.includedCardMonthlyCents ?: 0L
+        val available = if (wallet != null) {
+            accountsPool - includedCards - toPay
+        } else {
+            received - spent - toPay
+        }
+        val projectedEndOfMonth = available + expected
         val days = when {
             month < current -> 0
             month > current -> month.lengthOfMonth()
@@ -342,6 +373,12 @@ object FamilyBudget {
             byGroup = byCategory.entries.groupBy { groupOf(it.key) }.mapValues { (_, values) -> values.sumOf { it.value } },
             limits = plan.limits.map { LimitStatus(it.category, it.monthlyCents, byCategory[it.category] ?: 0L) }
                 .sortedByDescending { it.percent },
+            accountBased = accountBased,
+            accountsPoolCents = accountsPool,
+            includedCardExpenseCents = includedCards,
+            projectedEndOfMonthCents = projectedEndOfMonth,
+            seasonalReserveCents = seasonalReserveCents.coerceAtLeast(0L),
+            nextExpectedIncomeDate = nextExpectedIncomeDate,
         )
     }
 

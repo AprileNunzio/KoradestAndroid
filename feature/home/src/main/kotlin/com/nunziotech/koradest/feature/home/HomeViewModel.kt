@@ -1,19 +1,19 @@
 package com.nunziotech.koradest.feature.home
 
-import kotlinx.coroutines.flow.flowOn
-import kotlinx.coroutines.CoroutineDispatcher
-import com.nunziotech.koradest.core.domain.Computation
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.nunziotech.koradest.core.domain.Computation
 import com.nunziotech.koradest.core.domain.usecase.Dashboard
 import com.nunziotech.koradest.core.domain.usecase.ObserveDashboardUseCase
 import com.nunziotech.koradest.core.domain.usecase.ObserveSettingsUseCase
 import com.nunziotech.koradest.core.domain.usecase.UpdateSettingsUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -24,6 +24,7 @@ sealed interface HomeUiState {
         val amountsHidden: Boolean = false,
         val biometricEnabled: Boolean = true,
         val checklistDismissed: Boolean = false,
+        val welcomeDismissed: Boolean = false,
     ) : HomeUiState
 }
 
@@ -57,6 +58,7 @@ class HomeViewModel @Inject constructor(
             amountsHidden = settings.hideAmounts,
             biometricEnabled = settings.biometricLockEnabled,
             checklistDismissed = settings.onboardingChecklistDismissed,
+            welcomeDismissed = settings.homeWelcomeDismissed,
         ) as HomeUiState
     }
         .flowOn(computation)
@@ -71,6 +73,12 @@ class HomeViewModel @Inject constructor(
     fun onDismissChecklist() {
         viewModelScope.launch {
             updateSettings { it.copy(onboardingChecklistDismissed = true) }
+        }
+    }
+
+    fun onDismissWelcome() {
+        viewModelScope.launch {
+            updateSettings { it.copy(homeWelcomeDismissed = true) }
         }
     }
 

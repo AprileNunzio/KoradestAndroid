@@ -22,7 +22,6 @@
     <string name="career_score_service">Servizio %1$s</string>
     <string name="career_missing">Completa il fascicolo</string>
     <string name="career_missing_services">Inserisci i servizi prestati</string>
-    <string name="career_missing_grade">Inserisci il voto del titolo di accesso</string>
     <string name="career_missing_titles">Aggiungi diplomi, certificazioni e altri titoli</string>
     <string name="career_numbers">I tuoi numeri</string>
     <string name="career_total_service">Servizio maturato</string>
@@ -41,11 +40,7 @@
     <string name="career_services_empty">Inserisci ogni contratto con le date di inizio e fine, anche quelli in corso o già assegnati per il futuro.</string>
     <string name="career_school_year">A.S. %1$d/%2$02d</string>
     <string name="career_grade">Titolo di accesso</string>
-    <string name="career_grade_hint">Il voto del titolo che ti dà accesso al profilo viene riportato in decimi.</string>
     <string name="career_scale">su %1$d</string>
-    <string name="career_grade_value">Voto</string>
-    <string name="career_grade_invalid">Voto non valido: serve almeno la sufficienza.</string>
-    <string name="career_grade_save">Salva voto</string>
     <string name="career_grade_points">Punti dal voto</string>
     <string name="career_titles">Diplomi, certificati e titoli</string>
     <string name="career_add_title">Aggiungi titolo</string>
@@ -106,7 +101,6 @@
     <string name="career_profile_farm">Operatore dei servizi agrari</string>
     <string name="career_profile_collaborator">Collaboratore scolastico</string>
     <string name="career_profile_operator">Operatore scolastico</string>
-    <string name="career_title_access">Titolo di accesso</string>
     <string name="career_title_degree">Laurea</string>
     <string name="career_title_diploma">Diploma di maturità</string>
     <string name="career_title_office">Qualifica professionale per ufficio</string>

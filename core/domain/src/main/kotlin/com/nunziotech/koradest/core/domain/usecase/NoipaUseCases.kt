@@ -57,6 +57,10 @@ class ObserveNoipaArchiveUseCase @Inject constructor(private val repository: Noi
     operator fun invoke(): Flow<NoipaArchive> = repository.observeArchive()
 }
 
+class ObserveNoipaSyncProgressUseCase @Inject constructor(private val repository: NoipaRepository) {
+    operator fun invoke(): Flow<com.nunziotech.koradest.core.model.NoipaSyncProgress> = repository.observeSyncProgress()
+}
+
 class LoadPaymentDetailUseCase @Inject constructor(
     private val repository: NoipaRepository,
     private val consents: ConsentRepository,

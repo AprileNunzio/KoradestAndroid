@@ -48,9 +48,9 @@
         <item quantity="one">%1$s a day for %2$d day</item>
         <item quantity="other">%1$s a day for %2$d days</item>
     </plurals>
-    <string name="budget_hero_income">Income %1$s</string>
+    <string name="budget_hero_income">Received %1$s</string>
     <string name="budget_hero_expense">Expenses %1$s</string>
-    <string name="budget_hero_explain">Month income, including expected, minus spent and due.</string>
+    <string name="budget_hero_explain">Income already received minus spent and due. Future credits appear as a forecast until their payment date.</string>
     <string name="budget_back_to_current">Back to this month</string>
     <string name="budget_upcoming">Coming up</string>
     <string name="budget_see_plan">See the whole plan</string>
@@ -302,4 +302,44 @@
     <string name="budget_summer_target">2-month essential buffer target</string>
     <string name="budget_summer_monthly">Suggested monthly saving</string>
     <string name="budget_summer_hint">Estimate to cover July–August or short-substitution payment delays over the next %1$s.</string>
+    <string name="budget_real_available_in">Real available in %1$s</string>
+    <string name="budget_hero_explain_accounts">Based on real money currently in included accounts, minus unpaid bills and included cards. Upcoming income counts only once received.</string>
+    <string name="budget_hero_cards_included">Included cards %1$s</string>
+    <string name="budget_hero_excluded">Excluded from budget %1$s</string>
+    <string name="budget_hero_forecast">Incoming %1$s → forecast %2$s</string>
+    <string name="budget_hero_forecast_with_date">Incoming %1$s on %2$s → forecast %3$s</string>
+    <string name="budget_liquidity_budget_pool">In monthly budget: %1$s</string>
+    <string name="budget_liquidity_excluded">Excluded from budget: %1$s</string>
+    <string name="budget_flag_included">included in budget</string>
+    <string name="budget_flag_excluded">excluded from budget</string>
+    <string name="budget_flag_card_included">Counted in monthly expenses</string>
+    <string name="budget_flag_card_excluded">Excluded from monthly expenses</string>
+    <string name="budget_field_include_account">Include in monthly budget (spendable funds)</string>
+    <string name="budget_field_include_card">Count in monthly expenses</string>
+    <string name="budget_seasonal_reserve_title">Set aside for %1$s</string>
+    <string name="budget_seasonal_reserve_hint">Based on prior years\' expenses in %1$s, you should set aside about %2$s.</string>
+    <string name="budget_seasonal_prudent_total">After seasonal reserve: %1$s</string>
+    <string name="budget_seasonal_prudent_daily">Prudent: %1$s/day</string>
+    <string name="budget_stats_seasonal_title">Seasonal forecast (%1$s)</string>
+    <plurals name="budget_stats_seasonal_hint">
+        <item quantity="one">Average expenses recorded in %1$s across %2$d previous year.</item>
+        <item quantity="other">Average expenses recorded in %1$s across %2$d previous years.</item>
+    </plurals>
+    <string name="budget_stats_seasonal_avg_total">Historical %1$s average</string>
+    <string name="budget_stats_seasonal_reserve_total">Total recommended reserve</string>
+    <plurals name="budget_stats_years">
+        <item quantity="one">%d year</item>
+        <item quantity="other">%d years</item>
+    </plurals>
+    <string name="budget_stats_seasonal_detail">%1$s avg (%2$s): %3$s · already paid %4$s</string>
+    <string name="budget_stats_keep_aside">Keep %1$s</string>
+    <string name="budget_stats_covered">Covered</string>
+    <string name="budget_stats_monthly_title">Historical monthly averages</string>
+    <plurals name="budget_stats_monthly_hint">
+        <item quantity="one">Comparison between this month and %d prior month.</item>
+        <item quantity="other">Comparison between this month and the average of %d prior months.</item>
+    </plurals>
+    <string name="budget_stats_monthly_overall_avg">Average monthly spend</string>
+    <string name="budget_stats_monthly_row">Avg %1$s/month · this month %2$s</string>
+    <string name="budget_stats_current_zero">€0</string>
 </resources>

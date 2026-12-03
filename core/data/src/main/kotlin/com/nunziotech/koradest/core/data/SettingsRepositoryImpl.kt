@@ -27,6 +27,9 @@ internal class SecureSettingsRepository @Inject constructor(
             preferences.observeLong(Retention),
             preferences.observeBoolean(Reminders, defaults.reminders),
             preferences.observeBoolean(HideAmounts, defaults.hideAmounts),
+            preferences.observeBoolean(ChecklistDismissed, defaults.onboardingChecklistDismissed),
+            preferences.observeBoolean(HomeWelcomeDismissed, defaults.homeWelcomeDismissed),
+            preferences.observeBoolean(HasChildrenDeclared, defaults.hasChildrenDeclared),
         )
         return combine(sources) { values ->
             AppSettings(
@@ -38,6 +41,9 @@ internal class SecureSettingsRepository @Inject constructor(
                 retention = RetentionPolicy((values[5] as Long?)?.toInt()?.takeIf { it > 0 }),
                 reminders = values[6] as Boolean,
                 hideAmounts = values[7] as Boolean,
+                onboardingChecklistDismissed = values[8] as Boolean,
+                homeWelcomeDismissed = values[9] as Boolean,
+                hasChildrenDeclared = values[10] as Boolean,
             )
         }
     }
@@ -53,6 +59,9 @@ internal class SecureSettingsRepository @Inject constructor(
             retention = RetentionPolicy(preferences.getLong(Retention)?.toInt()?.takeIf { it > 0 }),
             reminders = preferences.getBoolean(Reminders, defaults.reminders),
             hideAmounts = preferences.getBoolean(HideAmounts, defaults.hideAmounts),
+            onboardingChecklistDismissed = preferences.getBoolean(ChecklistDismissed, defaults.onboardingChecklistDismissed),
+            homeWelcomeDismissed = preferences.getBoolean(HomeWelcomeDismissed, defaults.homeWelcomeDismissed),
+            hasChildrenDeclared = preferences.getBoolean(HasChildrenDeclared, defaults.hasChildrenDeclared),
         )
         val next = transform(current)
         preferences.putString(Theme, next.theme.name)
@@ -63,6 +72,9 @@ internal class SecureSettingsRepository @Inject constructor(
         preferences.putLong(Retention, (next.retention.years ?: 0).toLong())
         preferences.putBoolean(Reminders, next.reminders)
         preferences.putBoolean(HideAmounts, next.hideAmounts)
+        preferences.putBoolean(ChecklistDismissed, next.onboardingChecklistDismissed)
+        preferences.putBoolean(HomeWelcomeDismissed, next.homeWelcomeDismissed)
+        preferences.putBoolean(HasChildrenDeclared, next.hasChildrenDeclared)
     }
 
     private companion object {
@@ -74,5 +86,8 @@ internal class SecureSettingsRepository @Inject constructor(
         const val Retention = "settings.retention_years"
         const val Reminders = "settings.reminders"
         const val HideAmounts = "settings.hide_amounts"
+        const val ChecklistDismissed = "settings.onboarding_checklist_dismissed"
+        const val HomeWelcomeDismissed = "settings.home_welcome_dismissed"
+        const val HasChildrenDeclared = "settings.has_children_declared"
     }
 }

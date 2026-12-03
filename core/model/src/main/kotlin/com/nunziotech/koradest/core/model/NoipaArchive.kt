@@ -15,10 +15,10 @@ data class NoipaArchive(
     val payments: List<PaymentDetail> = emptyList(),
 ) {
     fun merged(
-        newRecords: List<NoipaRecord>,
-        newSalaries: List<AnnualSalary>,
-        newSchool: List<SchoolPayrollRow>,
-        newPayments: List<PaymentDetail>,
+        newRecords: List<NoipaRecord> = emptyList(),
+        newSalaries: List<AnnualSalary> = emptyList(),
+        newSchool: List<SchoolPayrollRow> = emptyList(),
+        newPayments: List<PaymentDetail> = emptyList(),
         at: Instant,
     ): NoipaArchive {
         val salaryYears = newSalaries.map { it.year }.toSet()

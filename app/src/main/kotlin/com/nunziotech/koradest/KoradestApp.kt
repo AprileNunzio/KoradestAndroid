@@ -88,7 +88,13 @@ fun KoradestApp(
             composable<NoipaRoute> { NoipaScreenRoute() }
             composable<ProfileRoute> { ProfileScreenRoute(onBack = { navController.popBackStack() }) }
             composable<FamilyRoute> { FamilyScreenRoute(onBack = { navController.popBackStack() }) }
-            composable<PrivacyRoute> { PrivacyScreenRoute(biometricAvailable = biometricAvailable, onErased = onErased) }
+            composable<PrivacyRoute> {
+                PrivacyScreenRoute(
+                    biometricAvailable = biometricAvailable,
+                    onErased = onErased,
+                    appVersion = BuildConfig.VERSION_NAME,
+                )
+            }
         }
     }
 }

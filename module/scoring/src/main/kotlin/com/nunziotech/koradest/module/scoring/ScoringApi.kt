@@ -27,6 +27,8 @@ interface ScoringApi {
     suspend fun removeService(id: String): Outcome<Unit>
     suspend fun upsertTitle(title: Title): Outcome<Unit>
     suspend fun removeTitle(id: String): Outcome<Unit>
+    suspend fun upsertApplication(application: CareerApplication): Outcome<Unit>
+    suspend fun removeApplication(id: String): Outcome<Unit>
     suspend fun addServices(periods: List<ServicePeriod>): Outcome<Int>
     suspend fun whatIf(profile: AtaProfile, extra: ScoringProfile): WhatIf
     suspend fun setSeniority(settings: SenioritySettings): Outcome<Unit>
@@ -38,16 +40,31 @@ object ScoringValidator {
     val EarliestService: LocalDate = LocalDate.of(1970, 1, 1)
     const val MaxPlannedYears = 5L
     const val MaxTitles = 200
+    const val MaxApplications = 100
     const val MaxHours = 48
 
     fun title(title: Title, today: LocalDate): AppError.Validation? = when {
         title.id.isBlank() -> AppError.Validation("id")
         title.name.isBlank() || title.name.length > 160 -> AppError.Validation("name")
         title.issuer.length > 160 || title.grade.length > 20 -> AppError.Validation("issuer")
+        title.certificateCode.length > 80 || title.notes.length > 1000 -> AppError.Validation("notes")
+        title.hours != null && title.hours !in 1..5000 -> AppError.Validation("hours")
         title.obtainedOn.isBefore(EarliestService) -> AppError.Validation("obtainedOn")
         title.obtainedOn.isAfter(today.plusYears(MaxPlannedYears)) -> AppError.Validation("obtainedOn")
         else -> null
     }
+
+    fun application(application: CareerApplication, today: LocalDate): AppError.Validation? = when {
+        application.id.isBlank() -> AppError.Validation("id")
+        application.title.isBlank() || application.title.length > 160 -> AppError.Validation("title")
+        application.periodLabel.length > 40 -> AppError.Validation("periodLabel")
+        application.province.length > 80 -> AppError.Validation("province")
+        application.protocol.length > 80 || application.notes.length > 1000 -> AppError.Validation("notes")
+        application.submittedOn != null && application.submittedOn.isBefore(EarliestService) -> AppError.Validation("submittedOn")
+        application.submittedOn != null && application.submittedOn.isAfter(today.plusYears(MaxPlannedYears)) -> AppError.Validation("submittedOn")
+        else -> null
+    }
+
     private val SchoolCode = Regex("^[A-Z]{2}[A-Z0-9]{8}$")
 
     fun grade(grade: GradeFraction?): AppError.Validation? = when {
@@ -134,8 +151,42 @@ class DefaultScoringApi(
         }
     }
 
-    override suspend fun removeTitle(id: String): Outcome<Unit> =
-        mutate(null) { it.copy(titles = it.titles.filterNot { title -> title.id == id }) }
+    override suspend fun removeTitle(id: String): Outcome<Unit> = mutate(null) { current ->
+        current.copy(
+            titles = current.titles.filterNot { title -> title.id == id },
+            applications = current.applications.map { app ->
+                app.copy(
+                    accessTitleId = app.accessTitleId?.takeUnless { it == id },
+                    attachedTitleIds = app.attachedTitleIds - id,
+                )
+            },
+        )
+    }
+
+    override suspend fun upsertApplication(application: CareerApplication): Outcome<Unit> {
+        val error = ScoringValidator.application(application, LocalDate.now(clock))
+        if (error != null) return Outcome.Failure(error)
+        return writeLock.withLock {
+            val current = currentFromStore()
+            val exists = current.applications.any { it.id == application.id }
+            if (!exists && current.applications.size >= ScoringValidator.MaxApplications) {
+                return@withLock Outcome.Failure(AppError.Validation("applications"))
+            }
+            val updatedApps = if (exists) {
+                current.applications.map { if (it.id == application.id) application else it }
+            } else {
+                current.applications + application
+            }
+            val provisional = current.copy(applications = updatedApps)
+            val nextTarget = CareerApplications.effectiveTarget(provisional)
+            store.write(provisional.copy(target = nextTarget))
+        }
+    }
+
+    override suspend fun removeApplication(id: String): Outcome<Unit> = mutate(null) { current ->
+        val next = current.copy(applications = current.applications.filterNot { it.id == id })
+        next.copy(target = CareerApplications.effectiveTarget(next))
+    }
 
     override suspend fun addServices(periods: List<ServicePeriod>): Outcome<Int> {
         val today = LocalDate.now(clock)

@@ -1,15 +1,15 @@
 package com.nunziotech.koradest.feature.servizi.career
 
-import com.nunziotech.koradest.feature.servizi.Guides
-import com.nunziotech.koradest.core.designsystem.rich.GuideCard
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.PrimaryScrollableTabRow
 import androidx.compose.material3.SnackbarHostState
@@ -20,6 +20,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -30,9 +31,19 @@ import com.nunziotech.koradest.core.designsystem.component.ConfirmDialog
 import com.nunziotech.koradest.core.designsystem.component.LoadingState
 import com.nunziotech.koradest.core.designsystem.component.ScreenScaffold
 import com.nunziotech.koradest.core.designsystem.component.message
+import com.nunziotech.koradest.core.designsystem.rich.GuideCard
+import com.nunziotech.koradest.core.designsystem.theme.Dimensions
 import com.nunziotech.koradest.core.designsystem.theme.Spacing
+import com.nunziotech.koradest.feature.servizi.Guides
 import com.nunziotech.koradest.feature.servizi.R
-import com.nunziotech.koradest.module.scoring.AtaProfile
+import com.nunziotech.koradest.feature.servizi.career.applications.ApplicationFormScreen
+import com.nunziotech.koradest.feature.servizi.career.applications.applicationsPage
+import com.nunziotech.koradest.feature.servizi.career.future.futurePage
+import com.nunziotech.koradest.feature.servizi.career.scores.scoresPage
+import com.nunziotech.koradest.feature.servizi.career.services.servicesPage
+import com.nunziotech.koradest.feature.servizi.career.summary.summaryPage
+import com.nunziotech.koradest.feature.servizi.career.titles.TitleFormScreen
+import com.nunziotech.koradest.feature.servizi.career.titles.titlesPage
 
 @Composable
 fun CareerRoute(
@@ -44,9 +55,9 @@ fun CareerRoute(
     CareerScreen(state, viewModel::onEvent, absences, modifier)
 }
 
-
 private fun CareerTab.label(): Int = when (this) {
     CareerTab.SUMMARY -> R.string.career_tab_summary
+    CareerTab.APPLICATIONS -> R.string.career_tab_applications
     CareerTab.SERVICES -> R.string.career_tab_services
     CareerTab.TITLES -> R.string.career_tab_titles
     CareerTab.ABSENCES -> R.string.career_tab_absences
@@ -79,9 +90,17 @@ fun CareerScreen(
     }
     val service = state.serviceForm
     val title = state.titleForm
+    val application = state.applicationForm
     when {
-        service != null -> ServiceFormScreen(service, snackbar, onEvent, modifier)
+        service != null -> ServiceFormScreen(service, state.activeProfiles, snackbar, onEvent, modifier)
         title != null -> TitleFormScreen(title, snackbar, onEvent, modifier)
+        application != null -> ApplicationFormScreen(
+            form = application,
+            availableTitles = state.scoring.titles,
+            snackbar = snackbar,
+            onEvent = onEvent,
+            modifier = modifier,
+        )
         else -> Pages(
             state = state,
             snackbar = snackbar,
@@ -134,40 +153,50 @@ private fun Pages(
                     if (state.tab == CareerTab.ABSENCES) {
                         absences()
                     } else {
-                        LazyColumn(
+                        BoxWithConstraints(
                             modifier = Modifier.fillMaxSize(),
-                            contentPadding = PaddingValues(Spacing.S),
-                            verticalArrangement = Arrangement.spacedBy(Spacing.S),
+                            contentAlignment = Alignment.TopCenter,
                         ) {
-                            if (state.tab != CareerTab.SERVICES && state.tab != CareerTab.TITLES) {
-                                item(key = "target") {
-                                    ChoiceField(
-                                        value = state.scoring.target,
-                                        options = AtaProfile.entries,
-                                        optionLabel = { stringResource(it.labelRes()) },
-                                        onSelect = { onEvent(CareerEvent.TargetChanged(it)) },
-                                        label = stringResource(R.string.career_target),
+                            val horizontalPadding = if (maxWidth >= Dimensions.MediumWidthLimit) Spacing.M else Spacing.S
+                            LazyColumn(
+                                modifier = Modifier.widthIn(max = Dimensions.ContentMaxWidth).fillMaxSize(),
+                                contentPadding = PaddingValues(horizontal = horizontalPadding, vertical = Spacing.S),
+                                verticalArrangement = Arrangement.spacedBy(Spacing.S),
+                            ) {
+                                val showTarget = state.tab in setOf(CareerTab.SUMMARY, CareerTab.SCORES, CareerTab.FUTURE) &&
+                                    state.activeProfiles.size > 1
+                                if (showTarget) {
+                                    item(key = "target") {
+                                        ChoiceField(
+                                            value = state.effectiveTarget,
+                                            options = state.activeProfiles,
+                                            optionLabel = { stringResource(it.labelRes()) },
+                                            onSelect = { onEvent(CareerEvent.TargetChanged(it)) },
+                                            label = stringResource(R.string.career_target),
+                                        )
+                                    }
+                                }
+                                item(key = "guide") {
+                                    GuideCard(
+                                        when (state.tab) {
+                                            CareerTab.APPLICATIONS -> Guides.APPLICATIONS
+                                            CareerTab.SERVICES -> Guides.SERVICES
+                                            CareerTab.TITLES -> Guides.TITLES
+                                            CareerTab.SCORES -> Guides.SCORES
+                                            CareerTab.FUTURE -> Guides.FUTURE
+                                            else -> Guides.SUMMARY
+                                        },
                                     )
                                 }
-                            }
-                            item(key = "guide") {
-                                GuideCard(
-                                    when (state.tab) {
-                                        CareerTab.SERVICES -> Guides.SERVICES
-                                        CareerTab.TITLES -> Guides.TITLES
-                                        CareerTab.SCORES -> Guides.SCORES
-                                        CareerTab.FUTURE -> Guides.FUTURE
-                                        else -> Guides.SUMMARY
-                                    },
-                                )
-                            }
-                            when (state.tab) {
-                                CareerTab.SUMMARY -> summaryPage(state, onEvent, onExportPdf)
-                                CareerTab.SERVICES -> servicesPage(state, onEvent, onPickPolisPdf)
-                                CareerTab.TITLES -> titlesPage(state, onEvent)
-                                CareerTab.SCORES -> scoresPage(state, onEvent)
-                                CareerTab.FUTURE -> futurePage(state, onEvent)
-                                CareerTab.ABSENCES -> Unit
+                                when (state.tab) {
+                                    CareerTab.SUMMARY -> summaryPage(state, onEvent, onExportPdf)
+                                    CareerTab.APPLICATIONS -> applicationsPage(state, onEvent)
+                                    CareerTab.SERVICES -> servicesPage(state, onEvent, onPickPolisPdf)
+                                    CareerTab.TITLES -> titlesPage(state, onEvent)
+                                    CareerTab.SCORES -> scoresPage(state, onEvent)
+                                    CareerTab.FUTURE -> futurePage(state, onEvent)
+                                    CareerTab.ABSENCES -> Unit
+                                }
                             }
                         }
                     }

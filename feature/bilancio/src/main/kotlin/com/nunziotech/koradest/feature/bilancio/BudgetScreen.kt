@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -39,6 +40,7 @@ import com.nunziotech.koradest.core.designsystem.component.ConfirmDialog
 import com.nunziotech.koradest.core.designsystem.component.LoadingState
 import com.nunziotech.koradest.core.designsystem.component.ScreenScaffold
 import com.nunziotech.koradest.core.designsystem.component.message
+import com.nunziotech.koradest.core.designsystem.theme.Dimensions
 import com.nunziotech.koradest.core.designsystem.theme.Spacing
 import com.nunziotech.koradest.core.model.MovementType
 import com.nunziotech.koradest.feature.bilancio.ui.LimitDialog
@@ -202,36 +204,40 @@ private fun Pages(state: BudgetUiState, snackbar: SnackbarHostState, onEvent: (B
                         label = "budget-tab",
                     ) { tab ->
                         saved.SaveableStateProvider(tab.name) {
-                            LazyColumn(
-                                modifier = Modifier.fillMaxSize(),
-                                contentPadding = PaddingValues(
-                                    start = Spacing.S, end = Spacing.S, top = Spacing.Xs, bottom = FabClearance,
-                                ),
-                                verticalArrangement = Arrangement.spacedBy(Spacing.Xs),
-                            ) {
-                                item(key = "guide") {
-                                    GuideCard(
-                                        when (tab) {
-                                            BudgetTab.TODAY -> Guides.TODAY
-                                            BudgetTab.MOVEMENTS -> Guides.MOVEMENTS
-                                            BudgetTab.ACCOUNTS -> Guides.ACCOUNTS
-                                            BudgetTab.DEBTS -> Guides.DEBTS
-                                            BudgetTab.ANALYSIS -> Guides.ANALYSIS
-                                            BudgetTab.PLAN -> Guides.PLAN
-                                        },
-                                    )
-                                }
-                                when (tab) {
-                                    BudgetTab.TODAY -> todayPage(state, onEvent)
-                                    BudgetTab.MOVEMENTS -> movementsPage(
-                                        state,
-                                        onEvent,
-                                        { csvPicker.launch(arrayOf("text/csv", "text/comma-separated-values", "text/plain", "*/*")) },
-                                    )
-                                    BudgetTab.ACCOUNTS -> accountsPage(state, onEvent)
-                                    BudgetTab.DEBTS -> debtsPage(state, onEvent)
-                                    BudgetTab.ANALYSIS -> analysisPage(state, onEvent)
-                                    BudgetTab.PLAN -> planPage(state, onEvent)
+                            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+                                LazyColumn(
+                                    modifier = Modifier
+                                        .fillMaxSize()
+                                        .widthIn(max = Dimensions.ContentMaxWidth),
+                                    contentPadding = PaddingValues(
+                                        start = Spacing.S, end = Spacing.S, top = Spacing.Xs, bottom = FabClearance,
+                                    ),
+                                    verticalArrangement = Arrangement.spacedBy(Spacing.Xs),
+                                ) {
+                                    item(key = "guide") {
+                                        GuideCard(
+                                            when (tab) {
+                                                BudgetTab.TODAY -> Guides.TODAY
+                                                BudgetTab.MOVEMENTS -> Guides.MOVEMENTS
+                                                BudgetTab.ACCOUNTS -> Guides.ACCOUNTS
+                                                BudgetTab.DEBTS -> Guides.DEBTS
+                                                BudgetTab.ANALYSIS -> Guides.ANALYSIS
+                                                BudgetTab.PLAN -> Guides.PLAN
+                                            },
+                                        )
+                                    }
+                                    when (tab) {
+                                        BudgetTab.TODAY -> todayPage(state, onEvent)
+                                        BudgetTab.MOVEMENTS -> movementsPage(
+                                            state,
+                                            onEvent,
+                                            { csvPicker.launch(arrayOf("text/csv", "text/comma-separated-values", "text/plain", "*/*")) },
+                                        )
+                                        BudgetTab.ACCOUNTS -> accountsPage(state, onEvent)
+                                        BudgetTab.DEBTS -> debtsPage(state, onEvent)
+                                        BudgetTab.ANALYSIS -> analysisPage(state, onEvent)
+                                        BudgetTab.PLAN -> planPage(state, onEvent)
+                                    }
                                 }
                             }
                         }

@@ -29,4 +29,5 @@
     <string name="ds_guide_how">How it works</string>
     <string name="ds_guide_todo">What to do</string>
     <string name="ds_guide_words">Terms explained</string>
+    <string name="ds_guide_mark_read">Got it, hide</string>
 </resources>

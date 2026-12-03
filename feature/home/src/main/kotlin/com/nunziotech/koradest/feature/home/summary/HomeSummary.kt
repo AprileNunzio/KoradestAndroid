@@ -296,9 +296,23 @@ internal fun BudgetCard(
             } else {
                 null
             }
-            val income = picture.receivedCents + picture.expectedCents
+            val forecastLine = if (picture.expectedCents > 0L) {
+                picture.nextExpectedIncomeDate?.let { date ->
+                    stringResource(
+                        R.string.home_budget_expected_on,
+                        money(picture.expectedCents, amountsHidden),
+                        shortDate(date),
+                    )
+                } ?: stringResource(R.string.home_budget_expected, money(picture.expectedCents, amountsHidden))
+            } else {
+                null
+            }
             val totals = listOfNotNull(
-                stringResource(R.string.home_incomes, money(income, amountsHidden)),
+                if (picture.accountBased) {
+                    stringResource(R.string.home_accounts_pool, money(picture.accountsPoolCents, amountsHidden))
+                } else {
+                    stringResource(R.string.home_incomes, money(picture.receivedCents, amountsHidden))
+                },
                 stringResource(R.string.home_spent, money(picture.spentCents, amountsHidden)),
                 if (picture.toPayCents > 0L) {
                     stringResource(R.string.home_to_pay, money(picture.toPayCents, amountsHidden))
@@ -312,7 +326,7 @@ internal fun BudgetCard(
                     if (picture.availableCents < 0L) R.string.home_missing_in else R.string.home_available_in,
                     monthName(picture.month),
                 ),
-                lines = listOfNotNull(daily, totals),
+                lines = listOfNotNull(daily, forecastLine, totals),
                 cents = kotlin.math.abs(picture.availableCents),
                 amountsHidden = amountsHidden,
             )

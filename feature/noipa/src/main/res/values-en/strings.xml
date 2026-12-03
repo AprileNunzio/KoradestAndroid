@@ -90,8 +90,13 @@
     <string name="noipa_show_amounts">Show amounts</string>
     <string name="noipa_hide_amounts">Hide amounts</string>
     <string name="noipa_saved_on_phone">Data saved on this phone</string>
-    <string name="noipa_syncing">Updating</string>
-    <string name="noipa_sync_wait">Reading the latest data from NoiPA. This can take a minute.</string>
+    <string name="noipa_syncing">Live loading in progress</string>
+    <string name="noipa_sync_wait">Live loading NoiPA data: newest items appear right away.</string>
+    <string name="noipa_sync_stage_profile">1/%1$d · Loading profile and latest payslips…</string>
+    <string name="noipa_sync_stage_recent">2/%1$d · Loading recent contracts and payments…</string>
+    <string name="noipa_sync_stage_details">3/%1$d · Checking credit dates…</string>
+    <string name="noipa_sync_stage_docs">4/%1$d · Loading tax certificates, salary and profile…</string>
+    <string name="noipa_sync_stage_history">5/%1$d · Completing previous years archive…</string>
     <string name="noipa_last_sync">Last update: %1$s</string>
     <string name="noipa_never_synced">Tap Update to complete your data</string>
     <string name="noipa_update">Update</string>

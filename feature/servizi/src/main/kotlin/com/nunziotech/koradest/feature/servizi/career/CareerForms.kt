@@ -1,29 +1,14 @@
 package com.nunziotech.koradest.feature.servizi.career
 
-import com.nunziotech.koradest.module.schools.School
-import com.nunziotech.koradest.core.designsystem.rich.SurfaceCard
-import com.nunziotech.koradest.core.designsystem.rich.LabelValue
-import com.nunziotech.koradest.core.model.ContractType
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.layout.Row
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.School
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SnackbarHostState
@@ -37,80 +22,39 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.input.KeyboardType
 import com.nunziotech.koradest.core.designsystem.component.ChoiceField
 import com.nunziotech.koradest.core.designsystem.component.DateField
-import com.nunziotech.koradest.core.designsystem.component.ScreenScaffold
 import com.nunziotech.koradest.core.designsystem.rich.Accent
 import com.nunziotech.koradest.core.designsystem.rich.ChoiceChips
 import com.nunziotech.koradest.core.designsystem.rich.Explanation
+import com.nunziotech.koradest.core.designsystem.rich.LabelValue
 import com.nunziotech.koradest.core.designsystem.rich.ListRow
+import com.nunziotech.koradest.core.designsystem.rich.SurfaceCard
 import com.nunziotech.koradest.core.designsystem.theme.Spacing
+import com.nunziotech.koradest.core.model.ContractType
 import com.nunziotech.koradest.feature.servizi.R
 import com.nunziotech.koradest.module.schools.Management
+import com.nunziotech.koradest.module.schools.School
 import com.nunziotech.koradest.module.scoring.AtaProfile
 import com.nunziotech.koradest.module.scoring.SchoolSector
-import com.nunziotech.koradest.module.scoring.TitleKind
 
 private const val NameLength = 160
 private const val BranchesShown = 12
-private val ButtonHeight = 56.dp
-
-@Composable
-private fun FormScaffold(
-    title: String,
-    isNew: Boolean,
-    ready: Boolean,
-    snackbar: SnackbarHostState,
-    onEvent: (CareerEvent) -> Unit,
-    modifier: Modifier,
-    content: @Composable () -> Unit,
-) {
-    BackHandler { onEvent(CareerEvent.FormDismissed) }
-    ScreenScaffold(
-        title = title,
-        modifier = modifier,
-        onBack = { onEvent(CareerEvent.FormDismissed) },
-        snackbarHostState = snackbar,
-        actions = {
-            if (!isNew) {
-                IconButton(onClick = { onEvent(CareerEvent.DeleteRequested) }) {
-                    Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.career_delete))
-                }
-            }
-        },
-    ) { padding ->
-        Column(
-            modifier = Modifier
-                .padding(padding)
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(Spacing.M),
-            verticalArrangement = Arrangement.spacedBy(Spacing.S),
-        ) {
-            content()
-            if (!ready) Explanation(stringResource(R.string.career_form_missing))
-            Button(
-                onClick = { onEvent(CareerEvent.FormSaved) },
-                enabled = ready,
-                modifier = Modifier.fillMaxWidth().heightIn(min = ButtonHeight),
-            ) {
-                Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.padding(end = Spacing.Xs))
-                Text(stringResource(R.string.career_save))
-            }
-        }
-    }
-}
 
 @Composable
 internal fun ServiceFormScreen(
     form: ServiceForm,
+    activeProfiles: List<AtaProfile>,
     snackbar: SnackbarHostState,
     onEvent: (CareerEvent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val change: (ServiceForm) -> Unit = { onEvent(CareerEvent.ServiceChanged(it)) }
-    FormScaffold(
+    val profileOptions = remember(activeProfiles, form.role) {
+        if (form.role in activeProfiles) activeProfiles else activeProfiles + form.role
+    }
+    CareerFormScaffold(
         title = stringResource(if (form.isNew) R.string.career_add_service else R.string.career_edit_service),
         isNew = form.isNew,
         ready = form.isReady,
@@ -125,7 +69,7 @@ internal fun ServiceFormScreen(
         if (form.nature == ServiceNature.ATA) {
             ChoiceField(
                 value = form.role,
-                options = AtaProfile.entries,
+                options = profileOptions,
                 optionLabel = { stringResource(it.labelRes()) },
                 onSelect = { change(form.copy(role = it)) },
                 label = stringResource(R.string.career_role),
@@ -278,62 +222,10 @@ private fun SchoolSheet(school: School, branches: List<School>, onBranch: (Schoo
 }
 
 @Composable
-internal fun TitleFormScreen(
-    form: TitleForm,
-    snackbar: SnackbarHostState,
-    onEvent: (CareerEvent) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val change: (TitleForm) -> Unit = { onEvent(CareerEvent.TitleChanged(it)) }
-    FormScaffold(
-        title = stringResource(if (form.isNew) R.string.career_add_title else R.string.career_edit_title),
-        isNew = form.isNew,
-        ready = form.isReady,
-        snackbar = snackbar,
-        onEvent = onEvent,
-        modifier = modifier,
-    ) {
-        Explanation(stringResource(R.string.career_title_hint))
-        ChoiceField(
-            value = form.kind,
-            options = TitleKind.entries,
-            optionLabel = { stringResource(it.labelRes()) },
-            onSelect = { change(form.copy(kind = it)) },
-            label = stringResource(R.string.career_title_kind),
-        )
-        OutlinedTextField(
-            value = form.name,
-            onValueChange = { change(form.copy(name = it.take(NameLength))) },
-            label = { Text(stringResource(R.string.career_title_name)) },
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth(),
-        )
-        DateField(
-            value = form.date,
-            onValueChange = { change(form.copy(date = it)) },
-            label = stringResource(R.string.career_title_date),
-            modifier = Modifier.fillMaxWidth(),
-        )
-        OutlinedTextField(
-            value = form.issuer,
-            onValueChange = { change(form.copy(issuer = it.take(NameLength))) },
-            label = { Text(stringResource(R.string.career_title_issuer)) },
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth(),
-        )
-        OutlinedTextField(
-            value = form.grade,
-            onValueChange = { change(form.copy(grade = it.take(20))) },
-            label = { Text(stringResource(R.string.career_title_grade)) },
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth(),
-        )
-    }
-}
-
-@Composable
 internal fun ImportDialog(state: CareerUiState, onEvent: (CareerEvent) -> Unit) {
-    var role by remember(state.importFallbackRole) { mutableStateOf(state.importFallbackRole) }
+    val options = state.activeProfiles
+    val initial = if (state.importFallbackRole in options) state.importFallbackRole else options.first()
+    var role by remember(initial) { mutableStateOf(initial) }
     AlertDialog(
         onDismissRequest = { onEvent(CareerEvent.ImportToggled(false)) },
         title = { Text(stringResource(R.string.career_import_title)) },
@@ -341,13 +233,15 @@ internal fun ImportDialog(state: CareerUiState, onEvent: (CareerEvent) -> Unit) 
             Column(verticalArrangement = Arrangement.spacedBy(Spacing.S)) {
                 Text(
                     pluralStringResource(
-                        R.plurals.career_import_message, state.importable.size, state.importable.size,
+                        R.plurals.career_import_message,
+                        state.importable.size,
+                        state.importable.size,
                     ),
                     style = MaterialTheme.typography.bodyMedium,
                 )
                 ChoiceField(
                     value = role,
-                    options = AtaProfile.entries,
+                    options = options,
                     optionLabel = { stringResource(it.labelRes()) },
                     onSelect = { role = it },
                     label = stringResource(R.string.career_role),

@@ -86,9 +86,14 @@ internal fun LazyListScope.todayPage(state: BudgetUiState, onEvent: (BudgetEvent
             ) { Text(stringResource(R.string.budget_back_to_current)) }
         }
     }
-    val liquid = state.wallet?.takeIf { it.accounts.isNotEmpty() }?.liquidCents
-    item(key = "hero") { Hero(picture, current, liquid, state.amountsHidden) }
+    val excludedLiquidity = state.wallet?.takeIf { it.accounts.isNotEmpty() }?.excludedLiquidCents ?: 0L
+    item(key = "hero") { Hero(picture, current, excludedLiquidity, state.amountsHidden) }
     item(key = "actions") { QuickActions(onEvent) }
+    state.spendingStats
+        ?.takeIf { it.totalRecommendedReserveCents > 0L }
+        ?.let { stats ->
+            item(key = "seasonal-reserve") { SeasonalReserveCard(stats, picture, state.amountsHidden) }
+        }
     if (state.noipaToRecord.isNotEmpty()) {
         item(key = "noipa-credits-title") {
             GroupTitle(stringResource(R.string.budget_noipa_to_record), Modifier.semantics { heading() })
@@ -144,7 +149,7 @@ private fun monthsBetween(shown: YearMonth, today: LocalDate): Long {
 }
 
 @Composable
-private fun Hero(picture: MonthPicture, current: Boolean, liquid: Long?, hidden: Boolean) {
+private fun Hero(picture: MonthPicture, current: Boolean, excludedLiquidity: Long, hidden: Boolean) {
     val short = picture.availableCents < 0L
     GradientCard(
         colors = if (short) Gradients.Sunset else Gradients.Hero,
@@ -156,7 +161,11 @@ private fun Hero(picture: MonthPicture, current: Boolean, liquid: Long?, hidden:
                 GlassBadge(Icons.Filled.AccountBalanceWallet)
                 Text(
                     text = stringResource(
-                        if (short) R.string.budget_missing_in else R.string.budget_available_in,
+                        when {
+                            short -> R.string.budget_missing_in
+                            current -> R.string.budget_real_available_in
+                            else -> R.string.budget_available_in
+                        },
                         monthTitle(picture.month),
                     ),
                     style = MaterialTheme.typography.titleMedium,
@@ -176,14 +185,41 @@ private fun Hero(picture: MonthPicture, current: Boolean, liquid: Long?, hidden:
                     icon = Icons.Filled.Schedule,
                 )
             }
-            if (current && liquid != null) {
+            if (current && picture.accountBased) {
                 GlassPill(
-                    stringResource(R.string.budget_hero_liquid, money(liquid, hidden)),
+                    stringResource(R.string.budget_hero_liquid, money(picture.accountsPoolCents, hidden)),
                     icon = Icons.Filled.AccountBalance,
                 )
+                if (picture.includedCardExpenseCents > 0L) {
+                    GlassPill(
+                        stringResource(R.string.budget_hero_cards_included, money(picture.includedCardExpenseCents, hidden)),
+                        icon = Icons.Filled.ArrowUpward,
+                    )
+                }
+                if (excludedLiquidity > 0L) {
+                    GlassPill(
+                        stringResource(R.string.budget_hero_excluded, money(excludedLiquidity, hidden)),
+                        icon = Icons.Filled.AccountBalance,
+                    )
+                }
+            }
+            if (picture.expectedCents > 0L) {
+                val forecastText = picture.nextExpectedIncomeDate?.let { date ->
+                    stringResource(
+                        R.string.budget_hero_forecast_with_date,
+                        money(picture.expectedCents, hidden),
+                        shortDate(date),
+                        money(picture.projectedEndOfMonthCents, hidden),
+                    )
+                } ?: stringResource(
+                    R.string.budget_hero_forecast,
+                    money(picture.expectedCents, hidden),
+                    money(picture.projectedEndOfMonthCents, hidden),
+                )
+                GlassPill(forecastText, icon = Icons.Filled.Schedule)
             }
             GlassPill(
-                stringResource(R.string.budget_hero_income, money(picture.receivedCents + picture.expectedCents, hidden)),
+                stringResource(R.string.budget_hero_income, money(picture.receivedCents, hidden)),
                 icon = Icons.Filled.ArrowDownward,
             )
             GlassPill(
@@ -191,7 +227,9 @@ private fun Hero(picture: MonthPicture, current: Boolean, liquid: Long?, hidden:
                 icon = Icons.Filled.ArrowUpward,
             )
             Text(
-                stringResource(R.string.budget_hero_explain),
+                stringResource(
+                    if (current && picture.accountBased) R.string.budget_hero_explain_accounts else R.string.budget_hero_explain,
+                ),
                 style = MaterialTheme.typography.bodySmall,
                 color = OnGradient,
             )

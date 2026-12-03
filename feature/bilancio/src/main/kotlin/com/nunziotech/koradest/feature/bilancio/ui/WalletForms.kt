@@ -238,6 +238,11 @@ private fun Field.label(kind: FormKind): Int = when (this) {
     Field.OPENING -> R.string.budget_field_opening
     Field.OPENING_DATE -> R.string.budget_field_opening_date
     Field.RECEIVES_NOIPA -> R.string.budget_field_noipa
+    Field.INCLUDE_IN_BUDGET -> if (kind == FormKind.CARD) {
+        R.string.budget_field_include_card
+    } else {
+        R.string.budget_field_include_account
+    }
     Field.ACCOUNT -> if (kind == FormKind.CARD) R.string.budget_field_linked else R.string.budget_field_paid_from
     Field.FROM -> R.string.budget_field_from
     Field.TO -> R.string.budget_field_to

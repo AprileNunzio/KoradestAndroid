@@ -128,6 +128,7 @@ fun PrivacyRoute(
     biometricAvailable: Boolean,
     onErased: () -> Unit,
     modifier: Modifier = Modifier,
+    appVersion: String = "",
     settingsViewModel: PrivacySettingsViewModel = hiltViewModel(),
 ) {
     var open by rememberSaveable { mutableStateOf<SettingsPage?>(null) }
@@ -147,7 +148,9 @@ fun PrivacyRoute(
         }
     }
     val context = LocalContext.current
-    val version = remember { context.packageManager.getPackageInfo(context.packageName, 0).versionName.orEmpty() }
+    val version = remember(appVersion, context.packageName) {
+        appVersion.ifBlank { resolveInstalledVersion(context) }
+    }
     val saved = rememberSaveableStateHolder()
     ScreenScaffold(
         title = stringResource(page?.title ?: R.string.settings_title),
@@ -167,7 +170,7 @@ fun PrivacyRoute(
                     ) {
                         val document = page?.document
                         when {
-                            page == null -> settingsHome { open = it }
+                            page == null -> settingsHome(version) { open = it }
                             document != null -> legalDocument(document)
                             page == SettingsPage.LICENCES -> licencesPage()
                             page == SettingsPage.ABOUT -> aboutPage(version)
@@ -210,7 +213,7 @@ fun PrivacyRoute(
     }
 }
 
-private fun LazyListScope.settingsHome(onOpen: (SettingsPage) -> Unit) {
+private fun LazyListScope.settingsHome(version: String, onOpen: (SettingsPage) -> Unit) {
     item(key = "hero") {
         GradientCard(colors = Gradients.Hero, modifier = Modifier.appear(0), watermark = Icons.Filled.Security) {
             Column(modifier = Modifier.padding(Spacing.S), verticalArrangement = Arrangement.spacedBy(Spacing.Xxs)) {
@@ -231,17 +234,19 @@ private fun LazyListScope.settingsHome(onOpen: (SettingsPage) -> Unit) {
     }
     Groups.forEach { (title, pages) ->
         item(key = "group-$title") { GroupTitle(stringResource(title), Modifier.semantics { heading() }) }
-        items(pages.size, key = { pages[it].name }) { index -> SettingsRow(pages[index], onOpen) }
+        items(pages.size, key = { pages[it].name }) { index -> SettingsRow(pages[index], version, onOpen) }
     }
 }
 
 @Composable
-private fun SettingsRow(page: SettingsPage, onOpen: (SettingsPage) -> Unit) {
+private fun SettingsRow(page: SettingsPage, version: String, onOpen: (SettingsPage) -> Unit) {
+    val hint = stringResource(page.hint)
+    val subtitle = if (page == SettingsPage.ABOUT && version.isNotBlank()) "$hint · v$version" else hint
     ListRow(
         icon = page.icon,
         accent = Accent.PRIMARY,
         title = stringResource(page.title),
-        subtitle = stringResource(page.hint),
+        subtitle = subtitle,
         leading = {
             Box(
                 modifier = Modifier.size(48.dp).background(Brush.linearGradient(page.colors), MaterialTheme.shapes.large),
@@ -352,3 +357,15 @@ private fun themeLabel(theme: ThemeSetting): Int = when (theme) {
     ThemeSetting.LIGHT -> R.string.appearance_theme_light
     ThemeSetting.DARK -> R.string.appearance_theme_dark
 }
+
+private fun resolveInstalledVersion(context: android.content.Context): String = runCatching {
+    val pm = context.packageManager
+    val info = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
+        pm.getPackageInfo(context.packageName, android.content.pm.PackageManager.PackageInfoFlags.of(0L))
+    } else {
+        @Suppress("DEPRECATION")
+        pm.getPackageInfo(context.packageName, 0)
+    }
+    info.versionName.orEmpty()
+}.getOrDefault("")
+

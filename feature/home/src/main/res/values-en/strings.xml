@@ -28,9 +28,12 @@
     <string name="home_connect_message">Sign in with SPID or CIE to see salaries and payment dates here.</string>
     <string name="home_budget_start_title">Your family budget</string>
     <string name="home_budget_start_message">Record income and expenses and see how much you can spend each day.</string>
-    <string name="home_available_in">Available in %1$s</string>
+    <string name="home_available_in">Real available in %1$s</string>
     <string name="home_missing_in">Short in %1$s</string>
-    <string name="home_incomes">Income %1$s</string>
+    <string name="home_accounts_pool">Included accounts %1$s</string>
+    <string name="home_budget_expected">Incoming: %1$s</string>
+    <string name="home_budget_expected_on">Incoming %1$s on %2$s</string>
+    <string name="home_incomes">Received %1$s</string>
     <string name="home_spent">Spent %1$s</string>
     <string name="home_to_pay">To pay %1$s</string>
     <string name="home_due_title">Coming up</string>

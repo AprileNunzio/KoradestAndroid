@@ -1,6 +1,5 @@
 package com.nunziotech.koradest.feature.home
 
-import com.nunziotech.koradest.core.designsystem.rich.GuideCard
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -22,10 +21,11 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nunziotech.koradest.core.designsystem.rich.Accent
 import com.nunziotech.koradest.core.designsystem.rich.GroupTitle
+import com.nunziotech.koradest.core.designsystem.rich.GuideCard
 import com.nunziotech.koradest.core.designsystem.rich.ListRow
 import com.nunziotech.koradest.core.designsystem.theme.Dimensions
 import com.nunziotech.koradest.core.designsystem.theme.Spacing
-import com.nunziotech.koradest.feature.home.summary.AppTileRow
+import com.nunziotech.koradest.feature.home.summary.AppServiceCard
 import com.nunziotech.koradest.feature.home.summary.BudgetCard
 import com.nunziotech.koradest.feature.home.summary.CreditCard
 import com.nunziotech.koradest.feature.home.summary.DueRow
@@ -46,6 +46,7 @@ fun HomeRoute(
         onOpen = onOpen,
         onToggleAmounts = viewModel::onToggleAmounts,
         onDismissChecklist = viewModel::onDismissChecklist,
+        onDismissWelcome = viewModel::onDismissWelcome,
         modifier = modifier,
     )
 }
@@ -57,6 +58,7 @@ fun HomeScreen(
     modifier: Modifier = Modifier,
     onToggleAmounts: () -> Unit = {},
     onDismissChecklist: () -> Unit = {},
+    onDismissWelcome: () -> Unit = {},
 ) {
     val locale = LocalLocale.current.platformLocale
     val labelled = HomeApps.all.map { app -> app to stringResource(app.label) }
@@ -66,6 +68,7 @@ fun HomeScreen(
     val amountsHidden = content?.amountsHidden ?: false
     val biometricEnabled = content?.biometricEnabled ?: true
     val checklistDismissed = content?.checklistDismissed ?: false
+    val welcomeDismissed = content?.welcomeDismissed ?: false
     val hasAmounts = dashboard != null && (
         dashboard.credits.next != null ||
             dashboard.credits.last != null ||
@@ -77,15 +80,10 @@ fun HomeScreen(
             modifier = Modifier.fillMaxSize().padding(padding),
             contentAlignment = Alignment.TopCenter,
         ) {
-            val columns = when {
-                maxWidth < Dimensions.CompactWidthLimit -> 3
-                maxWidth < Dimensions.MediumWidthLimit -> 4
-                else -> 5
-            }
-            val rows = apps.chunked(columns)
+            val horizontalPadding = if (maxWidth >= Dimensions.MediumWidthLimit) Spacing.M else Spacing.S
             LazyColumn(
                 modifier = Modifier.widthIn(max = Dimensions.ContentMaxWidth),
-                contentPadding = PaddingValues(Spacing.S),
+                contentPadding = PaddingValues(horizontal = horizontalPadding, vertical = Spacing.S),
                 verticalArrangement = Arrangement.spacedBy(Spacing.Xs),
             ) {
                 item(key = "hero") {
@@ -97,7 +95,14 @@ fun HomeScreen(
                         onOpenSearch = { onOpen(HomeShortcut.SEARCH) },
                     )
                 }
-                item(key = "guide") { GuideCard(Guides.HOME) }
+                if (!welcomeDismissed) {
+                    item(key = "guide") {
+                        GuideCard(
+                            guide = Guides.HOME,
+                            onMarkRead = onDismissWelcome,
+                        )
+                    }
+                }
                 if (dashboard != null && !checklistDismissed) {
                     item(key = "setup") {
                         SetupChecklistCard(
@@ -122,8 +127,10 @@ fun HomeScreen(
                     )
                 }
                 item(key = "apps") { GroupTitle(stringResource(R.string.home_apps)) }
-                rows.forEachIndexed { index, row ->
-                    item(key = "apps-$index") { AppTileRow(row, columns, index * columns, onOpen) }
+                apps.forEachIndexed { index, (app, label) ->
+                    item(key = "app-${app.shortcut.name}") {
+                        AppServiceCard(app = app, label = label, index = index, onOpen = onOpen)
+                    }
                 }
                 if (dashboard != null) {
                     if (dashboard.dueSoon.isNotEmpty()) {

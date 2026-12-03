@@ -2,15 +2,16 @@ package com.nunziotech.koradest.feature.noipa
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.nunziotech.koradest.core.domain.calc.ExternalSignInGuard
+import com.nunziotech.koradest.core.domain.calc.SchoolRecords
 import com.nunziotech.koradest.core.domain.repository.SessionState
 import com.nunziotech.koradest.core.domain.usecase.ApplyAnnualSalaryToBudgetUseCase
 import com.nunziotech.koradest.core.domain.usecase.CaptureNoipaSessionUseCase
-import com.nunziotech.koradest.core.domain.calc.ExternalSignInGuard
-import com.nunziotech.koradest.core.domain.calc.SchoolRecords
 import com.nunziotech.koradest.core.domain.usecase.LoadPaymentDetailUseCase
 import com.nunziotech.koradest.core.domain.usecase.ObserveConsentsUseCase
 import com.nunziotech.koradest.core.domain.usecase.ObserveNoipaArchiveUseCase
 import com.nunziotech.koradest.core.domain.usecase.ObserveNoipaSessionUseCase
+import com.nunziotech.koradest.core.domain.usecase.ObserveNoipaSyncProgressUseCase
 import com.nunziotech.koradest.core.domain.usecase.ObserveNoipaUseCase
 import com.nunziotech.koradest.core.domain.usecase.ObserveSettingsUseCase
 import com.nunziotech.koradest.core.domain.usecase.SetConsentUseCase
@@ -20,8 +21,13 @@ import com.nunziotech.koradest.core.domain.usecase.UpdateSettingsUseCase
 import com.nunziotech.koradest.core.model.AnnualSalary
 import com.nunziotech.koradest.core.model.AppError
 import com.nunziotech.koradest.core.model.ConsentType
+import com.nunziotech.koradest.core.model.ContractType
+import com.nunziotech.koradest.core.model.NoipaArchive
+import com.nunziotech.koradest.core.model.NoipaFieldKey
 import com.nunziotech.koradest.core.model.Outcome
 import com.nunziotech.koradest.core.model.PaymentReference
+import com.nunziotech.koradest.module.scoring.ScoringApi
+import com.nunziotech.koradest.module.scoring.ScoringProfile
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.Clock
 import java.time.LocalDate
@@ -30,6 +36,7 @@ import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
@@ -40,9 +47,11 @@ private const val SyncMillis = 150_000L
 class NoipaViewModel @Inject constructor(
     observeNoipa: ObserveNoipaUseCase,
     observeArchive: ObserveNoipaArchiveUseCase,
+    observeSyncProgress: ObserveNoipaSyncProgressUseCase,
     observeSession: ObserveNoipaSessionUseCase,
     observeConsents: ObserveConsentsUseCase,
     observeSettings: ObserveSettingsUseCase,
+    scoring: ScoringApi,
     private val updateSettings: UpdateSettingsUseCase,
     private val captureSession: CaptureNoipaSessionUseCase,
     private val sync: SyncNoipaUseCase,
@@ -61,7 +70,16 @@ class NoipaViewModel @Inject constructor(
         viewModelScope.launch {
             observeNoipa().collect { snapshot -> mutableState.update { it.copy(loading = false, snapshot = snapshot) } }
         }
-        viewModelScope.launch { observeArchive().collect { archive -> mutableState.update { it.copy(archive = archive) } } }
+        viewModelScope.launch {
+            combine(observeArchive(), scoring.observe()) { archive, career ->
+                archive to isPermanentStaff(career, archive)
+            }.collect { (archive, permanent) ->
+                mutableState.update { it.copy(archive = archive, isPermanentStaff = permanent) }
+            }
+        }
+        viewModelScope.launch {
+            observeSyncProgress().collect { progress -> mutableState.update { it.copy(syncProgress = progress) } }
+        }
         viewModelScope.launch { observeSession().collect { session -> mutableState.update { it.copy(session = session) } } }
         viewModelScope.launch {
             observeSettings().collect { settings -> mutableState.update { it.copy(amountsHidden = settings.hideAmounts) } }
@@ -237,5 +255,24 @@ class NoipaViewModel @Inject constructor(
                 is Outcome.Failure -> mutableState.update { it.copy(failure = outcome.error) }
             }
         }
+    }
+}
+
+internal fun isPermanentStaff(career: ScoringProfile, archive: NoipaArchive): Boolean {
+    if (career.seniority.tenureStart != null) return true
+    if (career.services.any { it.contract == ContractType.PERMANENT }) return true
+    if (SchoolRecords.contracts(archive.school).any { it.kind.contains("indeterminato", ignoreCase = true) }) {
+        return true
+    }
+    val relationValues = archive.records
+        .flatMap { it.fields }
+        .filter {
+            it.key == NoipaFieldKey.CONTRACT ||
+                it.key == NoipaFieldKey.RELATION_TYPE ||
+                it.key == NoipaFieldKey.SERVICE_TYPE
+        }
+        .map { it.value.lowercase() }
+    return relationValues.any { value ->
+        "indeterminato" in value || ("ruolo" in value && "non di ruolo" !in value && "pre-ruolo" !in value)
     }
 }

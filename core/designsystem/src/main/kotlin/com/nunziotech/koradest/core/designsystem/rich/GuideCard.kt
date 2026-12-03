@@ -10,11 +10,13 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Lightbulb
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -46,10 +48,23 @@ data class Guide(
 )
 
 @Composable
-fun GuideCard(guide: Guide, modifier: Modifier = Modifier) {
+fun GuideCard(
+    guide: Guide,
+    modifier: Modifier = Modifier,
+    onMarkRead: (() -> Unit)? = null,
+) {
     var open by rememberSaveable(guide.title) { mutableStateOf(false) }
+    var wasOpened by rememberSaveable(guide.title) { mutableStateOf(false) }
     Card(
-        onClick = { open = !open },
+        onClick = {
+            if (open) {
+                open = false
+                if (wasOpened && onMarkRead != null) onMarkRead()
+            } else {
+                open = true
+                wasOpened = true
+            }
+        },
         modifier = modifier
             .fillMaxWidth()
             .heightIn(min = Dimensions.MinTouchTarget)
@@ -88,6 +103,21 @@ fun GuideCard(guide: Guide, modifier: Modifier = Modifier) {
                     GuidePart(R.string.ds_guide_how, guide.how)
                     GuidePart(R.string.ds_guide_todo, guide.todo)
                     GuidePart(R.string.ds_guide_words, guide.words)
+                    if (onMarkRead != null) {
+                        FilledTonalButton(
+                            onClick = onMarkRead,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = Dimensions.MinTouchTarget),
+                        ) {
+                            Icon(
+                                Icons.Filled.Check,
+                                contentDescription = null,
+                                modifier = Modifier.padding(end = Spacing.Xs).size(18.dp),
+                            )
+                            Text(stringResource(R.string.ds_guide_mark_read))
+                        }
+                    }
                 }
             }
         }

@@ -246,6 +246,9 @@ internal fun LazyListScope.analysisPage(state: BudgetUiState, onEvent: (BudgetEv
         item(key = "distribution") { Distribution(picture, hidden) }
         item(key = "rule") { Balance(picture, hidden) }
     }
+    state.spendingStats?.takeIf { it.hasSeasonalData || it.hasMonthlyStats }?.let { stats ->
+        item(key = "historical-stats") { HistoricalStatisticsSection(stats, hidden) }
+    }
     state.tax730?.takeIf { it.itemCount > 0 || it.mortgageInterestCents > 0L || it.certificate != null }?.let { tax ->
         item(key = "tax730") { Tax730Card(tax, hidden) }
     }

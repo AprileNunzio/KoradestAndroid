@@ -37,7 +37,18 @@ data class WalletPicture(
     val unassigned: Int,
 ) {
     val liquidCents: Long = accounts.sumOf { it.balanceCents }
+    val budgetLiquidCents: Long = accounts.filter { it.account.countsInMonthlyBudget }.sumOf { it.balanceCents }
+    val excludedLiquidCents: Long = accounts.filterNot { it.account.countsInMonthlyBudget }.sumOf { it.balanceCents }
     val cardDebtCents: Long = cards.sumOf { it.debtCents }
+    val includedCardMonthlyCents: Long = cards
+        .filter { it.card.countsInMonthlyBudget }
+        .sumOf { status ->
+            if (status.card.paysInInstallments) {
+                status.statement?.chargeCents ?: minOf(status.debtCents, status.card.installmentCents)
+            } else {
+                ((status.statement?.chargeCents ?: 0L) + status.openPurchasesCents).coerceAtMost(status.debtCents)
+            }
+        }
 }
 
 object Wallet {

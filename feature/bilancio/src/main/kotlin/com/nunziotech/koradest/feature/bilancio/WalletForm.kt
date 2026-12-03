@@ -31,6 +31,7 @@ enum class Field(val type: FieldType) {
     OPENING(FieldType.MONEY),
     OPENING_DATE(FieldType.DATE),
     RECEIVES_NOIPA(FieldType.TOGGLE),
+    INCLUDE_IN_BUDGET(FieldType.TOGGLE),
     ACCOUNT(FieldType.ACCOUNT),
     FROM(FieldType.ACCOUNT),
     TO(FieldType.ACCOUNT),
@@ -59,19 +60,26 @@ data class WalletForm(
 ) {
     operator fun get(field: Field): String = values[field].orEmpty()
 
-    fun with(field: Field, value: String): WalletForm = copy(values = values + (field to value))
+    fun with(field: Field, value: String): WalletForm {
+        val updated = values + (field to value)
+        return if (kind == FormKind.ACCOUNT && isNew && field == Field.ACCOUNT_TYPE) {
+            copy(values = updated + (Field.INCLUDE_IN_BUDGET to (value != AccountKind.SAVINGS.name).toString()))
+        } else {
+            copy(values = updated)
+        }
+    }
 
     val fields: List<Field>
         get() = when (kind) {
             FormKind.ACCOUNT -> listOf(
                 Field.NAME, Field.ACCOUNT_TYPE, Field.OPENING, Field.OPENING_DATE, Field.BANK, Field.LAST_FOUR,
-                Field.RECEIVES_NOIPA,
+                Field.INCLUDE_IN_BUDGET, Field.RECEIVES_NOIPA,
             )
             FormKind.CARD -> listOf(Field.NAME, Field.CARD_TYPE, Field.ACCOUNT, Field.LAST_FOUR) +
                 if (this[Field.CARD_TYPE] == CardKind.CREDIT.name) {
                     listOf(
                         Field.LIMIT, Field.CLOSING_DAY, Field.CHARGE_DAY, Field.INSTALLMENT, Field.RATE,
-                        Field.OPENING_DEBT,
+                        Field.OPENING_DEBT, Field.INCLUDE_IN_BUDGET,
                     )
                 } else {
                     emptyList()
@@ -107,27 +115,41 @@ data class WalletForm(
         return when (kind) {
             FormKind.ACCOUNT -> WalletItem.OfAccount(
                 Account(
-                    id, text(Field.NAME), AccountKind.valueOf(text(Field.ACCOUNT_TYPE)), money(Field.OPENING),
-                    date(text(Field.OPENING_DATE)) ?: today, text(Field.BANK), text(Field.LAST_FOUR),
-                    text(Field.RECEIVES_NOIPA).toBoolean(),
-                ),
-            )
-            FormKind.CARD -> WalletItem.OfCard(
-                Card(
                     id = id,
                     name = text(Field.NAME),
-                    kind = CardKind.valueOf(text(Field.CARD_TYPE)),
-                    accountId = text(Field.ACCOUNT),
-                    openingDate = plan.cards.firstOrNull { it.id == id }?.openingDate ?: today,
+                    kind = AccountKind.valueOf(text(Field.ACCOUNT_TYPE)),
+                    openingCents = money(Field.OPENING),
+                    openingDate = date(text(Field.OPENING_DATE)) ?: today,
+                    bank = text(Field.BANK),
                     lastFour = text(Field.LAST_FOUR),
-                    limitCents = money(Field.LIMIT),
-                    closingDay = text(Field.CLOSING_DAY).toIntOrNull() ?: DefaultClosing,
-                    chargeDay = text(Field.CHARGE_DAY).toIntOrNull() ?: DefaultCharge,
-                    installmentCents = money(Field.INSTALLMENT),
-                    rateBps = rate(text(Field.RATE)) ?: 0,
-                    openingDebtCents = money(Field.OPENING_DEBT),
+                    receivesNoipa = text(Field.RECEIVES_NOIPA).toBoolean(),
+                    includeInMonthlyBudget = text(Field.INCLUDE_IN_BUDGET).toBoolean(),
                 ),
             )
+            FormKind.CARD -> {
+                val cardKind = CardKind.valueOf(text(Field.CARD_TYPE))
+                WalletItem.OfCard(
+                    Card(
+                        id = id,
+                        name = text(Field.NAME),
+                        kind = cardKind,
+                        accountId = text(Field.ACCOUNT),
+                        openingDate = plan.cards.firstOrNull { it.id == id }?.openingDate ?: today,
+                        lastFour = text(Field.LAST_FOUR),
+                        limitCents = money(Field.LIMIT),
+                        closingDay = text(Field.CLOSING_DAY).toIntOrNull() ?: DefaultClosing,
+                        chargeDay = text(Field.CHARGE_DAY).toIntOrNull() ?: DefaultCharge,
+                        installmentCents = money(Field.INSTALLMENT),
+                        rateBps = rate(text(Field.RATE)) ?: 0,
+                        openingDebtCents = money(Field.OPENING_DEBT),
+                        includeInMonthlyBudget = if (cardKind == CardKind.CREDIT) {
+                            text(Field.INCLUDE_IN_BUDGET).toBoolean()
+                        } else {
+                            false
+                        },
+                    ),
+                )
+            }
             FormKind.TRANSFER -> WalletItem.OfTransfer(
                 Transfer(id, date(text(Field.DATE)) ?: today, text(Field.FROM), text(Field.TO), money(Field.AMOUNT)),
             )
@@ -221,6 +243,7 @@ data class WalletForm(
                 Field.CLOSING_DAY to DefaultClosing.toString(),
                 Field.CHARGE_DAY to DefaultCharge.toString(),
                 Field.RECEIVES_NOIPA to plan.accounts.none { it.receivesNoipa }.toString(),
+                Field.INCLUDE_IN_BUDGET to (kind == FormKind.ACCOUNT).toString(),
             )
             return WalletForm(id, kind, isNew = true, values = values)
         }
@@ -233,6 +256,7 @@ data class WalletForm(
                     Field.OPENING to amount(it.openingCents), Field.OPENING_DATE to it.openingDate.toString(),
                     Field.BANK to it.bank, Field.LAST_FOUR to it.lastFour,
                     Field.RECEIVES_NOIPA to it.receivesNoipa.toString(),
+                    Field.INCLUDE_IN_BUDGET to it.countsInMonthlyBudget.toString(),
                 )
             }
             plan.cards.firstOrNull { it.id == id }?.let {
@@ -242,6 +266,7 @@ data class WalletForm(
                     Field.CLOSING_DAY to it.closingDay.toString(), Field.CHARGE_DAY to it.chargeDay.toString(),
                     Field.INSTALLMENT to amount(it.installmentCents), Field.RATE to percent(it.rateBps),
                     Field.OPENING_DEBT to amount(it.openingDebtCents),
+                    Field.INCLUDE_IN_BUDGET to it.countsInMonthlyBudget.toString(),
                 )
             }
             plan.transfers.firstOrNull { it.id == id }?.let {
