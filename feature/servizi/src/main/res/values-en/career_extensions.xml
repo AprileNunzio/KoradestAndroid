@@ -220,4 +220,16 @@
     <string name="career_m24_detail_reached">%1$s accrued · ready for the 24-month permanent ranking</string>
     <string name="career_m24_detail_missing_projected">%1$s accrued · %2$s remaining (projected on %3$s)</string>
     <string name="career_m24_detail_missing">%1$s accrued · %2$s remaining to 24 months</string>
+    <plurals name="career_ent_badge_years">
+        <item quantity="one">%1$d year</item>
+        <item quantity="other">%1$d years</item>
+    </plurals>
+    <string name="career_ent_104_extra_title">Law 104 extraordinary leave</string>
+    <string name="career_ent_104_extra_desc">Up to 2 years (24 months) paid leave over your working life to care for a cohabiting family member with severe disability (art. 42 para. 5 D.Lgs. 151/2001), also splittable.</string>
+    <string name="career_ent_paternity_title">Mandatory paternity leave</string>
+    <string name="career_ent_paternity_desc">10 working days paid at 100% (20 for multiple births), usable from 2 months before to 5 months after birth, even simultaneously with the mother (D.Lgs. 105/2022).</string>
+    <string name="career_ent_pregnancy_risk_title">High-risk pregnancy</string>
+    <string name="career_ent_pregnancy_risk_desc">Early leave authorized by ASL/ITL, paid at 100% until mandatory maternity leave begins and fully excluded from the sick-leave ceiling (art. 17 D.Lgs. 151/2001).</string>
+    <string name="career_ent_prenatal_title">Prenatal check-ups</string>
+    <string name="career_ent_prenatal_desc">100% paid permits for prenatal tests, clinical checks and specialist visits scheduled during working hours (art. 14 D.Lgs. 151/2001).</string>
 </resources>

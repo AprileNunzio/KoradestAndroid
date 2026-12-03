@@ -110,75 +110,104 @@ private fun AnagraficaContent(state: AnagraficaUiState, onEvent: (AnagraficaEven
             .padding(Spacing.M),
         verticalArrangement = Arrangement.spacedBy(Spacing.S),
     ) {
-        LabeledProgress(
-            label = stringResource(R.string.anagrafica_completeness),
-            valueText = stringResource(R.string.anagrafica_percent, state.personalCompletenessPercent),
-            progress = state.personalCompletenessPercent / 100f,
+        com.nunziotech.koradest.core.designsystem.rich.ChoiceChips(
+            options = AnagraficaTab.entries,
+            selected = state.selectedTab,
+            label = { tab ->
+                val base = stringResource(tabLabel(tab))
+                if (tab == AnagraficaTab.DOCUMENTS && state.documentAlerts.isNotEmpty()) {
+                    "$base (${state.documentAlerts.size})"
+                } else {
+                    base
+                }
+            },
+            onSelected = { onEvent(AnagraficaEvent.TabSelected(it)) },
         )
-        if (state.noipaAvailable) {
-            FilledTonalButton(
-                onClick = { onEvent(AnagraficaEvent.ImportFromNoipa) },
-                modifier = Modifier.fillMaxWidth().heightIn(min = Dimensions.MinTouchTarget),
-            ) {
-                Icon(Icons.Filled.CloudDownload, contentDescription = null, modifier = Modifier.padding(end = Spacing.Xs))
-                Text(stringResource(R.string.anagrafica_import_noipa))
-            }
+        when (state.selectedTab) {
+            AnagraficaTab.PERSONAL -> PersonalDataTabContent(state, onEvent)
+            AnagraficaTab.FAMILY -> FamilyTabSection(state, onEvent)
+            AnagraficaTab.DOCUMENTS -> DocumentsTabSection(state, onEvent)
         }
-        IdentitySection(state, onEvent)
-        AddressSection(
-            title = stringResource(R.string.anagrafica_residence),
-            value = state.residence,
-            invalidPrefix = "residence",
-            invalid = state.invalidFields,
-            onChange = { onEvent(AnagraficaEvent.ResidenceChanged(it)) },
-        )
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = Dimensions.MinTouchTarget)
-                .toggleable(
-                    value = state.domicileDiffersFromResidence,
-                    role = Role.Switch,
-                    onValueChange = { onEvent(AnagraficaEvent.DomicileDiffersChanged(it)) },
-                ),
-            horizontalArrangement = Arrangement.spacedBy(Spacing.S),
-            verticalAlignment = Alignment.CenterVertically,
+    }
+}
+
+@StringRes
+private fun tabLabel(tab: AnagraficaTab): Int = when (tab) {
+    AnagraficaTab.PERSONAL -> R.string.anagrafica_tab_personal
+    AnagraficaTab.FAMILY -> R.string.anagrafica_tab_family
+    AnagraficaTab.DOCUMENTS -> R.string.anagrafica_tab_documents
+}
+
+@Composable
+private fun PersonalDataTabContent(state: AnagraficaUiState, onEvent: (AnagraficaEvent) -> Unit) {
+    LabeledProgress(
+        label = stringResource(R.string.anagrafica_completeness),
+        valueText = stringResource(R.string.anagrafica_percent, state.personalCompletenessPercent),
+        progress = state.personalCompletenessPercent / 100f,
+    )
+    if (state.noipaAvailable) {
+        FilledTonalButton(
+            onClick = { onEvent(AnagraficaEvent.ImportFromNoipa) },
+            modifier = Modifier.fillMaxWidth().heightIn(min = Dimensions.MinTouchTarget),
         ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = stringResource(R.string.anagrafica_domicile_differs),
-                    style = MaterialTheme.typography.bodyLarge,
-                )
-                Text(
-                    text = stringResource(R.string.anagrafica_domicile_differs_hint),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            Switch(checked = state.domicileDiffersFromResidence, onCheckedChange = null)
+            Icon(Icons.Filled.CloudDownload, contentDescription = null, modifier = Modifier.padding(end = Spacing.Xs))
+            Text(stringResource(R.string.anagrafica_import_noipa))
         }
-        if (state.domicileDiffersFromResidence) {
-            AddressSection(
-                title = stringResource(R.string.anagrafica_domicile),
-                value = state.domicile,
-                invalidPrefix = "domicile",
-                invalid = state.invalidFields,
-                onChange = { onEvent(AnagraficaEvent.DomicileChanged(it)) },
+    }
+    IdentitySection(state, onEvent)
+    AddressSection(
+        title = stringResource(R.string.anagrafica_residence),
+        value = state.residence,
+        invalidPrefix = "residence",
+        invalid = state.invalidFields,
+        onChange = { onEvent(AnagraficaEvent.ResidenceChanged(it)) },
+    )
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = Dimensions.MinTouchTarget)
+            .toggleable(
+                value = state.domicileDiffersFromResidence,
+                role = Role.Switch,
+                onValueChange = { onEvent(AnagraficaEvent.DomicileDiffersChanged(it)) },
+            ),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.S),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = stringResource(R.string.anagrafica_domicile_differs),
+                style = MaterialTheme.typography.bodyLarge,
+            )
+            Text(
+                text = stringResource(R.string.anagrafica_domicile_differs_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        ContactsSection(state, onEvent)
-        KoradestTextField(
-            value = state.notes,
-            onValueChange = { onEvent(AnagraficaEvent.NotesChanged(it)) },
-            label = stringResource(R.string.anagrafica_notes),
-            singleLine = false,
-        )
-        Button(
-            onClick = { onEvent(AnagraficaEvent.Save) },
-            enabled = !state.saving,
-            modifier = Modifier.fillMaxWidth().heightIn(min = Dimensions.MinTouchTarget),
-        ) { Text(stringResource(R.string.anagrafica_save)) }
+        Switch(checked = state.domicileDiffersFromResidence, onCheckedChange = null)
     }
+    if (state.domicileDiffersFromResidence) {
+        AddressSection(
+            title = stringResource(R.string.anagrafica_domicile),
+            value = state.domicile,
+            invalidPrefix = "domicile",
+            invalid = state.invalidFields,
+            onChange = { onEvent(AnagraficaEvent.DomicileChanged(it)) },
+        )
+    }
+    ContactsSection(state, onEvent)
+    KoradestTextField(
+        value = state.notes,
+        onValueChange = { onEvent(AnagraficaEvent.NotesChanged(it)) },
+        label = stringResource(R.string.anagrafica_notes),
+        singleLine = false,
+    )
+    Button(
+        onClick = { onEvent(AnagraficaEvent.Save) },
+        enabled = !state.saving,
+        modifier = Modifier.fillMaxWidth().heightIn(min = Dimensions.MinTouchTarget),
+    ) { Text(stringResource(R.string.anagrafica_save)) }
 }
 
 @Composable

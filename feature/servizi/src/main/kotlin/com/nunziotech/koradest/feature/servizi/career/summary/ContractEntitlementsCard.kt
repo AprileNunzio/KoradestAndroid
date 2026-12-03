@@ -218,6 +218,7 @@ internal fun EntitlementKey.icon(): ImageVector = when (this) {
     EntitlementKey.BEREAVEMENT -> Icons.Filled.SentimentVeryDissatisfied
     EntitlementKey.MARRIAGE -> Icons.Filled.Favorite
     EntitlementKey.LAW_104 -> Icons.AutoMirrored.Filled.Accessible
+    EntitlementKey.LAW_104_EXTRAORDINARY_LEAVE -> Icons.AutoMirrored.Filled.Accessible
     EntitlementKey.BLOOD_DONATION -> Icons.Filled.Bloodtype
     EntitlementKey.CONTESTS_AND_EXAMS -> Icons.Filled.Quiz
     EntitlementKey.STUDY_AND_TRAINING -> Icons.AutoMirrored.Filled.MenuBook
@@ -226,6 +227,9 @@ internal fun EntitlementKey.icon(): ImageVector = when (this) {
     EntitlementKey.CHILD_SICKNESS_3_TO_8 -> Icons.Filled.ChildCare
     EntitlementKey.PARENTAL_LEAVE -> Icons.Filled.FamilyRestroom
     EntitlementKey.MATERNITY_PATERNITY -> Icons.Filled.FamilyRestroom
+    EntitlementKey.PATERNITY_LEAVE -> Icons.Filled.FamilyRestroom
+    EntitlementKey.PREGNANCY_HIGH_RISK -> Icons.Filled.HealthAndSafety
+    EntitlementKey.PRENATAL_VISITS -> Icons.Filled.MedicalServices
     EntitlementKey.DAILY_BREASTFEEDING_RESTS -> Icons.Filled.ChildCare
 }
 
@@ -277,6 +281,10 @@ internal fun entitlementQuotaBadge(item: ContractEntitlement, summary: ContractE
             val days = item.quotaValue ?: 3
             androidx.compose.ui.res.pluralStringResource(R.plurals.career_ent_badge_days_month, days, days)
         }
+        EntitlementKey.LAW_104_EXTRAORDINARY_LEAVE -> {
+            val years = item.quotaValue ?: 2
+            androidx.compose.ui.res.pluralStringResource(R.plurals.career_ent_badge_years, years, years)
+        }
         EntitlementKey.BLOOD_DONATION -> {
             val days = item.quotaValue ?: 1
             androidx.compose.ui.res.pluralStringResource(R.plurals.career_ent_badge_days, days, days)
@@ -305,6 +313,12 @@ internal fun entitlementQuotaBadge(item: ContractEntitlement, summary: ContractE
             androidx.compose.ui.res.pluralStringResource(R.plurals.career_ent_badge_days_100, days, days)
         }
         EntitlementKey.MATERNITY_PATERNITY -> stringResource(R.string.career_ent_badge_maternity)
+        EntitlementKey.PATERNITY_LEAVE -> {
+            val days = item.quotaValue ?: 10
+            androidx.compose.ui.res.pluralStringResource(R.plurals.career_ent_badge_days_100, days, days)
+        }
+        EntitlementKey.PREGNANCY_HIGH_RISK -> "100%"
+        EntitlementKey.PRENATAL_VISITS -> "100%"
         EntitlementKey.DAILY_BREASTFEEDING_RESTS -> {
             val hours = item.quotaValue ?: 2
             androidx.compose.ui.res.pluralStringResource(R.plurals.career_ent_badge_hours_day, hours, hours)

@@ -32,6 +32,7 @@ interface ProfileApi {
     suspend fun removeBankAccount(id: String): Outcome<Unit>
     suspend fun upsertDependent(dependent: Dependent): Outcome<Unit>
     suspend fun removeDependent(id: String): Outcome<Unit>
+    suspend fun updateFamilyCare(status: FamilyCareStatus): Outcome<Unit>
     suspend fun updateNotes(notes: String): Outcome<Unit>
     suspend fun erase(): Outcome<Unit>
 }
@@ -90,6 +91,9 @@ class DefaultProfileApi(
 
     override suspend fun removeDependent(id: String): Outcome<Unit> =
         mutate(null) { it.copy(dependents = it.dependents.filterNot { d -> d.id == id }) }
+
+    override suspend fun updateFamilyCare(status: FamilyCareStatus): Outcome<Unit> =
+        mutate(null) { it.copy(familyCare = status) }
 
     override suspend fun updateNotes(notes: String): Outcome<Unit> =
         mutate(if (notes.length > ProfileValidator.MaxNotesLength) AppError.Validation("notes") else null) { it.copy(notes = notes) }

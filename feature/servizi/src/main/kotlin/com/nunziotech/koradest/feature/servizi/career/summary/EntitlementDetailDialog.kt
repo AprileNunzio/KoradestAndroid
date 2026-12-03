@@ -115,6 +115,7 @@ internal fun EntitlementKey.titleRes(): Int = when (this) {
     EntitlementKey.BEREAVEMENT -> R.string.career_ent_bereavement_title
     EntitlementKey.MARRIAGE -> R.string.career_ent_marriage_title
     EntitlementKey.LAW_104 -> R.string.career_ent_104_title
+    EntitlementKey.LAW_104_EXTRAORDINARY_LEAVE -> R.string.career_ent_104_extra_title
     EntitlementKey.BLOOD_DONATION -> R.string.career_ent_blood_title
     EntitlementKey.CONTESTS_AND_EXAMS -> R.string.career_ent_contests_title
     EntitlementKey.STUDY_AND_TRAINING -> R.string.career_ent_study_title
@@ -123,6 +124,9 @@ internal fun EntitlementKey.titleRes(): Int = when (this) {
     EntitlementKey.CHILD_SICKNESS_3_TO_8 -> R.string.career_ent_child_3_8_title
     EntitlementKey.PARENTAL_LEAVE -> R.string.career_ent_parental_title
     EntitlementKey.MATERNITY_PATERNITY -> R.string.career_ent_maternity_title
+    EntitlementKey.PATERNITY_LEAVE -> R.string.career_ent_paternity_title
+    EntitlementKey.PREGNANCY_HIGH_RISK -> R.string.career_ent_pregnancy_risk_title
+    EntitlementKey.PRENATAL_VISITS -> R.string.career_ent_prenatal_title
     EntitlementKey.DAILY_BREASTFEEDING_RESTS -> R.string.career_ent_breastfeeding_title
 }
 
@@ -170,6 +174,7 @@ internal fun entitlementDescription(item: ContractEntitlement, summary: Contract
         EntitlementKey.LAW_104 -> stringResource(
             if (isAta) R.string.career_ent_104_ata else R.string.career_ent_104_teacher,
         )
+        EntitlementKey.LAW_104_EXTRAORDINARY_LEAVE -> stringResource(R.string.career_ent_104_extra_desc)
         EntitlementKey.BLOOD_DONATION -> stringResource(R.string.career_ent_blood_desc)
         EntitlementKey.CONTESTS_AND_EXAMS -> stringResource(
             if (isPermanent) R.string.career_ent_contests_perm else R.string.career_ent_contests_temp,
@@ -186,6 +191,9 @@ internal fun entitlementDescription(item: ContractEntitlement, summary: Contract
         EntitlementKey.CHILD_SICKNESS_3_TO_8 -> stringResource(R.string.career_ent_child_3_8_desc)
         EntitlementKey.PARENTAL_LEAVE -> stringResource(R.string.career_ent_parental_desc)
         EntitlementKey.MATERNITY_PATERNITY -> stringResource(R.string.career_ent_maternity_desc)
+        EntitlementKey.PATERNITY_LEAVE -> stringResource(R.string.career_ent_paternity_desc)
+        EntitlementKey.PREGNANCY_HIGH_RISK -> stringResource(R.string.career_ent_pregnancy_risk_desc)
+        EntitlementKey.PRENATAL_VISITS -> stringResource(R.string.career_ent_prenatal_desc)
         EntitlementKey.DAILY_BREASTFEEDING_RESTS -> stringResource(R.string.career_ent_breastfeeding_desc)
     }
 }

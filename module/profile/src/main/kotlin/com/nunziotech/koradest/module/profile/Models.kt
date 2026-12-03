@@ -104,11 +104,22 @@ data class Dependent(
     val relationship: Relationship,
     val fiscalCode: String = "",
     val taxDependent: Boolean = false,
+    val hasLaw104: Boolean = false,
+    val cohabiting: Boolean = true,
 ) {
     override fun toString(): String = "Dependent(redacted)"
 }
 
 enum class Relationship { SPOUSE, CHILD, PARENT, OTHER }
+
+@Serializable
+data class FamilyCareStatus(
+    val personalLaw104: Boolean = false,
+    val isPregnant: Boolean = false,
+    val isHighRiskPregnancy: Boolean = false,
+    val expectedDueDate: LocalDate? = null,
+    val expectingChildAsFather: Boolean = false,
+)
 
 @Serializable
 data class PersonalProfile(
@@ -120,6 +131,7 @@ data class PersonalProfile(
     val education: List<EducationTitle> = emptyList(),
     val bankAccounts: List<BankAccountRef> = emptyList(),
     val dependents: List<Dependent> = emptyList(),
+    val familyCare: FamilyCareStatus = FamilyCareStatus(),
     val notes: String = "",
 ) {
     override fun toString(): String = "PersonalProfile(redacted)"

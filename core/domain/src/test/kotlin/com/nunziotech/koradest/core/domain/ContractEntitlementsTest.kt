@@ -92,4 +92,46 @@ class ContractEntitlementsTest {
         assertEquals(150, training.quotaValue)
         assertEquals(5, training.secondaryValue)
     }
+
+    @Test
+    fun femalePregnantWithLaw104CaregivingGetsHighRiskPrenatalAndTwoYearLeave() {
+        val summary = ContractEntitlementsCalculator.evaluate(
+            contractType = ContractType.FIXED_TERM_UNTIL_30_JUNE,
+            staffCategory = StaffCategory.ATA,
+            hasChildren = false,
+            seniorVacationTier = false,
+            absences = emptyList(),
+            today = today,
+            familyContext = com.nunziotech.koradest.core.domain.calc.FamilyEntitlementContext(
+                isFemale = true,
+                hasLaw104Caregiving = true,
+                isPregnant = true,
+                isHighRiskPregnancy = true,
+            ),
+        )
+        assertTrue(summary.entitlements.any { it.key == EntitlementKey.LAW_104_EXTRAORDINARY_LEAVE && it.quotaValue == 2 })
+        assertTrue(summary.entitlements.any { it.key == EntitlementKey.PREGNANCY_HIGH_RISK && it.paid })
+        assertTrue(summary.entitlements.any { it.key == EntitlementKey.PRENATAL_VISITS && it.paid })
+        assertTrue(summary.entitlements.any { it.key == EntitlementKey.MATERNITY_PATERNITY && it.quotaValue == 5 })
+        assertFalse(summary.entitlements.any { it.key == EntitlementKey.PATERNITY_LEAVE })
+    }
+
+    @Test
+    fun maleExpectingFatherGetsDedicatedTenDayPaternityLeaveInsteadOfMaternity() {
+        val summary = ContractEntitlementsCalculator.evaluate(
+            contractType = ContractType.PERMANENT,
+            staffCategory = StaffCategory.ATA,
+            hasChildren = false,
+            seniorVacationTier = true,
+            absences = emptyList(),
+            today = today,
+            familyContext = com.nunziotech.koradest.core.domain.calc.FamilyEntitlementContext(
+                isMale = true,
+                expectingChildAsFather = true,
+            ),
+        )
+        assertTrue(summary.entitlements.any { it.key == EntitlementKey.PATERNITY_LEAVE && it.quotaValue == 10 && it.paid })
+        assertFalse(summary.entitlements.any { it.key == EntitlementKey.MATERNITY_PATERNITY })
+        assertFalse(summary.entitlements.any { it.key == EntitlementKey.PREGNANCY_HIGH_RISK })
+    }
 }

@@ -220,4 +220,16 @@
     <string name="career_m24_detail_reached">%1$s maturati · pronto per la graduatoria permanente 24 mesi</string>
     <string name="career_m24_detail_missing_projected">%1$s maturati · mancano %2$s (traguardo previsto il %3$s)</string>
     <string name="career_m24_detail_missing">%1$s maturati · mancano %2$s ai 24 mesi</string>
+    <plurals name="career_ent_badge_years">
+        <item quantity="one">%1$d anno</item>
+        <item quantity="other">%1$d anni</item>
+    </plurals>
+    <string name="career_ent_104_extra_title">Congedo straordinario L. 104</string>
+    <string name="career_ent_104_extra_desc">Fino a 2 anni (24 mesi) retribuiti nell\'arco della vita lavorativa per assistere un familiare convivente con disabilità grave (art. 42 c. 5 D.Lgs. 151/2001), anche frazionabili.</string>
+    <string name="career_ent_paternity_title">Paternità obbligatoria</string>
+    <string name="career_ent_paternity_desc">10 giorni lavorativi retribuiti al 100% (20 in caso di parto plurimo), fruibili da 2 mesi prima a 5 mesi dopo la nascita del figlio, anche in contemporanea alla madre (D.Lgs. 105/2022).</string>
+    <string name="career_ent_pregnancy_risk_title">Gravidanza a rischio</string>
+    <string name="career_ent_pregnancy_risk_desc">Interdizione anticipata dal lavoro disposta da ASL/ITL, retribuita al 100% per tutto il periodo antecedente la maternità obbligatoria e totalmente esclusa dal comporto malattia (art. 17 D.Lgs. 151/2001).</string>
+    <string name="career_ent_prenatal_title">Visite prenatali</string>
+    <string name="career_ent_prenatal_desc">Permessi retribuiti al 100% per effettuare esami prenatali, accertamenti clinici o visite mediche specialistiche durante l\'orario di servizio (art. 14 D.Lgs. 151/2001).</string>
 </resources>

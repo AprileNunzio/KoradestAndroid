@@ -8,6 +8,9 @@ import com.nunziotech.koradest.core.model.NoipaArchive
 import com.nunziotech.koradest.core.model.NoipaSnapshot
 import com.nunziotech.koradest.core.model.Outcome
 import com.nunziotech.koradest.module.profile.Address
+import com.nunziotech.koradest.module.profile.Dependent
+import com.nunziotech.koradest.module.profile.FamilyCareStatus
+import com.nunziotech.koradest.module.profile.IdentityDocument
 import com.nunziotech.koradest.module.profile.ProfileApi
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.Clock
@@ -28,7 +31,7 @@ class AnagraficaViewModel @Inject constructor(
 ) : ViewModel() {
 
     private val today = LocalDate.now(clock)
-    private val mutableState = MutableStateFlow(AnagraficaUiState())
+    private val mutableState = MutableStateFlow(AnagraficaUiState(today = today))
     val state: StateFlow<AnagraficaUiState> = mutableState.asStateFlow()
     private var formInitialised = false
     private var latestSnapshot = NoipaSnapshot(null, emptyList(), emptyList(), emptyList())
@@ -39,9 +42,10 @@ class AnagraficaViewModel @Inject constructor(
             combine(
                 api.observe(),
                 api.observeCompleteness(),
+                api.observeDocumentAlerts(),
                 noipa.observeSnapshot(),
                 noipa.observeArchive(),
-            ) { profile, completeness, snapshot, archive ->
+            ) { profile, completeness, alerts, snapshot, archive ->
                 latestSnapshot = snapshot
                 latestArchive = archive
                 val hasNoipa = NoipaProfileImporter.hasData(snapshot, archive)
@@ -50,7 +54,9 @@ class AnagraficaViewModel @Inject constructor(
                         loading = false,
                         profile = profile,
                         completeness = completeness,
+                        documentAlerts = alerts,
                         noipaAvailable = hasNoipa,
+                        familyCare = profile.familyCare,
                     )
                     if (!formInitialised) {
                         formInitialised = true
@@ -87,6 +93,8 @@ class AnagraficaViewModel @Inject constructor(
 
     fun onEvent(event: AnagraficaEvent) {
         when (event) {
+            is AnagraficaEvent.TabSelected ->
+                mutableState.update { it.copy(selectedTab = event.tab) }
             is AnagraficaEvent.IdentityChanged ->
                 mutableState.update { it.copy(identity = event.value, invalidFields = emptySet()) }
             is AnagraficaEvent.ResidenceChanged ->
@@ -102,11 +110,56 @@ class AnagraficaViewModel @Inject constructor(
                 mutableState.update { it.copy(domicile = event.value, invalidFields = emptySet()) }
             is AnagraficaEvent.ContactsChanged ->
                 mutableState.update { it.copy(contacts = event.value, invalidFields = emptySet()) }
+            is AnagraficaEvent.FamilyCareChanged -> updateFamilyCare(event.value)
+            is AnagraficaEvent.AddDependent -> upsertDependent(event.dependent)
+            is AnagraficaEvent.RemoveDependent -> removeDependent(event.id)
+            is AnagraficaEvent.AddDocument -> upsertDocument(event.document)
+            is AnagraficaEvent.RemoveDocument -> removeDocument(event.id)
             is AnagraficaEvent.NotesChanged -> mutableState.update { it.copy(notes = event.value) }
             AnagraficaEvent.ImportFromNoipa -> importFromNoipa()
             AnagraficaEvent.Save -> save()
             AnagraficaEvent.FeedbackShown ->
                 mutableState.update { it.copy(saved = false, failure = null, noipaImportCount = null) }
+        }
+    }
+
+    private fun updateFamilyCare(status: FamilyCareStatus) {
+        mutableState.update { it.copy(familyCare = status) }
+        viewModelScope.launch {
+            val outcome = api.updateFamilyCare(status)
+            if (outcome is Outcome.Failure) {
+                mutableState.update { it.copy(failure = outcome.error) }
+            }
+        }
+    }
+
+    private fun upsertDependent(dependent: Dependent) {
+        viewModelScope.launch {
+            when (val outcome = api.upsertDependent(dependent)) {
+                is Outcome.Success -> mutableState.update { it.copy(saved = true) }
+                is Outcome.Failure -> mutableState.update { it.copy(failure = outcome.error) }
+            }
+        }
+    }
+
+    private fun removeDependent(id: String) {
+        viewModelScope.launch {
+            api.removeDependent(id)
+        }
+    }
+
+    private fun upsertDocument(document: IdentityDocument) {
+        viewModelScope.launch {
+            when (val outcome = api.upsertDocument(document)) {
+                is Outcome.Success -> mutableState.update { it.copy(saved = true) }
+                is Outcome.Failure -> mutableState.update { it.copy(failure = outcome.error) }
+            }
+        }
+    }
+
+    private fun removeDocument(id: String) {
+        viewModelScope.launch {
+            api.removeDocument(id)
         }
     }
 
@@ -147,6 +200,7 @@ class AnagraficaViewModel @Inject constructor(
                 api.updateResidence(current.residence),
                 api.updateDomicile(domicileToSave),
                 api.updateContacts(current.contacts),
+                api.updateFamilyCare(current.familyCare),
                 api.updateNotes(current.notes),
             )
             mutableState.update {

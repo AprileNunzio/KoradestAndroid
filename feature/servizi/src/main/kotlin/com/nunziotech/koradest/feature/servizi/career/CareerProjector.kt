@@ -39,6 +39,8 @@ internal object CareerProjector {
         hasChildren: Boolean,
         today: LocalDate,
         endOfYear: LocalDate,
+        familyContext: com.nunziotech.koradest.core.domain.calc.FamilyEntitlementContext =
+            com.nunziotech.koradest.core.domain.calc.FamilyEntitlementContext(),
     ): CareerUiState {
         val activeProfiles = CareerApplications.activeProfiles(scoring)
         val target = CareerApplications.effectiveTarget(scoring)
@@ -54,6 +56,7 @@ internal object CareerProjector {
             seniorVacationTier = seniorTier,
             absences = absences,
             today = today,
+            familyContext = familyContext,
         )
         val scoreToday = CareerEngine.score(target, scoring, today, unpaid)
         return current.copy(

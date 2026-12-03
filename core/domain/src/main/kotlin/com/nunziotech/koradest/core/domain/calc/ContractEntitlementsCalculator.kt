@@ -24,6 +24,7 @@ enum class EntitlementKey {
     BEREAVEMENT,
     MARRIAGE,
     LAW_104,
+    LAW_104_EXTRAORDINARY_LEAVE,
     BLOOD_DONATION,
     CONTESTS_AND_EXAMS,
     STUDY_AND_TRAINING,
@@ -32,8 +33,21 @@ enum class EntitlementKey {
     CHILD_SICKNESS_3_TO_8,
     PARENTAL_LEAVE,
     MATERNITY_PATERNITY,
+    PATERNITY_LEAVE,
+    PREGNANCY_HIGH_RISK,
+    PRENATAL_VISITS,
     DAILY_BREASTFEEDING_RESTS,
 }
+
+data class FamilyEntitlementContext(
+    val isFemale: Boolean = false,
+    val isMale: Boolean = false,
+    val hasLaw104Caregiving: Boolean = false,
+    val hasPersonalLaw104: Boolean = false,
+    val isPregnant: Boolean = false,
+    val isHighRiskPregnancy: Boolean = false,
+    val expectingChildAsFather: Boolean = false,
+)
 
 data class ContractEntitlement(
     val key: EntitlementKey,
@@ -52,6 +66,7 @@ data class ContractEntitlementsSummary(
     val hasChildren: Boolean,
     val seniorVacationTier: Boolean,
     val entitlements: List<ContractEntitlement>,
+    val familyContext: FamilyEntitlementContext = FamilyEntitlementContext(),
 )
 
 object ContractEntitlementsCalculator {
@@ -63,6 +78,7 @@ object ContractEntitlementsCalculator {
         seniorVacationTier: Boolean,
         absences: List<Absence>,
         today: LocalDate,
+        familyContext: FamilyEntitlementContext = FamilyEntitlementContext(),
     ): ContractEntitlementsSummary {
         val syStart = SickLeaveCalculator.schoolYearStart(today)
         val syEnd = LocalDate.of(syStart.year + 1, 8, 31)
@@ -197,6 +213,19 @@ object ContractEntitlementsCalculator {
                     normReference = if (isAta) "L. 104/1992 & Art. 68 CCNL 2019-2021" else "Art. 33 L. 104/1992",
                 ),
             )
+            if (familyContext.hasLaw104Caregiving) {
+                add(
+                    ContractEntitlement(
+                        key = EntitlementKey.LAW_104_EXTRAORDINARY_LEAVE,
+                        group = EntitlementGroup.FAMILY_AND_CHILDREN,
+                        paid = true,
+                        quotaValue = 2,
+                        secondaryValue = 24,
+                        usedInYear = used(AbsenceCategory.LAW_104),
+                        normReference = "Art. 42 c.5 D.Lgs. 151/2001 (Congedo biennale L. 104)",
+                    ),
+                )
+            }
 
             // 3. Civic & Study
             add(
@@ -241,8 +270,65 @@ object ContractEntitlementsCalculator {
                 ),
             )
 
-            // 4. Family & Children (only when user declares having children)
-            if (hasChildren) {
+            // 4. Gravidanza (donna)
+            if (familyContext.isPregnant) {
+                add(
+                    ContractEntitlement(
+                        key = EntitlementKey.PREGNANCY_HIGH_RISK,
+                        group = EntitlementGroup.FAMILY_AND_CHILDREN,
+                        paid = true,
+                        quotaValue = 100,
+                        usedInYear = used(AbsenceCategory.MATERNITY),
+                        normReference = "Art. 17 D.Lgs. 151/2001 (Interdizione anticipata ASL)",
+                        forChildren = true,
+                    ),
+                )
+                add(
+                    ContractEntitlement(
+                        key = EntitlementKey.PRENATAL_VISITS,
+                        group = EntitlementGroup.FAMILY_AND_CHILDREN,
+                        paid = true,
+                        quotaValue = null,
+                        usedInYear = used(AbsenceCategory.MEDICAL_VISIT),
+                        normReference = "Art. 14 D.Lgs. 151/2001 (Controlli prenatali)",
+                        forChildren = true,
+                    ),
+                )
+                if (!hasChildren) {
+                    add(
+                        ContractEntitlement(
+                            key = EntitlementKey.MATERNITY_PATERNITY,
+                            group = EntitlementGroup.FAMILY_AND_CHILDREN,
+                            paid = true,
+                            quotaValue = 5,
+                            secondaryValue = 10,
+                            usedInYear = used(AbsenceCategory.MATERNITY),
+                            normReference = "Art. 16 D.Lgs. 151/2001 (Maternità obbligatoria)",
+                            forChildren = true,
+                        ),
+                    )
+                }
+            }
+
+            // 5. Paternità obbligatoria (uomo padre o in attesa)
+            val showPaternityDedicated = familyContext.isMale && (hasChildren || familyContext.expectingChildAsFather)
+            if (showPaternityDedicated) {
+                add(
+                    ContractEntitlement(
+                        key = EntitlementKey.PATERNITY_LEAVE,
+                        group = EntitlementGroup.FAMILY_AND_CHILDREN,
+                        paid = true,
+                        quotaValue = 10,
+                        secondaryValue = 20,
+                        usedInYear = used(AbsenceCategory.MATERNITY),
+                        normReference = "Art. 27-bis D.Lgs. 151/2001 (D.Lgs. 105/2022)",
+                        forChildren = true,
+                    ),
+                )
+            }
+
+            // 6. Family & Children (when user declares having children or expecting)
+            if (hasChildren || familyContext.expectingChildAsFather) {
                 add(
                     ContractEntitlement(
                         key = EntitlementKey.CHILD_SICKNESS_UNDER_3,
@@ -277,18 +363,20 @@ object ContractEntitlementsCalculator {
                         forChildren = true,
                     ),
                 )
-                add(
-                    ContractEntitlement(
-                        key = EntitlementKey.MATERNITY_PATERNITY,
-                        group = EntitlementGroup.FAMILY_AND_CHILDREN,
-                        paid = true,
-                        quotaValue = 5,
-                        secondaryValue = 10,
-                        usedInYear = used(AbsenceCategory.MATERNITY),
-                        normReference = "D.Lgs. 151/2001 & D.Lgs. 105/2022",
-                        forChildren = true,
-                    ),
-                )
+                if (!showPaternityDedicated) {
+                    add(
+                        ContractEntitlement(
+                            key = EntitlementKey.MATERNITY_PATERNITY,
+                            group = EntitlementGroup.FAMILY_AND_CHILDREN,
+                            paid = true,
+                            quotaValue = 5,
+                            secondaryValue = 10,
+                            usedInYear = used(AbsenceCategory.MATERNITY),
+                            normReference = "D.Lgs. 151/2001 & D.Lgs. 105/2022",
+                            forChildren = true,
+                        ),
+                    )
+                }
                 add(
                     ContractEntitlement(
                         key = EntitlementKey.DAILY_BREASTFEEDING_RESTS,
@@ -308,6 +396,7 @@ object ContractEntitlementsCalculator {
             hasChildren = hasChildren,
             seniorVacationTier = seniorVacationTier || isPermanent,
             entitlements = list,
+            familyContext = familyContext,
         )
     }
 }

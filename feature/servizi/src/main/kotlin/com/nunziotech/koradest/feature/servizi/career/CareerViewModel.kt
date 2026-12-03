@@ -88,7 +88,20 @@ class CareerViewModel @Inject constructor(
             val hasChildren = settings.hasChildrenDeclared ||
                 profile.dependents.any { it.relationship == Relationship.CHILD } ||
                 family.members.any { it.role == MemberRole.CHILD }
-            hasChildren to settings.careerSummaryGuideDismissed
+            val familyContext = com.nunziotech.koradest.core.domain.calc.FamilyEntitlementContext(
+                isFemale = profile.identity.sex == com.nunziotech.koradest.module.profile.Sex.FEMALE,
+                isMale = profile.identity.sex == com.nunziotech.koradest.module.profile.Sex.MALE,
+                hasLaw104Caregiving = profile.dependents.any { it.hasLaw104 },
+                hasPersonalLaw104 = profile.familyCare.personalLaw104,
+                isPregnant = profile.identity.sex == com.nunziotech.koradest.module.profile.Sex.FEMALE &&
+                    profile.familyCare.isPregnant,
+                isHighRiskPregnancy = profile.identity.sex == com.nunziotech.koradest.module.profile.Sex.FEMALE &&
+                    profile.familyCare.isPregnant &&
+                    profile.familyCare.isHighRiskPregnancy,
+                expectingChildAsFather = profile.identity.sex == com.nunziotech.koradest.module.profile.Sex.MALE &&
+                    profile.familyCare.expectingChildAsFather,
+            )
+            Triple(hasChildren, settings.careerSummaryGuideDismissed, familyContext)
         }
         val noipaFlow = combine(noipa.observeArchive(), noipa.observeSnapshot()) { latest, snapshot ->
             latest to snapshot.profile?.qualification.orEmpty()
@@ -101,7 +114,7 @@ class CareerViewModel @Inject constructor(
                 currentService.observe(),
                 settingsAndChildrenFlow,
             ) { scoring, list, noipaPair, service, flags ->
-                val (hasChildren, summaryGuideDismissed) = flags
+                val (hasChildren, summaryGuideDismissed, familyContext) = flags
                 unpaid = intervals(list)
                 latestAbsences = list
                 archive = noipaPair.first
@@ -126,6 +139,7 @@ class CareerViewModel @Inject constructor(
                         hasChildren = hasChildren,
                         today = today,
                         endOfYear = endOfYear,
+                        familyContext = familyContext,
                     )
                 }
             }.collect {}
