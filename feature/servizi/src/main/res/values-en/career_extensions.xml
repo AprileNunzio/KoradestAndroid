@@ -209,4 +209,15 @@
     <string name="career_title_safeguard_hint">Select profiles where this certification was already scored up to the 2021/2024 call: D.M. 89/2024 (Note L) preserves the historical score (0.60 AA/AT, 0.30 CS) instead of 0.25.</string>
     <string name="career_application_decree">Ministerial decree</string>
     <string name="career_application_decree_auto">Automatic from period</string>
+    <string name="career_m24_card_title">24-month tracking (ATA Band I)</string>
+    <string name="career_m24_card_subtitle">Threshold of 23 months and 16 days (706 days) per ATA profile</string>
+    <string name="career_m24_status_permanent">Permanent role</string>
+    <string name="career_m24_status_reached">24 months reached</string>
+    <string name="career_m24_status_almost">Almost reached</string>
+    <string name="career_m24_status_progress">In progress</string>
+    <string name="career_m24_detail_permanent">Total service: %1$s · already permanent on this profile</string>
+    <string name="career_m24_detail_reached_on">%1$s accrued · requirement reached on %2$s (Band I eligible)</string>
+    <string name="career_m24_detail_reached">%1$s accrued · ready for the 24-month permanent ranking</string>
+    <string name="career_m24_detail_missing_projected">%1$s accrued · %2$s remaining (projected on %3$s)</string>
+    <string name="career_m24_detail_missing">%1$s accrued · %2$s remaining to 24 months</string>
 </resources>

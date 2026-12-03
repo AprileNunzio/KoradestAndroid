@@ -268,6 +268,7 @@ data class CareerUiState(
     val titlesInApplications: Set<String> = emptySet(),
     val titleCategoryFilter: TitleCategory? = null,
     val entitlements: ContractEntitlementsSummary? = null,
+    val milestones24Months: List<com.nunziotech.koradest.module.scoring.milestone.Profile24MonthsMilestone> = emptyList(),
     val hasChildren: Boolean = false,
     val requirement: PermanentRequirement? = null,
     val checklist: CareerChecklistStatus? = null,

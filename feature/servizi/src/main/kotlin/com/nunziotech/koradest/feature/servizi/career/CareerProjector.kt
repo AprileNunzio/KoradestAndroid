@@ -67,6 +67,8 @@ internal object CareerProjector {
             currentService = currentService,
             titlesInApplications = CareerApplications.titlesUsedInApplications(scoring),
             entitlements = entitlements,
+            milestones24Months = com.nunziotech.koradest.module.scoring.milestone.Milestone24MonthsTracker
+                .evaluateAll(scoring, today, unpaid),
             hasChildren = hasChildren,
             requirement = requirement,
             checklist = CareerChecklist.evaluate(scoring, requirement),

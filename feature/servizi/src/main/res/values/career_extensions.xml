@@ -209,4 +209,15 @@
     <string name="career_title_safeguard_hint">Seleziona i profili su cui questa certificazione era già stata valutata entro il bando 2021/2024: il D.M. 89/2024 (Nota L) mantiene il punteggio storico (0,60 AA/AT, 0,30 CS) invece di 0,25.</string>
     <string name="career_application_decree">Decreto Ministeriale</string>
     <string name="career_application_decree_auto">Automatico dal triennio</string>
+    <string name="career_m24_card_title">Monitoraggio 24 mesi (I Fascia ATA)</string>
+    <string name="career_m24_card_subtitle">Traguardo di 23 mesi e 16 giorni (706 giorni) per ciascun profilo ATA</string>
+    <string name="career_m24_status_permanent">Di ruolo</string>
+    <string name="career_m24_status_reached">24 mesi raggiunti</string>
+    <string name="career_m24_status_almost">Quasi raggiunto</string>
+    <string name="career_m24_status_progress">In maturazione</string>
+    <string name="career_m24_detail_permanent">Servizio complessivo: %1$s · già titolare di ruolo su questo profilo</string>
+    <string name="career_m24_detail_reached_on">%1$s maturati · requisito raggiunto il %2$s (accesso I fascia)</string>
+    <string name="career_m24_detail_reached">%1$s maturati · pronto per la graduatoria permanente 24 mesi</string>
+    <string name="career_m24_detail_missing_projected">%1$s maturati · mancano %2$s (traguardo previsto il %3$s)</string>
+    <string name="career_m24_detail_missing">%1$s maturati · mancano %2$s ai 24 mesi</string>
 </resources>

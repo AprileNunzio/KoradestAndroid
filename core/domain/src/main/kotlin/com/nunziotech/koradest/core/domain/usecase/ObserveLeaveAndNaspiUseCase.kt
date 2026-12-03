@@ -1,5 +1,7 @@
 package com.nunziotech.koradest.core.domain.usecase
 
+import com.nunziotech.koradest.core.domain.calc.AbsenceFinancialImpact
+import com.nunziotech.koradest.core.domain.calc.AbsenceFinancialImpactCalculator
 import com.nunziotech.koradest.core.domain.calc.LeaveAndNaspiCalculator
 import com.nunziotech.koradest.core.domain.calc.LeaveSummary
 import com.nunziotech.koradest.core.domain.calc.NaspiEstimate
@@ -15,6 +17,7 @@ import kotlinx.coroutines.flow.combine
 data class LeaveAndNaspiOverview(
     val leave: LeaveSummary,
     val naspi: NaspiEstimate?,
+    val financialImpact: AbsenceFinancialImpact? = null,
 )
 
 class ObserveLeaveAndNaspiUseCase @Inject constructor(
@@ -33,6 +36,7 @@ class ObserveLeaveAndNaspiUseCase @Inject constructor(
         LeaveAndNaspiOverview(
             leave = LeaveAndNaspiCalculator.leaveSummary(list, current, archive, today),
             naspi = LeaveAndNaspiCalculator.naspiEstimate(current, archive, snapshot, today),
+            financialImpact = AbsenceFinancialImpactCalculator.evaluate(list, current, archive, snapshot, today),
         )
     }
 }

@@ -56,6 +56,12 @@ internal fun LazyListScope.summaryPage(
         CareerLifeHeroCard(state = state, totalServedDays = totalServedDays)
     }
 
+    if (state.milestones24Months.isNotEmpty()) {
+        item(key = "milestones-24m") {
+            Milestones24MonthsCard(milestones = state.milestones24Months)
+        }
+    }
+
     state.entitlements?.let { entitlements ->
         item(key = "entitlements") {
             ContractEntitlementsCard(

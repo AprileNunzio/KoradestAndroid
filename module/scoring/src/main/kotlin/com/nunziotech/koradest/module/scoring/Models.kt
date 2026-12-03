@@ -5,6 +5,7 @@ package com.nunziotech.koradest.module.scoring
 import com.nunziotech.koradest.core.model.ContractType
 import com.nunziotech.koradest.core.model.LocalDateSerializer
 import com.nunziotech.koradest.module.scoring.decrees.DecreeId
+import com.nunziotech.koradest.module.scoring.mobility.MobilityKind
 import java.time.LocalDate
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.UseSerializers
@@ -60,6 +61,8 @@ data class ServicePeriod(
     val protocol: String = "",
     val signedOn: LocalDate? = null,
     val notes: String = "",
+    val mobilityKind: MobilityKind = MobilityKind.NONE,
+    val teachingClassCode: String = "",
 ) {
     companion object {
         const val FullTimeHours = 36
