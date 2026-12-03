@@ -32,6 +32,7 @@ sealed interface GateState {
     data object Loading : GateState
     data object Onboarding : GateState
     data object Locked : GateState
+    data object Login : GateState
     data object Open : GateState
 }
 
@@ -50,6 +51,7 @@ class MainViewModel @Inject constructor(
     private val onboarding = observeOnboarding().map<Boolean, Boolean?> { it }
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)
     private val locked = MutableStateFlow(true)
+    private val loginDismissed = MutableStateFlow(false)
     private val authAvailable = MutableStateFlow(authAvailability.isAvailable())
     private var backgroundedAt: Instant? = null
 
@@ -57,11 +59,18 @@ class MainViewModel @Inject constructor(
         .map { (it ?: AppSettings()).toThemePreferences() }
         .stateIn(viewModelScope, SharingStarted.Eagerly, AppSettings().toThemePreferences())
 
-    val gate: StateFlow<GateState> = combine(onboarding, settings, locked, authAvailable) { completed, current, isLocked, available ->
+    val gate: StateFlow<GateState> = combine(
+        onboarding,
+        settings,
+        locked,
+        authAvailable,
+        loginDismissed,
+    ) { completed, current, isLocked, available, passedLogin ->
         when {
             completed == null || current == null -> GateState.Loading
             !completed -> GateState.Onboarding
             current.biometricLockEnabled && available && isLocked -> GateState.Locked
+            !passedLogin -> GateState.Login
             else -> GateState.Open
         }
     }.stateIn(viewModelScope, SharingStarted.Eagerly, GateState.Loading)
@@ -81,6 +90,10 @@ class MainViewModel @Inject constructor(
 
     fun onUnlocked() {
         locked.value = false
+    }
+
+    fun onLoginProceed() {
+        loginDismissed.value = true
     }
 
     fun onBackgrounded() {

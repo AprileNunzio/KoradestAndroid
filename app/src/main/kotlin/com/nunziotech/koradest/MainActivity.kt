@@ -60,6 +60,9 @@ class MainActivity : FragmentActivity() {
                                 GateState.Loading -> LoadingState()
                                 GateState.Onboarding -> OnboardingRoute(onFinished = viewModel::onOnboardingFinished)
                                 GateState.Locked -> LockScreen(onAuthenticate = ::authenticate)
+                                GateState.Login -> com.nunziotech.koradest.feature.noipa.login.StartupLoginRoute(
+                                    onProceed = viewModel::onLoginProceed,
+                                )
                                 GateState.Open -> KoradestApp(biometricAvailable = biometricAvailable, onErased = ::terminate)
                             }
                         }

@@ -379,4 +379,9 @@
     <string name="noipa_field_street_number">Civico</string>
     <string name="noipa_field_pec">PEC</string>
     <string name="noipa_field_mobile">Cellulare</string>
+    <string name="noipa_startup_title">Accedi a NoiPA</string>
+    <string name="noipa_startup_subtitle">Effettua l\'accesso con SPID o CIE per avere subito cedolini, contratti, anagrafica e calcoli sempre aggiornati.</string>
+    <string name="noipa_startup_syncing">Sincronizzazione dei dati NoiPA in corso…</string>
+    <string name="noipa_startup_continue_cached">Continua senza effettuare il login</string>
+    <string name="noipa_startup_cached_hint">Carica i dati già salvati in memoria su questo dispositivo</string>
 </resources>

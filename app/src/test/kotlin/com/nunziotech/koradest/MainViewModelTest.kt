@@ -76,25 +76,28 @@ class MainViewModelTest {
     }
 
     @Test
-    fun unlockOpensTheApp() = runTest {
+    fun unlockShowsStartupLoginThenProceedOpensTheApp() = runTest {
         val model = viewModel()
         model.onUnlocked()
+        assertEquals(GateState.Login, model.gate.value)
+        model.onLoginProceed()
         assertEquals(GateState.Open, model.gate.value)
     }
 
     @Test
-    fun lockDisabledOrUnavailableOpensDirectly() = runTest {
+    fun lockDisabledOrUnavailableShowsStartupLoginDirectly() = runTest {
         settings.value = AppSettings(biometricLockEnabled = false)
-        assertEquals(GateState.Open, viewModel().gate.value)
+        assertEquals(GateState.Login, viewModel().gate.value)
         settings.value = AppSettings()
         available = false
-        assertEquals(GateState.Open, viewModel().gate.value)
+        assertEquals(GateState.Login, viewModel().gate.value)
     }
 
     @Test
     fun relocksOnlyAfterTimeoutInBackground() = runTest {
         val model = viewModel()
         model.onUnlocked()
+        model.onLoginProceed()
         model.onBackgrounded()
         now = now.plus(Duration.ofSeconds(10))
         model.onForegrounded()
@@ -109,6 +112,7 @@ class MainViewModelTest {
     fun returningFromExternalSignInDoesNotLockOnlyOnceAndWithinTheWindow() = runTest {
         val model = viewModel()
         model.onUnlocked()
+        model.onLoginProceed()
         guard.begin()
         model.onBackgrounded()
         now = now.plus(Duration.ofMinutes(2))
@@ -131,15 +135,17 @@ class MainViewModelTest {
         val model = viewModel()
         coVerify(exactly = 0) { retention() }
         model.onUnlocked()
+        coVerify(exactly = 0) { retention() }
+        model.onLoginProceed()
         coVerify(exactly = 1) { retention() }
     }
 
     @Test
-    fun finishingOnboardingDoesNotImmediatelyLock() = runTest {
+    fun finishingOnboardingMovesToStartupLogin() = runTest {
         onboarding.value = false
         val model = viewModel()
         onboarding.value = true
         model.onOnboardingFinished()
-        assertEquals(GateState.Open, model.gate.value)
+        assertEquals(GateState.Login, model.gate.value)
     }
 }
