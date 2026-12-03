@@ -163,8 +163,11 @@ private fun Pages(
                                 contentPadding = PaddingValues(horizontal = horizontalPadding, vertical = Spacing.S),
                                 verticalArrangement = Arrangement.spacedBy(Spacing.S),
                             ) {
-                                val showTarget = state.tab in setOf(CareerTab.SUMMARY, CareerTab.SCORES, CareerTab.FUTURE) &&
-                                    state.activeProfiles.size > 1
+                                val showTarget = when (state.tab) {
+                                    CareerTab.SCORES -> state.activeProfiles.isNotEmpty()
+                                    CareerTab.FUTURE -> state.activeProfiles.size > 1
+                                    else -> false
+                                }
                                 if (showTarget) {
                                     item(key = "target") {
                                         ChoiceField(
@@ -176,17 +179,25 @@ private fun Pages(
                                         )
                                     }
                                 }
-                                item(key = "guide") {
-                                    GuideCard(
-                                        when (state.tab) {
-                                            CareerTab.APPLICATIONS -> Guides.APPLICATIONS
-                                            CareerTab.SERVICES -> Guides.SERVICES
-                                            CareerTab.TITLES -> Guides.TITLES
-                                            CareerTab.SCORES -> Guides.SCORES
-                                            CareerTab.FUTURE -> Guides.FUTURE
-                                            else -> Guides.SUMMARY
-                                        },
-                                    )
+                                val showGuide = state.tab != CareerTab.SUMMARY || !state.summaryGuideDismissed
+                                if (showGuide) {
+                                    item(key = "guide") {
+                                        GuideCard(
+                                            guide = when (state.tab) {
+                                                CareerTab.APPLICATIONS -> Guides.APPLICATIONS
+                                                CareerTab.SERVICES -> Guides.SERVICES
+                                                CareerTab.TITLES -> Guides.TITLES
+                                                CareerTab.SCORES -> Guides.SCORES
+                                                CareerTab.FUTURE -> Guides.FUTURE
+                                                else -> Guides.SUMMARY
+                                            },
+                                            onMarkRead = if (state.tab == CareerTab.SUMMARY) {
+                                                { onEvent(CareerEvent.DismissSummaryGuide) }
+                                            } else {
+                                                null
+                                            },
+                                        )
+                                    }
                                 }
                                 when (state.tab) {
                                     CareerTab.SUMMARY -> summaryPage(state, onEvent, onExportPdf)

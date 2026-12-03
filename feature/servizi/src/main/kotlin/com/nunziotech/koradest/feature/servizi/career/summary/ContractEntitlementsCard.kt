@@ -2,23 +2,47 @@ package com.nunziotech.koradest.feature.servizi.career.summary
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Accessible
+import androidx.compose.material.icons.automirrored.filled.MenuBook
+import androidx.compose.material.icons.filled.BeachAccess
+import androidx.compose.material.icons.filled.Bloodtype
+import androidx.compose.material.icons.filled.ChildCare
+import androidx.compose.material.icons.filled.Event
+import androidx.compose.material.icons.filled.FamilyRestroom
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.Gavel
+import androidx.compose.material.icons.filled.HealthAndSafety
+import androidx.compose.material.icons.filled.LocalHospital
+import androidx.compose.material.icons.filled.MedicalServices
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Quiz
+import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material.icons.filled.SentimentVeryDissatisfied
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import com.nunziotech.koradest.core.designsystem.rich.Accent
 import com.nunziotech.koradest.core.designsystem.rich.Explanation
 import com.nunziotech.koradest.core.designsystem.rich.Pill
@@ -27,205 +51,263 @@ import com.nunziotech.koradest.core.designsystem.theme.Dimensions
 import com.nunziotech.koradest.core.designsystem.theme.Spacing
 import com.nunziotech.koradest.core.domain.calc.ContractEntitlement
 import com.nunziotech.koradest.core.domain.calc.ContractEntitlementsSummary
-import com.nunziotech.koradest.core.domain.calc.EntitlementGroup
 import com.nunziotech.koradest.core.domain.calc.EntitlementKey
 import com.nunziotech.koradest.core.model.ContractType
 import com.nunziotech.koradest.core.model.StaffCategory
 import com.nunziotech.koradest.feature.servizi.R
 import com.nunziotech.koradest.feature.servizi.career.contractLabel
 
+private val TileMinHeight = 112.dp
+
 @Composable
 internal fun ContractEntitlementsCard(
     summary: ContractEntitlementsSummary,
     onToggleChildren: (Boolean) -> Unit,
 ) {
-    SurfaceCard {
-        Column(modifier = Modifier.padding(Spacing.S), verticalArrangement = Arrangement.spacedBy(Spacing.S)) {
-            Text(
-                text = stringResource(R.string.career_entitlements_title),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-            )
-            val staffText = stringResource(
-                if (summary.staffCategory == StaffCategory.ATA) R.string.career_staff_ata else R.string.career_staff_teacher,
-            )
-            if (summary.contractType == null) {
-                Explanation(stringResource(R.string.career_entitlements_no_contract))
-            } else {
+    var selected by remember { mutableStateOf<ContractEntitlement?>(null) }
+
+    Column(verticalArrangement = Arrangement.spacedBy(Spacing.Xs)) {
+        SurfaceCard {
+            Column(modifier = Modifier.padding(Spacing.S), verticalArrangement = Arrangement.spacedBy(Spacing.Xs)) {
                 Text(
-                    text = stringResource(
-                        R.string.career_entitlements_subtitle,
-                        stringResource(contractLabel(summary.contractType)),
-                        staffText,
-                    ),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.primary,
+                    text = stringResource(R.string.career_entitlements_title),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
                 )
-            }
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = Dimensions.MinTouchTarget)
-                    .toggleable(
-                        value = summary.hasChildren,
-                        role = Role.Switch,
-                        onValueChange = onToggleChildren,
-                    ),
-                horizontalArrangement = Arrangement.spacedBy(Spacing.S),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(stringResource(R.string.career_has_children_label), style = MaterialTheme.typography.bodyMedium)
+                val staffText = stringResource(
+                    if (summary.staffCategory == StaffCategory.ATA) R.string.career_staff_ata else R.string.career_staff_teacher,
+                )
+                if (summary.contractType == null) {
+                    Explanation(stringResource(R.string.career_entitlements_no_contract))
+                } else {
                     Text(
-                        stringResource(R.string.career_has_children_hint),
+                        text = stringResource(
+                            R.string.career_entitlements_subtitle,
+                            stringResource(contractLabel(summary.contractType)),
+                            staffText,
+                        ),
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                Switch(checked = summary.hasChildren, onCheckedChange = null)
-            }
-            val grouped = summary.entitlements.groupBy { it.group }
-            EntitlementGroup.entries.forEach { group ->
-                val items = grouped[group].orEmpty()
-                if (items.isNotEmpty()) {
-                    HorizontalDivider()
-                    Text(
-                        text = stringResource(group.titleRes()),
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.primary,
                     )
-                    items.forEach { entitlement ->
-                        EntitlementRow(entitlement, summary)
+                }
+                Text(
+                    text = stringResource(R.string.career_entitlements_tap_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = Dimensions.MinTouchTarget)
+                        .toggleable(
+                            value = summary.hasChildren,
+                            role = Role.Switch,
+                            onValueChange = onToggleChildren,
+                        ),
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.S),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(stringResource(R.string.career_has_children_label), style = MaterialTheme.typography.bodyMedium)
+                        Text(
+                            stringResource(R.string.career_has_children_hint),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
                     }
+                    Switch(checked = summary.hasChildren, onCheckedChange = null)
                 }
             }
-            Explanation(stringResource(R.string.career_ent_note))
         }
-    }
-}
 
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun EntitlementRow(item: ContractEntitlement, summary: ContractEntitlementsSummary) {
-    Column(verticalArrangement = Arrangement.spacedBy(Spacing.Xxs)) {
-        Text(
-            text = stringResource(item.key.titleRes()),
-            style = MaterialTheme.typography.titleSmall,
-            fontWeight = FontWeight.SemiBold,
-        )
-        Text(
-            text = entitlementDescription(item, summary),
-            style = MaterialTheme.typography.bodySmall,
-        )
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(Spacing.Xs),
-            verticalArrangement = Arrangement.spacedBy(Spacing.Xxs),
-        ) {
-            Pill(
-                text = stringResource(if (item.paid) R.string.career_ent_paid else R.string.career_ent_unpaid),
-                accent = if (item.paid) Accent.PRIMARY else Accent.TERTIARY,
-            )
-            Pill(text = item.normReference, accent = Accent.NEUTRAL)
-            if (item.usedInYear > 0) {
-                Pill(
-                    text = stringResource(R.string.career_ent_used_year, item.usedInYear),
-                    accent = Accent.SECONDARY,
-                )
+        summary.entitlements.chunked(2).forEach { pair ->
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(Spacing.Xs),
+            ) {
+                pair.forEach { entitlement ->
+                    EntitlementTileCard(
+                        item = entitlement,
+                        summary = summary,
+                        onClick = { selected = entitlement },
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+                if (pair.size == 1) {
+                    Spacer(modifier = Modifier.weight(1f))
+                }
             }
         }
     }
-}
 
-private fun EntitlementGroup.titleRes(): Int = when (this) {
-    EntitlementGroup.HEALTH -> R.string.career_ent_group_health
-    EntitlementGroup.LEAVE_AND_PERMITS -> R.string.career_ent_group_leave
-    EntitlementGroup.CIVIC_AND_STUDY -> R.string.career_ent_group_civic
-    EntitlementGroup.FAMILY_AND_CHILDREN -> R.string.career_ent_group_children
-}
-
-private fun EntitlementKey.titleRes(): Int = when (this) {
-    EntitlementKey.SICK_LEAVE -> R.string.career_ent_sick_title
-    EntitlementKey.MEDICAL_VISITS -> R.string.career_ent_visits_title
-    EntitlementKey.WORK_INJURY_AND_SEVERE -> R.string.career_ent_injury_title
-    EntitlementKey.ANNUAL_VACATION -> R.string.career_ent_vacation_title
-    EntitlementKey.FORMER_HOLIDAYS -> R.string.career_ent_former_title
-    EntitlementKey.PERSONAL_LEAVE -> R.string.career_ent_personal_title
-    EntitlementKey.SHORT_PERMITS -> R.string.career_ent_short_permits_title
-    EntitlementKey.BEREAVEMENT -> R.string.career_ent_bereavement_title
-    EntitlementKey.MARRIAGE -> R.string.career_ent_marriage_title
-    EntitlementKey.LAW_104 -> R.string.career_ent_104_title
-    EntitlementKey.BLOOD_DONATION -> R.string.career_ent_blood_title
-    EntitlementKey.CONTESTS_AND_EXAMS -> R.string.career_ent_contests_title
-    EntitlementKey.STUDY_AND_TRAINING -> R.string.career_ent_study_title
-    EntitlementKey.PUBLIC_DUTY -> R.string.career_ent_duty_title
-    EntitlementKey.CHILD_SICKNESS_UNDER_3 -> R.string.career_ent_child_u3_title
-    EntitlementKey.CHILD_SICKNESS_3_TO_8 -> R.string.career_ent_child_3_8_title
-    EntitlementKey.PARENTAL_LEAVE -> R.string.career_ent_parental_title
-    EntitlementKey.MATERNITY_PATERNITY -> R.string.career_ent_maternity_title
-    EntitlementKey.DAILY_BREASTFEEDING_RESTS -> R.string.career_ent_breastfeeding_title
+    selected?.let { item ->
+        EntitlementDetailDialog(
+            item = item,
+            summary = summary,
+            onDismiss = { selected = null },
+        )
+    }
 }
 
 @Composable
-private fun entitlementDescription(item: ContractEntitlement, summary: ContractEntitlementsSummary): String {
+private fun EntitlementTileCard(
+    item: ContractEntitlement,
+    summary: ContractEntitlementsSummary,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    SurfaceCard(onClick = onClick, modifier = modifier) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = TileMinHeight)
+                .padding(Spacing.S),
+            verticalArrangement = Arrangement.spacedBy(Spacing.Xxs),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(
+                    imageVector = item.key.icon(),
+                    contentDescription = null,
+                    tint = if (item.paid) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.tertiary,
+                    modifier = Modifier.size(20.dp),
+                )
+                Pill(
+                    text = if (item.usedInYear > 0) {
+                        stringResource(R.string.career_ent_used_short, item.usedInYear)
+                    } else {
+                        stringResource(if (item.paid) R.string.career_ent_paid else R.string.career_ent_unpaid)
+                    },
+                    accent = when {
+                        item.usedInYear > 0 -> Accent.SECONDARY
+                        item.paid -> Accent.PRIMARY
+                        else -> Accent.TERTIARY
+                    },
+                )
+            }
+            Text(
+                text = entitlementQuotaBadge(item, summary),
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.ExtraBold,
+                color = if (item.paid) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.tertiary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                text = stringResource(item.key.titleRes()),
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
+
+internal fun EntitlementKey.icon(): ImageVector = when (this) {
+    EntitlementKey.SICK_LEAVE -> Icons.Filled.LocalHospital
+    EntitlementKey.MEDICAL_VISITS -> Icons.Filled.MedicalServices
+    EntitlementKey.WORK_INJURY_AND_SEVERE -> Icons.Filled.HealthAndSafety
+    EntitlementKey.ANNUAL_VACATION -> Icons.Filled.BeachAccess
+    EntitlementKey.FORMER_HOLIDAYS -> Icons.Filled.Event
+    EntitlementKey.PERSONAL_LEAVE -> Icons.Filled.Person
+    EntitlementKey.SHORT_PERMITS -> Icons.Filled.Schedule
+    EntitlementKey.BEREAVEMENT -> Icons.Filled.SentimentVeryDissatisfied
+    EntitlementKey.MARRIAGE -> Icons.Filled.Favorite
+    EntitlementKey.LAW_104 -> Icons.AutoMirrored.Filled.Accessible
+    EntitlementKey.BLOOD_DONATION -> Icons.Filled.Bloodtype
+    EntitlementKey.CONTESTS_AND_EXAMS -> Icons.Filled.Quiz
+    EntitlementKey.STUDY_AND_TRAINING -> Icons.AutoMirrored.Filled.MenuBook
+    EntitlementKey.PUBLIC_DUTY -> Icons.Filled.Gavel
+    EntitlementKey.CHILD_SICKNESS_UNDER_3 -> Icons.Filled.ChildCare
+    EntitlementKey.CHILD_SICKNESS_3_TO_8 -> Icons.Filled.ChildCare
+    EntitlementKey.PARENTAL_LEAVE -> Icons.Filled.FamilyRestroom
+    EntitlementKey.MATERNITY_PATERNITY -> Icons.Filled.FamilyRestroom
+    EntitlementKey.DAILY_BREASTFEEDING_RESTS -> Icons.Filled.ChildCare
+}
+
+@Composable
+internal fun entitlementQuotaBadge(item: ContractEntitlement, summary: ContractEntitlementsSummary): String {
     val contract = summary.contractType ?: ContractType.SHORT_SUBSTITUTION
     val isPermanent = contract == ContractType.PERMANENT
     val isFixed = contract == ContractType.FIXED_TERM_UNTIL_31_AUGUST || contract == ContractType.FIXED_TERM_UNTIL_30_JUNE
     val isAta = summary.staffCategory == StaffCategory.ATA
     return when (item.key) {
-        EntitlementKey.SICK_LEAVE -> stringResource(
-            when {
-                isPermanent -> R.string.career_ent_sick_perm
-                isFixed -> R.string.career_ent_sick_fixed
-                else -> R.string.career_ent_sick_short
-            },
-        )
-        EntitlementKey.MEDICAL_VISITS -> stringResource(
-            if (isAta) R.string.career_ent_visits_ata else R.string.career_ent_visits_teacher,
-        )
-        EntitlementKey.WORK_INJURY_AND_SEVERE -> stringResource(R.string.career_ent_injury_desc)
+        EntitlementKey.SICK_LEAVE -> {
+            val months = item.quotaValue ?: 1
+            androidx.compose.ui.res.pluralStringResource(R.plurals.career_ent_badge_months, months, months)
+        }
+        EntitlementKey.MEDICAL_VISITS -> if (isAta) {
+            val hours = item.quotaValue ?: 18
+            androidx.compose.ui.res.pluralStringResource(R.plurals.career_ent_badge_hours, hours, hours)
+        } else {
+            stringResource(R.string.career_ent_badge_cert)
+        }
+        EntitlementKey.WORK_INJURY_AND_SEVERE -> "100%"
         EntitlementKey.ANNUAL_VACATION -> {
             val days = item.quotaValue ?: 30
-            if (isPermanent) {
-                androidx.compose.ui.res.pluralStringResource(R.plurals.career_ent_vacation_perm, days, days)
-            } else {
-                stringResource(R.string.career_ent_vacation_temp, days)
-            }
+            androidx.compose.ui.res.pluralStringResource(R.plurals.career_ent_badge_days, days, days)
         }
-        EntitlementKey.FORMER_HOLIDAYS -> stringResource(R.string.career_ent_former_desc)
-        EntitlementKey.PERSONAL_LEAVE -> stringResource(
-            when {
-                isPermanent && isAta -> R.string.career_ent_personal_perm_ata
-                isPermanent -> R.string.career_ent_personal_perm_teacher
-                isFixed && isAta -> R.string.career_ent_personal_fixed_ata
-                isFixed -> R.string.career_ent_personal_fixed_teacher
-                else -> R.string.career_ent_personal_short
-            },
-        )
-        EntitlementKey.SHORT_PERMITS -> stringResource(
-            if (isAta) R.string.career_ent_short_permits_ata else R.string.career_ent_short_permits_teacher,
-        )
-        EntitlementKey.BEREAVEMENT -> stringResource(R.string.career_ent_bereavement_desc)
-        EntitlementKey.MARRIAGE -> stringResource(R.string.career_ent_marriage_desc)
-        EntitlementKey.LAW_104 -> stringResource(
-            if (isAta) R.string.career_ent_104_ata else R.string.career_ent_104_teacher,
-        )
-        EntitlementKey.BLOOD_DONATION -> stringResource(R.string.career_ent_blood_desc)
-        EntitlementKey.CONTESTS_AND_EXAMS -> stringResource(
-            if (isPermanent) R.string.career_ent_contests_perm else R.string.career_ent_contests_temp,
-        )
-        EntitlementKey.STUDY_AND_TRAINING -> stringResource(
-            when {
-                !isPermanent && !isFixed -> R.string.career_ent_study_short
-                isAta -> R.string.career_ent_study_ata
-                else -> R.string.career_ent_study_teacher
-            },
-        )
-        EntitlementKey.PUBLIC_DUTY -> stringResource(R.string.career_ent_duty_desc)
-        EntitlementKey.CHILD_SICKNESS_UNDER_3 -> stringResource(R.string.career_ent_child_u3_desc)
-        EntitlementKey.CHILD_SICKNESS_3_TO_8 -> stringResource(R.string.career_ent_child_3_8_desc)
-        EntitlementKey.PARENTAL_LEAVE -> stringResource(R.string.career_ent_parental_desc)
-        EntitlementKey.MATERNITY_PATERNITY -> stringResource(R.string.career_ent_maternity_desc)
-        EntitlementKey.DAILY_BREASTFEEDING_RESTS -> stringResource(R.string.career_ent_breastfeeding_desc)
+        EntitlementKey.FORMER_HOLIDAYS -> {
+            val days = item.quotaValue ?: 4
+            androidx.compose.ui.res.pluralStringResource(R.plurals.career_ent_badge_days, days, days)
+        }
+        EntitlementKey.PERSONAL_LEAVE -> {
+            val days = item.quotaValue ?: 3
+            androidx.compose.ui.res.pluralStringResource(R.plurals.career_ent_badge_days, days, days)
+        }
+        EntitlementKey.SHORT_PERMITS -> if (isAta) {
+            val hours = item.quotaValue ?: 36
+            androidx.compose.ui.res.pluralStringResource(R.plurals.career_ent_badge_hours, hours, hours)
+        } else {
+            androidx.compose.ui.res.pluralStringResource(R.plurals.career_ent_badge_hours_day, 2, 2)
+        }
+        EntitlementKey.BEREAVEMENT -> {
+            val days = item.quotaValue ?: 3
+            androidx.compose.ui.res.pluralStringResource(R.plurals.career_ent_badge_days, days, days)
+        }
+        EntitlementKey.MARRIAGE -> {
+            val days = item.quotaValue ?: 15
+            androidx.compose.ui.res.pluralStringResource(R.plurals.career_ent_badge_days, days, days)
+        }
+        EntitlementKey.LAW_104 -> {
+            val days = item.quotaValue ?: 3
+            androidx.compose.ui.res.pluralStringResource(R.plurals.career_ent_badge_days_month, days, days)
+        }
+        EntitlementKey.BLOOD_DONATION -> {
+            val days = item.quotaValue ?: 1
+            androidx.compose.ui.res.pluralStringResource(R.plurals.career_ent_badge_days, days, days)
+        }
+        EntitlementKey.CONTESTS_AND_EXAMS -> {
+            val days = item.quotaValue ?: 8
+            androidx.compose.ui.res.pluralStringResource(R.plurals.career_ent_badge_days, days, days)
+        }
+        EntitlementKey.STUDY_AND_TRAINING -> if (isPermanent || isFixed) {
+            val hours = item.quotaValue ?: 150
+            androidx.compose.ui.res.pluralStringResource(R.plurals.career_ent_badge_hours, hours, hours)
+        } else {
+            stringResource(R.string.career_ent_badge_exams)
+        }
+        EntitlementKey.PUBLIC_DUTY -> "100%"
+        EntitlementKey.CHILD_SICKNESS_UNDER_3 -> {
+            val days = item.quotaValue ?: 30
+            androidx.compose.ui.res.pluralStringResource(R.plurals.career_ent_badge_days, days, days)
+        }
+        EntitlementKey.CHILD_SICKNESS_3_TO_8 -> {
+            val days = item.quotaValue ?: 5
+            androidx.compose.ui.res.pluralStringResource(R.plurals.career_ent_badge_days, days, days)
+        }
+        EntitlementKey.PARENTAL_LEAVE -> {
+            val days = item.quotaValue ?: 30
+            androidx.compose.ui.res.pluralStringResource(R.plurals.career_ent_badge_days_100, days, days)
+        }
+        EntitlementKey.MATERNITY_PATERNITY -> stringResource(R.string.career_ent_badge_maternity)
+        EntitlementKey.DAILY_BREASTFEEDING_RESTS -> {
+            val hours = item.quotaValue ?: 2
+            androidx.compose.ui.res.pluralStringResource(R.plurals.career_ent_badge_hours_day, hours, hours)
+        }
     }
 }

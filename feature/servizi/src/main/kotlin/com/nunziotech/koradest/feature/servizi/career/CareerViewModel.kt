@@ -80,14 +80,15 @@ class CareerViewModel @Inject constructor(
     @Volatile private var latestHasChildren: Boolean = false
 
     init {
-        val childrenFlow = combine(
+        val settingsAndChildrenFlow = combine(
             observeSettings(),
             profileApi.observe(),
             familyApi.observeLedger(),
         ) { settings, profile, family ->
-            settings.hasChildrenDeclared ||
+            val hasChildren = settings.hasChildrenDeclared ||
                 profile.dependents.any { it.relationship == Relationship.CHILD } ||
                 family.members.any { it.role == MemberRole.CHILD }
+            hasChildren to settings.careerSummaryGuideDismissed
         }
         val noipaFlow = combine(noipa.observeArchive(), noipa.observeSnapshot()) { latest, snapshot ->
             latest to snapshot.profile?.qualification.orEmpty()
@@ -98,8 +99,9 @@ class CareerViewModel @Inject constructor(
                 absences.observeAll(),
                 noipaFlow,
                 currentService.observe(),
-                childrenFlow,
-            ) { scoring, list, noipaPair, service, hasChildren ->
+                settingsAndChildrenFlow,
+            ) { scoring, list, noipaPair, service, flags ->
+                val (hasChildren, summaryGuideDismissed) = flags
                 unpaid = intervals(list)
                 latestAbsences = list
                 archive = noipaPair.first
@@ -110,7 +112,11 @@ class CareerViewModel @Inject constructor(
                 val removed = CareerEngine.merge(unpaid).sumOf(CareerEngine::commercialDays)
                 mutableState.update { current ->
                     CareerProjector.project(
-                        current = current.copy(plannedAbsences = planned, unpaidDays = removed),
+                        current = current.copy(
+                            plannedAbsences = planned,
+                            unpaidDays = removed,
+                            summaryGuideDismissed = summaryGuideDismissed,
+                        ),
                         scoring = scoring,
                         absences = list,
                         unpaid = unpaid,
@@ -137,6 +143,7 @@ class CareerViewModel @Inject constructor(
             is CareerEvent.TargetChanged -> perform { api.setTarget(event.profile) }
             is CareerEvent.TitleCategorySelected -> mutableState.update { it.copy(titleCategoryFilter = event.category) }
             is CareerEvent.HasChildrenToggled -> toggleHasChildren(event.hasChildren)
+            CareerEvent.DismissSummaryGuide -> dismissSummaryGuide()
             CareerEvent.NewService -> mutableState.update {
                 it.copy(serviceForm = ServiceForm(UUID.randomUUID().toString(), true, role = it.effectiveTarget))
             }
@@ -212,6 +219,13 @@ class CareerViewModel @Inject constructor(
     private fun toggleHasChildren(declared: Boolean) {
         viewModelScope.launch {
             updateSettings { it.copy(hasChildrenDeclared = declared) }
+        }
+    }
+
+    private fun dismissSummaryGuide() {
+        mutableState.update { it.copy(summaryGuideDismissed = true) }
+        viewModelScope.launch {
+            updateSettings { it.copy(careerSummaryGuideDismissed = true) }
         }
     }
 

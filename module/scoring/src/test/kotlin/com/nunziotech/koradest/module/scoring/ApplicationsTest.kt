@@ -76,4 +76,34 @@ class ApplicationsTest {
         val fraction = degree.parsedGradeFraction()
         assertEquals(GradeFraction(11000, 11000), fraction)
     }
+
+    @Test
+    fun activeProfilesReflectOnlyLatestEnteredApplication() {
+        val older = CareerApplication(
+            id = "app-old",
+            title = "Terza fascia 2021/2024",
+            submittedOn = LocalDate.of(2021, 4, 15),
+            profiles = setOf(
+                AtaProfile.ADMINISTRATIVE_ASSISTANT,
+                AtaProfile.TECHNICAL_ASSISTANT,
+                AtaProfile.SCHOOL_COLLABORATOR,
+            ),
+        )
+        val latest = CareerApplication(
+            id = "app-new",
+            title = "Terza fascia 2024/2027",
+            submittedOn = LocalDate.of(2024, 6, 20),
+            profiles = setOf(AtaProfile.ADMINISTRATIVE_ASSISTANT, AtaProfile.TECHNICAL_ASSISTANT),
+        )
+        val profile = ScoringProfile(
+            target = AtaProfile.SCHOOL_COLLABORATOR,
+            applications = listOf(older, latest),
+        )
+        assertEquals(latest.id, CareerApplications.latestApplication(profile)?.id)
+        assertEquals(
+            listOf(AtaProfile.ADMINISTRATIVE_ASSISTANT, AtaProfile.TECHNICAL_ASSISTANT),
+            CareerApplications.activeProfiles(profile),
+        )
+        assertEquals(AtaProfile.ADMINISTRATIVE_ASSISTANT, CareerApplications.effectiveTarget(profile))
+    }
 }

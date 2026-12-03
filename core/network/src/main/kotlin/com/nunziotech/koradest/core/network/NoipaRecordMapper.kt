@@ -33,6 +33,31 @@ internal object NoipaRecordMapper {
         )
     }
 
+    fun identity(payload: JsonElement): List<NoipaRecord> {
+        val root = payload as? JsonObject ?: return emptyList()
+        val person = root.obj("datiPersona") ?: root
+        val rawCf = person.text("codiceFiscale", "cf", "username")
+            ?.uppercase()
+            ?.takeIf { SchoolPayrollRequests.isValidTaxCode(it) }
+        return listOfNotNull(
+            record(
+                NoipaRecordKind.IDENTITY,
+                "",
+                listOf(
+                    text(NoipaFieldKey.FIRST_NAME, person.text("nome")),
+                    text(NoipaFieldKey.LAST_NAME, person.text("cognome")),
+                    text(NoipaFieldKey.FISCAL_CODE, rawCf),
+                    text(NoipaFieldKey.BIRTH_DATE, person.text("dataNascita", "dataDiNascita")),
+                    text(NoipaFieldKey.BIRTH_PLACE, person.text("comuneNascita", "descrizioneComuneNascita", "luogoNascita")),
+                    text(NoipaFieldKey.BIRTH_PROVINCE, person.text("siglaProvinciaNascita", "provinciaNascita", "descrizioneProvinciaNascita")),
+                    text(NoipaFieldKey.SEX, person.text("sesso", "genere")),
+                    text(NoipaFieldKey.CITIZENSHIP, person.text("cittadinanza", "nazionalita")),
+                    text(NoipaFieldKey.MARITAL_STATUS, person.text("statoCivile", "descrizioneStatoCivile")),
+                ),
+            ),
+        )
+    }
+
     fun addresses(payload: JsonElement): List<NoipaRecord> {
         val root = payload as? JsonObject ?: return emptyList()
         return listOfNotNull(
@@ -45,10 +70,11 @@ internal object NoipaRecordMapper {
         kind,
         "",
         listOf(
-            text(NoipaFieldKey.ADDRESS, listOfNotNull(item.text("indirizzo"), item.text("numCivico")).joinToString(" ")),
-            text(NoipaFieldKey.CITY, item.text("descrizioneComune")),
-            text(NoipaFieldKey.PROVINCE, item.text("descrizioneProvincia")),
-            text(NoipaFieldKey.REGION, item.text("descrizioneRegione")),
+            text(NoipaFieldKey.ADDRESS, item.text("indirizzo")),
+            text(NoipaFieldKey.STREET_NUMBER, item.text("numCivico", "civico")),
+            text(NoipaFieldKey.CITY, item.text("descrizioneComune", "comune")),
+            text(NoipaFieldKey.PROVINCE, item.text("siglaProvincia", "descrizioneProvincia", "provincia")),
+            text(NoipaFieldKey.REGION, item.text("descrizioneRegione", "regione")),
             text(NoipaFieldKey.POSTCODE, item.text("cap")),
             text(NoipaFieldKey.START_DATE, item.text("inizio")),
         ),
@@ -56,16 +82,17 @@ internal object NoipaRecordMapper {
 
     fun contacts(payload: JsonElement): List<NoipaRecord> {
         val person = (payload as? JsonObject)?.obj("datiPersona") ?: return emptyList()
-        return listOfNotNull(
-            record(
-                NoipaRecordKind.CONTACTS,
-                "",
-                listOf(
-                    text(NoipaFieldKey.EMAIL, person.text("email")),
-                    text(NoipaFieldKey.PHONE, person.text("telefono")),
-                ),
+        val contactRecord = record(
+            NoipaRecordKind.CONTACTS,
+            "",
+            listOf(
+                text(NoipaFieldKey.EMAIL, person.text("email", "indirizzoEmail")),
+                text(NoipaFieldKey.PEC, person.text("pec", "emailPec", "indirizzoPec")),
+                text(NoipaFieldKey.MOBILE, person.text("cellulare", "telefonoCellulare", "mobile")),
+                text(NoipaFieldKey.PHONE, person.text("telefono", "telefonoFisso")),
             ),
         )
+        return listOfNotNull(contactRecord) + identity(payload)
     }
 
     fun withholdings(payload: JsonElement): List<NoipaRecord> = objects(payload)

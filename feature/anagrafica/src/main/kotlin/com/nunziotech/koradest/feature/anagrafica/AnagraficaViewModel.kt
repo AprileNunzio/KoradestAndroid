@@ -2,10 +2,16 @@ package com.nunziotech.koradest.feature.anagrafica
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.nunziotech.koradest.core.domain.repository.NoipaRepository
 import com.nunziotech.koradest.core.model.AppError
+import com.nunziotech.koradest.core.model.NoipaArchive
+import com.nunziotech.koradest.core.model.NoipaSnapshot
 import com.nunziotech.koradest.core.model.Outcome
+import com.nunziotech.koradest.module.profile.Address
 import com.nunziotech.koradest.module.profile.ProfileApi
 import dagger.hilt.android.lifecycle.HiltViewModel
+import java.time.Clock
+import java.time.LocalDate
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -17,72 +23,129 @@ import kotlinx.coroutines.launch
 @HiltViewModel
 class AnagraficaViewModel @Inject constructor(
     private val api: ProfileApi,
+    noipa: NoipaRepository,
+    clock: Clock,
 ) : ViewModel() {
 
+    private val today = LocalDate.now(clock)
     private val mutableState = MutableStateFlow(AnagraficaUiState())
     val state: StateFlow<AnagraficaUiState> = mutableState.asStateFlow()
     private var formInitialised = false
+    private var latestSnapshot = NoipaSnapshot(null, emptyList(), emptyList(), emptyList())
+    private var latestArchive = NoipaArchive()
 
     init {
         viewModelScope.launch {
-            combine(api.observe(), api.observeCompleteness(), api.observeDocumentAlerts()) { profile, completeness, alerts ->
-                Triple(profile, completeness, alerts)
-            }.collect { (profile, completeness, alerts) ->
+            combine(
+                api.observe(),
+                api.observeCompleteness(),
+                noipa.observeSnapshot(),
+                noipa.observeArchive(),
+            ) { profile, completeness, snapshot, archive ->
+                latestSnapshot = snapshot
+                latestArchive = archive
+                val hasNoipa = NoipaProfileImporter.hasData(snapshot, archive)
                 mutableState.update { current ->
-                    val base = current.copy(loading = false, profile = profile, completeness = completeness, alerts = alerts)
-                    if (formInitialised) {
-                        base
-                    } else {
+                    val base = current.copy(
+                        loading = false,
+                        profile = profile,
+                        completeness = completeness,
+                        noipaAvailable = hasNoipa,
+                    )
+                    if (!formInitialised) {
                         formInitialised = true
+                        val differs = !profile.domicile.isEmpty && profile.domicile != profile.residence
+                        val merged = if (hasNoipa) {
+                            NoipaProfileImporter.merge(
+                                currentIdentity = profile.identity,
+                                currentResidence = profile.residence,
+                                currentDomicile = profile.domicile,
+                                currentDomicileDiffers = differs,
+                                currentContacts = profile.contacts,
+                                snapshot = snapshot,
+                                archive = archive,
+                                today = today,
+                            )
+                        } else {
+                            null
+                        }
                         base.copy(
-                            identity = profile.identity,
-                            residence = profile.residence,
-                            domicile = profile.domicile,
-                            contacts = profile.contacts,
+                            identity = merged?.identity ?: profile.identity,
+                            residence = merged?.residence ?: profile.residence,
+                            domicile = merged?.domicile ?: profile.domicile,
+                            domicileDiffersFromResidence = merged?.domicileDiffers ?: differs,
+                            contacts = merged?.contacts ?: profile.contacts,
                             notes = profile.notes,
                         )
+                    } else {
+                        base
                     }
                 }
-            }
+            }.collect {}
         }
     }
 
     fun onEvent(event: AnagraficaEvent) {
         when (event) {
-            is AnagraficaEvent.IdentityChanged -> mutableState.update { it.copy(identity = event.value, invalidFields = emptySet()) }
-            is AnagraficaEvent.ResidenceChanged -> mutableState.update { it.copy(residence = event.value, invalidFields = emptySet()) }
-            is AnagraficaEvent.DomicileChanged -> mutableState.update { it.copy(domicile = event.value, invalidFields = emptySet()) }
-            is AnagraficaEvent.ContactsChanged -> mutableState.update { it.copy(contacts = event.value, invalidFields = emptySet()) }
+            is AnagraficaEvent.IdentityChanged ->
+                mutableState.update { it.copy(identity = event.value, invalidFields = emptySet()) }
+            is AnagraficaEvent.ResidenceChanged ->
+                mutableState.update { it.copy(residence = event.value, invalidFields = emptySet()) }
+            is AnagraficaEvent.DomicileDiffersChanged -> mutableState.update {
+                it.copy(
+                    domicileDiffersFromResidence = event.differs,
+                    domicile = if (event.differs) it.domicile else Address(),
+                    invalidFields = emptySet(),
+                )
+            }
+            is AnagraficaEvent.DomicileChanged ->
+                mutableState.update { it.copy(domicile = event.value, invalidFields = emptySet()) }
+            is AnagraficaEvent.ContactsChanged ->
+                mutableState.update { it.copy(contacts = event.value, invalidFields = emptySet()) }
             is AnagraficaEvent.NotesChanged -> mutableState.update { it.copy(notes = event.value) }
+            AnagraficaEvent.ImportFromNoipa -> importFromNoipa()
             AnagraficaEvent.Save -> save()
-            is AnagraficaEvent.AddDocument -> run { api.upsertDocument(event.value) }
-            is AnagraficaEvent.RemoveDocument -> run { api.removeDocument(event.id) }
-            is AnagraficaEvent.AddEducation -> run { api.upsertEducation(event.value) }
-            is AnagraficaEvent.RemoveEducation -> run { api.removeEducation(event.id) }
-            is AnagraficaEvent.AddBankAccount -> run { api.upsertBankAccount(event.value) }
-            is AnagraficaEvent.RemoveBankAccount -> run { api.removeBankAccount(event.id) }
-            is AnagraficaEvent.AddDependent -> run { api.upsertDependent(event.value) }
-            is AnagraficaEvent.RemoveDependent -> run { api.removeDependent(event.id) }
-            AnagraficaEvent.FeedbackShown -> mutableState.update { it.copy(saved = false, failure = null) }
+            AnagraficaEvent.FeedbackShown ->
+                mutableState.update { it.copy(saved = false, failure = null, noipaImportCount = null) }
         }
     }
 
-    private fun run(block: suspend () -> Outcome<Unit>) {
-        viewModelScope.launch {
-            val outcome = block()
-            if (outcome is Outcome.Failure) mutableState.update { it.copy(failure = outcome.error) }
+    private fun importFromNoipa() {
+        val current = mutableState.value
+        val result = NoipaProfileImporter.merge(
+            currentIdentity = current.identity,
+            currentResidence = current.residence,
+            currentDomicile = current.domicile,
+            currentDomicileDiffers = current.domicileDiffersFromResidence,
+            currentContacts = current.contacts,
+            snapshot = latestSnapshot,
+            archive = latestArchive,
+            today = today,
+        )
+        mutableState.update {
+            it.copy(
+                identity = result.identity,
+                residence = result.residence,
+                domicile = result.domicile,
+                domicileDiffersFromResidence = result.domicileDiffers,
+                contacts = result.contacts,
+                noipaImportCount = result.importedCount,
+                invalidFields = emptySet(),
+            )
         }
+        if (result.importedCount > 0) save()
     }
 
     private fun save() {
         val current = mutableState.value
         if (current.saving) return
+        val domicileToSave = if (current.domicileDiffersFromResidence) current.domicile else Address()
         mutableState.update { it.copy(saving = true, invalidFields = emptySet(), failure = null) }
         viewModelScope.launch {
             val outcome = firstFailure(
                 api.updateIdentity(current.identity),
                 api.updateResidence(current.residence),
-                api.updateDomicile(current.domicile),
+                api.updateDomicile(domicileToSave),
                 api.updateContacts(current.contacts),
                 api.updateNotes(current.notes),
             )
@@ -91,7 +154,11 @@ class AnagraficaViewModel @Inject constructor(
                     it.copy(saving = false, saved = true)
                 } else {
                     val validation = outcome.error as? AppError.Validation
-                    it.copy(saving = false, failure = outcome.error, invalidFields = validation?.let { v -> setOf(v.field) }.orEmpty())
+                    it.copy(
+                        saving = false,
+                        failure = outcome.error,
+                        invalidFields = validation?.let { v -> setOf(v.field) }.orEmpty(),
+                    )
                 }
             }
         }

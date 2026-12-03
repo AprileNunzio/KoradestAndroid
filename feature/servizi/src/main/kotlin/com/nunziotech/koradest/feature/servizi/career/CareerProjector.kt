@@ -61,6 +61,9 @@ internal object CareerProjector {
             effectiveTarget = target,
             activeProfiles = activeProfiles,
             hasDeclaredProfiles = CareerApplications.hasDeclaredProfiles(scoring),
+            latestApplication = CareerApplications.latestApplicationWithProfiles(scoring)
+                ?: CareerApplications.latestApplication(scoring),
+            currentService = currentService,
             titlesInApplications = CareerApplications.titlesUsedInApplications(scoring),
             entitlements = entitlements,
             hasChildren = hasChildren,

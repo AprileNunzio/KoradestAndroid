@@ -156,4 +156,51 @@
 
     <string name="career_ent_breastfeeding_title">Riposi giornalieri (allattamento)</string>
     <string name="career_ent_breastfeeding_desc">2 ore retribuite al giorno (1 ora se orario inferiore a 6 ore) fino al compimento del 1° anno del figlio.</string>
+
+    <!-- Riepilogo vita lavorativa, card diritti 2-per-riga e dettaglio annuale punteggi -->
+    <string name="career_life_summary_title">La tua carriera</string>
+    <string name="career_life_summary_empty">Inserisci i tuoi contratti e titoli per costruire il riepilogo completo della tua carriera.</string>
+    <string name="career_latest_app_pill">Ultima domanda: %1$s</string>
+    <string name="career_latest_app_profiles_banner">Profili dall\'ultima domanda (%1$s): %2$s</string>
+    <string name="career_entitlements_tap_hint">Tocca una card per vedere tutti i dettagli e i riferimenti CCNL/ARAN.</string>
+    <string name="career_ent_used_short">Usati: %1$d</string>
+    <string name="career_close">Chiudi</string>
+    <plurals name="career_ent_badge_months">
+        <item quantity="one">%1$d mese</item>
+        <item quantity="other">%1$d mesi</item>
+    </plurals>
+    <plurals name="career_ent_badge_days">
+        <item quantity="one">%1$d giorno</item>
+        <item quantity="other">%1$d gg</item>
+    </plurals>
+    <plurals name="career_ent_badge_hours">
+        <item quantity="one">%1$d ora</item>
+        <item quantity="other">%1$d ore</item>
+    </plurals>
+    <plurals name="career_ent_badge_hours_day">
+        <item quantity="one">%1$d ora/gg</item>
+        <item quantity="other">%1$d ore/gg</item>
+    </plurals>
+    <plurals name="career_ent_badge_days_month">
+        <item quantity="one">%1$d gg/mese</item>
+        <item quantity="other">%1$d gg/mese</item>
+    </plurals>
+    <plurals name="career_ent_badge_days_100">
+        <item quantity="one">%1$d gg al 100%%</item>
+        <item quantity="other">%1$d gg al 100%%</item>
+    </plurals>
+    <string name="career_ent_badge_cert">Malattia</string>
+    <string name="career_ent_badge_exams">Esami</string>
+    <string name="career_ent_badge_maternity">5 mesi / 10 gg</string>
+    <string name="career_score_service_total">Totale servizio</string>
+    <string name="career_annual_tap_hint">Calcolo annuo: tocca un anno scolastico per vedere tutti i dettagli.</string>
+    <string name="career_annual_row_subtitle">%1$s · %2$s</string>
+    <string name="career_annual_detail_points">Punteggio anno</string>
+    <string name="career_annual_detail_duration">Servizio valutato</string>
+    <string name="career_annual_capped_notice">Applicato il massimale annuo (6,00 punti)</string>
+    <string name="career_annual_detail_lines">Dettaglio calcolo per tipologia</string>
+    <string name="career_annual_detail_contracts">Contratti svolti nell\'anno scolastico</string>
+    <string name="career_service_kind_specific">Nel profilo</string>
+    <string name="career_service_kind_other_school">Altro servizio scuola</string>
+    <string name="career_service_kind_pa">Pubblica amministrazione</string>
 </resources>

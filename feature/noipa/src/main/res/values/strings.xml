@@ -366,4 +366,17 @@
     <string name="noipa_pdf_cat_municipal">Addizionale comunale</string>
     <string name="noipa_pdf_cat_credit">Detrazioni / Trattamento integrativo</string>
     <string name="noipa_pdf_cat_other">Prestiti / Altre trattenute</string>
+    <string name="noipa_record_identity">Anagrafica</string>
+    <string name="noipa_field_first_name">Nome</string>
+    <string name="noipa_field_last_name">Cognome</string>
+    <string name="noipa_field_fiscal_code">Codice fiscale</string>
+    <string name="noipa_field_birth_date">Data di nascita</string>
+    <string name="noipa_field_birth_place">Luogo di nascita</string>
+    <string name="noipa_field_birth_province">Provincia di nascita</string>
+    <string name="noipa_field_sex">Sesso</string>
+    <string name="noipa_field_citizenship">Cittadinanza</string>
+    <string name="noipa_field_marital_status">Stato civile</string>
+    <string name="noipa_field_street_number">Civico</string>
+    <string name="noipa_field_pec">PEC</string>
+    <string name="noipa_field_mobile">Cellulare</string>
 </resources>

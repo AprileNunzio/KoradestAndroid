@@ -40,10 +40,25 @@ data class CareerApplication(
 
 object CareerApplications {
 
+    fun latestApplication(profile: ScoringProfile): CareerApplication? =
+        profile.applications
+            .withIndex()
+            .maxWithOrNull(
+                compareBy<IndexedValue<CareerApplication>> { it.value.submittedOn ?: LocalDate.MIN }
+                    .thenBy { it.index },
+            )?.value
+
+    fun latestApplicationWithProfiles(profile: ScoringProfile): CareerApplication? =
+        profile.applications
+            .withIndex()
+            .filter { it.value.profiles.isNotEmpty() }
+            .maxWithOrNull(
+                compareBy<IndexedValue<CareerApplication>> { it.value.submittedOn ?: LocalDate.MIN }
+                    .thenBy { it.index },
+            )?.value
+
     fun activeProfiles(profile: ScoringProfile): List<AtaProfile> {
-        val declared = profile.applications
-            .flatMap { it.profiles }
-            .distinct()
+        val declared = latestApplicationWithProfiles(profile)?.profiles.orEmpty()
         return if (declared.isEmpty()) {
             AtaProfile.entries
         } else {
@@ -52,7 +67,7 @@ object CareerApplications {
     }
 
     fun hasDeclaredProfiles(profile: ScoringProfile): Boolean =
-        profile.applications.any { it.profiles.isNotEmpty() }
+        latestApplicationWithProfiles(profile) != null
 
     fun effectiveTarget(profile: ScoringProfile): AtaProfile {
         val active = activeProfiles(profile)
@@ -61,9 +76,12 @@ object CareerApplications {
 
     fun latestForProfile(profile: ScoringProfile, target: AtaProfile): CareerApplication? =
         profile.applications
-            .filter { target in it.profiles }
-            .sortedWith(compareByDescending<CareerApplication> { it.submittedOn ?: LocalDate.MIN }.thenBy { it.id })
-            .firstOrNull()
+            .withIndex()
+            .filter { target in it.value.profiles }
+            .maxWithOrNull(
+                compareBy<IndexedValue<CareerApplication>> { it.value.submittedOn ?: LocalDate.MIN }
+                    .thenBy { it.index },
+            )?.value
 
     fun resolvedAccessTitle(profile: ScoringProfile, target: AtaProfile): Title? {
         val byId = profile.titles.associateBy { it.id }

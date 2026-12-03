@@ -7,31 +7,31 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.CloudDownload
 import androidx.compose.material3.Button
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -47,6 +47,8 @@ import com.nunziotech.koradest.core.designsystem.component.message
 import com.nunziotech.koradest.core.designsystem.theme.Dimensions
 import com.nunziotech.koradest.core.designsystem.theme.Spacing
 import com.nunziotech.koradest.module.profile.Address
+import com.nunziotech.koradest.module.profile.Contacts
+import com.nunziotech.koradest.module.profile.Identity
 import com.nunziotech.koradest.module.profile.MaritalStatus
 import com.nunziotech.koradest.module.profile.Sex
 
@@ -70,17 +72,17 @@ fun AnagraficaScreen(
     val snackbar = remember { SnackbarHostState() }
     val savedMessage = stringResource(R.string.anagrafica_saved)
     val failureMessage = state.failure?.message()
-    LaunchedEffect(state.saved) {
-        if (state.saved) {
-            snackbar.showSnackbar(savedMessage)
-            onEvent(AnagraficaEvent.FeedbackShown)
+    val importMessage = state.noipaImportCount?.let { count ->
+        if (count == 0) {
+            stringResource(R.string.anagrafica_noipa_up_to_date)
+        } else {
+            pluralStringResource(R.plurals.anagrafica_noipa_imported, count, count)
         }
     }
-    LaunchedEffect(state.failure) {
-        if (failureMessage != null) {
-            snackbar.showSnackbar(failureMessage)
-            onEvent(AnagraficaEvent.FeedbackShown)
-        }
+    LaunchedEffect(state.saved, state.failure, state.noipaImportCount) {
+        val text = failureMessage ?: importMessage ?: savedMessage.takeIf { state.saved } ?: return@LaunchedEffect
+        snackbar.showSnackbar(text)
+        onEvent(AnagraficaEvent.FeedbackShown)
     }
     ScreenScaffold(
         title = stringResource(R.string.anagrafica_title),
@@ -110,19 +112,17 @@ private fun AnagraficaContent(state: AnagraficaUiState, onEvent: (AnagraficaEven
     ) {
         LabeledProgress(
             label = stringResource(R.string.anagrafica_completeness),
-            valueText = stringResource(R.string.anagrafica_percent, state.completeness.percent),
-            progress = state.completeness.percent / 100f,
+            valueText = stringResource(R.string.anagrafica_percent, state.personalCompletenessPercent),
+            progress = state.personalCompletenessPercent / 100f,
         )
-        state.alerts.forEach { alert ->
-            Text(
-                text = if (alert.expired) {
-                    stringResource(R.string.anagrafica_document_expired)
-                } else {
-                    pluralStringResource(R.plurals.anagrafica_document_expiring, alert.daysToExpiry.toInt(), alert.daysToExpiry)
-                },
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.error,
-            )
+        if (state.noipaAvailable) {
+            FilledTonalButton(
+                onClick = { onEvent(AnagraficaEvent.ImportFromNoipa) },
+                modifier = Modifier.fillMaxWidth().heightIn(min = Dimensions.MinTouchTarget),
+            ) {
+                Icon(Icons.Filled.CloudDownload, contentDescription = null, modifier = Modifier.padding(end = Spacing.Xs))
+                Text(stringResource(R.string.anagrafica_import_noipa))
+            }
         }
         IdentitySection(state, onEvent)
         AddressSection(
@@ -132,13 +132,40 @@ private fun AnagraficaContent(state: AnagraficaUiState, onEvent: (AnagraficaEven
             invalid = state.invalidFields,
             onChange = { onEvent(AnagraficaEvent.ResidenceChanged(it)) },
         )
-        AddressSection(
-            title = stringResource(R.string.anagrafica_domicile),
-            value = state.domicile,
-            invalidPrefix = "domicile",
-            invalid = state.invalidFields,
-            onChange = { onEvent(AnagraficaEvent.DomicileChanged(it)) },
-        )
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = Dimensions.MinTouchTarget)
+                .toggleable(
+                    value = state.domicileDiffersFromResidence,
+                    role = Role.Switch,
+                    onValueChange = { onEvent(AnagraficaEvent.DomicileDiffersChanged(it)) },
+                ),
+            horizontalArrangement = Arrangement.spacedBy(Spacing.S),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = stringResource(R.string.anagrafica_domicile_differs),
+                    style = MaterialTheme.typography.bodyLarge,
+                )
+                Text(
+                    text = stringResource(R.string.anagrafica_domicile_differs_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Switch(checked = state.domicileDiffersFromResidence, onCheckedChange = null)
+        }
+        if (state.domicileDiffersFromResidence) {
+            AddressSection(
+                title = stringResource(R.string.anagrafica_domicile),
+                value = state.domicile,
+                invalidPrefix = "domicile",
+                invalid = state.invalidFields,
+                onChange = { onEvent(AnagraficaEvent.DomicileChanged(it)) },
+            )
+        }
         ContactsSection(state, onEvent)
         KoradestTextField(
             value = state.notes,
@@ -149,10 +176,8 @@ private fun AnagraficaContent(state: AnagraficaUiState, onEvent: (AnagraficaEven
         Button(
             onClick = { onEvent(AnagraficaEvent.Save) },
             enabled = !state.saving,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().heightIn(min = Dimensions.MinTouchTarget),
         ) { Text(stringResource(R.string.anagrafica_save)) }
-        CollectionSections(state, onEvent)
-        VaultSection()
     }
 }
 
@@ -160,7 +185,7 @@ private fun AnagraficaContent(state: AnagraficaUiState, onEvent: (AnagraficaEven
 private fun IdentitySection(state: AnagraficaUiState, onEvent: (AnagraficaEvent) -> Unit) {
     val identity = state.identity
     val invalid = state.invalidFields
-    val update = { value: com.nunziotech.koradest.module.profile.Identity -> onEvent(AnagraficaEvent.IdentityChanged(value)) }
+    val update = { value: Identity -> onEvent(AnagraficaEvent.IdentityChanged(value)) }
     val invalidText = stringResource(R.string.anagrafica_error_invalid)
     SectionHeader(stringResource(R.string.anagrafica_identity))
     KoradestTextField(
@@ -276,7 +301,7 @@ private fun ContactsSection(state: AnagraficaUiState, onEvent: (AnagraficaEvent)
     val contacts = state.contacts
     val invalid = state.invalidFields
     val invalidText = stringResource(R.string.anagrafica_error_invalid)
-    val update = { value: com.nunziotech.koradest.module.profile.Contacts -> onEvent(AnagraficaEvent.ContactsChanged(value)) }
+    val update = { value: Contacts -> onEvent(AnagraficaEvent.ContactsChanged(value)) }
     SectionHeader(stringResource(R.string.anagrafica_contacts))
     KoradestTextField(
         value = contacts.email,
@@ -306,31 +331,6 @@ private fun ContactsSection(state: AnagraficaUiState, onEvent: (AnagraficaEvent)
         errorMessage = invalidText.takeIf { "landline" in invalid },
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
     )
-}
-
-@Composable
-internal fun CollectionRow(title: String, subtitle: String, deleteLabel: String, onDelete: () -> Unit) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Spacing.S),
-    ) {
-        Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.titleSmall)
-            Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        IconButton(onClick = onDelete) {
-            Icon(Icons.Filled.Delete, contentDescription = deleteLabel)
-        }
-    }
-}
-
-@Composable
-internal fun AddButton(label: String, onClick: () -> Unit) {
-    OutlinedButton(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
-        Icon(Icons.Filled.Add, contentDescription = null)
-        Text(label, modifier = Modifier.padding(start = Spacing.S))
-    }
 }
 
 @StringRes

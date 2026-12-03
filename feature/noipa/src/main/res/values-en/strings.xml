@@ -366,4 +366,17 @@
     <string name="noipa_pdf_cat_municipal">Municipal surtax</string>
     <string name="noipa_pdf_cat_credit">Tax credits</string>
     <string name="noipa_pdf_cat_other">Loans / Other deductions</string>
+    <string name="noipa_record_identity">Personal identity</string>
+    <string name="noipa_field_first_name">First name</string>
+    <string name="noipa_field_last_name">Last name</string>
+    <string name="noipa_field_fiscal_code">Fiscal code</string>
+    <string name="noipa_field_birth_date">Date of birth</string>
+    <string name="noipa_field_birth_place">Place of birth</string>
+    <string name="noipa_field_birth_province">Province of birth</string>
+    <string name="noipa_field_sex">Sex</string>
+    <string name="noipa_field_citizenship">Citizenship</string>
+    <string name="noipa_field_marital_status">Marital status</string>
+    <string name="noipa_field_street_number">Street number</string>
+    <string name="noipa_field_pec">Certified email (PEC)</string>
+    <string name="noipa_field_mobile">Mobile</string>
 </resources>

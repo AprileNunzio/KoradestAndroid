@@ -47,7 +47,6 @@
     <string name="career_no_points">Not scored</string>
     <string name="career_titles_note">Each type counts once and only for profiles that include it. Points shown refer to the chosen profile.</string>
     <string name="career_breakdown">Breakdown</string>
-    <string name="career_year_line">%1$d/%2$02d, months %3$d</string>
     <string name="career_capped">capped</string>
     <string name="career_total">Total</string>
     <string name="career_profiles">All profiles</string>

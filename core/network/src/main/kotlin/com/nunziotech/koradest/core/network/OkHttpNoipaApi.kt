@@ -75,6 +75,7 @@ class OkHttpNoipaApi(
 
     override suspend fun personalRecords(): Outcome<List<NoipaRecord>> = coroutineScope {
         val results = listOf(
+            async { getService("getProfiloUtente") { NoipaRecordMapper.identity(it) } },
             async { getService("getAllRapportoLavoro") { NoipaRecordMapper.employment(it) } },
             async { getService("getReadResidenzaDomicilio") { NoipaRecordMapper.addresses(it) } },
             async { getService("getDatiUtente") { NoipaRecordMapper.contacts(it) } },

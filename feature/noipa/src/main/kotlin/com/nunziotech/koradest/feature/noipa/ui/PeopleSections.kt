@@ -15,6 +15,7 @@ import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Lightbulb
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Percent
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Savings
 import androidx.compose.material.icons.filled.School
 import androidx.compose.material.icons.filled.Work
@@ -180,6 +181,7 @@ private fun SeveranceCard(file: SeveranceFile) {
 }
 
 private fun NoipaRecordKind.icon(): ImageVector = when (this) {
+    NoipaRecordKind.IDENTITY -> Icons.Filled.Person
     NoipaRecordKind.EMPLOYMENT -> Icons.Filled.Work
     NoipaRecordKind.RESIDENCE -> Icons.Filled.Home
     NoipaRecordKind.DOMICILE -> Icons.Filled.LocationOn

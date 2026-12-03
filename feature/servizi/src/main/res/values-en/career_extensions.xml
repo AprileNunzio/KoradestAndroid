@@ -156,4 +156,51 @@
 
     <string name="career_ent_breastfeeding_title">Daily nursing rests</string>
     <string name="career_ent_breastfeeding_desc">2 paid hours per day (1 hour if workday under 6 hours) until child turns 1.</string>
+
+    <!-- Career life summary, 2-per-row entitlement tiles and annual score detail -->
+    <string name="career_life_summary_title">Your career</string>
+    <string name="career_life_summary_empty">Add your contracts and qualifications to build your complete career summary.</string>
+    <string name="career_latest_app_pill">Latest application: %1$s</string>
+    <string name="career_latest_app_profiles_banner">Profiles from latest application (%1$s): %2$s</string>
+    <string name="career_entitlements_tap_hint">Tap a card to view all details and CCNL/ARAN references.</string>
+    <string name="career_ent_used_short">Used: %1$d</string>
+    <string name="career_close">Close</string>
+    <plurals name="career_ent_badge_months">
+        <item quantity="one">%1$d month</item>
+        <item quantity="other">%1$d months</item>
+    </plurals>
+    <plurals name="career_ent_badge_days">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d d</item>
+    </plurals>
+    <plurals name="career_ent_badge_hours">
+        <item quantity="one">%1$d hour</item>
+        <item quantity="other">%1$d hrs</item>
+    </plurals>
+    <plurals name="career_ent_badge_hours_day">
+        <item quantity="one">%1$d hr/day</item>
+        <item quantity="other">%1$d hrs/day</item>
+    </plurals>
+    <plurals name="career_ent_badge_days_month">
+        <item quantity="one">%1$d d/mo</item>
+        <item quantity="other">%1$d d/mo</item>
+    </plurals>
+    <plurals name="career_ent_badge_days_100">
+        <item quantity="one">%1$d d at 100%%</item>
+        <item quantity="other">%1$d d at 100%%</item>
+    </plurals>
+    <string name="career_ent_badge_cert">Sick leave</string>
+    <string name="career_ent_badge_exams">Exams</string>
+    <string name="career_ent_badge_maternity">5 mo / 10 d</string>
+    <string name="career_score_service_total">Total service</string>
+    <string name="career_annual_tap_hint">Annual breakdown: tap a school year to view full details.</string>
+    <string name="career_annual_row_subtitle">%1$s · %2$s</string>
+    <string name="career_annual_detail_points">Year score</string>
+    <string name="career_annual_detail_duration">Evaluated service</string>
+    <string name="career_annual_capped_notice">Annual cap applied (6.00 points)</string>
+    <string name="career_annual_detail_lines">Calculation breakdown by type</string>
+    <string name="career_annual_detail_contracts">Contracts in this school year</string>
+    <string name="career_service_kind_specific">Target profile</string>
+    <string name="career_service_kind_other_school">Other school service</string>
+    <string name="career_service_kind_pa">Public administration</string>
 </resources>

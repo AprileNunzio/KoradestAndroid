@@ -93,11 +93,13 @@ object AutoFill {
         val street = field(sources, kind, NoipaFieldKey.ADDRESS)
         val city = field(sources, kind, NoipaFieldKey.CITY)
         if (street.isBlank() || city.isBlank()) return null
+        val number = field(sources, kind, NoipaFieldKey.STREET_NUMBER).take(10)
         val postcode = field(sources, kind, NoipaFieldKey.POSTCODE).takeIf { it.length == 5 && it.all(Char::isDigit) }
         val province = field(sources, kind, NoipaFieldKey.PROVINCE)
         val code = if (province.length == 2) province.uppercase() else provinceCode(province)
         return Address(
             street = title(street),
+            streetNumber = number,
             postalCode = postcode.orEmpty(),
             city = title(city),
             province = code,

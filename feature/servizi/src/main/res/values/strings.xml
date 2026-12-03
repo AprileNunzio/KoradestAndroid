@@ -47,7 +47,6 @@
     <string name="career_no_points">Non valutato</string>
     <string name="career_titles_note">Ogni tipologia vale una sola volta e solo per i profili che la prevedono. I punti mostrati riguardano il profilo scelto.</string>
     <string name="career_breakdown">Come si compone</string>
-    <string name="career_year_line">%1$d/%2$02d, mesi %3$d</string>
     <string name="career_capped">massimale</string>
     <string name="career_total">Totale</string>
     <string name="career_profiles">Tutti i profili</string>

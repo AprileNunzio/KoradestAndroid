@@ -30,6 +30,7 @@ internal class SecureSettingsRepository @Inject constructor(
             preferences.observeBoolean(ChecklistDismissed, defaults.onboardingChecklistDismissed),
             preferences.observeBoolean(HomeWelcomeDismissed, defaults.homeWelcomeDismissed),
             preferences.observeBoolean(HasChildrenDeclared, defaults.hasChildrenDeclared),
+            preferences.observeBoolean(CareerSummaryGuideDismissed, defaults.careerSummaryGuideDismissed),
         )
         return combine(sources) { values ->
             AppSettings(
@@ -44,6 +45,7 @@ internal class SecureSettingsRepository @Inject constructor(
                 onboardingChecklistDismissed = values[8] as Boolean,
                 homeWelcomeDismissed = values[9] as Boolean,
                 hasChildrenDeclared = values[10] as Boolean,
+                careerSummaryGuideDismissed = values[11] as Boolean,
             )
         }
     }
@@ -62,6 +64,10 @@ internal class SecureSettingsRepository @Inject constructor(
             onboardingChecklistDismissed = preferences.getBoolean(ChecklistDismissed, defaults.onboardingChecklistDismissed),
             homeWelcomeDismissed = preferences.getBoolean(HomeWelcomeDismissed, defaults.homeWelcomeDismissed),
             hasChildrenDeclared = preferences.getBoolean(HasChildrenDeclared, defaults.hasChildrenDeclared),
+            careerSummaryGuideDismissed = preferences.getBoolean(
+                CareerSummaryGuideDismissed,
+                defaults.careerSummaryGuideDismissed,
+            ),
         )
         val next = transform(current)
         preferences.putString(Theme, next.theme.name)
@@ -75,6 +81,7 @@ internal class SecureSettingsRepository @Inject constructor(
         preferences.putBoolean(ChecklistDismissed, next.onboardingChecklistDismissed)
         preferences.putBoolean(HomeWelcomeDismissed, next.homeWelcomeDismissed)
         preferences.putBoolean(HasChildrenDeclared, next.hasChildrenDeclared)
+        preferences.putBoolean(CareerSummaryGuideDismissed, next.careerSummaryGuideDismissed)
     }
 
     private companion object {
@@ -89,5 +96,6 @@ internal class SecureSettingsRepository @Inject constructor(
         const val ChecklistDismissed = "settings.onboarding_checklist_dismissed"
         const val HomeWelcomeDismissed = "settings.home_welcome_dismissed"
         const val HasChildrenDeclared = "settings.has_children_declared"
+        const val CareerSummaryGuideDismissed = "settings.career_summary_guide_dismissed"
     }
 }

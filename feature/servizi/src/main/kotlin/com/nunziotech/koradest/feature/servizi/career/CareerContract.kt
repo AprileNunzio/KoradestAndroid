@@ -255,6 +255,9 @@ data class CareerUiState(
     val effectiveTarget: AtaProfile = AtaProfile.SCHOOL_COLLABORATOR,
     val activeProfiles: List<AtaProfile> = AtaProfile.entries,
     val hasDeclaredProfiles: Boolean = false,
+    val latestApplication: CareerApplication? = null,
+    val currentService: com.nunziotech.koradest.core.model.CurrentService? = null,
+    val summaryGuideDismissed: Boolean = false,
     val titlesInApplications: Set<String> = emptySet(),
     val titleCategoryFilter: TitleCategory? = null,
     val entitlements: ContractEntitlementsSummary? = null,
@@ -294,6 +297,7 @@ sealed interface CareerEvent {
     data class TargetChanged(val profile: AtaProfile) : CareerEvent
     data class TitleCategorySelected(val category: TitleCategory?) : CareerEvent
     data class HasChildrenToggled(val hasChildren: Boolean) : CareerEvent
+    data object DismissSummaryGuide : CareerEvent
     data object NewService : CareerEvent
     data class EditService(val id: String) : CareerEvent
     data class ServiceChanged(val form: ServiceForm) : CareerEvent
