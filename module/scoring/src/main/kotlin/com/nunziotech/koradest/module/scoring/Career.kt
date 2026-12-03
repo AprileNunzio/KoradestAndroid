@@ -63,8 +63,10 @@ object CareerEngine {
         return input.copy(grade = resolvedGrade, services = services, culture = culture)
     }
 
-    fun score(target: AtaProfile, input: ScoringProfile, asOf: LocalDate, unpaid: List<Interval>): ThirdBandResult =
-        ThirdBandEngine.evaluate(target, prepare(target, input, asOf, unpaid))
+    fun score(target: AtaProfile, input: ScoringProfile, asOf: LocalDate, unpaid: List<Interval>): ThirdBandResult {
+        val decree = CareerApplications.activeDecreeForProfile(input, target)
+        return ThirdBandEngine.evaluate(target, prepare(target, input, asOf, unpaid), decreeId = decree, asOf = asOf)
+    }
 
     fun requirementDays(
         target: AtaProfile,

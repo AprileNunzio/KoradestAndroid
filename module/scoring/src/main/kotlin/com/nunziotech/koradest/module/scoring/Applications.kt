@@ -3,6 +3,8 @@
 package com.nunziotech.koradest.module.scoring
 
 import com.nunziotech.koradest.core.model.LocalDateSerializer
+import com.nunziotech.koradest.module.scoring.decrees.DecreeId
+import com.nunziotech.koradest.module.scoring.decrees.DecreeRegistry
 import java.time.LocalDate
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.UseSerializers
@@ -36,6 +38,7 @@ data class CareerApplication(
     val attachedTitleIds: Set<String> = emptySet(),
     val status: ApplicationStatus = ApplicationStatus.SUBMITTED,
     val notes: String = "",
+    val decreeId: DecreeId? = null,
 )
 
 object CareerApplications {
@@ -82,6 +85,18 @@ object CareerApplications {
                 compareBy<IndexedValue<CareerApplication>> { it.value.submittedOn ?: LocalDate.MIN }
                     .thenBy { it.index },
             )?.value
+
+    fun activeDecreeForProfile(profile: ScoringProfile, target: AtaProfile): DecreeId {
+        val latestThirdBand = profile.applications
+            .withIndex()
+            .filter { target in it.value.profiles && it.value.rankingType == RankingType.THIRD_BAND_ATA }
+            .maxWithOrNull(
+                compareBy<IndexedValue<CareerApplication>> { it.value.submittedOn ?: LocalDate.MIN }
+                    .thenBy { it.index },
+            )?.value
+        val candidate = latestThirdBand?.let { DecreeRegistry.resolveForApplication(it) }
+        return if (candidate != null && candidate.isThirdBand) candidate else DecreeId.LatestThirdBand
+    }
 
     fun resolvedAccessTitle(profile: ScoringProfile, target: AtaProfile): Title? {
         val byId = profile.titles.associateBy { it.id }

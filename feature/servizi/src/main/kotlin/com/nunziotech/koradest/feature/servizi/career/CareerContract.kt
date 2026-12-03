@@ -24,6 +24,7 @@ import com.nunziotech.koradest.module.scoring.ThirdBandResult
 import com.nunziotech.koradest.module.scoring.Title
 import com.nunziotech.koradest.module.scoring.TitleCategory
 import com.nunziotech.koradest.module.scoring.TitleKind
+import com.nunziotech.koradest.module.scoring.decrees.DecreeId
 import java.time.LocalDate
 
 enum class CareerTab { SUMMARY, APPLICATIONS, SERVICES, TITLES, ABSENCES, SCORES, FUTURE }
@@ -125,6 +126,7 @@ data class TitleForm(
     val certificateCode: String = "",
     val expiresOn: LocalDate? = null,
     val notes: String = "",
+    val firstDeclaredDecreeByProfile: Map<AtaProfile, DecreeId> = emptyMap(),
 ) {
     private val hoursValid: Boolean
         get() = hours.isBlank() || (hours.toIntOrNull()?.let { it in 1..5000 } == true)
@@ -147,6 +149,7 @@ data class TitleForm(
             certificateCode = certificateCode.trim(),
             expiresOn = expiresOn,
             notes = notes.trim(),
+            firstDeclaredDecreeByProfile = firstDeclaredDecreeByProfile,
         )
     }
 
@@ -167,6 +170,7 @@ data class TitleForm(
                 certificateCode = title.certificateCode,
                 expiresOn = title.expiresOn,
                 notes = title.notes,
+                firstDeclaredDecreeByProfile = title.firstDeclaredDecreeByProfile,
             )
         }
     }
@@ -186,6 +190,7 @@ data class ApplicationForm(
     val attachedTitleIds: Set<String> = emptySet(),
     val status: ApplicationStatus = ApplicationStatus.SUBMITTED,
     val notes: String = "",
+    val decreeId: DecreeId? = null,
 ) {
     val isReady: Boolean
         get() = title.isNotBlank()
@@ -205,6 +210,7 @@ data class ApplicationForm(
             attachedTitleIds = attachedTitleIds,
             status = status,
             notes = notes.trim(),
+            decreeId = decreeId,
         )
     }
 
@@ -223,6 +229,7 @@ data class ApplicationForm(
             attachedTitleIds = application.attachedTitleIds,
             status = application.status,
             notes = application.notes,
+            decreeId = application.decreeId,
         )
     }
 }

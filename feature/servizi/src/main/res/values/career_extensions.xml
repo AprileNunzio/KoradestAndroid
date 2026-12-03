@@ -203,4 +203,10 @@
     <string name="career_service_kind_specific">Nel profilo</string>
     <string name="career_service_kind_other_school">Altro servizio scuola</string>
     <string name="career_service_kind_pa">Pubblica amministrazione</string>
+    <string name="career_decree_applied">Tabella decreto applicata</string>
+    <string name="career_culture_safeguarded_label">%1$s (salvaguardato %2$s)</string>
+    <string name="career_title_safeguard_section">Già dichiarato entro il D.M. 50/2021</string>
+    <string name="career_title_safeguard_hint">Seleziona i profili su cui questa certificazione era già stata valutata entro il bando 2021/2024: il D.M. 89/2024 (Nota L) mantiene il punteggio storico (0,60 AA/AT, 0,30 CS) invece di 0,25.</string>
+    <string name="career_application_decree">Decreto Ministeriale</string>
+    <string name="career_application_decree_auto">Automatico dal triennio</string>
 </resources>

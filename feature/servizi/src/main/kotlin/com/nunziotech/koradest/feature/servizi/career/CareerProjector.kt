@@ -19,6 +19,7 @@ import com.nunziotech.koradest.module.scoring.ScoringProfile
 import com.nunziotech.koradest.module.scoring.ServiceKind
 import com.nunziotech.koradest.module.scoring.ServicePeriod
 import com.nunziotech.koradest.module.scoring.TeacherScoring
+import com.nunziotech.koradest.module.scoring.ThirdBandRules
 import com.nunziotech.koradest.module.scoring.Title
 import com.nunziotech.koradest.module.scoring.TitleKind
 import java.time.LocalDate
@@ -55,6 +56,7 @@ internal object CareerProjector {
             absences = absences,
             today = today,
         )
+        val scoreToday = CareerEngine.score(target, scoring, today, unpaid)
         return current.copy(
             loading = false,
             scoring = scoring,
@@ -70,7 +72,8 @@ internal object CareerProjector {
             requirement = requirement,
             checklist = CareerChecklist.evaluate(scoring, requirement),
             teacherSummary = TeacherScoring.evaluate(scoring.services, today).takeIf { it.years.isNotEmpty() },
-            scoreToday = CareerEngine.score(target, scoring, today, unpaid),
+            scoreToday = scoreToday,
+            rules = ThirdBandRules.sourceFor(scoreToday.decreeId),
             permanentToday = PermanentRanking.score(target, scoring, today, unpaid),
             scoreEndOfYear = CareerEngine.score(target, scoring, endOfYear, unpaid),
             projection = CareerEngine.projection(target, scoring, today, unpaid),

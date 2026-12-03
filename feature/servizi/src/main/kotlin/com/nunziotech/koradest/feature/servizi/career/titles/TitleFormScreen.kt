@@ -1,11 +1,14 @@
 package com.nunziotech.koradest.feature.servizi.career.titles
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SnackbarHostState
@@ -30,11 +33,15 @@ import com.nunziotech.koradest.feature.servizi.career.GradeParser
 import com.nunziotech.koradest.feature.servizi.career.PointsFormatter
 import com.nunziotech.koradest.feature.servizi.career.TitleForm
 import com.nunziotech.koradest.feature.servizi.career.labelRes
+import com.nunziotech.koradest.feature.servizi.career.shortCode
+import com.nunziotech.koradest.module.scoring.AtaProfile
 import com.nunziotech.koradest.module.scoring.ThirdBandEngine
 import com.nunziotech.koradest.module.scoring.TitleKind
+import com.nunziotech.koradest.module.scoring.decrees.DecreeId
 
 private const val NameLength = 160
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun TitleFormScreen(
     form: TitleForm,
@@ -156,6 +163,33 @@ internal fun TitleFormScreen(
                 label = stringResource(R.string.career_title_expires),
                 modifier = Modifier.fillMaxWidth(),
             )
+            if (form.kind == TitleKind.DIGITAL_CERTIFICATION) {
+                Text(
+                    stringResource(R.string.career_title_safeguard_section),
+                    style = MaterialTheme.typography.titleSmall,
+                )
+                Explanation(stringResource(R.string.career_title_safeguard_hint))
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.Xs),
+                    verticalArrangement = Arrangement.spacedBy(Spacing.Xxs),
+                ) {
+                    AtaProfile.entries.filterNot { it == AtaProfile.SCHOOL_OPERATOR }.forEach { profile ->
+                        val selected = profile in form.firstDeclaredDecreeByProfile
+                        FilterChip(
+                            selected = selected,
+                            onClick = {
+                                val next = if (selected) {
+                                    form.firstDeclaredDecreeByProfile - profile
+                                } else {
+                                    form.firstDeclaredDecreeByProfile + (profile to DecreeId.DM_50_2021)
+                                }
+                                change(form.copy(firstDeclaredDecreeByProfile = next))
+                            },
+                            label = { Text(profile.shortCode()) },
+                        )
+                    }
+                }
+            }
         }
         OutlinedTextField(
             value = form.notes,

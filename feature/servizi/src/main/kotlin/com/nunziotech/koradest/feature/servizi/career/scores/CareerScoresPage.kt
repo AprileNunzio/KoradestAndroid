@@ -139,9 +139,22 @@ private fun AnnualBreakdownSection(
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.Xs)) {
         SurfaceCard {
             Column(modifier = Modifier.padding(Spacing.S), verticalArrangement = Arrangement.spacedBy(Spacing.Xxs)) {
+                LabelValue(
+                    stringResource(R.string.career_decree_applied),
+                    result.decreeId.shortReference,
+                )
                 LabelValue(stringResource(R.string.career_grade_points), PointsFormatter.format(result.gradeMilli))
-                result.culture.forEach {
-                    LabelValue(stringResource(it.item.labelRes()), PointsFormatter.format(it.milli))
+                result.culture.forEach { line ->
+                    val label = if (line.safeguardedFrom != null) {
+                        stringResource(
+                            R.string.career_culture_safeguarded_label,
+                            stringResource(line.item.labelRes()),
+                            line.safeguardedFrom!!.shortReference,
+                        )
+                    } else {
+                        stringResource(line.item.labelRes())
+                    }
+                    LabelValue(label, PointsFormatter.format(line.milli))
                 }
                 LabelValue(stringResource(R.string.career_score_service_total), PointsFormatter.format(result.serviceMilli))
                 if (result.discardedOverlapDays > 0) {

@@ -47,6 +47,8 @@ import com.nunziotech.koradest.module.scoring.AtaProfile
 import com.nunziotech.koradest.module.scoring.CareerApplication
 import com.nunziotech.koradest.module.scoring.RankingType
 import com.nunziotech.koradest.module.scoring.Title
+import com.nunziotech.koradest.module.scoring.decrees.DecreeId
+import com.nunziotech.koradest.module.scoring.decrees.DecreeRegistry
 
 internal fun LazyListScope.applicationsPage(
     state: CareerUiState,
@@ -85,10 +87,12 @@ private fun ApplicationRow(
     }.joinToString(", ").takeIf { it.isNotBlank() }
     val diplomaName = application.accessTitleId?.let { titlesById[it]?.name }
     val attachedCount = application.attachedTitleIds.count { it in titlesById }
+    val resolvedDecree = DecreeRegistry.resolveForApplication(application).shortReference
     val subtitle = listOfNotNull(
         listOfNotNull(
             stringResource(application.rankingType.labelRes()),
             application.periodLabel.takeIf { it.isNotBlank() },
+            resolvedDecree.takeIf { application.rankingType == RankingType.THIRD_BAND_ATA },
             application.province.takeIf { it.isNotBlank() },
         ).joinToString(" · "),
         profilesText,
@@ -145,6 +149,26 @@ internal fun ApplicationFormScreen(
             onSelect = { change(form.copy(rankingType = it)) },
             label = stringResource(R.string.career_application_ranking_type),
         )
+        if (form.rankingType == RankingType.THIRD_BAND_ATA) {
+            val decreeOptions: List<DecreeId?> = listOf(null) + DecreeId.ThirdBandOrdered
+            ChoiceField(
+                value = form.decreeId,
+                options = decreeOptions,
+                optionLabel = { id ->
+                    id?.let { "${it.shortReference} · ${it.trienniumLabel}" }
+                        ?: stringResource(R.string.career_application_decree_auto)
+                },
+                onSelect = { selected ->
+                    change(
+                        form.copy(
+                            decreeId = selected,
+                            periodLabel = selected?.trienniumLabel ?: form.periodLabel,
+                        ),
+                    )
+                },
+                label = stringResource(R.string.career_application_decree),
+            )
+        }
         OutlinedTextField(
             value = form.title,
             onValueChange = { change(form.copy(title = it.take(160))) },

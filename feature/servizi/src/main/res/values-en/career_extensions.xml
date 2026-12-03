@@ -203,4 +203,10 @@
     <string name="career_service_kind_specific">Target profile</string>
     <string name="career_service_kind_other_school">Other school service</string>
     <string name="career_service_kind_pa">Public administration</string>
+    <string name="career_decree_applied">Applied ministerial decree</string>
+    <string name="career_culture_safeguarded_label">%1$s (safeguarded %2$s)</string>
+    <string name="career_title_safeguard_section">Already declared up to D.M. 50/2021</string>
+    <string name="career_title_safeguard_hint">Select profiles where this certification was already scored up to the 2021/2024 call: D.M. 89/2024 (Note L) preserves the historical score (0.60 AA/AT, 0.30 CS) instead of 0.25.</string>
+    <string name="career_application_decree">Ministerial decree</string>
+    <string name="career_application_decree_auto">Automatic from period</string>
 </resources>

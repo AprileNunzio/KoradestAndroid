@@ -1,5 +1,8 @@
 package com.nunziotech.koradest.module.scoring
 
+import com.nunziotech.koradest.module.scoring.decrees.DecreeId
+import com.nunziotech.koradest.module.scoring.decrees.DecreeRegistry
+import com.nunziotech.koradest.module.scoring.decrees.HistoricalTitleResolver
 import java.time.LocalDate
 
 object ThirdBandEngine {
@@ -12,11 +15,20 @@ object ThirdBandEngine {
         return (centesimi * 10).toInt()
     }
 
-    fun evaluate(profile: AtaProfile, input: ScoringProfile): ThirdBandResult {
+    fun evaluate(
+        profile: AtaProfile,
+        input: ScoringProfile,
+        decreeId: DecreeId = DecreeId.LatestThirdBand,
+        asOf: LocalDate = LocalDate.MAX,
+    ): ThirdBandResult {
+        val table = DecreeRegistry.table(decreeId)
         val grade = gradeMilli(input.grade)
-        val culture = ThirdBandRules.applicableCulture(profile)
-            .filter { it in input.culture }
-            .map { CultureLine(it, requireNotNull(ThirdBandRules.cultureMilli(profile, it))) }
+        val culture = HistoricalTitleResolver.resolveCultureLines(
+            profile = profile,
+            input = input,
+            decreeId = decreeId,
+            asOf = asOf,
+        )
         val applicable = input.services
             .filter { it.kind != ServiceKind.PROFILE_SPECIFIC || it.role == profile }
             .filterNot { it.end.isBefore(it.start) }
@@ -25,7 +37,7 @@ object ThirdBandEngine {
         var discarded = 0
         val ordered = applicable.sortedWith(
             compareByDescending<ServicePeriod> {
-                ThirdBandRules.effectiveMonthlyMilli(ThirdBandRules.serviceRate(profile, it.kind), it.kind, it.sector)
+                table.serviceRate(profile, it.kind).effectiveMonthlyMilli(it.sector)
             }.thenBy { it.start },
         )
         for (period in ordered) {
@@ -45,33 +57,44 @@ object ThirdBandEngine {
             .sortedWith(compareBy({ it.key.first }, { it.key.second }, { it.key.third }))
             .map { (key, days) ->
                 val (year, kind, sector) = key
-                val rate = ThirdBandRules.serviceRate(profile, kind)
-                val months = monthsOf(days)
-                val raw = months * ThirdBandRules.effectiveMonthlyMilli(rate, kind, sector)
+                val rate = table.serviceRate(profile, kind)
+                val months = monthsOf(days, table.daysPerMonth, table.fractionThresholdDays, table.maxMonthsPerYear)
+                val raw = months * rate.effectiveMonthlyMilli(sector)
                 val milli = minOf(raw, rate.yearCapMilli)
                 ServiceLine(year, kind, sector, days, months, milli, raw > rate.yearCapMilli)
             }
         val years = lines.groupBy { it.schoolYear }.map { (year, items) ->
             val sum = items.sumOf { it.milli }
-            val ceiling = items.maxOf { ThirdBandRules.serviceRate(profile, it.kind).yearCapMilli }
+            val ceiling = items.maxOf { table.serviceRate(profile, it.kind).yearCapMilli }
             YearTotal(year, minOf(sum, ceiling), sum > ceiling)
         }.sortedBy { it.schoolYear }
         val total = grade + culture.sumOf { it.milli } + years.sumOf { it.milli }
-        return ThirdBandResult(profile, grade, culture, lines, years, discarded, total)
+        return ThirdBandResult(profile, grade, culture, lines, years, discarded, total, decreeId = decreeId)
     }
 
-    fun whatIf(profile: AtaProfile, base: ScoringProfile, extra: ScoringProfile): WhatIf {
+    fun whatIf(
+        profile: AtaProfile,
+        base: ScoringProfile,
+        extra: ScoringProfile,
+        decreeId: DecreeId = DecreeId.LatestThirdBand,
+    ): WhatIf {
         val merged = base.copy(
             grade = extra.grade ?: base.grade,
             culture = base.culture + extra.culture,
             services = base.services + extra.services,
+            titles = base.titles + extra.titles,
         )
-        return WhatIf(evaluate(profile, base), evaluate(profile, merged))
+        return WhatIf(evaluate(profile, base, decreeId), evaluate(profile, merged, decreeId))
     }
 
-    internal fun monthsOf(days: Int): Int {
-        val full = days / ThirdBandRules.DaysPerMonth
-        val rest = days % ThirdBandRules.DaysPerMonth
-        return minOf(full + if (rest > ThirdBandRules.FractionThresholdDays) 1 else 0, ThirdBandRules.MaxMonthsPerYear)
+    internal fun monthsOf(
+        days: Int,
+        daysPerMonth: Int = ThirdBandRules.DaysPerMonth,
+        fractionThresholdDays: Int = ThirdBandRules.FractionThresholdDays,
+        maxMonthsPerYear: Int = ThirdBandRules.MaxMonthsPerYear,
+    ): Int {
+        val full = days / daysPerMonth
+        val rest = days % daysPerMonth
+        return minOf(full + if (rest > fractionThresholdDays) 1 else 0, maxMonthsPerYear)
     }
 }

@@ -4,6 +4,7 @@ package com.nunziotech.koradest.module.scoring
 
 import com.nunziotech.koradest.core.model.ContractType
 import com.nunziotech.koradest.core.model.LocalDateSerializer
+import com.nunziotech.koradest.module.scoring.decrees.DecreeId
 import java.time.LocalDate
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.UseSerializers
@@ -109,6 +110,8 @@ data class Title(
     val certificateCode: String = "",
     val expiresOn: LocalDate? = null,
     val notes: String = "",
+    val firstDeclaredDecreeByProfile: Map<AtaProfile, DecreeId> = emptyMap(),
+    val validatedScoreOverrideMilli: Map<AtaProfile, Int> = emptyMap(),
 ) {
     fun parsedGradeFraction(): GradeFraction? {
         val raw = grade.trim()
@@ -155,7 +158,12 @@ data class ScoringProfile(
     val applications: List<CareerApplication> = emptyList(),
 )
 
-data class CultureLine(val item: CultureItem, val milli: Int)
+data class CultureLine(
+    val item: CultureItem,
+    val milli: Int,
+    val decreeId: DecreeId = DecreeId.LatestThirdBand,
+    val safeguardedFrom: DecreeId? = null,
+)
 
 data class ServiceLine(
     val schoolYear: Int,
@@ -177,6 +185,7 @@ data class ThirdBandResult(
     val years: List<YearTotal>,
     val discardedOverlapDays: Int,
     val totalMilli: Int,
+    val decreeId: DecreeId = DecreeId.LatestThirdBand,
 ) {
     val cultureMilli: Int get() = gradeMilli + culture.sumOf { it.milli }
     val serviceMilli: Int get() = years.sumOf { it.milli }
