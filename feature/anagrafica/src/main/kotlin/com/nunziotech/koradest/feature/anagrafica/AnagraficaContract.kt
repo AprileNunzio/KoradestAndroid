@@ -1,6 +1,7 @@
 package com.nunziotech.koradest.feature.anagrafica
 
 import com.nunziotech.koradest.core.model.AppError
+import com.nunziotech.koradest.core.model.ComplianceIssue
 import com.nunziotech.koradest.module.profile.Address
 import com.nunziotech.koradest.module.profile.Contacts
 import com.nunziotech.koradest.module.profile.Dependent
@@ -22,6 +23,7 @@ data class AnagraficaUiState(
     val profile: PersonalProfile = PersonalProfile(),
     val completeness: ProfileCompleteness = ProfileCompleteness(emptyList()),
     val documentAlerts: List<DocumentAlert> = emptyList(),
+    val issues: List<ComplianceIssue> = emptyList(),
     val today: LocalDate = LocalDate.now(),
     val identity: Identity = Identity(),
     val residence: Address = Address(),

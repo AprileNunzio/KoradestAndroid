@@ -46,17 +46,54 @@ internal object CareerProjector {
         val target = CareerApplications.effectiveTarget(scoring)
         val known = scoring.services.map { it.start to it.end }.toSet()
         val requirement = CareerEngine.requirement(target, scoring, today, unpaid)
+        val inService = com.nunziotech.koradest.core.domain.calc.compliance.ServiceCoverage
+            .isInService(currentService, today)
+        val serviceIntervals = scoring.services.map { it.start..it.end }
         val seniorTier = currentService?.seniorVacationTier == true ||
             com.nunziotech.koradest.module.scoring.legalstatus.LegalStatusResolver
                 .hasThreeValidServiceYears(scoring.services, today)
-        val entitlements = ContractEntitlementsCalculator.evaluate(
-            contractType = currentService?.contract,
-            staffCategory = currentService?.staffCategory ?: StaffCategory.ATA,
-            hasChildren = hasChildren,
-            seniorVacationTier = seniorTier,
+        val entitlements = if (inService) {
+            ContractEntitlementsCalculator.evaluate(
+                contractType = currentService?.contract,
+                staffCategory = currentService?.staffCategory ?: StaffCategory.ATA,
+                hasChildren = hasChildren,
+                seniorVacationTier = seniorTier,
+                absences = absences,
+                today = today,
+                familyContext = familyContext,
+                contractDaysInSchoolYear = com.nunziotech.koradest.core.domain.calc.compliance.ServiceCoverage
+                    .contractDaysInSchoolYear(currentService, today, serviceIntervals),
+            )
+        } else {
+            null
+        }
+        val sickLeave = if (inService) {
+            com.nunziotech.koradest.core.domain.calc.SickLeaveCalculator
+                .calculate(absences, currentService?.contract, today)
+        } else {
+            null
+        }
+        val overlapIssues = com.nunziotech.koradest.module.scoring.legalstatus.ServiceOverlapDetector
+            .detect(scoring.services)
+            .map { overlap ->
+                com.nunziotech.koradest.core.model.ComplianceIssue(
+                    code = com.nunziotech.koradest.core.model.IssueCode.OVERLAPPING_SERVICES,
+                    severity = com.nunziotech.koradest.core.model.IssueSeverity.ERROR,
+                    from = overlap.from,
+                    to = overlap.to,
+                    subject = listOf(overlap.first.schoolName, overlap.second.schoolName)
+                        .filter { it.isNotBlank() }
+                        .joinToString(" / ")
+                        .ifBlank { "—" },
+                )
+            }
+        val absenceIssues = com.nunziotech.koradest.core.domain.calc.compliance.AbsenceComplianceChecker.check(
             absences = absences,
+            current = currentService,
+            serviceIntervals = serviceIntervals,
+            entitlements = entitlements,
+            sickLeave = sickLeave,
             today = today,
-            familyContext = familyContext,
         )
         val scoreToday = CareerEngine.score(target, scoring, today, unpaid)
         return current.copy(
@@ -68,6 +105,8 @@ internal object CareerProjector {
             latestApplication = CareerApplications.latestApplicationWithProfiles(scoring)
                 ?: CareerApplications.latestApplication(scoring),
             currentService = currentService,
+            inService = inService,
+            complianceIssues = overlapIssues + absenceIssues,
             titlesInApplications = CareerApplications.titlesUsedInApplications(scoring),
             entitlements = entitlements,
             milestones24Months = com.nunziotech.koradest.module.scoring.milestone.Milestone24MonthsTracker

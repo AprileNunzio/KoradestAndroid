@@ -123,6 +123,9 @@ private fun AnagraficaContent(state: AnagraficaUiState, onEvent: (AnagraficaEven
             },
             onSelected = { onEvent(AnagraficaEvent.TabSelected(it)) },
         )
+        if (state.issues.isNotEmpty()) {
+            com.nunziotech.koradest.core.designsystem.rich.ComplianceIssuesCard(issues = state.issues)
+        }
         when (state.selectedTab) {
             AnagraficaTab.PERSONAL -> PersonalDataTabContent(state, onEvent)
             AnagraficaTab.FAMILY -> FamilyTabSection(state, onEvent)

@@ -79,6 +79,7 @@ object ContractEntitlementsCalculator {
         absences: List<Absence>,
         today: LocalDate,
         familyContext: FamilyEntitlementContext = FamilyEntitlementContext(),
+        contractDaysInSchoolYear: Int? = null,
     ): ContractEntitlementsSummary {
         val syStart = SickLeaveCalculator.schoolYearStart(today)
         val syEnd = LocalDate.of(syStart.year + 1, 8, 31)
@@ -136,7 +137,12 @@ object ContractEntitlementsCalculator {
             )
 
             // 2. Leave & Permits
-            val vacationQuota = if (seniorVacationTier || isPermanent) 32 else 30
+            val proRataDays = contractDaysInSchoolYear?.takeIf {
+                !isPermanent && effectiveContract != ContractType.FIXED_TERM_UNTIL_31_AUGUST
+            }
+            val proRata = proRataDays != null
+            fun accrued(base: Int): Int = if (proRataDays != null) proRataQuota(base, proRataDays) else base
+            val vacationQuota = accrued(if (seniorVacationTier || isPermanent) 32 else 30)
             add(
                 ContractEntitlement(
                     key = EntitlementKey.ANNUAL_VACATION,
@@ -144,7 +150,11 @@ object ContractEntitlementsCalculator {
                     paid = true,
                     quotaValue = vacationQuota,
                     usedInYear = used(AbsenceCategory.ANNUAL_LEAVE),
-                    normReference = if (isPermanent) "Art. 13 CCNL Scuola" else "Art. 35 c.1-2 CCNL 2019-2021",
+                    normReference = when {
+                        isPermanent -> "Art. 13 CCNL Scuola"
+                        proRata -> "Art. 19 c.2 CCNL 2006-09 (pro rata) / Art. 35 CCNL 2019-2021"
+                        else -> "Art. 35 c.1-2 CCNL 2019-2021"
+                    },
                 ),
             )
             add(
@@ -152,7 +162,7 @@ object ContractEntitlementsCalculator {
                     key = EntitlementKey.FORMER_HOLIDAYS,
                     group = EntitlementGroup.LEAVE_AND_PERMITS,
                     paid = true,
-                    quotaValue = 4,
+                    quotaValue = accrued(4),
                     usedInYear = used(AbsenceCategory.FORMER_HOLIDAYS),
                     normReference = "Art. 14 CCNL Scuola / L. 937/1977",
                 ),
@@ -399,4 +409,17 @@ object ContractEntitlementsCalculator {
             familyContext = familyContext,
         )
     }
+
+    /**
+     * Quota maturata in proporzione ai mesi di servizio nell'anno scolastico: la frazione di mese
+     * pari o superiore a 15 giorni vale come mese intero; arrotondamento all'unità più vicina.
+     */
+    fun proRataQuota(annualBase: Int, contractDays: Int): Int {
+        val months = ((contractDays.coerceAtLeast(0) + HalfMonthDays) / MonthDays).coerceAtMost(MonthsInYear)
+        return Math.round(annualBase * months / MonthsInYear.toDouble()).toInt()
+    }
+
+    private const val MonthDays = 30
+    private const val HalfMonthDays = 15
+    private const val MonthsInYear = 12
 }

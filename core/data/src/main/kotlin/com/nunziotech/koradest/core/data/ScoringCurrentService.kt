@@ -18,4 +18,8 @@ internal class ScoringCurrentService @Inject constructor(
     override fun observe(): Flow<CurrentService?> = store.observe().map { profile ->
         LegalStatusResolver.resolve(profile?.services.orEmpty(), LocalDate.now(clock))?.toCurrentService()
     }
+
+    override fun observeServiceIntervals(): Flow<List<ClosedRange<LocalDate>>> = store.observe().map { profile ->
+        profile?.services.orEmpty().map { it.start..it.end }
+    }
 }

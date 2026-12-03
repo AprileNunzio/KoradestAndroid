@@ -53,7 +53,21 @@ class DefaultProfileApi(
         observe().map { ProfileAnalyzer.documentAlerts(it, today()) }
 
     override suspend fun updateIdentity(identity: Identity): Outcome<Unit> =
-        mutate(ProfileValidator.identity(identity, today())) { it.copy(identity = identity.copy(fiscalCode = FiscalCode.normalize(identity.fiscalCode))) }
+        mutate(ProfileValidator.identity(identity, today())) { current ->
+            val sanitizedCare = when (identity.sex) {
+                Sex.MALE -> current.familyCare.copy(
+                    isPregnant = false,
+                    isHighRiskPregnancy = false,
+                    expectedDueDate = null,
+                )
+                Sex.FEMALE -> current.familyCare.copy(expectingChildAsFather = false)
+                null -> current.familyCare
+            }
+            current.copy(
+                identity = identity.copy(fiscalCode = FiscalCode.normalize(identity.fiscalCode)),
+                familyCare = sanitizedCare,
+            )
+        }
 
     override suspend fun updateResidence(address: Address): Outcome<Unit> =
         mutate(ProfileValidator.address(address, "residence")) { it.copy(residence = address) }

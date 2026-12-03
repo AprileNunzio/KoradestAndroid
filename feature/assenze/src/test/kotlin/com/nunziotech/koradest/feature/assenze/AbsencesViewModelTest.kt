@@ -43,6 +43,7 @@ class AbsencesViewModelTest {
     private val observeAbsences = mockk<ObserveAbsencesUseCase>()
     private val observeStats = mockk<ObserveSickLeaveStatsUseCase>()
     private val observeLeave = mockk<ObserveLeaveAndNaspiUseCase>()
+    private val observeCompliance = mockk<com.nunziotech.koradest.core.domain.usecase.ObserveAbsenceComplianceUseCase>()
     private val observeSettings = mockk<ObserveSettingsUseCase>()
     private val save = mockk<SaveAbsenceUseCase>()
     private val delete = mockk<DeleteAbsenceUseCase>()
@@ -60,6 +61,13 @@ class AbsencesViewModelTest {
         every { observeAbsences() } returns flowOf(listOf(existing))
         every { observeStats() } returns flowOf(stats)
         every { observeLeave() } returns flowOf(LeaveAndNaspiOverview(leave, null))
+        every { observeCompliance() } returns flowOf(
+            com.nunziotech.koradest.core.domain.usecase.AbsenceCompliance(
+                inService = true,
+                current = null,
+                issues = emptyList(),
+            ),
+        )
         every { observeSettings() } returns flowOf(AppSettings())
     }
 
@@ -68,7 +76,16 @@ class AbsencesViewModelTest {
         Dispatchers.resetMain()
     }
 
-    private fun viewModel() = AbsencesViewModel(observeAbsences, observeStats, observeLeave, observeSettings, save, delete, consent)
+    private fun viewModel() = AbsencesViewModel(
+        observeAbsences,
+        observeStats,
+        observeLeave,
+        observeCompliance,
+        observeSettings,
+        save,
+        delete,
+        consent,
+    )
 
     private fun AbsencesViewModel.fillSick() {
         onEvent(AbsencesEvent.AddClicked)

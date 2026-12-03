@@ -264,6 +264,8 @@ data class CareerUiState(
     val hasDeclaredProfiles: Boolean = false,
     val latestApplication: CareerApplication? = null,
     val currentService: com.nunziotech.koradest.core.model.CurrentService? = null,
+    val inService: Boolean = false,
+    val complianceIssues: List<com.nunziotech.koradest.core.model.ComplianceIssue> = emptyList(),
     val summaryGuideDismissed: Boolean = false,
     val titlesInApplications: Set<String> = emptySet(),
     val titleCategoryFilter: TitleCategory? = null,

@@ -232,4 +232,5 @@
     <string name="career_ent_pregnancy_risk_desc">Early leave authorized by ASL/ITL, paid at 100% until mandatory maternity leave begins and fully excluded from the sick-leave ceiling (art. 17 D.Lgs. 151/2001).</string>
     <string name="career_ent_prenatal_title">Prenatal check-ups</string>
     <string name="career_ent_prenatal_desc">100% paid permits for prenatal tests, clinical checks and specialist visits scheduled during working hours (art. 14 D.Lgs. 151/2001).</string>
+    <string name="career_life_summary_not_in_service">No active service today: leave, permits and sick leave do not accrue until a new contract starts.</string>
 </resources>

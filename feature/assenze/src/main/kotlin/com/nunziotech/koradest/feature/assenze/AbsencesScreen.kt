@@ -148,22 +148,31 @@ private fun AbsencesContent(state: AbsencesUiState, onEvent: (AbsencesEvent) -> 
             verticalArrangement = Arrangement.spacedBy(Spacing.S),
         ) {
             item(key = "guide") { GuideCard(Guides.ABSENCES) }
-            state.stats?.let { stats ->
-                item(key = "stats") { SickLeaveCard(stats) }
+            if (state.issues.isNotEmpty()) {
+                item(key = "issues") {
+                    com.nunziotech.koradest.core.designsystem.rich.ComplianceIssuesCard(issues = state.issues)
+                }
             }
-            state.leave?.let { leave ->
-                item(key = "leave-summary") { LeaveSummaryCard(leave) }
+            if (state.inService) {
+                state.stats?.let { stats ->
+                    item(key = "stats") { SickLeaveCard(stats) }
+                }
+                state.leave?.let { leave ->
+                    item(key = "leave-summary") { LeaveSummaryCard(leave) }
+                }
             }
             state.naspi?.let { naspi ->
                 item(key = "naspi") { NaspiCard(naspi, state.amountsHidden) }
             }
             item(key = "year") { Column(verticalArrangement = Arrangement.spacedBy(Spacing.Xxs)) { YearTotals(state.absences) } }
-            item(key = "add") {
-                ExtendedFloatingActionButton(
-                    onClick = { onEvent(AbsencesEvent.AddClicked) },
-                    icon = { Icon(Icons.Filled.Add, contentDescription = null) },
-                    text = { Text(stringResource(R.string.absences_add)) },
-                )
+            if (state.inService) {
+                item(key = "add") {
+                    ExtendedFloatingActionButton(
+                        onClick = { onEvent(AbsencesEvent.AddClicked) },
+                        icon = { Icon(Icons.Filled.Add, contentDescription = null) },
+                        text = { Text(stringResource(R.string.absences_add)) },
+                    )
+                }
             }
             if (state.absences.isEmpty()) {
                 item(key = "empty") {
@@ -304,11 +313,19 @@ private fun AbsenceEditor(form: AbsenceForm, invalid: Set<String>, onEvent: (Abs
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+            val serviceError = when {
+                com.nunziotech.koradest.core.domain.usecase.SaveAbsenceUseCase.NoActiveContractField in invalid ->
+                    stringResource(R.string.absences_error_no_contract)
+                com.nunziotech.koradest.core.domain.usecase.SaveAbsenceUseCase.OutsideServiceField in invalid ->
+                    stringResource(R.string.absences_error_outside_service)
+                else -> null
+            }
             DateField(
                 value = form.startDate,
                 onValueChange = { onEvent(AbsencesEvent.EditorChanged(form.copy(startDate = it, endDate = form.endDate ?: it))) },
                 label = stringResource(R.string.absences_start),
-                errorMessage = stringResource(R.string.absences_error_required).takeIf { "startDate" in invalid },
+                errorMessage = serviceError
+                    ?: stringResource(R.string.absences_error_required).takeIf { "startDate" in invalid },
             )
             DateField(
                 value = form.endDate,

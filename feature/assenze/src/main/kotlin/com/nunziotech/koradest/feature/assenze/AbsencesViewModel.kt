@@ -28,6 +28,7 @@ class AbsencesViewModel @Inject constructor(
     observeAbsences: ObserveAbsencesUseCase,
     observeStats: ObserveSickLeaveStatsUseCase,
     observeLeaveAndNaspi: ObserveLeaveAndNaspiUseCase,
+    observeCompliance: com.nunziotech.koradest.core.domain.usecase.ObserveAbsenceComplianceUseCase,
     observeSettings: ObserveSettingsUseCase,
     private val saveAbsence: SaveAbsenceUseCase,
     private val deleteAbsence: DeleteAbsenceUseCase,
@@ -39,10 +40,18 @@ class AbsencesViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
-            combine(observeAbsences(), observeStats(), observeLeaveAndNaspi(), observeSettings()) { absences, stats, overview, settings ->
+            combine(
+                observeAbsences(),
+                observeStats(),
+                observeLeaveAndNaspi(),
+                observeCompliance(),
+                observeSettings(),
+            ) { absences, stats, overview, compliance, settings ->
                 mutableState.update {
                     it.copy(
                         loading = false,
+                        inService = compliance.inService,
+                        issues = compliance.issues,
                         absences = absences.toImmutableList(),
                         stats = stats,
                         leave = overview.leave,
@@ -56,11 +65,15 @@ class AbsencesViewModel @Inject constructor(
 
     fun onEvent(event: AbsencesEvent) {
         when (event) {
-            AbsencesEvent.AddClicked -> mutableState.update {
-                it.copy(editor = AbsenceForm(id = UUID.randomUUID().toString()), invalidFields = emptySet())
+            AbsencesEvent.AddClicked -> if (mutableState.value.inService) {
+                mutableState.update {
+                    it.copy(editor = AbsenceForm(id = UUID.randomUUID().toString()), invalidFields = emptySet())
+                }
             }
-            is AbsencesEvent.EditClicked -> mutableState.update {
-                it.copy(editor = event.absence.toForm(), invalidFields = emptySet())
+            is AbsencesEvent.EditClicked -> if (mutableState.value.inService) {
+                mutableState.update {
+                    it.copy(editor = event.absence.toForm(), invalidFields = emptySet())
+                }
             }
             is AbsencesEvent.EditorChanged -> mutableState.update { it.copy(editor = event.form, invalidFields = emptySet()) }
             AbsencesEvent.EditorDismissed -> mutableState.update { it.copy(editor = null, invalidFields = emptySet(), consentPrompt = false) }

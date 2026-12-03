@@ -56,18 +56,28 @@ internal fun LazyListScope.summaryPage(
         CareerLifeHeroCard(state = state, totalServedDays = totalServedDays)
     }
 
+    if (state.complianceIssues.isNotEmpty()) {
+        item(key = "compliance-issues") {
+            com.nunziotech.koradest.core.designsystem.rich.ComplianceIssuesCard(
+                issues = state.complianceIssues,
+            )
+        }
+    }
+
     if (state.milestones24Months.isNotEmpty()) {
         item(key = "milestones-24m") {
             Milestones24MonthsCard(milestones = state.milestones24Months)
         }
     }
 
-    state.entitlements?.let { entitlements ->
-        item(key = "entitlements") {
-            ContractEntitlementsCard(
-                summary = entitlements,
-                onToggleChildren = { onEvent(CareerEvent.HasChildrenToggled(it)) },
-            )
+    if (state.inService) {
+        state.entitlements?.let { entitlements ->
+            item(key = "entitlements") {
+                ContractEntitlementsCard(
+                    summary = entitlements,
+                    onToggleChildren = { onEvent(CareerEvent.HasChildrenToggled(it)) },
+                )
+            }
         }
     }
 
@@ -136,25 +146,27 @@ internal fun LazyListScope.summaryPage(
 @Composable
 private fun CareerLifeHeroCard(state: CareerUiState, totalServedDays: Int) {
     val current = state.currentService
-    val running = current?.isRunning(state.today) == true
+    val activeCurrent = current?.takeIf { it.isRunning(state.today) }
     val latestApp = state.latestApplication
     GradientCard(
-        colors = if (running) Gradients.Forest else Gradients.Ocean,
+        colors = if (activeCurrent != null) Gradients.Forest else Gradients.Ocean,
         modifier = Modifier.appear(0),
         watermark = Icons.Filled.WorkHistory,
     ) {
         Column(modifier = Modifier.padding(Spacing.S), verticalArrangement = Arrangement.spacedBy(Spacing.Xs)) {
             HeroHeader(Icons.Filled.WorkHistory, stringResource(R.string.career_life_summary_title))
             HeroBigText(durationText(totalServedDays))
-            if (current != null) {
-                val contractText = current.contract?.let { stringResource(contractLabel(it)) }
+            if (activeCurrent != null) {
+                val contractText = activeCurrent.contract?.let { stringResource(contractLabel(it)) }
                 val schoolLine = listOfNotNull(
-                    current.schoolName.takeIf { it.isNotBlank() },
+                    activeCurrent.schoolName.takeIf { it.isNotBlank() },
                     contractText,
                 ).joinToString(" · ")
                 if (schoolLine.isNotBlank()) {
                     HeroBodyText(schoolLine)
                 }
+            } else if (state.scoring.services.isNotEmpty()) {
+                HeroBodyText(stringResource(R.string.career_life_summary_not_in_service))
             } else {
                 HeroBodyText(stringResource(R.string.career_life_summary_empty))
             }
@@ -162,8 +174,8 @@ private fun CareerLifeHeroCard(state: CareerUiState, totalServedDays: Int) {
                 horizontalArrangement = Arrangement.spacedBy(Spacing.Xxs),
                 verticalArrangement = Arrangement.spacedBy(Spacing.Xxs),
             ) {
-                if (current != null) {
-                    GlassPill("${shortDate(current.start)} → ${shortDate(current.end)}")
+                if (activeCurrent != null) {
+                    GlassPill("${shortDate(activeCurrent.start)} → ${shortDate(activeCurrent.end)}")
                 }
                 if (latestApp != null) {
                     val profilesSuffix = latestApp.profiles

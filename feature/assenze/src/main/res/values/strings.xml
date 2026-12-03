@@ -110,4 +110,6 @@
     </plurals>
     <string name="absences_naspi_monthly">Stima mensile lorda iniziale</string>
     <string name="absences_naspi_disclaimer">Stima indicativa calcolata sui contratti e cedolini salvati: fai sempre riferimento al portale INPS o al patronato.</string>
+    <string name="absences_error_outside_service">Le date ricadono fuori da un periodo di servizio dichiarato in Carriera</string>
+    <string name="absences_error_no_contract">Nessun contratto attivo oggi: impossibile registrare una nuova assenza</string>
 </resources>

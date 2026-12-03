@@ -232,4 +232,5 @@
     <string name="career_ent_pregnancy_risk_desc">Interdizione anticipata dal lavoro disposta da ASL/ITL, retribuita al 100% per tutto il periodo antecedente la maternità obbligatoria e totalmente esclusa dal comporto malattia (art. 17 D.Lgs. 151/2001).</string>
     <string name="career_ent_prenatal_title">Visite prenatali</string>
     <string name="career_ent_prenatal_desc">Permessi retribuiti al 100% per effettuare esami prenatali, accertamenti clinici o visite mediche specialistiche durante l\'orario di servizio (art. 14 D.Lgs. 151/2001).</string>
+    <string name="career_life_summary_not_in_service">Nessun servizio attivo oggi: ferie, permessi e malattia non maturano finché non inizi un nuovo contratto.</string>
 </resources>

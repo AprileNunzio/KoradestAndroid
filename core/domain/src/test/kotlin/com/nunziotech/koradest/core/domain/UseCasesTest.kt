@@ -53,11 +53,25 @@ class UseCasesTest {
         assertEquals(Fixtures.school(), repository.state.value)
     }
 
+    private fun activeService(): FakeCurrentService = FakeCurrentService(
+        com.nunziotech.koradest.core.model.CurrentService(
+            schoolName = "IC Test",
+            schoolCode = "RMIC800001",
+            start = LocalDate.of(2026, 9, 1),
+            end = LocalDate.of(2027, 6, 30),
+            contract = com.nunziotech.koradest.core.model.ContractType.FIXED_TERM_UNTIL_30_JUNE,
+            daysThisYear = 180,
+        ),
+    )
+
+    private val testClock: java.time.Clock =
+        java.time.Clock.fixed(LocalDate.of(2027, 2, 10).atStartOfDay(java.time.ZoneOffset.UTC).toInstant(), java.time.ZoneOffset.UTC)
+
     @Test
     fun healthAbsenceRequiresExplicitConsent() = runTest {
         val repository = FakeAbsenceRepository()
         val consents = FakeConsentRepository()
-        val save = SaveAbsenceUseCase(repository, consents)
+        val save = SaveAbsenceUseCase(repository, consents, activeService(), testClock)
         val sick = Fixtures.absence("a", AbsenceCategory.SICK_LEAVE, LocalDate.of(2027, 2, 1), LocalDate.of(2027, 2, 3))
         assertEquals(Outcome.Failure(AppError.ConsentMissing), save(sick))
         assertTrue(repository.state.value.isEmpty())
@@ -70,16 +84,28 @@ class UseCasesTest {
     fun nonHealthAbsenceDoesNotNeedConsent() = runTest {
         val repository = FakeAbsenceRepository()
         val leave = Fixtures.absence("a", AbsenceCategory.ANNUAL_LEAVE, LocalDate.of(2027, 2, 1), LocalDate.of(2027, 2, 3))
-        assertTrue(SaveAbsenceUseCase(repository, FakeConsentRepository())(leave) is Outcome.Success)
+        assertTrue(SaveAbsenceUseCase(repository, FakeConsentRepository(), activeService(), testClock)(leave) is Outcome.Success)
     }
 
     @Test
     fun absenceWithInvertedDatesOrMissingCertificateIsRejected() = runTest {
-        val save = SaveAbsenceUseCase(FakeAbsenceRepository(), FakeConsentRepository().apply { set(ConsentType.HEALTH_DATA, true) })
+        val save = SaveAbsenceUseCase(
+            FakeAbsenceRepository(),
+            FakeConsentRepository().apply { set(ConsentType.HEALTH_DATA, true) },
+            activeService(),
+            testClock,
+        )
         val inverted = Fixtures.absence("a", AbsenceCategory.ANNUAL_LEAVE, LocalDate.of(2027, 2, 5), LocalDate.of(2027, 2, 3))
         assertEquals(Outcome.Failure(AppError.Validation("endDate")), save(inverted))
         val noCertificate = Fixtures.absence("b", AbsenceCategory.SICK_LEAVE, LocalDate.of(2027, 2, 1), LocalDate.of(2027, 2, 3)).copy(certificateProtocol = " ")
         assertEquals(Outcome.Failure(AppError.Validation("certificateProtocol")), save(noCertificate))
+    }
+
+    @Test
+    fun absenceWithoutActiveContractIsBlocked() = runTest {
+        val save = SaveAbsenceUseCase(FakeAbsenceRepository(), FakeConsentRepository(), FakeCurrentService(null), testClock)
+        val leave = Fixtures.absence("a", AbsenceCategory.ANNUAL_LEAVE, LocalDate.of(2027, 2, 1), LocalDate.of(2027, 2, 3))
+        assertEquals(Outcome.Failure(AppError.Validation(SaveAbsenceUseCase.NoActiveContractField)), save(leave))
     }
 
     @Test

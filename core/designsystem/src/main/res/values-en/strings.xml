@@ -30,4 +30,45 @@
     <string name="ds_guide_todo">What to do</string>
     <string name="ds_guide_words">Terms explained</string>
     <string name="ds_guide_mark_read">Got it, hide</string>
+    <plurals name="ds_issues_title">
+        <item quantity="one">Compliance check · 1 alert</item>
+        <item quantity="other">Compliance check · %1$d alerts</item>
+    </plurals>
+    <string name="ds_issues_footer">Automatic checks based on the School CCNL, ARAN guidance and current law. If in doubt, ask the school office.</string>
+    <string name="ds_issue_not_in_service">No active contract today: no leave, permits or paid sick leave accrue. You can review your history but cannot record new absences.</string>
+    <string name="ds_issue_not_in_service_since">No active contract today (last service ended on %1$s): no leave, permits or paid sick leave accrue. You can review your history but cannot record new absences.</string>
+    <string name="ds_issue_absence_outside">%1$s from %2$s to %3$s falls outside any service period: check the dates or add the service in Career.</string>
+    <string name="ds_issue_quota_exceeded">%1$s: annual limit exceeded (%2$d/%3$d) for your contract.</string>
+    <string name="ds_issue_unpaid">%1$s: unpaid under your contract (total: %2$d).</string>
+    <plurals name="ds_issue_sick_unpaid">
+        <item quantity="one">Sick leave: 1 day beyond the paid limit of your contract.</item>
+        <item quantity="other">Sick leave: %1$d days beyond the paid limit of your contract.</item>
+    </plurals>
+    <string name="ds_issue_sick_ceiling">Sick leave: maximum protected period reached (%1$d/%2$d). Contact the school office.</string>
+    <string name="ds_issue_overlap">Overlapping services from %1$s to %2$s (%3$s): two contracts cannot coexist, except art. 59/70 on a profile other than the tenured one.</string>
+    <string name="ds_issue_sex_missing">Set your sex in Personal data to compute maternity, paternity and family leave.</string>
+    <string name="ds_issue_due_date_missing">Pregnancy set without an expected due date: add it to compute maternity leave.</string>
+    <string name="ds_issue_due_date_past">The expected due date (%1$s) has passed: update the Family section by adding the child.</string>
+    <string name="ds_issue_fiscal_code">The tax code does not match the birth date or sex entered: please check your data.</string>
+    <string name="ds_issue_document_expired">Expired document: %1$s (since %2$s).</string>
+    <string name="ds_abs_cat_sick">Sick leave</string>
+    <string name="ds_abs_cat_visit">Medical visit</string>
+    <string name="ds_abs_cat_annual">Annual leave</string>
+    <string name="ds_abs_cat_personal">Personal leave</string>
+    <string name="ds_abs_cat_104">Law 104 leave</string>
+    <string name="ds_abs_cat_parental">Parental leave</string>
+    <string name="ds_abs_cat_training">Training</string>
+    <string name="ds_abs_cat_unpaid">Unpaid leave</string>
+    <string name="ds_abs_cat_injury">Work injury</string>
+    <string name="ds_abs_cat_maternity">Maternity / paternity</string>
+    <string name="ds_abs_cat_child">Child sickness</string>
+    <string name="ds_abs_cat_disability">Disability leave</string>
+    <string name="ds_abs_cat_study">Study / exams leave</string>
+    <string name="ds_abs_cat_bereavement">Bereavement</string>
+    <string name="ds_abs_cat_marriage">Marriage leave</string>
+    <string name="ds_abs_cat_blood">Blood donation</string>
+    <string name="ds_abs_cat_duty">Public duty</string>
+    <string name="ds_abs_cat_former">Former holidays</string>
+    <string name="ds_abs_cat_strike">Strike</string>
+    <string name="ds_abs_cat_other">Other absence</string>
 </resources>

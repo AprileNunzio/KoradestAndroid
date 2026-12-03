@@ -30,4 +30,45 @@
     <string name="ds_guide_todo">Cosa fare</string>
     <string name="ds_guide_words">Parole difficili</string>
     <string name="ds_guide_mark_read">Ho letto, nascondi</string>
+    <plurals name="ds_issues_title">
+        <item quantity="one">Verifica normativa · 1 segnalazione</item>
+        <item quantity="other">Verifica normativa · %1$d segnalazioni</item>
+    </plurals>
+    <string name="ds_issues_footer">Controlli automatici su CCNL Scuola, orientamenti ARAN e norme vigenti. In caso di dubbio rivolgiti alla segreteria.</string>
+    <string name="ds_issue_not_in_service">Nessun contratto attivo oggi: non maturano ferie, permessi né malattia retribuita. Puoi consultare lo storico ma non registrare nuove assenze.</string>
+    <string name="ds_issue_not_in_service_since">Nessun contratto attivo oggi (ultimo servizio terminato il %1$s): non maturano ferie, permessi né malattia retribuita. Puoi consultare lo storico ma non registrare nuove assenze.</string>
+    <string name="ds_issue_absence_outside">%1$s dal %2$s al %3$s ricade fuori da un periodo di servizio: verifica le date o inserisci il servizio in Carriera.</string>
+    <string name="ds_issue_quota_exceeded">%1$s: superato il limite annuo (%2$d/%3$d) previsto dal tuo contratto.</string>
+    <string name="ds_issue_unpaid">%1$s: non retribuito per il tuo contratto (totale: %2$d).</string>
+    <plurals name="ds_issue_sick_unpaid">
+        <item quantity="one">Malattia: 1 giorno oltre il limite retribuito previsto dal tuo contratto.</item>
+        <item quantity="other">Malattia: %1$d giorni oltre il limite retribuito previsto dal tuo contratto.</item>
+    </plurals>
+    <string name="ds_issue_sick_ceiling">Malattia: raggiunto il periodo massimo di comporto (%1$d/%2$d). Contatta la segreteria.</string>
+    <string name="ds_issue_overlap">Servizi sovrapposti dal %1$s al %2$s (%3$s): due contratti non possono coesistere, salvo art. 59/70 su un profilo diverso da quello di ruolo.</string>
+    <string name="ds_issue_sex_missing">Indica il sesso in Dati personali per calcolare maternità, paternità e congedi.</string>
+    <string name="ds_issue_due_date_missing">Gravidanza indicata senza data presunta del parto: inseriscila per calcolare il congedo di maternità.</string>
+    <string name="ds_issue_due_date_past">La data presunta del parto (%1$s) è trascorsa: aggiorna la sezione Famiglia aggiungendo il figlio.</string>
+    <string name="ds_issue_fiscal_code">Il codice fiscale non è coerente con data di nascita o sesso inseriti: verifica i dati.</string>
+    <string name="ds_issue_document_expired">Documento scaduto: %1$s (dal %2$s).</string>
+    <string name="ds_abs_cat_sick">Malattia</string>
+    <string name="ds_abs_cat_visit">Visita specialistica</string>
+    <string name="ds_abs_cat_annual">Ferie</string>
+    <string name="ds_abs_cat_personal">Permesso personale</string>
+    <string name="ds_abs_cat_104">Permesso Legge 104</string>
+    <string name="ds_abs_cat_parental">Congedo parentale</string>
+    <string name="ds_abs_cat_training">Formazione</string>
+    <string name="ds_abs_cat_unpaid">Aspettativa non retribuita</string>
+    <string name="ds_abs_cat_injury">Infortunio sul lavoro</string>
+    <string name="ds_abs_cat_maternity">Maternità / paternità</string>
+    <string name="ds_abs_cat_child">Malattia bambino</string>
+    <string name="ds_abs_cat_disability">Congedo disabilità</string>
+    <string name="ds_abs_cat_study">Permesso studio / concorsi</string>
+    <string name="ds_abs_cat_bereavement">Lutto</string>
+    <string name="ds_abs_cat_marriage">Congedo matrimoniale</string>
+    <string name="ds_abs_cat_blood">Donazione sangue</string>
+    <string name="ds_abs_cat_duty">Dovere pubblico</string>
+    <string name="ds_abs_cat_former">Festività soppresse</string>
+    <string name="ds_abs_cat_strike">Sciopero</string>
+    <string name="ds_abs_cat_other">Altra assenza</string>
 </resources>

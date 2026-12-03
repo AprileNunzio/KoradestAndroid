@@ -58,7 +58,7 @@ class AnagraficaViewModel @Inject constructor(
                         noipaAvailable = hasNoipa,
                         familyCare = profile.familyCare,
                     )
-                    if (!formInitialised) {
+                    val next = if (!formInitialised) {
                         formInitialised = true
                         val differs = !profile.domicile.isEmpty && profile.domicile != profile.residence
                         val merged = if (hasNoipa) {
@@ -86,6 +86,12 @@ class AnagraficaViewModel @Inject constructor(
                     } else {
                         base
                     }
+                    next.copy(
+                        issues = com.nunziotech.koradest.module.profile.ProfileComplianceChecker.check(
+                            profile.copy(identity = next.identity, familyCare = next.familyCare),
+                            today,
+                        ),
+                    )
                 }
             }.collect {}
         }
@@ -95,8 +101,26 @@ class AnagraficaViewModel @Inject constructor(
         when (event) {
             is AnagraficaEvent.TabSelected ->
                 mutableState.update { it.copy(selectedTab = event.tab) }
-            is AnagraficaEvent.IdentityChanged ->
-                mutableState.update { it.copy(identity = event.value, invalidFields = emptySet()) }
+            is AnagraficaEvent.IdentityChanged -> mutableState.update { current ->
+                val decoded = com.nunziotech.koradest.module.profile.FiscalCode
+                    .birthDateAndSex(event.value.fiscalCode, today.year)
+                val updatedIdentity = if (decoded != null) {
+                    event.value.copy(
+                        birthDate = event.value.birthDate ?: decoded.first,
+                        sex = event.value.sex ?: decoded.second,
+                    )
+                } else {
+                    event.value
+                }
+                current.copy(
+                    identity = updatedIdentity,
+                    invalidFields = emptySet(),
+                    issues = com.nunziotech.koradest.module.profile.ProfileComplianceChecker.check(
+                        current.profile.copy(identity = updatedIdentity, familyCare = current.familyCare),
+                        today,
+                    ),
+                )
+            }
             is AnagraficaEvent.ResidenceChanged ->
                 mutableState.update { it.copy(residence = event.value, invalidFields = emptySet()) }
             is AnagraficaEvent.DomicileDiffersChanged -> mutableState.update {

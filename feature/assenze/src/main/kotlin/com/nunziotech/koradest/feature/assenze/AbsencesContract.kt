@@ -52,6 +52,8 @@ internal fun Absence.toForm() = AbsenceForm(
 
 data class AbsencesUiState(
     val loading: Boolean = true,
+    val inService: Boolean = false,
+    val issues: List<com.nunziotech.koradest.core.model.ComplianceIssue> = emptyList(),
     val absences: ImmutableList<Absence> = persistentListOf(),
     val stats: SickLeaveStats? = null,
     val leave: LeaveSummary? = null,
