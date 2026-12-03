@@ -23,7 +23,6 @@ import com.nunziotech.koradest.module.scoring.ThirdBandRules
 import com.nunziotech.koradest.module.scoring.Title
 import com.nunziotech.koradest.module.scoring.TitleKind
 import java.time.LocalDate
-import java.time.temporal.ChronoUnit
 
 private const val ScenarioMonthDays = 30L
 
@@ -45,14 +44,14 @@ internal object CareerProjector {
         val target = CareerApplications.effectiveTarget(scoring)
         val known = scoring.services.map { it.start to it.end }.toSet()
         val requirement = CareerEngine.requirement(target, scoring, today, unpaid)
-        val seniorDays = scoring.services.sumOf {
-            ChronoUnit.DAYS.between(it.start, minOf(it.end, today)).coerceAtLeast(0L) + 1L
-        }
+        val seniorTier = currentService?.seniorVacationTier == true ||
+            com.nunziotech.koradest.module.scoring.legalstatus.LegalStatusResolver
+                .hasThreeValidServiceYears(scoring.services, today)
         val entitlements = ContractEntitlementsCalculator.evaluate(
             contractType = currentService?.contract,
             staffCategory = currentService?.staffCategory ?: StaffCategory.ATA,
             hasChildren = hasChildren,
-            seniorVacationTier = seniorDays >= 3L * 365L,
+            seniorVacationTier = seniorTier,
             absences = absences,
             today = today,
         )

@@ -10,6 +10,10 @@ data class CurrentService(
     val contract: ContractType?,
     val daysThisYear: Int,
     val staffCategory: StaffCategory = StaffCategory.ATA,
+    val isArt70Leave: Boolean = false,
+    val keptTenureSchoolName: String = "",
+    val returnsToTenureOn: LocalDate? = null,
+    val seniorVacationTier: Boolean = false,
 ) {
     fun isRunning(today: LocalDate): Boolean = !today.isBefore(start) && !today.isAfter(end)
 }

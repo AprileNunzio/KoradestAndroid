@@ -247,7 +247,7 @@ object ContractEntitlementsCalculator {
                     ContractEntitlement(
                         key = EntitlementKey.CHILD_SICKNESS_UNDER_3,
                         group = EntitlementGroup.FAMILY_AND_CHILDREN,
-                        paid = true,
+                        paid = !isShortSub,
                         quotaValue = 30,
                         usedInYear = used(AbsenceCategory.CHILD_SICKNESS),
                         normReference = "Art. 34 CCNL 2019-2021 & Art. 47 D.Lgs. 151/2001",

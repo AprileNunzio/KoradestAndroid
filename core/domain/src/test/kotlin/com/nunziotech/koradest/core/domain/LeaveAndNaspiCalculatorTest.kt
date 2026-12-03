@@ -71,4 +71,34 @@ class LeaveAndNaspiCalculatorTest {
         assertTrue(naspi.estimatedDurationWeeks > 0)
         assertTrue((naspi.estimatedMonthlyCents ?: 0L) in 100_000L..156_282L)
     }
+
+    @Test
+    fun art70LeaveDisablesNaspiAndMonetizationAndUses32DayTier() {
+        val today = LocalDate.of(2026, 5, 15)
+        val art70Service = CurrentService(
+            schoolName = "ITIS Marconi",
+            schoolCode = "BAIS000001",
+            start = LocalDate.of(2025, 9, 1),
+            end = LocalDate.of(2026, 6, 30),
+            contract = ContractType.FIXED_TERM_UNTIL_30_JUNE,
+            daysThisYear = 257,
+            isArt70Leave = true,
+            keptTenureSchoolName = "IC Manzoni",
+            returnsToTenureOn = LocalDate.of(2026, 7, 1),
+            seniorVacationTier = true,
+        )
+        val leave = LeaveAndNaspiCalculator.leaveSummary(emptyList(), art70Service, NoipaArchive(), today)
+        assertEquals(27, leave.accruedVacationDays)
+        org.junit.Assert.assertFalse(leave.monetizableLeavePossible)
+        assertTrue(leave.isArt70Leave)
+        assertEquals(LocalDate.of(2026, 7, 1), leave.returnsToTenureOn)
+
+        val naspi = LeaveAndNaspiCalculator.naspiEstimate(
+            art70Service,
+            NoipaArchive(),
+            NoipaSnapshot(null, emptyList(), emptyList(), emptyList()),
+            today,
+        )
+        org.junit.Assert.assertNull(naspi)
+    }
 }

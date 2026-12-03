@@ -26,6 +26,8 @@ data class LeaveSummary(
     val monetizableLeavePossible: Boolean,
     val personalLeavePaid: Boolean = true,
     val contractType: ContractType? = null,
+    val isArt70Leave: Boolean = false,
+    val returnsToTenureOn: LocalDate? = null,
 )
 
 data class NaspiEstimate(
@@ -69,7 +71,9 @@ object LeaveAndNaspiCalculator {
         val totalHistoricalDays = contracts.sumOf {
             ChronoUnit.DAYS.between(it.start, minOf(it.end, today)).coerceAtLeast(0L) + 1L
         }
-        val senior = currentService?.contract == ContractType.PERMANENT || totalHistoricalDays >= 3L * 365L
+        val senior = currentService?.seniorVacationTier == true ||
+            currentService?.contract == ContractType.PERMANENT ||
+            totalHistoricalDays >= 3L * 365L
         val annualQuota = if (senior) SeniorVacationDays else BaseVacationDays
 
         val yearServiceDays = serviceDaysInWindow(syStart, syEnd, currentService, contracts)
@@ -95,9 +99,12 @@ object LeaveAndNaspiCalculator {
 
         val contract = currentService?.contract
         val isShortSub = contract == ContractType.SHORT_SUBSTITUTION
+        val isArt70 = currentService?.isArt70Leave == true
         val personalLimit = if (isShortSub) ShortSubUnpaidPersonalLeaveLimit else PaidPersonalLeaveLimit
         val personalPaid = !isShortSub
-        val monetizable = contract in setOf(
+        // Ex art. 59 / art. 70: al termine della supplenza al 30/06 il dipendente di ruolo non cessa il
+        // rapporto ma rientra sulla sede di titolarità, quindi le ferie residue si fruiscono e non si monetizzano.
+        val monetizable = !isArt70 && contract in setOf(
             ContractType.FIXED_TERM_UNTIL_30_JUNE,
             ContractType.SHORT_SUBSTITUTION,
         )
@@ -117,6 +124,8 @@ object LeaveAndNaspiCalculator {
             monetizableLeavePossible = monetizable,
             personalLeavePaid = personalPaid,
             contractType = contract,
+            isArt70Leave = isArt70,
+            returnsToTenureOn = currentService?.returnsToTenureOn,
         )
     }
 
@@ -126,7 +135,10 @@ object LeaveAndNaspiCalculator {
         snapshot: NoipaSnapshot,
         today: LocalDate,
     ): NaspiEstimate? {
-        val contractEnd = currentService?.takeIf { it.contract != ContractType.PERMANENT }?.end
+        if (currentService?.isArt70Leave == true || currentService?.contract == ContractType.PERMANENT) {
+            return null
+        }
+        val contractEnd = currentService?.end
             ?: SchoolRecords.contracts(archive.school)
                 .filter { !it.end.isBefore(today.minusDays(NaspiMaxDays)) && !it.kind.contains("indeterminato", ignoreCase = true) }
                 .maxByOrNull { it.end }
