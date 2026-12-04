@@ -25,6 +25,8 @@ sealed interface HomeUiState {
         val biometricEnabled: Boolean = true,
         val checklistDismissed: Boolean = false,
         val welcomeDismissed: Boolean = false,
+        val expiredDocumentsCount: Int = 0,
+        val unclassifiedContractsCount: Int = 0,
     ) : HomeUiState
 }
 
@@ -47,6 +49,8 @@ enum class HomeShortcut {
 class HomeViewModel @Inject constructor(
     observeDashboard: ObserveDashboardUseCase,
     observeSettings: ObserveSettingsUseCase,
+    profileApi: com.nunziotech.koradest.module.profile.ProfileApi,
+    scoringApi: com.nunziotech.koradest.module.scoring.ScoringApi,
     private val updateSettings: UpdateSettingsUseCase,
     @Computation computation: CoroutineDispatcher,
 ) : ViewModel() {
@@ -54,13 +58,17 @@ class HomeViewModel @Inject constructor(
     val state: StateFlow<HomeUiState> = combine(
         observeDashboard(),
         observeSettings(),
-    ) { dashboard, settings ->
+        profileApi.observeDocumentAlerts(),
+        scoringApi.observe(),
+    ) { dashboard, settings, docAlerts, scoring ->
         HomeUiState.Content(
             dashboard = dashboard,
             amountsHidden = settings.hideAmounts,
             biometricEnabled = settings.biometricLockEnabled,
             checklistDismissed = settings.onboardingChecklistDismissed,
             welcomeDismissed = settings.homeWelcomeDismissed,
+            expiredDocumentsCount = docAlerts.count { it.expired },
+            unclassifiedContractsCount = scoring.services.count { !it.isClassified },
         ) as HomeUiState
     }
         .flowOn(computation)

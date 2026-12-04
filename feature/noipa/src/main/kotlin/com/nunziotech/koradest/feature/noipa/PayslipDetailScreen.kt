@@ -13,6 +13,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PictureAsPdf
 import androidx.compose.material.icons.filled.Savings
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -23,7 +24,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -124,6 +127,7 @@ private fun PayslipDetailContent(
     onAddToBudget: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    var explained by remember { mutableStateOf<Pair<PayslipLine, MovementType>?>(null) }
     LazyColumn(
         modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(Spacing.M),
@@ -197,18 +201,35 @@ private fun PayslipDetailContent(
         state.pdfAnalysis?.takeIf { it.items.isNotEmpty() }?.let { analysis ->
             item(key = "pdf-analysis") { PdfAnalysisCard(analysis, amountsHidden) }
         }
+        if (payslip.earnings.isNotEmpty() || payslip.deductions.isNotEmpty()) {
+            item(key = "lines-hint") {
+                Text(
+                    text = stringResource(R.string.noipa_line_tap_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
         if (payslip.earnings.isNotEmpty()) {
             item(key = "earnings-header") { SectionHeader(stringResource(R.string.noipa_earnings)) }
             items(payslip.earnings, key = { "e-${it.code}-${it.description}" }) { line ->
-                LineRow(line, MovementType.INCOME, amountsHidden)
+                LineRow(line, MovementType.INCOME, amountsHidden) { explained = line to MovementType.INCOME }
             }
         }
         if (payslip.deductions.isNotEmpty()) {
             item(key = "deductions-header") { SectionHeader(stringResource(R.string.noipa_deductions)) }
             items(payslip.deductions, key = { "d-${it.code}-${it.description}" }) { line ->
-                LineRow(line, MovementType.EXPENSE, amountsHidden)
+                LineRow(line, MovementType.EXPENSE, amountsHidden) { explained = line to MovementType.EXPENSE }
             }
         }
+    }
+    explained?.let { (line, type) ->
+        PayslipLineExplainDialog(
+            line = line,
+            type = type,
+            hidden = amountsHidden,
+            onDismiss = { explained = null },
+        )
     }
 }
 
@@ -308,17 +329,37 @@ private fun TotalRow(label: String, cents: Long, type: MovementType?, hidden: Bo
 }
 
 @Composable
-private fun LineRow(line: PayslipLine, type: MovementType, hidden: Boolean) {
-    Row(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.M),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
+private fun LineRow(
+    line: PayslipLine,
+    type: MovementType,
+    hidden: Boolean,
+    onClick: () -> Unit,
+) {
+    androidx.compose.material3.Surface(
+        onClick = onClick,
+        shape = MaterialTheme.shapes.small,
+        modifier = Modifier.fillMaxWidth().heightIn(min = Dimensions.MinTouchTarget),
     ) {
-        Text(line.description, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f).padding(end = Spacing.S))
-        if (hidden) {
-            Text(HiddenAmount, style = MaterialTheme.typography.bodyMedium)
-        } else {
-            AmountText(cents = line.amountCents, type = type, style = MaterialTheme.typography.bodyMedium)
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.S, vertical = Spacing.Xs),
+            horizontalArrangement = Arrangement.spacedBy(Spacing.Xs),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(
+                imageVector = Icons.Outlined.Info,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Text(
+                line.description,
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.weight(1f).padding(end = Spacing.S),
+            )
+            if (hidden) {
+                Text(HiddenAmount, style = MaterialTheme.typography.bodyMedium)
+            } else {
+                AmountText(cents = line.amountCents, type = type, style = MaterialTheme.typography.bodyMedium)
+            }
         }
     }
 }

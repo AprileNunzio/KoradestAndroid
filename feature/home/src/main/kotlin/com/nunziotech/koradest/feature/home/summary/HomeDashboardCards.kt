@@ -10,10 +10,12 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ReceiptLong
 import androidx.compose.material.icons.filled.AccountBalanceWallet
 import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.filled.Error
 import androidx.compose.material.icons.filled.EventAvailable
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -82,6 +84,79 @@ internal fun HomeTopBar(
 }
 
 @Composable
+internal fun HomeUrgentAlertsStrip(
+    expiredDocumentsCount: Int,
+    unclassifiedContractsCount: Int,
+    onOpenProfile: () -> Unit,
+    onOpenCareer: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    if (expiredDocumentsCount <= 0 && unclassifiedContractsCount <= 0) return
+    Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Spacing.Xxs)) {
+        if (expiredDocumentsCount > 0) {
+            UrgentAlertRow(
+                text = pluralStringResource(
+                    R.plurals.home_alert_expired_docs,
+                    expiredDocumentsCount,
+                    expiredDocumentsCount,
+                ),
+                error = true,
+                onClick = onOpenProfile,
+            )
+        }
+        if (unclassifiedContractsCount > 0) {
+            UrgentAlertRow(
+                text = pluralStringResource(
+                    R.plurals.home_alert_unclassified_contracts,
+                    unclassifiedContractsCount,
+                    unclassifiedContractsCount,
+                ),
+                error = false,
+                onClick = onOpenCareer,
+            )
+        }
+    }
+}
+
+@Composable
+private fun UrgentAlertRow(text: String, error: Boolean, onClick: () -> Unit) {
+    val container = if (error) {
+        MaterialTheme.colorScheme.errorContainer
+    } else {
+        MaterialTheme.colorScheme.tertiaryContainer
+    }
+    val content = if (error) {
+        MaterialTheme.colorScheme.onErrorContainer
+    } else {
+        MaterialTheme.colorScheme.onTertiaryContainer
+    }
+    androidx.compose.material3.Surface(
+        onClick = onClick,
+        shape = MaterialTheme.shapes.medium,
+        color = container,
+        contentColor = content,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = Spacing.S, vertical = Spacing.Xs),
+            horizontalArrangement = Arrangement.spacedBy(Spacing.Xs),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(
+                imageVector = if (error) Icons.Filled.Error else Icons.Filled.Warning,
+                contentDescription = null,
+            )
+            Text(
+                text = text,
+                style = MaterialTheme.typography.labelLarge,
+                modifier = Modifier.weight(1f),
+            )
+            Icon(Icons.Filled.ChevronRight, contentDescription = null)
+        }
+    }
+}
+
+@Composable
 internal fun CurrentMonthPaymentBigCard(
     dashboard: Dashboard?,
     amountsHidden: Boolean,
@@ -98,10 +173,28 @@ internal fun CurrentMonthPaymentBigCard(
         amountsHidden -> HiddenAmount
         else -> MoneyFormatter.format(amountCents)
     }
+    val deltaCents = dashboard?.currentPayslipDeltaCents
+    val prevMonth = dashboard?.previousPayslipMonth
+    val deltaPart = if (deltaCents != null && prevMonth != null) {
+        val formattedDelta = when {
+            amountsHidden -> HiddenAmount
+            deltaCents > 0L -> "+${MoneyFormatter.format(deltaCents)}"
+            deltaCents < 0L -> "−${MoneyFormatter.format(kotlin.math.abs(deltaCents))}"
+            else -> MoneyFormatter.format(0L)
+        }
+        stringResource(
+            R.string.home_card_delta_vs,
+            formattedDelta,
+            com.nunziotech.koradest.core.designsystem.rich.shortMonth(prevMonth),
+        )
+    } else {
+        null
+    }
+    val datePart = date?.let { stringResource(R.string.home_card_current_payment_paid_on, shortDate(it)) }
     val detailText = when {
         amountCents == null -> stringResource(R.string.home_card_current_payment_empty_hint)
-        date != null -> stringResource(R.string.home_card_current_payment_paid_on, shortDate(date))
-        else -> stringResource(R.string.home_card_current_payment_action)
+        else -> listOfNotNull(datePart, deltaPart).joinToString(" · ")
+            .ifBlank { stringResource(R.string.home_card_current_payment_action) }
     }
     HomeBigFeatureCard(
         title = stringResource(R.string.home_card_current_payment_title),

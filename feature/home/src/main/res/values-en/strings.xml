@@ -177,4 +177,13 @@
         <item quantity="one">In 1 day · %2$s</item>
         <item quantity="other">In %1$d days · %2$s</item>
     </plurals>
+    <string name="home_card_delta_vs">%1$s vs %2$s</string>
+    <plurals name="home_alert_expired_docs">
+        <item quantity="one">1 expired document · Tap to update</item>
+        <item quantity="other">%1$d expired documents · Tap to update</item>
+    </plurals>
+    <plurals name="home_alert_unclassified_contracts">
+        <item quantity="one">1 NoiPA contract to classify in Career</item>
+        <item quantity="other">%1$d NoiPA contracts to classify in Career</item>
+    </plurals>
 </resources>

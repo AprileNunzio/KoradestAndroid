@@ -81,6 +81,12 @@ fun HomeScreen(
                     onToggleAmounts = onToggleAmounts,
                     onOpenSearch = { onOpen(HomeShortcut.SEARCH) },
                 )
+                com.nunziotech.koradest.feature.home.summary.HomeUrgentAlertsStrip(
+                    expiredDocumentsCount = content?.expiredDocumentsCount ?: 0,
+                    unclassifiedContractsCount = content?.unclassifiedContractsCount ?: 0,
+                    onOpenProfile = { onOpen(HomeShortcut.PROFILE) },
+                    onOpenCareer = { onOpen(HomeShortcut.CAREER) },
+                )
                 CurrentMonthPaymentBigCard(
                     dashboard = dashboard,
                     amountsHidden = amountsHidden,

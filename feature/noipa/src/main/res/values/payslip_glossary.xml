@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="noipa_line_tap_hint">Tocca una voce per sapere cos\'è</string>
+    <string name="noipa_line_close">Ho capito</string>
+    <string name="noipa_line_topic_base_pay">È la paga base mensile prevista dal tuo contratto collettivo (CCNL Scuola) in base al profilo e alla fascia di anzianità.</string>
+    <string name="noipa_line_topic_iis">Indennità Integrativa Speciale: quota storica fissa inglobata nello stipendio tabellare del pubblico impiego.</string>
+    <string name="noipa_line_topic_rpd">Retribuzione Professionale Docenti: indennità mensile fissa spettante ai docenti (anche con supplenza breve o fino al 30/06, secondo la giurisprudenza).</string>
+    <string name="noipa_line_topic_cia">Compenso Individuale Accessorio: indennità mensile fissa spettante al personale ATA di ruolo e a tempo determinato.</string>
+    <string name="noipa_line_topic_vacancy">Indennità di Vacanza Contrattuale: anticipo mensile riconosciuto in attesa del rinnovo del CCNL.</string>
+    <string name="noipa_line_topic_13th">Tredicesima mensilità: matura in dodicesimi sui mesi lavorati nell\'anno ed è accreditata a dicembre (o a fine contratto breve).</string>
+    <string name="noipa_line_topic_arrears">Somme arretrate, conguagli fiscali o ricalcoli riferiti a mesi o anni precedenti: possono aumentare o ridurre il netto del mese.</string>
+    <string name="noipa_line_topic_social">Contributi previdenziali obbligatori (INPS / Gestione Dipendenti Pubblici) che finanziano la tua pensione futura.</string>
+    <string name="noipa_line_topic_credit">Fondo Credito (0,35%) / Opera di Previdenza: trattenuta obbligatoria che dà accesso a piccoli prestiti e mutui INPS a tasso agevolato.</string>
+    <string name="noipa_line_topic_irpef">Imposta sul reddito delle persone fisiche (IRPEF): trattenuta statale calcolata a scaglioni sul tuo imponibile fiscale.</string>
+    <string name="noipa_line_topic_regional">Addizionale Regionale IRPEF: imposta destinata alla tua Regione di residenza fiscale, trattenuta di norma a rate da marzo a novembre.</string>
+    <string name="noipa_line_topic_municipal">Addizionale Comunale IRPEF: imposta destinata al tuo Comune di residenza fiscale (saldo + eventuale acconto).</string>
+    <string name="noipa_line_topic_credit_bonus">Detrazione fiscale o trattamento integrativo: riduce le tasse dovute o aggiunge un credito netto in busta paga in base al reddito.</string>
+    <string name="noipa_line_topic_loan">Rata mensile trattenuta direttamente in busta paga per un piccolo prestito, cessione del quinto o delegazione di pagamento.</string>
+    <string name="noipa_line_topic_union">Quota associativa mensile trattenuta su tua delega per il sindacato a cui risulti iscritto.</string>
+    <string name="noipa_line_topic_espero">Fondo Espero: contributo alla previdenza complementare del comparto Scuola (pensione integrativa con quota anche del datore di lavoro).</string>
+    <string name="noipa_line_topic_tfr">Trattamento di Fine Rapporto / Fine Servizio: quota accantonata per la liquidazione al termine del contratto o del servizio.</string>
+    <string name="noipa_line_topic_generic">Voce specifica del tuo cedolino NoiPA. Apri il PDF originale per verificare codice, periodo di riferimento e aliquota applicata.</string>
+</resources>

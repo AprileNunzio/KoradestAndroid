@@ -28,6 +28,8 @@ data class Dashboard(
     val budgetStarted: Boolean,
     val dueSoon: List<DueItem>,
     val currentPayslip: com.nunziotech.koradest.core.model.Payslip? = null,
+    val currentPayslipDeltaCents: Long? = null,
+    val previousPayslipMonth: YearMonth? = null,
 )
 
 class ObserveDashboardUseCase @Inject constructor(
@@ -50,6 +52,9 @@ class ObserveDashboardUseCase @Inject constructor(
             .filter { it.referenceMonth == currentMonth }
             .maxWithOrNull(compareBy({ it.producedOn }, { it.netCents }))
             ?: data.noipa.payslips.maxWithOrNull(compareBy({ it.referenceMonth }, { it.producedOn }))
+        val previousPayslip = currentPayslip?.let {
+            com.nunziotech.koradest.core.domain.calc.PayslipAnalyzer.previousOf(it, data.noipa.payslips)
+        }
         Dashboard(
             now = now,
             userName = data.noipa.profile?.displayName.orEmpty(),
@@ -62,6 +67,12 @@ class ObserveDashboardUseCase @Inject constructor(
                 .filter { it.settleable || !it.date.isBefore(today) }
                 .take(DueShown),
             currentPayslip = currentPayslip,
+            currentPayslipDeltaCents = if (currentPayslip != null && previousPayslip != null) {
+                currentPayslip.netCents - previousPayslip.netCents
+            } else {
+                null
+            },
+            previousPayslipMonth = previousPayslip?.referenceMonth,
         )
     }
 
