@@ -56,8 +56,8 @@ enum class TopLevelDestination(
     val selectedIcon: ImageVector,
 ) {
     HOME(HomeRoute, R.string.nav_home, Icons.Outlined.Home, Icons.Filled.Home),
-    CAREER(CareerRoute, R.string.nav_career, Icons.Outlined.WorkspacePremium, Icons.Filled.WorkspacePremium),
-    BUDGET(BudgetRoute, R.string.nav_budget, Icons.Outlined.AccountBalanceWallet, Icons.Filled.AccountBalanceWallet),
     NOIPA(NoipaRoute, R.string.nav_noipa, Icons.Outlined.Work, Icons.Filled.Work),
+    BUDGET(BudgetRoute, R.string.nav_budget, Icons.Outlined.AccountBalanceWallet, Icons.Filled.AccountBalanceWallet),
+    CAREER(CareerRoute, R.string.nav_career, Icons.Outlined.WorkspacePremium, Icons.Filled.WorkspacePremium),
     PRIVACY(PrivacyRoute, R.string.nav_privacy, Icons.Outlined.Settings, Icons.Filled.Settings),
 }

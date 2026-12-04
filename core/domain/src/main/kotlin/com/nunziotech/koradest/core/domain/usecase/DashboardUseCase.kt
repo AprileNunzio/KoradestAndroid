@@ -27,6 +27,7 @@ data class Dashboard(
     val month: MonthPicture,
     val budgetStarted: Boolean,
     val dueSoon: List<DueItem>,
+    val currentPayslip: com.nunziotech.koradest.core.model.Payslip? = null,
 )
 
 class ObserveDashboardUseCase @Inject constructor(
@@ -45,6 +46,10 @@ class ObserveDashboardUseCase @Inject constructor(
         val currentMonth = YearMonth.from(today)
         val ledger = FamilyBudget.ledger(data.entries, data.noipa, data.archive, data.plan, today)
         val stats = SpendingStatisticsCalculator.analyze(ledger, currentMonth, today)
+        val currentPayslip = data.noipa.payslips
+            .filter { it.referenceMonth == currentMonth }
+            .maxWithOrNull(compareBy({ it.producedOn }, { it.netCents }))
+            ?: data.noipa.payslips.maxWithOrNull(compareBy({ it.referenceMonth }, { it.producedOn }))
         Dashboard(
             now = now,
             userName = data.noipa.profile?.displayName.orEmpty(),
@@ -56,6 +61,7 @@ class ObserveDashboardUseCase @Inject constructor(
             dueSoon = FamilyBudget.dueItems(data.plan, today.plusDays(DueWindowDays))
                 .filter { it.settleable || !it.date.isBefore(today) }
                 .take(DueShown),
+            currentPayslip = currentPayslip,
         )
     }
 

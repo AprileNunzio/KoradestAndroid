@@ -11,8 +11,6 @@
     <string name="home_greeting_morning">Buongiorno</string>
     <string name="home_greeting_afternoon">Buon pomeriggio</string>
     <string name="home_greeting_evening">Buonasera</string>
-    <string name="home_apps">I tuoi servizi</string>
-    <string name="home_school_title">Scuola e assenze</string>
     <string name="home_sick">Malattia negli ultimi 3 anni</string>
     <string name="home_sick_not_applicable">Comporto a fasce non applicabile</string>
     <string name="home_next_credit">Prossimo accredito</string>
@@ -36,7 +34,6 @@
     <string name="home_incomes">Incassate %1$s</string>
     <string name="home_spent">Spese %1$s</string>
     <string name="home_to_pay">Da pagare %1$s</string>
-    <string name="home_due_title">In programma</string>
     <string name="home_due_income">Entrata prevista</string>
     <string name="home_due_expense">Spesa prevista</string>
     <string name="home_due_on">Il %1$s</string>
@@ -78,7 +75,6 @@
     <string name="home_contract_june">Supplenza al 30 giugno</string>
     <string name="home_contract_short">Supplenza breve</string>
     <string name="autofill_title">Compila automaticamente</string>
-    <string name="autofill_hint">Usa i dati di NoiPA per profilo, carriera e bilancio</string>
     <string name="autofill_connect">Non ci sono ancora dati da cui attingere: apri NoiPA, accedi e tocca Aggiorna.</string>
     <string name="autofill_complete">Non ci sono proposte: quello che NoiPA conosce è già compilato.</string>
     <string name="autofill_name">Nome e cognome</string>
@@ -158,4 +154,27 @@
     <string name="home_setup_noipa">Collega e aggiorna NoiPA (SPID/CIE)</string>
     <string name="home_setup_career">Inserisci o importa i servizi in Carriera</string>
     <string name="home_setup_budget">Avvia il tuo Bilancio familiare</string>
+    <string name="home_card_current_payment_title">Pagamento mese corrente</string>
+    <string name="home_card_current_payment_action">Tocca per aprire il cedolino</string>
+    <string name="home_card_current_payment_empty">Nessun cedolino disponibile</string>
+    <string name="home_card_current_payment_empty_hint">Sincronizza NoiPA per vedere il cedolino</string>
+    <string name="home_card_current_payment_paid_on">Accredito %1$s</string>
+    <string name="home_card_next_payment_title">Prossimo pagamento</string>
+    <string name="home_card_next_payment_action">Tocca per date e dettagli</string>
+    <string name="home_card_next_payment_empty">In attesa di emissione</string>
+    <string name="home_card_next_payment_empty_hint">Le date compariranno appena NoiPA pubblica la rata</string>
+    <string name="home_card_next_payment_today">Accredito previsto oggi</string>
+    <string name="home_card_next_payment_date">Previsto il %1$s</string>
+    <string name="home_card_real_balance_title">Disponibilità reale</string>
+    <string name="home_card_real_balance_action">Tocca per aprire il Bilancio</string>
+    <string name="home_card_real_balance_daily">Puoi spendere %1$s al giorno</string>
+    <string name="home_card_real_balance_empty_hint">Imposta i tuoi conti in Bilancio per il calcolo reale</string>
+    <string name="home_card_real_balance_spent">Spese mese: %1$s</string>
+    <string name="home_card_real_balance_short">Scoperto rispetto alle spese del mese</string>
+    <string name="home_header_greeting">Ciao, %1$s</string>
+    <string name="home_header_greeting_generic">Bentornato</string>
+    <plurals name="home_card_next_payment_days">
+        <item quantity="one">Tra 1 giorno · %2$s</item>
+        <item quantity="other">Tra %1$d giorni · %2$s</item>
+    </plurals>
 </resources>

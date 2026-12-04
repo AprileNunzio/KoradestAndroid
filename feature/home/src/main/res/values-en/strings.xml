@@ -11,8 +11,6 @@
     <string name="home_greeting_morning">Good morning</string>
     <string name="home_greeting_afternoon">Good afternoon</string>
     <string name="home_greeting_evening">Good evening</string>
-    <string name="home_apps">Your services</string>
-    <string name="home_school_title">School and absences</string>
     <string name="home_sick">Sick leave in the last 3 years</string>
     <string name="home_sick_not_applicable">Tiered sick leave not applicable</string>
     <string name="home_next_credit">Next payment</string>
@@ -36,7 +34,6 @@
     <string name="home_incomes">Received %1$s</string>
     <string name="home_spent">Spent %1$s</string>
     <string name="home_to_pay">To pay %1$s</string>
-    <string name="home_due_title">Coming up</string>
     <string name="home_due_income">Expected income</string>
     <string name="home_due_expense">Planned expense</string>
     <string name="home_due_on">On %1$s</string>
@@ -78,7 +75,6 @@
     <string name="home_contract_june">Until 30 June</string>
     <string name="home_contract_short">Short substitution</string>
     <string name="autofill_title">Fill in automatically</string>
-    <string name="autofill_hint">Use NoiPA data for profile, career and budget</string>
     <string name="autofill_connect">There is no data to draw from yet: open NoiPA, sign in and tap Update.</string>
     <string name="autofill_complete">No proposals: what NoiPA knows is already filled in.</string>
     <string name="autofill_name">Name and surname</string>
@@ -158,4 +154,27 @@
     <string name="home_setup_noipa">Connect and sync NoiPA (SPID/CIE)</string>
     <string name="home_setup_career">Add or import services in Career</string>
     <string name="home_setup_budget">Start your Family budget</string>
+    <string name="home_card_current_payment_title">Current month payment</string>
+    <string name="home_card_current_payment_action">Tap to open payslip</string>
+    <string name="home_card_current_payment_empty">No payslip available</string>
+    <string name="home_card_current_payment_empty_hint">Sync NoiPA to view your payslip</string>
+    <string name="home_card_current_payment_paid_on">Credited %1$s</string>
+    <string name="home_card_next_payment_title">Next payment</string>
+    <string name="home_card_next_payment_action">Tap for dates and details</string>
+    <string name="home_card_next_payment_empty">Awaiting issue</string>
+    <string name="home_card_next_payment_empty_hint">Dates will appear once NoiPA publishes the installment</string>
+    <string name="home_card_next_payment_today">Expected today</string>
+    <string name="home_card_next_payment_date">Expected on %1$s</string>
+    <string name="home_card_real_balance_title">Real availability</string>
+    <string name="home_card_real_balance_action">Tap to open Budget</string>
+    <string name="home_card_real_balance_daily">Daily budget: %1$s/day</string>
+    <string name="home_card_real_balance_empty_hint">Set up your accounts in Budget for real availability</string>
+    <string name="home_card_real_balance_spent">Month expenses: %1$s</string>
+    <string name="home_card_real_balance_short">Shortfall against monthly expenses</string>
+    <string name="home_header_greeting">Hi, %1$s</string>
+    <string name="home_header_greeting_generic">Welcome back</string>
+    <plurals name="home_card_next_payment_days">
+        <item quantity="one">In 1 day · %2$s</item>
+        <item quantity="other">In %1$d days · %2$s</item>
+    </plurals>
 </resources>

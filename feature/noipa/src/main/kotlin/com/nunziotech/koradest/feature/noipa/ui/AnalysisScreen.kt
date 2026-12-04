@@ -284,22 +284,80 @@ private fun paymentAnalysis(state: NoipaUiState, chosen: Int, onChosen: (Int) ->
 
 private fun salaryAnalysis(state: NoipaUiState): LazyListScope.() -> Unit = {
     val salaries = state.archive.salaries.sortedByDescending { it.year }
-    if (salaries.isEmpty()) {
+    val salaryYears = salaries.map { it.year }.toSet()
+    val historicalWithholdings = state.archive.records
+        .filter { it.kind == com.nunziotech.koradest.core.model.NoipaRecordKind.WITHHOLDINGS }
+        .mapNotNull { record ->
+            val year = Regex("\\b(19|20)\\d{2}\\b").find(record.title)?.value?.toIntOrNull()
+                ?: return@mapNotNull null
+            if (year in salaryYears) return@mapNotNull null
+            val total = record.fields.sumOf { it.amountCents ?: 0L }
+            if (total <= 0L) null else year to total
+        }
+    val allWithholdingsByYear = (
+        salaries.mapNotNull { salary ->
+            val total = salary.withholdings.sumOf { it.amountCents }
+                .takeIf { it > 0L }
+                ?: (salary.grossCents - salary.netCents).coerceAtLeast(0L)
+            if (total > 0L) salary.year to total else null
+        } + historicalWithholdings
+        ).sortedByDescending { it.first }
+
+    if (salaries.isEmpty() && allWithholdingsByYear.isEmpty()) {
         noData()
     } else {
-        item(key = "gross") {
-            ChartCard(stringResource(R.string.noipa_gross_years), stringResource(R.string.noipa_gross_years_hint)) {
-                ShareRows(salaries.map { Triple(it.year.toString(), it.grossCents, it.grossCents) }, state.amountsHidden)
+        if (salaries.isNotEmpty()) {
+            item(key = "gross") {
+                ChartCard(stringResource(R.string.noipa_gross_years), stringResource(R.string.noipa_gross_years_hint)) {
+                    ShareRows(salaries.map { Triple(it.year.toString(), it.grossCents, it.grossCents) }, state.amountsHidden)
+                }
+            }
+            item(key = "net") {
+                ChartCard(stringResource(R.string.noipa_net_years), stringResource(R.string.noipa_net_years_hint)) {
+                    ShareRows(salaries.map { Triple(it.year.toString(), it.netCents, it.netCents) }, state.amountsHidden)
+                }
             }
         }
-        item(key = "net") {
-            ChartCard(stringResource(R.string.noipa_net_years), stringResource(R.string.noipa_net_years_hint)) {
-                ShareRows(salaries.map { Triple(it.year.toString(), it.netCents, it.netCents) }, state.amountsHidden)
+        if (allWithholdingsByYear.isNotEmpty()) {
+            item(key = "withholdings-years") {
+                ChartCard(
+                    stringResource(R.string.noipa_withholdings_years),
+                    stringResource(R.string.noipa_withholdings_years_hint),
+                ) {
+                    ShareRows(
+                        allWithholdingsByYear.map { (year, cents) -> Triple(year.toString(), cents, cents) },
+                        state.amountsHidden,
+                    )
+                }
+            }
+            if (allWithholdingsByYear.size >= 2) {
+                val (latestYear, latestCents) = allWithholdingsByYear[0]
+                val (prevYear, prevCents) = allWithholdingsByYear[1]
+                val delta = latestCents - prevCents
+                item(key = "withholdings-compare") {
+                    val deltaText = money(kotlin.math.abs(delta), state.amountsHidden)
+                    val messageRes = when {
+                        delta > 0L -> R.string.noipa_withholdings_compare_up
+                        delta < 0L -> R.string.noipa_withholdings_compare_down
+                        else -> R.string.noipa_withholdings_compare_same
+                    }
+                    ExplainCard(
+                        icon = Icons.AutoMirrored.Filled.CompareArrows,
+                        accent = Accent.SECONDARY,
+                        title = stringResource(R.string.noipa_withholdings_compare_title, latestYear.toString(), prevYear.toString()),
+                        message = if (delta == 0L) {
+                            stringResource(messageRes, latestYear.toString(), prevYear.toString())
+                        } else {
+                            stringResource(messageRes, latestYear.toString(), deltaText, prevYear.toString())
+                        },
+                        more = stringResource(R.string.noipa_withholdings_compare_more),
+                    )
+                }
             }
         }
-        val latest = salaries.first()
-        val withheld = latest.withholdings.filter { it.amountCents > 0L }.sortedByDescending { it.amountCents }
-        if (withheld.isNotEmpty()) {
+        val latest = salaries.firstOrNull()
+        val withheld = latest?.withholdings?.filter { it.amountCents > 0L }?.sortedByDescending { it.amountCents }.orEmpty()
+        if (latest != null && withheld.isNotEmpty()) {
             item(key = "withheld") {
                 ChartCard(
                     stringResource(R.string.noipa_where_it_goes, latest.year),

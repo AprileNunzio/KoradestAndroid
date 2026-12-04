@@ -27,7 +27,7 @@ import com.nunziotech.koradest.module.scoring.TitleKind
 import com.nunziotech.koradest.module.scoring.decrees.DecreeId
 import java.time.LocalDate
 
-enum class CareerTab { SUMMARY, APPLICATIONS, SERVICES, TITLES, ABSENCES, SCORES, FUTURE }
+enum class CareerTab { HOME, SUMMARY, APPLICATIONS, SERVICES, TITLES, ABSENCES, SCORES, FUTURE }
 
 enum class ServiceNature { ATA, SCHOOL, ADMINISTRATION }
 
@@ -261,7 +261,7 @@ data class PolisPreview(
 data class CareerUiState(
     val today: LocalDate,
     val loading: Boolean = true,
-    val tab: CareerTab = CareerTab.SUMMARY,
+    val tab: CareerTab = CareerTab.HOME,
     val scoring: ScoringProfile = ScoringProfile(),
     val effectiveTarget: AtaProfile = AtaProfile.SCHOOL_COLLABORATOR,
     val activeProfiles: List<AtaProfile> = AtaProfile.entries,

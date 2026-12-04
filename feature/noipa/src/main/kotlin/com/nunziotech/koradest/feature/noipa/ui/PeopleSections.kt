@@ -190,7 +190,9 @@ private fun NoipaRecordKind.icon(): ImageVector = when (this) {
 }
 
 internal fun personalContent(state: NoipaUiState, onEvent: (NoipaEvent) -> Unit): LazyListScope.() -> Unit = {
-    val records = state.archive.records.sortedBy { it.kind.ordinal }
+    val records = state.archive.records
+        .filter { it.kind != NoipaRecordKind.WITHHOLDINGS }
+        .sortedBy { it.kind.ordinal }
     state.snapshot.profile?.let { profile ->
         item(key = "identity") {
             ListRow(

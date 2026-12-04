@@ -138,7 +138,7 @@
     <string name="noipa_severance">Severance pay</string>
     <string name="noipa_severance_hint">Your end-of-service payment files.</string>
     <string name="noipa_personal">My details</string>
-    <string name="noipa_personal_hint">Employment, addresses, contacts and recent withholdings.</string>
+    <string name="noipa_personal_hint">Employment, addresses and contacts recorded on NoiPA.</string>
     <string name="noipa_section_empty">Nothing here yet</string>
     <string name="noipa_section_empty_message">Go back to the first page and tap Update to read data from NoiPA.</string>
     <string name="noipa_chooser_title">Sign in to update</string>
@@ -387,4 +387,11 @@
     <string name="noipa_payslip_compare_last_year_title">Previous year · %1$s</string>
     <string name="noipa_payslip_compare_ref_net">Net %1$s</string>
     <string name="noipa_payslip_compare_missing">No payslip available for %1$s.</string>
+    <string name="noipa_withholdings_years">Withholdings by year</string>
+    <string name="noipa_withholdings_years_hint">Total taxes, social security and other deductions year by year (Annual salary + archive).</string>
+    <string name="noipa_withholdings_compare_title">Withholdings %1$s vs %2$s</string>
+    <string name="noipa_withholdings_compare_up">In %1$s, withholdings increased by %2$s compared to %3$s.</string>
+    <string name="noipa_withholdings_compare_down">In %1$s, withholdings decreased by %2$s compared to %3$s.</string>
+    <string name="noipa_withholdings_compare_same">In %1$s, withholdings were unchanged compared to %2$s.</string>
+    <string name="noipa_withholdings_compare_more">Changes reflect gross income, IRPEF brackets, regional/municipal surtaxes, tax credits or active loans.</string>
 </resources>

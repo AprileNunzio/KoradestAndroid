@@ -33,6 +33,8 @@ enum class HomeShortcut {
     AUTOFILL,
     JOURNEY,
     NOIPA,
+    CURRENT_PAYSLIP,
+    NEXT_PAYMENT,
     PROFILE,
     FAMILY_HUB,
     BUDGET,

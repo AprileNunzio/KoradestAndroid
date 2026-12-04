@@ -39,6 +39,7 @@ import com.nunziotech.koradest.feature.servizi.R
 import com.nunziotech.koradest.feature.servizi.career.applications.ApplicationFormScreen
 import com.nunziotech.koradest.feature.servizi.career.applications.applicationsPage
 import com.nunziotech.koradest.feature.servizi.career.future.futurePage
+import com.nunziotech.koradest.feature.servizi.career.home.careerHomePage
 import com.nunziotech.koradest.feature.servizi.career.scores.scoresPage
 import com.nunziotech.koradest.feature.servizi.career.services.servicesPage
 import com.nunziotech.koradest.feature.servizi.career.summary.summaryPage
@@ -49,13 +50,15 @@ import com.nunziotech.koradest.feature.servizi.career.titles.titlesPage
 fun CareerRoute(
     absences: @Composable () -> Unit,
     modifier: Modifier = Modifier,
+    onOpenProfile: () -> Unit = {},
     viewModel: CareerViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    CareerScreen(state, viewModel::onEvent, absences, modifier)
+    CareerScreen(state, viewModel::onEvent, absences, modifier, onOpenProfile)
 }
 
 private fun CareerTab.label(): Int = when (this) {
+    CareerTab.HOME -> R.string.career_title
     CareerTab.SUMMARY -> R.string.career_tab_summary
     CareerTab.APPLICATIONS -> R.string.career_tab_applications
     CareerTab.SERVICES -> R.string.career_tab_services
@@ -65,12 +68,15 @@ private fun CareerTab.label(): Int = when (this) {
     CareerTab.FUTURE -> R.string.career_tab_future
 }
 
+private val SubTabs: List<CareerTab> = CareerTab.entries.filter { it != CareerTab.HOME }
+
 @Composable
 fun CareerScreen(
     state: CareerUiState,
     onEvent: (CareerEvent) -> Unit,
     absences: @Composable () -> Unit,
     modifier: Modifier = Modifier,
+    onOpenProfile: () -> Unit = {},
 ) {
     val snackbar = remember { SnackbarHostState() }
     val failure = state.failure?.message()
@@ -105,6 +111,7 @@ fun CareerScreen(
             state = state,
             snackbar = snackbar,
             onEvent = onEvent,
+            onOpenProfile = onOpenProfile,
             onPickPolisPdf = { pdfPicker.launch(arrayOf("application/pdf")) },
             onExportPdf = { pdfExporter.launch("koradest-carriera-${state.today}.pdf") },
             absences = absences,
@@ -128,25 +135,35 @@ private fun Pages(
     state: CareerUiState,
     snackbar: SnackbarHostState,
     onEvent: (CareerEvent) -> Unit,
+    onOpenProfile: () -> Unit,
     onPickPolisPdf: () -> Unit,
     onExportPdf: () -> Unit,
     absences: @Composable () -> Unit,
     modifier: Modifier,
 ) {
     val saved = rememberSaveableStateHolder()
-    BackHandler(enabled = state.tab != CareerTab.SUMMARY) { onEvent(CareerEvent.TabSelected(CareerTab.SUMMARY)) }
-    ScreenScaffold(title = stringResource(R.string.career_title), modifier = modifier, snackbarHostState = snackbar) { padding ->
+    val isHome = state.tab == CareerTab.HOME
+    BackHandler(enabled = !isHome) { onEvent(CareerEvent.TabSelected(CareerTab.HOME)) }
+    ScreenScaffold(
+        title = stringResource(if (isHome) R.string.career_title else state.tab.label()),
+        modifier = modifier,
+        onBack = if (isHome) null else ({ onEvent(CareerEvent.TabSelected(CareerTab.HOME)) }),
+        snackbarHostState = snackbar,
+    ) { padding ->
         if (state.loading) {
             LoadingState(Modifier.padding(padding))
         } else {
             Column(modifier = Modifier.padding(padding).fillMaxSize()) {
-                PrimaryScrollableTabRow(selectedTabIndex = state.tab.ordinal, edgePadding = Spacing.Xs) {
-                    CareerTab.entries.forEach { tab ->
-                        Tab(
-                            selected = tab == state.tab,
-                            onClick = { onEvent(CareerEvent.TabSelected(tab)) },
-                            text = { Text(stringResource(tab.label()), maxLines = 1) },
-                        )
+                if (!isHome) {
+                    val selectedIndex = SubTabs.indexOf(state.tab).coerceAtLeast(0)
+                    PrimaryScrollableTabRow(selectedTabIndex = selectedIndex, edgePadding = Spacing.Xs) {
+                        SubTabs.forEach { tab ->
+                            Tab(
+                                selected = tab == state.tab,
+                                onClick = { onEvent(CareerEvent.TabSelected(tab)) },
+                                text = { Text(stringResource(tab.label()), maxLines = 1) },
+                            )
+                        }
                     }
                 }
                 saved.SaveableStateProvider(state.tab.name) {
@@ -163,6 +180,14 @@ private fun Pages(
                                 contentPadding = PaddingValues(horizontal = horizontalPadding, vertical = Spacing.S),
                                 verticalArrangement = Arrangement.spacedBy(Spacing.S),
                             ) {
+                                if (state.tab == CareerTab.HOME) {
+                                    careerHomePage(
+                                        state = state,
+                                        onEvent = onEvent,
+                                        onOpenProfile = onOpenProfile,
+                                    )
+                                    return@LazyColumn
+                                }
                                 val showTarget = when (state.tab) {
                                     CareerTab.SCORES -> state.activeProfiles.isNotEmpty()
                                     CareerTab.FUTURE -> state.activeProfiles.size > 1
@@ -200,6 +225,7 @@ private fun Pages(
                                     }
                                 }
                                 when (state.tab) {
+                                    CareerTab.HOME -> Unit
                                     CareerTab.SUMMARY -> summaryPage(state, onEvent, onExportPdf)
                                     CareerTab.APPLICATIONS -> applicationsPage(state, onEvent)
                                     CareerTab.SERVICES -> servicesPage(state, onEvent, onPickPolisPdf)

@@ -31,9 +31,43 @@ import com.nunziotech.koradest.feature.noipa.ui.PaymentDetailScreen
 private const val HomeKey = "home"
 private const val SlideDivisor = 6
 
+sealed interface NoipaDeepLink {
+    data class CurrentPayslip(val payslipId: String? = null) : NoipaDeepLink
+    data object NextPayment : NoipaDeepLink
+}
+
 @Composable
-fun NoipaRoute(modifier: Modifier = Modifier, viewModel: NoipaViewModel = hiltViewModel()) {
+fun NoipaRoute(
+    modifier: Modifier = Modifier,
+    deepLink: NoipaDeepLink? = null,
+    onDeepLinkConsumed: () -> Unit = {},
+    viewModel: NoipaViewModel = hiltViewModel(),
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    LaunchedEffect(deepLink, state.loading) {
+        if (deepLink == null || state.loading) return@LaunchedEffect
+        when (deepLink) {
+            is NoipaDeepLink.CurrentPayslip -> {
+                val targetId = deepLink.payslipId
+                    ?: state.snapshot.payslips.maxWithOrNull(compareBy({ it.referenceMonth }, { it.producedOn }))?.id
+                if (targetId != null) {
+                    viewModel.onEvent(NoipaEvent.PayslipSelected(targetId))
+                } else {
+                    viewModel.onEvent(NoipaEvent.SectionSelected(NoipaSection.PAYSLIPS))
+                }
+            }
+            NoipaDeepLink.NextPayment -> {
+                val nextPayment = SchoolRecords.payments(state.archive.school)
+                    .maxWithOrNull(compareBy({ it.paidIn }, { it.amountCents }))
+                if (nextPayment != null) {
+                    viewModel.onEvent(NoipaEvent.PaymentSelected(nextPayment.reference))
+                } else {
+                    viewModel.onEvent(NoipaEvent.SectionSelected(NoipaSection.PAYMENTS))
+                }
+            }
+        }
+        onDeepLinkConsumed()
+    }
     NoipaScreen(state = state, onEvent = viewModel::onEvent, modifier = modifier)
 }
 

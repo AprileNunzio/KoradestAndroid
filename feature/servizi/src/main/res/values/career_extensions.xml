@@ -233,4 +233,33 @@
     <string name="career_ent_prenatal_title">Visite prenatali</string>
     <string name="career_ent_prenatal_desc">Permessi retribuiti al 100% per effettuare esami prenatali, accertamenti clinici o visite mediche specialistiche durante l\'orario di servizio (art. 14 D.Lgs. 151/2001).</string>
     <string name="career_life_summary_not_in_service">Nessun servizio attivo oggi: ferie, permessi e malattia non maturano finché non inizi un nuovo contratto.</string>
+    <string name="career_home_summary_active">In servizio · %1$s maturati</string>
+    <string name="career_home_summary_idle">Nessun servizio attivo oggi · %1$s totali</string>
+    <string name="career_home_summary_empty">Quadro completo di diritti, stato e carriera</string>
+    <string name="career_home_profile_title">Profilo personale</string>
+    <string name="career_home_profile_sub">Dati personali, famiglia, Legge 104, gravidanza e documenti</string>
+    <string name="career_home_apps_empty">Inserisci le tue domande di graduatoria</string>
+    <string name="career_home_services_empty">Contratti e periodi di servizio (anche da NoiPA)</string>
+    <string name="career_home_titles_empty">Diplomi, lauree, certificazioni informatiche e titoli</string>
+    <string name="career_home_absences_active">Malattia, ferie, permessi e congedi del contratto</string>
+    <string name="career_home_absences_readonly">Storico consultabile (nessun servizio attivo oggi)</string>
+    <string name="career_home_scores_value">%1$s punti su profilo %2$s</string>
+    <string name="career_home_scores_empty">Calcolo dettagliato dei punteggi per anno e profilo</string>
+    <string name="career_home_future_sub">Proiezioni, scenari futuri e traguardo 24 mesi</string>
+    <plurals name="career_home_apps_count">
+        <item quantity="one">1 domanda registrata</item>
+        <item quantity="other">%1$d domande registrate</item>
+    </plurals>
+    <plurals name="career_home_services_count">
+        <item quantity="one">1 contratto registrato</item>
+        <item quantity="other">%1$d contratti registrati</item>
+    </plurals>
+    <plurals name="career_home_services_unclassified">
+        <item quantity="one">%1$d contratti · 1 profilo da assegnare</item>
+        <item quantity="other">%1$d contratti · %2$d profili da assegnare</item>
+    </plurals>
+    <plurals name="career_home_titles_count">
+        <item quantity="one">1 titolo inserito</item>
+        <item quantity="other">%1$d titoli inseriti</item>
+    </plurals>
 </resources>

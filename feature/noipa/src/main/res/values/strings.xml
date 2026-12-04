@@ -138,7 +138,7 @@
     <string name="noipa_severance">T.F.R.</string>
     <string name="noipa_severance_hint">Le pratiche della liquidazione di fine rapporto.</string>
     <string name="noipa_personal">I miei dati</string>
-    <string name="noipa_personal_hint">Lavoro, indirizzi, contatti e ritenute degli ultimi anni.</string>
+    <string name="noipa_personal_hint">Rapporto di lavoro, indirizzi e contatti registrati su NoiPA.</string>
     <string name="noipa_section_empty">Ancora niente qui</string>
     <string name="noipa_section_empty_message">Torna alla pagina iniziale e tocca Aggiorna per leggere i dati da NoiPA.</string>
     <string name="noipa_chooser_title">Accedi per aggiornare</string>
@@ -387,4 +387,11 @@
     <string name="noipa_payslip_compare_last_year_title">Anno precedente · %1$s</string>
     <string name="noipa_payslip_compare_ref_net">Netto %1$s</string>
     <string name="noipa_payslip_compare_missing">Nessun cedolino disponibile per %1$s.</string>
+    <string name="noipa_withholdings_years">Ritenute per anno</string>
+    <string name="noipa_withholdings_years_hint">Totale di tasse, contributi previdenziali e altre trattenute anno per anno (Retribuzione annuale + storico).</string>
+    <string name="noipa_withholdings_compare_title">Confronto ritenute %1$s vs %2$s</string>
+    <string name="noipa_withholdings_compare_up">Nel %1$s le ritenute sono aumentate di %2$s rispetto al %3$s.</string>
+    <string name="noipa_withholdings_compare_down">Nel %1$s le ritenute sono diminuite di %2$s rispetto al %3$s.</string>
+    <string name="noipa_withholdings_compare_same">Nel %1$s le ritenute sono rimaste invariate rispetto al %2$s.</string>
+    <string name="noipa_withholdings_compare_more">Le variazioni dipendono da reddito lordo, scaglioni IRPEF, addizionali regionali/comunali, detrazioni o prestiti attivi.</string>
 </resources>

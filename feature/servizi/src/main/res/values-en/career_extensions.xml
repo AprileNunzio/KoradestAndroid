@@ -233,4 +233,33 @@
     <string name="career_ent_prenatal_title">Prenatal check-ups</string>
     <string name="career_ent_prenatal_desc">100% paid permits for prenatal tests, clinical checks and specialist visits scheduled during working hours (art. 14 D.Lgs. 151/2001).</string>
     <string name="career_life_summary_not_in_service">No active service today: leave, permits and sick leave do not accrue until a new contract starts.</string>
+    <string name="career_home_summary_active">In service · %1$s accrued</string>
+    <string name="career_home_summary_idle">No active service today · %1$s total</string>
+    <string name="career_home_summary_empty">Complete overview of rights, status and career</string>
+    <string name="career_home_profile_title">Personal profile</string>
+    <string name="career_home_profile_sub">Personal data, family, Law 104, pregnancy and documents</string>
+    <string name="career_home_apps_empty">Add your ranking applications</string>
+    <string name="career_home_services_empty">Contracts and service periods (also from NoiPA)</string>
+    <string name="career_home_titles_empty">Diplomas, degrees, digital certificates and titles</string>
+    <string name="career_home_absences_active">Sick leave, vacation, permits and contract leave</string>
+    <string name="career_home_absences_readonly">History viewable (no active service today)</string>
+    <string name="career_home_scores_value">%1$s points for %2$s</string>
+    <string name="career_home_scores_empty">Detailed score breakdown by year and profile</string>
+    <string name="career_home_future_sub">Projections, what-if scenarios and 24-month milestone</string>
+    <plurals name="career_home_apps_count">
+        <item quantity="one">1 application recorded</item>
+        <item quantity="other">%1$d applications recorded</item>
+    </plurals>
+    <plurals name="career_home_services_count">
+        <item quantity="one">1 contract recorded</item>
+        <item quantity="other">%1$d contracts recorded</item>
+    </plurals>
+    <plurals name="career_home_services_unclassified">
+        <item quantity="one">%1$d contracts · 1 profile to assign</item>
+        <item quantity="other">%1$d contracts · %2$d profiles to assign</item>
+    </plurals>
+    <plurals name="career_home_titles_count">
+        <item quantity="one">1 title recorded</item>
+        <item quantity="other">%1$d titles recorded</item>
+    </plurals>
 </resources>
