@@ -362,4 +362,7 @@
     <string name="budget_advanced_options">More options (date, repeat, note, 730)</string>
     <string name="budget_sync_loading_title">Loading NoiPA credits…</string>
     <string name="budget_sync_loading_detail">Salaries and upcoming payments will refresh automatically as soon as online sync finishes.</string>
+    <string name="budget_730_espero">Deductible Fondo Espero</string>
+    <string name="budget_730_untraceable">Excluded (untraceable #contanti)</string>
+    <string name="budget_730_export_caf">Export tax advisor summary (.txt)</string>
 </resources>

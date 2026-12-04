@@ -405,4 +405,10 @@
     <string name="noipa_message_reversal_date">Storno o annullamento registrato il %1$s.</string>
     <string name="noipa_section_loading_title">Caricamento in corso…</string>
     <string name="noipa_section_loading_detail">Stiamo ancora recuperando i dati aggiornati online per «%1$s». La pagina si aggiornerà automaticamente.</string>
+    <string name="noipa_audit_title">Controllo automatico busta paga</string>
+    <string name="noipa_audit_brunetta">Verifica trattenuta Brunetta su malattia esente</string>
+    <string name="noipa_audit_rpd_cia">RPD/CIA non rilevata su supplenza breve</string>
+    <string name="noipa_audit_net_drop">Calo netto rilevante rispetto al mese precedente (%1$s)</string>
+    <string name="noipa_audit_tax_adj">Conguaglio o recupero fiscale rilevato</string>
+    <string name="noipa_audit_loan_espero">Trattenuta prestito / cessione / Fondo Espero</string>
 </resources>

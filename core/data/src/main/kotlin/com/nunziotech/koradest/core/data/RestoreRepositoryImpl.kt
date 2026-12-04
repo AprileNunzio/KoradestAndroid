@@ -7,18 +7,23 @@ import com.nunziotech.koradest.core.domain.repository.AuditRepository
 import com.nunziotech.koradest.core.domain.repository.FamilyPlanRepository
 import com.nunziotech.koradest.core.domain.repository.RestoreRepository
 import com.nunziotech.koradest.core.domain.repository.SettingsRepository
+import com.nunziotech.koradest.core.domain.repository.VaultRepository
 import com.nunziotech.koradest.core.model.AppError
 import com.nunziotech.koradest.core.model.AuditAction
 import com.nunziotech.koradest.core.model.BackupSummary
 import com.nunziotech.koradest.core.model.Outcome
 import com.nunziotech.koradest.core.security.PassphraseCipher
+import com.nunziotech.koradest.core.security.SecureFiles
+import com.nunziotech.koradest.core.security.StreamingFileCipher
 import com.nunziotech.koradest.module.family.FamilyStore
 import com.nunziotech.koradest.module.profile.ProfileStore
 import com.nunziotech.koradest.module.scoring.ScoringStore
 import java.io.ByteArrayOutputStream
+import java.io.File
 import java.io.IOException
 import java.io.InputStream
 import java.security.GeneralSecurityException
+import java.util.Base64
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.Dispatchers
@@ -36,6 +41,9 @@ internal class RestoreRepositoryImpl @Inject constructor(
     private val profileStore: ProfileStore,
     private val familyStore: FamilyStore,
     private val scoringStore: ScoringStore,
+    private val vault: VaultRepository,
+    private val fileCipher: StreamingFileCipher,
+    @SecureFiles private val secureDirectory: File,
     private val cipher: PassphraseCipher,
 ) : RestoreRepository {
 
@@ -81,6 +89,41 @@ internal class RestoreRepositoryImpl @Inject constructor(
         }
 
     private suspend fun apply(doc: ExportDocument): Outcome<BackupSummary> = guardedStorage {
+        val b64 = Base64.getDecoder()
+        val restoredPayslipIds = mutableSetOf<String>()
+        withContext(Dispatchers.IO) {
+            doc.payslipPdfsBase64.forEach { (id, encoded) ->
+                val raw = runCatching { b64.decode(encoded) }.getOrNull() ?: return@forEach
+                val target = PayslipFiles.file(secureDirectory, id)
+                target.parentFile?.mkdirs()
+                fileCipher.encrypt(raw.inputStream(), target, "payslip:$id")
+                restoredPayslipIds += id
+            }
+            doc.certificatePdfsBase64.forEach { (id, encoded) ->
+                val raw = runCatching { b64.decode(encoded) }.getOrNull() ?: return@forEach
+                val target = PayslipFiles.certificate(secureDirectory, id)
+                target.parentFile?.mkdirs()
+                fileCipher.encrypt(raw.inputStream(), target, "certificate:$id")
+            }
+        }
+        val vaultFiles = buildMap {
+            doc.vaultFilesBase64.forEach { (id, encoded) ->
+                runCatching { b64.decode(encoded) }.getOrNull()?.let { put(id, it) }
+            }
+        }
+        val vaultResult = vault.replaceAll(doc.vaultDocuments, vaultFiles)
+        if (vaultResult is Outcome.Failure) throw IOException("vault restore failed")
+
+        val profileResult = doc.personalProfile?.let { profileStore.write(it) } ?: profileStore.erase()
+        if (profileResult is Outcome.Failure) throw IOException("profile restore failed")
+        val familyResult = doc.familyLedger?.let { familyStore.write(it) } ?: familyStore.erase()
+        if (familyResult is Outcome.Failure) throw IOException("family restore failed")
+        val scoringResult = doc.scoringProfile?.let { scoringStore.write(it) } ?: scoringStore.erase()
+        if (scoringResult is Outcome.Failure) throw IOException("scoring restore failed")
+        archive.update { doc.noipaArchive }
+        familyPlan.update { doc.familyPlan }
+        settings.update { doc.settings }
+
         database.withTransaction {
             database.schoolDao().clear()
             doc.school?.let { database.schoolDao().upsert(it.toEntity()) }
@@ -95,7 +138,7 @@ internal class RestoreRepositoryImpl @Inject constructor(
                 profile = doc.noipa.profile?.toEntity(),
                 payslips = doc.noipa.payslips.map { payslip ->
                     val mapped = payslip.toEntity()
-                    mapped.copy(payslip = mapped.payslip.copy(pdfStored = false))
+                    mapped.copy(payslip = mapped.payslip.copy(pdfStored = payslip.id in restoredPayslipIds))
                 },
                 certificates = doc.noipa.certificates.map { it.toEntity() },
                 upcoming = doc.noipa.upcomingPayments.map { it.toEntity() },
@@ -103,15 +146,6 @@ internal class RestoreRepositoryImpl @Inject constructor(
             database.consentDao().clear()
             doc.consents.forEach { database.consentDao().upsert(it.toEntity()) }
         }
-        archive.update { doc.noipaArchive }
-        familyPlan.update { doc.familyPlan }
-        settings.update { doc.settings }
-        val profileResult = doc.personalProfile?.let { profileStore.write(it) } ?: profileStore.erase()
-        if (profileResult is Outcome.Failure) throw IOException("profile restore failed")
-        val familyResult = doc.familyLedger?.let { familyStore.write(it) } ?: familyStore.erase()
-        if (familyResult is Outcome.Failure) throw IOException("family restore failed")
-        val scoringResult = doc.scoringProfile?.let { scoringStore.write(it) } ?: scoringStore.erase()
-        if (scoringResult is Outcome.Failure) throw IOException("scoring restore failed")
         audit.record(AuditAction.DATA_RESTORE, "v${doc.formatVersion}")
         doc.toSummary()
     }
@@ -139,6 +173,8 @@ internal class RestoreRepositoryImpl @Inject constructor(
         movementsCount = budgetEntries.size,
         payslipsCount = noipa.payslips.size,
         hasProfile = personalProfile != null || school != null,
+        vaultDocumentsCount = vaultDocuments.size,
+        cachedPdfsCount = payslipPdfsBase64.size + certificatePdfsBase64.size,
     )
 
     companion object {

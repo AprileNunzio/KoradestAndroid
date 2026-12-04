@@ -18,42 +18,43 @@
 ### Home, Ricerca Globale, Widget & Onboarding
 - **Panoramica giornaliera compatta**: saluto personalizzato, **Prossimo accredito** (o ultimo accredito) da NoiPA, **Disponibilità del mese** del bilancio familiare, scadenze imminenti, riepilogo del servizio scolastico in corso e giorni di malattia.
 - **Ricerca Globale Unificata (icona lente)**: interroga istantaneamente in locale cedolini, pagamenti e rate NoiPA, movimenti del bilancio, assenze, servizi e titoli scolastici, documenti della cassaforte cifrata e le **62.783 scuole del catalogo MIM**.
-- **Widget Android per Schermata Home**: widget nativo ridimensionabile che mostra Prossimo accredito NoiPA, Disponibilità mensile e giorni di servizio, rispettando automaticamente la **modalità privacy globale** (`•••••`) e azzerandosi in caso di cancellazione GDPR.
+- **Widget Android cifrato & Azioni rapide**: widget nativo ridimensionabile con stato salvato in **Tink AEAD** (nessun importo in chiaro su disco), pulsante rapido **Nascondi/Mostra (`•••••`)** direttamente sul widget, **Quick Settings Tile** nella tendina Android e **App Shortcuts** sull'icona (Cedolino, Bilancio, Carriera, Ricerca).
 - **Checklist "Configura Koradest in 3 minuti"**: scheda iniziale discreta e nascondibile che guida tra blocco biometrico, sincronizzazione NoiPA, servizi Carriera e avvio Bilancio.
 - **Modalità privacy globale persistente (icona occhio)**: impostazione sincronizzata e ricordata tra le sessioni per mascherare istantaneamente tutti gli importi sensibili (`•••••`) su Home, NoiPA, Bilancio, Assenze, Ricerca e Widget.
 - **Compilazione automatica (`AutoFill`)**: propone l'importazione guidata dei dati già letti da NoiPA verso Profilo personale, Carriera e conto dello stipendio nel Bilancio.
 - **Il mio percorso (`Journey`)**: ricostruzione cronologica della carriera scolastica, traguardo 24 mesi, passaggi di ruolo e punteggio graduatoria ATA (O.M. 21/2009).
 
-### NoiPA Pro & Analisi Cedolini
+### NoiPA Pro, Audit Busta Paga & Compensi Accessori
 - **Accesso ufficiale SPID e CIE**: autenticazione tramite finestra interna HTTPS verso i portali ufficiali NoiPA, con supporto al flusso CIE tramite app `CieID`.
 - **Sincronizzazione locale cifrata**: pannello **Aggiorna (Dati salvati sul telefono)** in evidenza in cima alla schermata principale, con consultazione offline dei dati salvati.
-- **Lettore intelligente PDF Cedolini & Confronto mese su mese**: estrazione locale sul dispositivo delle principali voci dal PDF (tabellare, RPD/CIA, INPS, IRPEF, addizionali, detrazioni, sindacato/cessione, TFR) e confronto automatico con il cedolino del mese precedente (*"Perché ho preso di più o di meno?"*).
+- **Lettore intelligente PDF Cedolini, Audit automatico & Confronto mese su mese**: estrazione locale sul dispositivo (con supporto `FlateDecode` e `ASCII85Decode`), **Controllo automatico busta paga** (verifica Brunetta su malattie esenti, RPD/CIA mancanti su supplenze brevi, cali netti anomali ≥ 15%, conguagli IRPEF e trattenute prestiti/Fondo Espero) e confronto con il mese precedente e lo stesso mese dell'anno scorso.
+- **Calcolatore Compensi Accessori (FIS / MOF / PNRR / Ore Eccedenti)**: stima lordo dipendente → netto (INPS + IRPEF marginale) con distinzione tra compensi da liquidare e liquidati.
 - **Cedolini e Certificazione Unica (CU)**: elenco per anno, visualizzazione PDF integrata con zoom, stampa e salvataggio sicuro.
 - **Pagamenti e Rate (Monitoraggio Contratti Scuola)**:
   - **Prossimo pagamento** e **Ordini di pagamento** con timeline di emissione, data di esigibilità e data di riscossione, importo netto, IRPEF netta, coordinate di accredito (solo ultime 4 cifre del conto), estremi contabili, contratti e riduzioni collegate.
   - **Rate di competenza** cliccabili con schermata dedicata **Dettaglio rata**: mostra stato di autorizzazione/ordine di pagamento, timeline completa, date di esigibilità e riscossione, ordini collegati, contratti attivi nel periodo, voci della rata e cedolini collegati.
 - **Retribuzione annua, Contratti, TFR e Scatto di anzianità**: grafici di ripartizione lordo/netto, andamento mensile, stima del prossimo scatto di anzianità per personale di ruolo e suggerimenti contestuali.
 
-### Carriera Scolastica 360°, Istanze Online (POLIS) & Assenze Pro
+### Carriera Scolastica 360°, Docenti GPS Pro & Assenze Pro
 - **Importazione da NoiPA e da PDF Istanze Online (POLIS)**: classificazione automatica per singolo contratto del profilo ATA/scolastico, importazione offline di servizi e titoli dai PDF di Istanze Online con anteprima e deduplicazione intelligente.
-- **Servizi, Titoli e Graduatorie ATA (3ª fascia & 24 mesi)**: catalogo offline di 62.783 scuole statali e paritarie MIM, calcolo trasparente Terza Fascia e Graduatoria Permanente 24 mesi (O.M. 21/2009), simulatore *"Cosa succede se..."* e **Checklist Requisiti ATA** (voto di accesso, certificazione **CIAD**, soglia 23 mesi e 16 giorni, codici meccanografici).
-- **Supporto Docenti (GPS / 180 giorni)**: calcolo automatico O.M. 88/2024 su servizi scolastici non ATA con verifica anno valido (**180 giorni** o servizio continuativo dal **1° febbraio allo scrutinio**) e punteggi GPS specifico (max 12 pt/anno) e aspecifico (max 6 pt/anno).
+- **Servizi, Titoli e Graduatorie ATA (3ª fascia & 24 mesi)**: catalogo offline indicizzato per provincia/regione di 62.783 scuole statali e paritarie MIM, calcolo trasparente Terza Fascia e Graduatoria Permanente 24 mesi (O.M. 21/2009), simulatore *"Cosa succede se..."* e **Checklist Requisiti ATA** (voto di accesso, certificazione **CIAD**, soglia 23 mesi e 16 giorni, codici meccanografici).
+- **Docenti GPS Pro (O.M. 88/2024) & Pianificatore 150 Scuole**: valutazione per **Classe di Concorso** (servizio specifico/aspecifico, data scrutinio personalizzabile, tabella titoli docenti) e pianificatore ordinabile fino a 150 preferenze GPS / 20 GI con esportazione CSV.
 - **Esportazione Fascicolo Carriera in PDF**: generazione multipagina A4 ordinata cronologicamente pronta per sindacati, segreterie e controllo domande POLIS.
-- **Assenze, Ferie, Permessi 104, Brunetta & Assistente NASpI**:
+- **Assenze, Ferie, Permessi 104, Brunetta & Assistente NASpI Pro**:
   - Calcolo automatico **Ferie maturate/residue** (30 o 32 giorni/anno + 4 festività soppresse) e stima monetizzabilità a fine supplenza.
   - Contatori **Permessi retribuiti CCNL** (motivi personali, esami/concorsi, lutto, matrimonio, **Legge 104** mensile), evidenza **decurtazione Brunetta** (primi 10 giorni di malattia) e calcolo comporto triennale.
-  - **Assistente Fine Contratto & NASpI** per precari con conto alla rovescia scadenza, finestra domanda 8/68 giorni e stima durata/importo mensile.
+  - **Assistente Fine Contratto & NASpI con Décalage e Calendario `.ics`**: soglie INPS storicizzate per anno, proiezione **décalage −3% dal 6°/8° mese** ed esportazione diretta delle scadenze in formato **`.ics`** (RFC 5545).
 
-### Bilancio Familiare Pro, "Pronto per il 730" & Gestione Debiti
+### Bilancio Familiare Pro, "Pronto per il 730 Pro" & Gestione Debiti
 - **Ponte 1-tap NoiPA → Bilancio**: propone la registrazione con un tocco degli stipendi/pagamenti NoiPA già riscossi con deduplicazione automatica.
 - **Importazione estratti conto bancari (CSV) & Ricerca movimenti**: importazione da file CSV bancari italiani con auto-rilevamento delimitatore, auto-categorizzazione, tag automatico `#730`, deduplicazione e barra di ricerca istantanea nei movimenti.
-- **Sezione "Pronto per il 730" & Fondo Estate / Precari**: flag **Detraibile 730** nei movimenti, riepilogo annuale per categoria (spese sanitarie con franchigia 129,11 €, istruzione, assicurazioni, interessi mutuo), collegamento alla CU NoiPA, stima recupero 19% e piano risparmio **Fondo Estate** per i mesi estivi.
+- **Sezione "Pronto per il 730 Pro" & Fondo Estate / Precari**: calcolo reale interessi mutuo tramite **ammortamento alla francese**, filtro **tracciabilità `#contanti`** (con eccezione farmacie/SSN), tetto assicurazioni 530 €, **deducibilità Fondo Espero** ad aliquota marginale IRPEF rilevata dai cedolini NoiPA, esportazione **Riepilogo CAF (`.txt`)** e piano risparmio **Fondo Estate**.
 - **Conti, Carte, Casa, Debiti e Analisi**: saldi multi-conto, carte di debito/credito, affitti, mutui/prestiti (inclusa cessione del quinto), simulatore **Valanga / Palla di neve**, regola 50/30/20 e andamento 12 mesi.
 
-### Cassaforte Documenti, Ripristino Backup `.kdx` & Privacy GDPR
-- **Cassaforte Documenti Cifrata (con Scadenzario)**: archivio locale protetto con Streaming AEAD per contratti firmati, certificati di servizio, diplomi/CIAD, documenti d'identità e ricevute 730, con avvisi automatici di scadenza ed esportazione su richiesta.
-- **Backup & Ripristino completo `.kdx`**: esportazione cifrata (`PBKDF2-HMAC-SHA512` + `AES-256-GCM`) e **ripristino atomico in app** con verifica frase segreta e anteprima dettagliata dei dati prima della sovrascrittura.
-- **Anagrafica locale & Centro Privacy GDPR**: validazione codice fiscale e IBAN italiano, consensi granulari separati (art. 6.1.a e art. 9.2.a), retention configurabile (1–10 anni), audit log locale e cancellazione irreversibile di tutti i dati (inclusa cassaforte e cache widget).
+### Cassaforte Documenti, Ripristino Backup `.kdx` v4 & Privacy GDPR
+- **Cassaforte Documenti Cifrata (con Scadenzario & Promemoria post-riavvio)**: archivio locale protetto con Streaming AEAD per contratti firmati, certificati di servizio, diplomi/CIAD, documenti d'identità e ricevute 730, con avvisi automatici Doze-safe ripristinati dopo riavvio/aggiornamento del dispositivo.
+- **Backup & Ripristino completo `.kdx` v4**: esportazione cifrata (`PBKDF2-HMAC-SHA512` + `AES-256-GCM`) comprensiva di **documenti della Cassaforte e PDF NoiPA salvati**, con verifica frase segreta e anteprima dettagliata prima del ripristino.
+- **Anagrafica locale, Build Riproducibili & Centro Privacy GDPR**: validazione codice fiscale e IBAN italiano, consensi granulari separati (art. 6.1.a e art. 9.2.a), retention configurabile (1–10 anni), audit log locale, `dependenciesInfo` disabilitato per build riproducibili e cancellazione irreversibile di tutti i dati.
 
 ---
 

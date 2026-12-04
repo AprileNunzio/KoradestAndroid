@@ -31,6 +31,12 @@ internal class InMemorySchoolCatalog(
     } }
     private val byCode = schools.associateBy { it.code }
     private val branchesByReference = schools.filter { it.referenceCode.isNotEmpty() }.groupBy { it.referenceCode }
+    private val entriesByProvince by lazy {
+        entries.groupBy { TextNormalizer.normalize(it.school.province) }
+    }
+    private val entriesByRegion by lazy {
+        entries.groupBy { TextNormalizer.normalize(it.school.region) }
+    }
 
     override fun byCode(code: String): School? = byCode[code.trim().uppercase()]
 
@@ -40,7 +46,13 @@ internal class InMemorySchoolCatalog(
         val region = query.region?.let(TextNormalizer::normalize)
         val province = query.province?.let(TextNormalizer::normalize)
         val type = query.type?.let(TextNormalizer::normalize)
-        val matches = entries.asSequence().filter { entry ->
+        val exactCode = if (tokens.size == 1) byCode(query.text) else null
+        val pool = when {
+            province != null -> entriesByProvince[province].orEmpty()
+            region != null -> entriesByRegion[region].orEmpty()
+            else -> entries
+        }
+        val matches = pool.asSequence().filter { entry ->
             val school = entry.school
             (query.management == null || school.management == query.management) &&
                 (region == null || TextNormalizer.normalize(school.region) == region) &&
@@ -48,7 +60,6 @@ internal class InMemorySchoolCatalog(
                 (type == null || TextNormalizer.normalize(school.type) == type) &&
                 tokens.all { entry.haystack.contains(it) }
         }
-        val exactCode = if (tokens.size == 1) byCode(query.text) else null
         val ranked = matches.sortedWith(
             compareBy<Entry>(
                 { if (it.school === exactCode) 0 else 1 },

@@ -59,11 +59,52 @@ object PdfTextExtractor {
             val dictStart = (start - 512).coerceAtLeast(0)
             val dictText = String(bytes, dictStart, start - dictStart, Charsets.ISO_8859_1)
             val raw = bytes.copyOfRange(dataStart, dataEnd)
-            val decoded = if ("FlateDecode" in dictText) inflate(raw) else raw
+            val afterAscii85 = if ("ASCII85Decode" in dictText) decodeAscii85(raw) ?: raw else raw
+            val decoded = if ("FlateDecode" in dictText) inflate(afterAscii85) else afterAscii85
             if (decoded != null && decoded.isNotEmpty()) result.add(decoded)
             cursor = end + StreamEnd.size
         }
         return result
+    }
+
+    private fun decodeAscii85(input: ByteArray): ByteArray? {
+        val out = ByteArrayOutputStream()
+        val group = IntArray(5)
+        var count = 0
+        var i = 0
+        while (i < input.size) {
+            val ch = input[i].toInt() and 0xFF
+            i++
+            if (ch == '~'.code) break
+            if (ch <= 32) continue
+            if (ch == 'z'.code && count == 0) {
+                out.write(0)
+                out.write(0)
+                out.write(0)
+                out.write(0)
+                continue
+            }
+            if (ch < 33 || ch > 117) return null
+            group[count++] = ch - 33
+            if (count == 5) {
+                var value = 0L
+                for (k in 0 until 5) value = value * 85L + group[k]
+                out.write(((value ushr 24) and 0xFF).toInt())
+                out.write(((value ushr 16) and 0xFF).toInt())
+                out.write(((value ushr 8) and 0xFF).toInt())
+                out.write((value and 0xFF).toInt())
+                count = 0
+            }
+        }
+        if (count > 1) {
+            for (k in count until 5) group[k] = 84
+            var value = 0L
+            for (k in 0 until 5) value = value * 85L + group[k]
+            for (b in 0 until (count - 1)) {
+                out.write(((value ushr (24 - b * 8)) and 0xFF).toInt())
+            }
+        }
+        return out.toByteArray()
     }
 
     private fun inflate(compressed: ByteArray): ByteArray? {

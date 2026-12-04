@@ -1,11 +1,11 @@
 package com.nunziotech.koradest.widget
 
 import android.content.Context
-import androidx.core.content.edit
 import com.nunziotech.koradest.R
 import com.nunziotech.koradest.core.designsystem.format.MoneyFormatter
 import com.nunziotech.koradest.core.designsystem.rich.HiddenAmount
 import com.nunziotech.koradest.core.domain.usecase.Dashboard
+import com.nunziotech.koradest.core.security.SecurePreferences
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -16,23 +16,25 @@ import kotlin.math.abs
 @Singleton
 class KoradestWidgetUpdater @Inject constructor(
     @ApplicationContext private val context: Context,
+    private val securePreferences: SecurePreferences,
 ) {
-    fun update(dashboard: Dashboard, hideAmounts: Boolean) {
-        val creditText = formatCredit(dashboard, hideAmounts)
-        val budgetText = formatBudget(dashboard, hideAmounts)
+    suspend fun update(dashboard: Dashboard) {
+        val creditVisible = formatCredit(dashboard, hideAmounts = false)
+        val creditHidden = formatCredit(dashboard, hideAmounts = true)
+        val budgetVisible = formatBudget(dashboard, hideAmounts = false)
+        val budgetHidden = formatBudget(dashboard, hideAmounts = true)
         val serviceText = formatService(dashboard)
-        context.getSharedPreferences(KoradestWidgetProvider.PrefsName, Context.MODE_PRIVATE).edit {
-            putString(KoradestWidgetProvider.KeyCredit, creditText)
-            putString(KoradestWidgetProvider.KeyBudget, budgetText)
-            putString(KoradestWidgetProvider.KeyService, serviceText)
-        }
+        context.deleteSharedPreferences(KoradestWidgetProvider.LegacyPrefsName)
+        securePreferences.putString(KoradestWidgetProvider.KeyCreditVisible, creditVisible)
+        securePreferences.putString(KoradestWidgetProvider.KeyCreditHidden, creditHidden)
+        securePreferences.putString(KoradestWidgetProvider.KeyBudgetVisible, budgetVisible)
+        securePreferences.putString(KoradestWidgetProvider.KeyBudgetHidden, budgetHidden)
+        securePreferences.putString(KoradestWidgetProvider.KeyService, serviceText)
         KoradestWidgetProvider.refreshAll(context)
     }
 
     fun clear() {
-        context.getSharedPreferences(KoradestWidgetProvider.PrefsName, Context.MODE_PRIVATE).edit {
-            clear()
-        }
+        context.deleteSharedPreferences(KoradestWidgetProvider.LegacyPrefsName)
         KoradestWidgetProvider.refreshAll(context)
     }
 

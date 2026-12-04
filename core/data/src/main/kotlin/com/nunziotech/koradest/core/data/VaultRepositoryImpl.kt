@@ -102,6 +102,33 @@ internal class VaultRepositoryImpl @Inject constructor(
         }
     }
 
+    override suspend fun replaceAll(
+        documents: List<VaultDocument>,
+        files: Map<String, ByteArray>,
+    ): Outcome<Unit> = mutex.withLock {
+        try {
+            val restoredDocs = mutableListOf<VaultDocument>()
+            withContext(Dispatchers.IO) {
+                val folder = File(secureDirectory, Folder)
+                if (folder.exists()) folder.deleteRecursively()
+                if (documents.isNotEmpty()) folder.mkdirs()
+                documents.forEach { doc ->
+                    val rawBytes = files[doc.id] ?: return@forEach
+                    val target = fileFor(doc.id)
+                    target.parentFile?.mkdirs()
+                    cipher.encrypt(rawBytes.inputStream(), target, "vault:${doc.id}")
+                    restoredDocs += doc
+                }
+            }
+            preferences.putString(IndexKey, json.encodeToString(serializer, restoredDocs))
+            Outcome.Success(Unit)
+        } catch (_: GeneralSecurityException) {
+            Outcome.Failure(AppError.Security)
+        } catch (_: IOException) {
+            Outcome.Failure(AppError.Storage)
+        }
+    }
+
     private fun fileFor(id: String): File = File(File(secureDirectory, Folder), "$id.enc")
 
     private fun decode(raw: String?): List<VaultDocument> =

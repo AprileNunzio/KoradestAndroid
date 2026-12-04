@@ -41,10 +41,13 @@ class MainActivity : FragmentActivity() {
     @Inject
     lateinit var widgetUpdater: KoradestWidgetUpdater
 
+    private var pendingShortcut by mutableStateOf<com.nunziotech.koradest.feature.home.HomeShortcut?>(null)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         window.setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE)
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        consumeShortcut(intent)
         setContent {
             val theme by viewModel.themePreferences.collectAsStateWithLifecycle()
             val gate by viewModel.gate.collectAsStateWithLifecycle()
@@ -68,6 +71,8 @@ class MainActivity : FragmentActivity() {
                                     biometricAvailable = biometricAvailable,
                                     syncProgress = syncProgress,
                                     onErased = ::terminate,
+                                    initialShortcut = pendingShortcut,
+                                    onShortcutConsumed = { pendingShortcut = null },
                                 )
                             }
                         }
@@ -75,6 +80,17 @@ class MainActivity : FragmentActivity() {
                 }
             }
         }
+    }
+
+    override fun onNewIntent(intent: android.content.Intent) {
+        super.onNewIntent(intent)
+        consumeShortcut(intent)
+    }
+
+    private fun consumeShortcut(intent: android.content.Intent?) {
+        val raw = intent?.getStringExtra(ExtraShortcut) ?: return
+        pendingShortcut = com.nunziotech.koradest.feature.home.HomeShortcut.entries.firstOrNull { it.name == raw }
+        intent.removeExtra(ExtraShortcut)
     }
 
     override fun onStart() {
@@ -96,5 +112,9 @@ class MainActivity : FragmentActivity() {
         widgetUpdater.clear()
         finishAndRemoveTask()
         Process.killProcess(Process.myPid())
+    }
+
+    companion object {
+        const val ExtraShortcut = "koradest_shortcut"
     }
 }

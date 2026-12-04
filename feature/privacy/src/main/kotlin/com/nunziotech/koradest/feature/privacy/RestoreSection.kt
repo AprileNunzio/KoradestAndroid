@@ -139,6 +139,12 @@ private fun BackupPreviewCard(summary: BackupSummary) {
             LabelValue(stringResource(R.string.restore_preview_absences), summary.absencesCount.toString())
             LabelValue(stringResource(R.string.restore_preview_movements), summary.movementsCount.toString())
             LabelValue(stringResource(R.string.restore_preview_payslips), summary.payslipsCount.toString())
+            if (summary.vaultDocumentsCount > 0) {
+                LabelValue(stringResource(R.string.restore_preview_vault), summary.vaultDocumentsCount.toString())
+            }
+            if (summary.cachedPdfsCount > 0) {
+                LabelValue(stringResource(R.string.restore_preview_pdfs), summary.cachedPdfsCount.toString())
+            }
         }
     }
 }

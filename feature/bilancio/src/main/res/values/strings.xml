@@ -362,4 +362,7 @@
     <string name="budget_advanced_options">Altre opzioni (data, ripetizione, note, 730)</string>
     <string name="budget_sync_loading_title">Caricamento accrediti NoiPA in corso…</string>
     <string name="budget_sync_loading_detail">Stipendi e rate in arrivo si aggiorneranno automaticamente appena termina il caricamento online.</string>
+    <string name="budget_730_espero">Fondo Espero deducibile</string>
+    <string name="budget_730_untraceable">Escluse (#contanti non tracciabili)</string>
+    <string name="budget_730_export_caf">Esporta riepilogo CAF (.txt)</string>
 </resources>

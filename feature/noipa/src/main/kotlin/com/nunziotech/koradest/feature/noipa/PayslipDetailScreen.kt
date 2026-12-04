@@ -137,6 +137,29 @@ private fun PayslipDetailContent(
     modifier: Modifier = Modifier,
 ) {
     var explained by remember { mutableStateOf<Pair<PayslipLine, MovementType>?>(null) }
+    val auditFindings = remember(payslip, previousComparison, state.pdfAnalysis) {
+        com.nunziotech.koradest.core.domain.calc.PayslipAuditor.audit(
+            payslip = payslip,
+            previousPayslip = null,
+            pdfAnalysis = state.pdfAnalysis,
+        ).let { base ->
+            if (previousComparison != null && previousComparison.previousNetCents > 0L && payslip.netCents > 0L) {
+                val dropPercent = (-previousComparison.netDeltaCents * 100L) / previousComparison.previousNetCents
+                if (dropPercent >= 15L && base.none { it.code == com.nunziotech.koradest.core.domain.calc.PayslipAuditCode.NET_DROP_ANOMALY }) {
+                    base + com.nunziotech.koradest.core.domain.calc.PayslipAuditFinding(
+                        code = com.nunziotech.koradest.core.domain.calc.PayslipAuditCode.NET_DROP_ANOMALY,
+                        severity = com.nunziotech.koradest.core.domain.calc.AuditSeverity.WARNING,
+                        deltaCents = previousComparison.netDeltaCents,
+                        detail = "$dropPercent%",
+                    )
+                } else {
+                    base
+                }
+            } else {
+                base
+            }
+        }
+    }
     LazyColumn(
         modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(Spacing.M),
@@ -223,6 +246,9 @@ private fun PayslipDetailContent(
                 )
             }
         }
+        if (auditFindings.isNotEmpty()) {
+            item(key = "payslip-audit") { PayslipAuditCard(auditFindings, amountsHidden) }
+        }
         state.pdfAnalysis?.takeIf { it.items.isNotEmpty() }?.let { analysis ->
             item(key = "pdf-analysis") { PdfAnalysisCard(analysis, amountsHidden) }
         }
@@ -302,6 +328,40 @@ private fun MissingComparisonCard(title: String, monthName: String) {
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+        }
+    }
+}
+
+@Composable
+private fun PayslipAuditCard(
+    findings: List<com.nunziotech.koradest.core.domain.calc.PayslipAuditFinding>,
+    hidden: Boolean,
+) {
+    SurfaceCard {
+        Column(modifier = Modifier.padding(Spacing.S), verticalArrangement = Arrangement.spacedBy(Spacing.Xxs)) {
+            Text(stringResource(R.string.noipa_audit_title), style = MaterialTheme.typography.titleSmall)
+            findings.forEach { finding ->
+                val title = when (finding.code) {
+                    com.nunziotech.koradest.core.domain.calc.PayslipAuditCode.BRUNETTA_EXEMPT_CHECK ->
+                        stringResource(R.string.noipa_audit_brunetta)
+                    com.nunziotech.koradest.core.domain.calc.PayslipAuditCode.MISSING_RPD_OR_CIA ->
+                        stringResource(R.string.noipa_audit_rpd_cia)
+                    com.nunziotech.koradest.core.domain.calc.PayslipAuditCode.NET_DROP_ANOMALY ->
+                        stringResource(R.string.noipa_audit_net_drop, finding.detail)
+                    com.nunziotech.koradest.core.domain.calc.PayslipAuditCode.TAX_ADJUSTMENT_DETECTED ->
+                        stringResource(R.string.noipa_audit_tax_adj)
+                    com.nunziotech.koradest.core.domain.calc.PayslipAuditCode.LOAN_OR_ESPERO_DETECTED ->
+                        stringResource(R.string.noipa_audit_loan_espero)
+                }
+                val value = finding.deltaCents?.let { cents ->
+                    if (hidden) HiddenAmount else formatAmount(abs(cents), false)
+                } ?: finding.detail
+                if (value.isNotEmpty()) {
+                    LabelValue(title, value)
+                } else {
+                    Text(title, style = MaterialTheme.typography.bodySmall)
+                }
+            }
         }
     }
 }

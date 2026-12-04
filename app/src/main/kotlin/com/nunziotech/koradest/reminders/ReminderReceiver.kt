@@ -21,25 +21,36 @@ class ReminderReceiver : BroadcastReceiver() {
         val allowed = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
             context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
         if (!allowed) return
+        val isPaymentChannel = kind == ReminderKind.CREDIT || kind == ReminderKind.PAYMENT_DUE
+        val channelId = if (isPaymentChannel) ChannelPayments else ChannelDeadlines
+        val channelName = context.getString(
+            if (isPaymentChannel) R.string.reminder_channel else R.string.reminder_channel_deadlines,
+        )
+        val channelDesc = context.getString(
+            if (isPaymentChannel) R.string.reminder_channel_description else R.string.reminder_channel_deadlines_description,
+        )
         val manager = context.getSystemService(NotificationManager::class.java)
         manager.createNotificationChannel(
-            NotificationChannel(
-                Channel,
-                context.getString(R.string.reminder_channel),
-                NotificationManager.IMPORTANCE_DEFAULT,
-            ).apply { description = context.getString(R.string.reminder_channel_description) },
+            NotificationChannel(channelId, channelName, NotificationManager.IMPORTANCE_DEFAULT)
+                .apply { description = channelDesc },
         )
         val open = PendingIntent.getActivity(
             context,
-            0,
+            kind.ordinal,
             Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
             PendingIntent.FLAG_IMMUTABLE,
         )
-        val credit = kind == ReminderKind.CREDIT
-        val notification = Notification.Builder(context, Channel)
+        val (titleRes, textRes) = when (kind) {
+            ReminderKind.CREDIT -> R.string.reminder_credit_title to R.string.reminder_credit_text
+            ReminderKind.PAYMENT_DUE -> R.string.reminder_due_title to R.string.reminder_due_text
+            ReminderKind.CONTRACT_END -> R.string.reminder_contract_title to R.string.reminder_contract_text
+            ReminderKind.NASPI_DEADLINE -> R.string.reminder_naspi_title to R.string.reminder_naspi_text
+            ReminderKind.DOCUMENT_EXPIRY -> R.string.reminder_document_title to R.string.reminder_document_text
+        }
+        val notification = Notification.Builder(context, channelId)
             .setSmallIcon(R.drawable.ic_launcher_monochrome)
-            .setContentTitle(context.getString(if (credit) R.string.reminder_credit_title else R.string.reminder_due_title))
-            .setContentText(context.getString(if (credit) R.string.reminder_credit_text else R.string.reminder_due_text))
+            .setContentTitle(context.getString(titleRes))
+            .setContentText(context.getString(textRes))
             .setCategory(Notification.CATEGORY_REMINDER)
             .setVisibility(Notification.VISIBILITY_PRIVATE)
             .setContentIntent(open)
@@ -51,6 +62,7 @@ class ReminderReceiver : BroadcastReceiver() {
     companion object {
         const val Action = "com.nunziotech.koradest.REMINDER"
         const val ExtraKind = "kind"
-        private const val Channel = "reminders"
+        private const val ChannelPayments = "reminders"
+        private const val ChannelDeadlines = "reminders_deadlines"
     }
 }

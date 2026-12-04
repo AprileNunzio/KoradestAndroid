@@ -30,6 +30,12 @@ data class LeaveSummary(
     val returnsToTenureOn: LocalDate? = null,
 )
 
+data class NaspiMonthProjection(
+    val monthIndex: Int,
+    val amountCents: Long,
+    val decalageApplied: Boolean,
+)
+
 data class NaspiEstimate(
     val contractEnd: LocalDate,
     val daysUntilEnd: Long,
@@ -38,6 +44,7 @@ data class NaspiEstimate(
     val contributedWeeks: Int,
     val estimatedDurationWeeks: Int,
     val estimatedMonthlyCents: Long?,
+    val monthlySchedule: List<NaspiMonthProjection> = emptyList(),
 )
 
 object LeaveAndNaspiCalculator {
@@ -50,11 +57,23 @@ object LeaveAndNaspiCalculator {
     private const val Law104MonthlyLimit = 3
     private const val BrunettaPerEventCap = 10
     private const val CommercialYearDays = 360.0
-    private const val NaspiThresholdCents = 143_661L
-    private const val NaspiCapCents = 156_282L
     private const val NaspiOptimalDays = 8L
     private const val NaspiMaxDays = 68L
     private const val NaspiMaxWeeks = 104
+    private const val DecalageStartMonthStandard = 6
+    private const val DecalageStartMonthOver55 = 8
+    private const val DecalagePercent = 3L
+
+    private data class NaspiYearParams(val thresholdCents: Long, val capCents: Long)
+
+    private val NaspiParamsByYear = mapOf(
+        2024 to NaspiYearParams(thresholdCents = 142_521L, capCents = 155_042L),
+        2025 to NaspiYearParams(thresholdCents = 143_661L, capCents = 156_282L),
+        2026 to NaspiYearParams(thresholdCents = 143_661L, capCents = 156_282L),
+    )
+
+    private fun naspiParamsFor(year: Int): NaspiYearParams =
+        NaspiParamsByYear[year] ?: NaspiParamsByYear.maxBy { it.key }.value
 
     fun schoolYearStart(today: LocalDate): LocalDate =
         LocalDate.of(if (today.monthValue >= 9) today.year else today.year - 1, 9, 1)
@@ -172,14 +191,18 @@ object LeaveAndNaspiCalculator {
             ?.average()
             ?.toLong()
 
+        val params = naspiParamsFor(contractEnd.year)
         val estimatedMonthly = avgMonthlyGrossCents?.let { base ->
-            val raw = if (base <= NaspiThresholdCents) {
+            val raw = if (base <= params.thresholdCents) {
                 (base * 75L) / 100L
             } else {
-                (NaspiThresholdCents * 75L) / 100L + ((base - NaspiThresholdCents) * 25L) / 100L
+                (params.thresholdCents * 75L) / 100L + ((base - params.thresholdCents) * 25L) / 100L
             }
-            raw.coerceAtMost(NaspiCapCents)
+            raw.coerceAtMost(params.capCents)
         }
+        val schedule = estimatedMonthly?.let { initial ->
+            buildDecalageSchedule(initial, durationWeeks, over55 = false)
+        }.orEmpty()
 
         return NaspiEstimate(
             contractEnd = contractEnd,
@@ -189,7 +212,26 @@ object LeaveAndNaspiCalculator {
             contributedWeeks = contributedWeeks,
             estimatedDurationWeeks = durationWeeks,
             estimatedMonthlyCents = estimatedMonthly,
+            monthlySchedule = schedule,
         )
+    }
+
+    fun buildDecalageSchedule(
+        initialMonthlyCents: Long,
+        durationWeeks: Int,
+        over55: Boolean = false,
+    ): List<NaspiMonthProjection> {
+        val months = ((durationWeeks + 3) / 4).coerceIn(0, 24)
+        if (months == 0 || initialMonthlyCents <= 0L) return emptyList()
+        val startMonth = if (over55) DecalageStartMonthOver55 else DecalageStartMonthStandard
+        var current = initialMonthlyCents
+        return (1..months).map { month ->
+            val apply = month >= startMonth
+            if (apply) {
+                current = (current * (100L - DecalagePercent)) / 100L
+            }
+            NaspiMonthProjection(monthIndex = month, amountCents = current, decalageApplied = apply)
+        }
     }
 
     private fun serviceDaysInWindow(

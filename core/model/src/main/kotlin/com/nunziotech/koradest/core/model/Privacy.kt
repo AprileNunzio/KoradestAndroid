@@ -81,4 +81,6 @@ data class BackupSummary(
     val movementsCount: Int,
     val payslipsCount: Int,
     val hasProfile: Boolean,
+    val vaultDocumentsCount: Int = 0,
+    val cachedPdfsCount: Int = 0,
 )

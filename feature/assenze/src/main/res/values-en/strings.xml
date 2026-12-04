@@ -112,4 +112,6 @@
     <string name="absences_naspi_disclaimer">Indicative estimate based on saved contracts and payslips: always verify on INPS.</string>
     <string name="absences_error_outside_service">Dates fall outside any service period declared in Career</string>
     <string name="absences_error_no_contract">No active contract today: cannot record a new absence</string>
+    <string name="absences_naspi_decalage_month">Estimate from month %1$d (−3%% reduction)</string>
+    <string name="absences_naspi_export_ics">Export calendar deadlines (.ics)</string>
 </resources>

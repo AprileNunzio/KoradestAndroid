@@ -39,4 +39,25 @@
     <string name="sync_bar_payments">Aggiornamento date accrediti e pagamenti…</string>
     <string name="sync_bar_documents">Caricamento CU, stipendi e dati anagrafici…</string>
     <string name="sync_bar_history">Completamento storico anni precedenti…</string>
+    <string name="reminder_channel_deadlines">Scadenze carriera e documenti</string>
+    <string name="reminder_channel_deadlines_description">Avvisi per fine contratto, finestra NASpI e scadenze Cassaforte</string>
+    <string name="reminder_contract_title">Fine contratto in arrivo</string>
+    <string name="reminder_contract_text">Il tuo contratto scolastico sta per terminare. Controlla ferie residue e NASpI.</string>
+    <string name="reminder_naspi_title">Finestra domanda NASpI</string>
+    <string name="reminder_naspi_text">Ricorda di presentare la domanda NASpI entro 8 giorni per la decorrenza ottimale.</string>
+    <string name="reminder_document_title">Documento in scadenza</string>
+    <string name="reminder_document_text">Un documento nella Cassaforte scade presto. Apri Koradest per verificarlo.</string>
+    <string name="widget_privacy_hide">Nascondi</string>
+    <string name="widget_privacy_show">Mostra</string>
+    <string name="qs_privacy_tile_label">Privacy Koradest</string>
+    <string name="qs_privacy_tile_on">Importi nascosti</string>
+    <string name="qs_privacy_tile_off">Importi visibili</string>
+    <string name="shortcut_payslip_short">Cedolino</string>
+    <string name="shortcut_payslip_long">Ultimo cedolino NoiPA</string>
+    <string name="shortcut_budget_short">Bilancio</string>
+    <string name="shortcut_budget_long">Apri Bilancio familiare</string>
+    <string name="shortcut_career_short">Carriera</string>
+    <string name="shortcut_career_long">Carriera e assenze scuola</string>
+    <string name="shortcut_search_short">Cerca</string>
+    <string name="shortcut_search_long">Ricerca globale Koradest</string>
 </resources>

@@ -23,8 +23,8 @@ class WidgetSyncViewModel @Inject constructor(
             combine(
                 observeDashboard(),
                 observeSettings().map { it.hideAmounts }.distinctUntilChanged(),
-            ) { dashboard, hidden -> dashboard to hidden }
-                .collect { (dashboard, hidden) -> updater.update(dashboard, hidden) }
+            ) { dashboard, _ -> dashboard }
+                .collect { dashboard -> updater.update(dashboard) }
         }
     }
 }

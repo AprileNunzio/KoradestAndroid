@@ -119,7 +119,7 @@ class BudgetViewModel @Inject constructor(
         val noipaToRecord = FamilyBudget.unrecordedNoipaCredits(latest.noipa, latest.archive, latest.entries, today)
             .filterNot { it.sourceId in dismissedNoipa }
         val tax730 = com.nunziotech.koradest.core.domain.calc.Tax730Calculator.summarize(
-            latest.entries, latest.plan, latest.noipa.certificates, current.month.year,
+            latest.entries, latest.plan, latest.noipa.certificates, current.month.year, latest.noipa.payslips,
         )
         val summerFund = com.nunziotech.koradest.core.domain.calc.Tax730Calculator.summerFund(history, today)
         return current.copy(

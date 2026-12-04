@@ -15,6 +15,7 @@ import com.nunziotech.koradest.core.domain.repository.OnboardingRepository
 import com.nunziotech.koradest.core.domain.repository.RetentionRepository
 import com.nunziotech.koradest.core.domain.repository.SchoolRepository
 import com.nunziotech.koradest.core.domain.repository.SettingsRepository
+import com.nunziotech.koradest.core.domain.repository.VaultRepository
 import com.nunziotech.koradest.core.model.AppError
 import com.nunziotech.koradest.core.model.AuditAction
 import com.nunziotech.koradest.core.model.ExportFormat
@@ -24,6 +25,7 @@ import com.nunziotech.koradest.core.security.PassphraseCipher
 import com.nunziotech.koradest.core.security.SecureEraser
 import com.nunziotech.koradest.core.security.SecureFiles
 import com.nunziotech.koradest.core.security.SecurePreferences
+import com.nunziotech.koradest.core.security.StreamingFileCipher
 import com.nunziotech.koradest.module.family.FamilyApi
 import com.nunziotech.koradest.module.profile.ProfileApi
 import com.nunziotech.koradest.module.scoring.ScoringApi
@@ -34,6 +36,7 @@ import java.security.GeneralSecurityException
 import java.time.Clock
 import java.time.LocalDate
 import java.time.YearMonth
+import java.util.Base64
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.Dispatchers
@@ -68,6 +71,9 @@ internal class ExportRepositoryImpl @Inject constructor(
     private val profile: ProfileApi,
     private val family: FamilyApi,
     private val scoring: ScoringApi,
+    private val vault: VaultRepository,
+    private val fileCipher: StreamingFileCipher,
+    @SecureFiles private val secureDirectory: File,
     private val pdfWriter: ExportPdfWriter,
     private val cipher: PassphraseCipher,
     private val clock: Clock,
@@ -76,7 +82,7 @@ internal class ExportRepositoryImpl @Inject constructor(
     override suspend fun export(format: ExportFormat, passphrase: CharArray, sink: OutputStream): Outcome<Unit> =
         withContext(Dispatchers.Default) {
             try {
-                val document = collect()
+                val document = collect(includeBinaries = format == ExportFormat.JSON)
                 val plain = when (format) {
                     ExportFormat.JSON -> ExportDocument.Format.encodeToString(document).toByteArray(Charsets.UTF_8)
                     ExportFormat.PDF -> pdfWriter.write(document)
@@ -98,26 +104,66 @@ internal class ExportRepositoryImpl @Inject constructor(
             }
         }
 
-    private suspend fun collect() = ExportDocument(
-        formatVersion = ExportDocument.CurrentVersion,
-        generatedAt = clock.instant(),
-        school = school.observe().first(),
-        absences = absences.observeAll().first(),
-        budgetEntries = budget.observeEntries().first(),
-        salaryConfig = budget.observeSalaryConfig().first(),
-        noipa = noipa.observeSnapshot().first(),
-        noipaArchive = noipa.observeArchive().first(),
-        familyPlan = familyPlan.observe().first(),
-        consents = consents.observeAll().first(),
-        settings = settings.observe().first(),
-        auditLog = audit.observeRecent(AuditLimit).first(),
-        personalProfile = profile.observe().first(),
-        familyLedger = family.observeLedger().first(),
-        scoringProfile = scoring.observe().first(),
-    )
+    private suspend fun collect(includeBinaries: Boolean): ExportDocument {
+        val snapshot = noipa.observeSnapshot().first()
+        val vaultDocs = vault.observeAll().first()
+        val encoder = Base64.getEncoder()
+        var totalBinaryBytes = 0L
+        val vaultFiles = linkedMapOf<String, String>()
+        val payslipPdfs = linkedMapOf<String, String>()
+        val certificatePdfs = linkedMapOf<String, String>()
+        if (includeBinaries) {
+            for (doc in vaultDocs) {
+                val bytes = (vault.readBytes(doc.id) as? Outcome.Success)?.value ?: continue
+                if (totalBinaryBytes + bytes.size > MaxEmbeddedBinaryBytes) continue
+                vaultFiles[doc.id] = encoder.encodeToString(bytes)
+                totalBinaryBytes += bytes.size
+            }
+            withContext(Dispatchers.IO) {
+                for (payslip in snapshot.payslips) {
+                    val file = PayslipFiles.file(secureDirectory, payslip.id)
+                    if (!file.exists()) continue
+                    val bytes = runCatching { fileCipher.readDecrypted(file, "payslip:${payslip.id}") }.getOrNull() ?: continue
+                    if (totalBinaryBytes + bytes.size > MaxEmbeddedBinaryBytes) continue
+                    payslipPdfs[payslip.id] = encoder.encodeToString(bytes)
+                    totalBinaryBytes += bytes.size
+                }
+                for (cert in snapshot.certificates) {
+                    val file = PayslipFiles.certificate(secureDirectory, cert.id)
+                    if (!file.exists()) continue
+                    val bytes = runCatching { fileCipher.readDecrypted(file, "certificate:${cert.id}") }.getOrNull() ?: continue
+                    if (totalBinaryBytes + bytes.size > MaxEmbeddedBinaryBytes) continue
+                    certificatePdfs[cert.id] = encoder.encodeToString(bytes)
+                    totalBinaryBytes += bytes.size
+                }
+            }
+        }
+        return ExportDocument(
+            formatVersion = ExportDocument.CurrentVersion,
+            generatedAt = clock.instant(),
+            school = school.observe().first(),
+            absences = absences.observeAll().first(),
+            budgetEntries = budget.observeEntries().first(),
+            salaryConfig = budget.observeSalaryConfig().first(),
+            noipa = snapshot,
+            noipaArchive = noipa.observeArchive().first(),
+            familyPlan = familyPlan.observe().first(),
+            consents = consents.observeAll().first(),
+            settings = settings.observe().first(),
+            auditLog = audit.observeRecent(AuditLimit).first(),
+            personalProfile = profile.observe().first(),
+            familyLedger = family.observeLedger().first(),
+            scoringProfile = scoring.observe().first(),
+            vaultDocuments = vaultDocs,
+            vaultFilesBase64 = vaultFiles,
+            payslipPdfsBase64 = payslipPdfs,
+            certificatePdfsBase64 = certificatePdfs,
+        )
+    }
 
     private companion object {
         const val AuditLimit = 100_000
+        const val MaxEmbeddedBinaryBytes = 32L * 1024L * 1024L
     }
 }
 

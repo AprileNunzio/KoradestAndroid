@@ -9,6 +9,7 @@ object MefPinning {
         "C5+lpZ7tcVwmwQIMcRtPbsQtWLABXhQzejna0wHFr8M=",
         "fk6IOKit1ild5647BH06ujSIq5XbCgqlbYl6ANhhi88=",
         "diGVwiVYbubAI3RW4hB9xU8e/CH2GnkuvVFZE8zmgzI=",
+        "i7WTqTvh0OioIruIfFR4kMPnBqrS2rdiVPl/s2uC/CY=",
     )
 
     fun certificatePinner(): CertificatePinner =

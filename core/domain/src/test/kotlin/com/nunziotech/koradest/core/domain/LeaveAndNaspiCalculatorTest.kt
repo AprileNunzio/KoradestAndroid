@@ -101,4 +101,18 @@ class LeaveAndNaspiCalculatorTest {
         )
         org.junit.Assert.assertNull(naspi)
     }
+
+    @Test
+    fun buildsNaspiDecalageScheduleFromMonthSixOrEight() {
+        val standard = LeaveAndNaspiCalculator.buildDecalageSchedule(100_000L, durationWeeks = 32, over55 = false)
+        assertEquals(8, standard.size)
+        assertEquals(100_000L, standard[4].amountCents)
+        assertEquals(false, standard[4].decalageApplied)
+        assertEquals(97_000L, standard[5].amountCents)
+        assertEquals(true, standard[5].decalageApplied)
+
+        val over55 = LeaveAndNaspiCalculator.buildDecalageSchedule(100_000L, durationWeeks = 32, over55 = true)
+        assertEquals(100_000L, over55[6].amountCents)
+        assertEquals(97_000L, over55[7].amountCents)
+    }
 }

@@ -91,6 +91,8 @@ class PrivacyRepositoriesTest {
         )
     }
 
+    private fun vaultRepo() = VaultRepositoryImpl(env.preferences, env.streamingCipher, env.secureDirectory, env.clock)
+
     private fun exporter() = ExportRepositoryImpl(
         school = RoomSchoolRepository(env.database.schoolDao()),
         absences = RoomAbsenceRepository(env.database.absenceDao()),
@@ -103,6 +105,9 @@ class PrivacyRepositoriesTest {
         profile = DefaultProfileApi(SecureProfileStore(env.preferences)),
         family = DefaultFamilyApi(SecureFamilyStore(env.preferences), NoSalary),
         scoring = DefaultScoringApi(SecureScoringStore(env.preferences)),
+        vault = vaultRepo(),
+        fileCipher = env.streamingCipher,
+        secureDirectory = env.secureDirectory,
         pdfWriter = ExportPdfWriter(org.robolectric.RuntimeEnvironment.getApplication()),
         cipher = cipher,
         clock = env.clock,
@@ -121,7 +126,7 @@ class PrivacyRepositoriesTest {
         assertTrue(json.contains("PROT-SEGRETO"))
         assertTrue(json.contains("Affitto"))
         assertTrue(json.contains("NomeSegreto"))
-        assertTrue(json.contains("\"formatVersion\": 3"))
+        assertTrue(json.contains("\"formatVersion\": 4"))
         assertThrows(GeneralSecurityException::class.java) { cipher.decrypt(container, "frase sbagliata!!".toCharArray()) }
     }
 
@@ -200,12 +205,25 @@ class PrivacyRepositoriesTest {
         profileStore = SecureProfileStore(env.preferences),
         familyStore = SecureFamilyStore(env.preferences),
         scoringStore = SecureScoringStore(env.preferences),
+        vault = vaultRepo(),
+        fileCipher = env.streamingCipher,
+        secureDirectory = env.secureDirectory,
         cipher = cipher,
     )
 
     @Test
     fun encryptedJsonBackupInspectsAndRestoresAllData() = runBlocking<Unit> {
         seed()
+        val vault = vaultRepo()
+        val addedDoc = vault.add(
+            title = "Certificato CIAD",
+            category = com.nunziotech.koradest.core.model.VaultCategory.DIPLOMA_TITLE,
+            expiresOn = LocalDate.of(2028, 6, 30),
+            mimeType = "application/pdf",
+            notes = "DigComp 2.2",
+            bytes = "%PDF-1.4 ciad".toByteArray(),
+        )
+        assertTrue(addedDoc is Outcome.Success)
         SecureSettingsRepository(env.preferences).update { it.copy(hideAmounts = true) }
         val sink = ByteArrayOutputStream()
         assertEquals(Outcome.Success(Unit), exporter().export(ExportFormat.JSON, passphrase.copyOf(), sink))
@@ -214,8 +232,10 @@ class PrivacyRepositoriesTest {
         val inspected = restorer().inspect(passphrase.copyOf(), container.inputStream())
         assertTrue(inspected is Outcome.Success)
         val summary = (inspected as Outcome.Success).value
+        assertEquals(4, summary.formatVersion)
         assertEquals(1, summary.absencesCount)
         assertEquals(1, summary.movementsCount)
+        assertEquals(1, summary.vaultDocumentsCount)
         assertTrue(summary.hasProfile)
 
         val wrong = restorer().inspect("passphrase completamente errata".toCharArray(), container.inputStream())
@@ -226,6 +246,7 @@ class PrivacyRepositoriesTest {
         env.database.budgetDao().clear()
         SecureProfileStore(env.preferences).erase()
         SecureSettingsRepository(env.preferences).update { it.copy(hideAmounts = false) }
+        vault.replaceAll(emptyList(), emptyMap())
 
         val restored = restorer().restore(passphrase.copyOf(), container.inputStream())
         assertTrue(restored is Outcome.Success)
@@ -234,6 +255,12 @@ class PrivacyRepositoriesTest {
         assertEquals(1, RoomBudgetRepository(env.database.budgetDao()).observeEntries().first().size)
         assertEquals("NomeSegreto", DefaultProfileApi(SecureProfileStore(env.preferences)).observe().first().identity.firstName)
         assertTrue(SecureSettingsRepository(env.preferences).observe().first().hideAmounts)
+        val restoredDocs = vault.observeAll().first()
+        assertEquals(1, restoredDocs.size)
+        assertEquals("Certificato CIAD", restoredDocs.first().title)
+        val restoredBytes = vault.readBytes(restoredDocs.first().id)
+        assertTrue(restoredBytes is Outcome.Success)
+        assertEquals("%PDF-1.4 ciad", String((restoredBytes as Outcome.Success).value))
         assertTrue(env.audit.observeRecent(10).first().any { it.action == AuditAction.DATA_RESTORE })
     }
 }

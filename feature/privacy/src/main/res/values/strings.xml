@@ -150,4 +150,6 @@
     <string name="restore_error_empty">Inserisci la frase segreta del backup</string>
     <string name="restore_error_security">Frase segreta errata o file danneggiato</string>
     <string name="restore_error_format">File non valido: scegli un backup JSON cifrato (.json.kdx)</string>
+    <string name="restore_preview_vault">Documenti Cassaforte</string>
+    <string name="restore_preview_pdfs">PDF NoiPA salvati</string>
 </resources>

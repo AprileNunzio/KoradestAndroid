@@ -22,7 +22,7 @@ class ReminderScheduler @Inject constructor(
         reminders.take(Reminders.Maximum).forEachIndexed { slot, reminder ->
             val at = reminder.at.atZone(clock.zone).toInstant().toEpochMilli()
             val intent = intent(slot).putExtra(ReminderReceiver.ExtraKind, reminder.kind.name)
-            alarms.set(AlarmManager.RTC, at, pending(slot, intent))
+            alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pending(slot, intent))
         }
     }
 

@@ -18,4 +18,6 @@ interface VaultRepository {
     ): Outcome<VaultDocument>
     suspend fun readBytes(id: String): Outcome<ByteArray>
     suspend fun delete(id: String): Outcome<Unit>
+    suspend fun replaceAll(documents: List<VaultDocument>, files: Map<String, ByteArray>): Outcome<Unit> =
+        Outcome.Success(Unit)
 }

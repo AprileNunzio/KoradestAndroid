@@ -61,4 +61,37 @@ class BankCsvAndTax730Test {
         assertEquals(140_000L, summer.targetTwoMonthsCents)
         assertEquals(8, summer.monthsUntilJuly)
     }
+
+    @Test
+    fun enforcesCashTraceabilityAppliesFondoEsperoAndBuildsCafReport() {
+        val entries = listOf(
+            BudgetEntry("1", LocalDate.of(2026, 2, 10), "Visita privata", 20_000L, BudgetCategory.HEALTH, false, "#contanti", null),
+            BudgetEntry("2", LocalDate.of(2026, 2, 12), "Farmacia Comunale", 25_000L, BudgetCategory.HEALTH, false, "#contanti", null),
+            BudgetEntry("3", LocalDate.of(2026, 3, 15), "Assicurazione vita", 80_000L, BudgetCategory.INSURANCE, false, "#730", null),
+        )
+        val payslip = com.nunziotech.koradest.core.model.Payslip(
+            id = "p1",
+            indexName = "p1",
+            referenceMonth = YearMonth.of(2026, 3),
+            netCents = 140_000L,
+            grossCents = 180_000L,
+            deductionsCents = 40_000L,
+            payableOn = LocalDate.of(2026, 3, 23),
+            producedOn = LocalDate.of(2026, 3, 15),
+            issueType = "Ordinaria",
+            administration = "MIM",
+            earnings = emptyList(),
+            deductions = listOf(com.nunziotech.koradest.core.model.PayslipLine("850", "Fondo Espero", 10_000L)),
+            pdfStored = false,
+        )
+        val summary = Tax730Calculator.summarize(entries, FamilyPlan(), emptyList(), 2026, listOf(payslip))
+        assertEquals(20_000L, summary.untraceableExcludedCents)
+        assertEquals(25_000L, summary.medicalCents)
+        assertEquals(53_000L, summary.insuranceCents)
+        assertEquals(10_000L, summary.fondoEsperoCents)
+        assertEquals(2_300L, summary.fondoEsperoSavingCents)
+        val report = Tax730Calculator.buildCafReport(summary, entries)
+        assertTrue("RIEPILOGO FISCALE 730 - ANNO 2026" in report)
+        assertTrue("Fondo Espero deducibile" in report)
+    }
 }

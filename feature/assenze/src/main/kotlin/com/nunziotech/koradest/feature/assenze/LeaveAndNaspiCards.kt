@@ -73,6 +73,19 @@ internal fun LeaveSummaryCard(leave: LeaveSummary) {
 
 @Composable
 internal fun NaspiCard(naspi: NaspiEstimate, amountsHidden: Boolean) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val icsLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.CreateDocument("text/calendar"),
+    ) { uri ->
+        if (uri != null) {
+            runCatching {
+                val content = com.nunziotech.koradest.core.domain.calc.IcsCalendarExporter.forNaspi(naspi)
+                context.contentResolver.openOutputStream(uri)?.use { out ->
+                    out.write(content.toByteArray(Charsets.UTF_8))
+                }
+            }
+        }
+    }
     SurfaceCard {
         Column(modifier = Modifier.padding(Spacing.S), verticalArrangement = Arrangement.spacedBy(Spacing.Xxs)) {
             Text(stringResource(R.string.absences_naspi_title), style = MaterialTheme.typography.titleMedium)
@@ -96,6 +109,18 @@ internal fun NaspiCard(naspi: NaspiEstimate, amountsHidden: Boolean) {
                     stringResource(R.string.absences_naspi_monthly),
                     if (amountsHidden) HiddenAmount else MoneyFormatter.format(monthly),
                 )
+            }
+            val sixthMonth = naspi.monthlySchedule.firstOrNull { it.decalageApplied }
+            if (sixthMonth != null) {
+                LabelValue(
+                    stringResource(R.string.absences_naspi_decalage_month, sixthMonth.monthIndex),
+                    if (amountsHidden) HiddenAmount else MoneyFormatter.format(sixthMonth.amountCents),
+                )
+            }
+            androidx.compose.material3.OutlinedButton(
+                onClick = { icsLauncher.launch("koradest-naspi-${naspi.contractEnd}.ics") },
+            ) {
+                Text(stringResource(R.string.absences_naspi_export_ics))
             }
             Explanation(stringResource(R.string.absences_naspi_disclaimer))
         }

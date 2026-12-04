@@ -54,6 +54,8 @@ fun KoradestApp(
     syncProgress: com.nunziotech.koradest.core.model.NoipaSyncProgress,
     onErased: () -> Unit,
     modifier: Modifier = Modifier,
+    initialShortcut: HomeShortcut? = null,
+    onShortcutConsumed: () -> Unit = {},
     navController: NavHostController = rememberNavController(),
 ) {
     hiltViewModel<ReminderViewModel>()
@@ -83,6 +85,12 @@ fun KoradestApp(
                 navController.navigateTopLevel(TopLevelDestination.NOIPA)
             }
             else -> navController.open(shortcut)
+        }
+    }
+    androidx.compose.runtime.LaunchedEffect(initialShortcut) {
+        if (initialShortcut != null) {
+            openShortcut(initialShortcut)
+            onShortcutConsumed()
         }
     }
     androidx.compose.runtime.CompositionLocalProvider(

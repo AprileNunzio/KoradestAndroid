@@ -26,6 +26,11 @@ android {
         versionName = resolvedVersionName.get()
     }
 
+    dependenciesInfo {
+        includeInApk = false
+        includeInBundle = false
+    }
+
     val keystorePath = providers.environmentVariable("KORADEST_KEYSTORE_PATH").orNull
     if (keystorePath != null) {
         signingConfigs {

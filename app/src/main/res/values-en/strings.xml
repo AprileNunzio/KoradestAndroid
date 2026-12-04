@@ -38,4 +38,25 @@
     <string name="sync_bar_payments">Updating payment and credit dates…</string>
     <string name="sync_bar_documents">Loading tax certificates, salaries and records…</string>
     <string name="sync_bar_history">Completing historical archive…</string>
+    <string name="reminder_channel_deadlines">Career and document deadlines</string>
+    <string name="reminder_channel_deadlines_description">Alerts for contract end, NASpI window and Vault expiries</string>
+    <string name="reminder_contract_title">Contract ending soon</string>
+    <string name="reminder_contract_text">Your school contract is ending soon. Check remaining leave and NASpI.</string>
+    <string name="reminder_naspi_title">NASpI filing window</string>
+    <string name="reminder_naspi_text">Remember to file your NASpI claim within 8 days for optimal start date.</string>
+    <string name="reminder_document_title">Document expiring soon</string>
+    <string name="reminder_document_text">A document in your encrypted Vault is expiring soon. Open Koradest to review.</string>
+    <string name="widget_privacy_hide">Hide</string>
+    <string name="widget_privacy_show">Show</string>
+    <string name="qs_privacy_tile_label">Koradest Privacy</string>
+    <string name="qs_privacy_tile_on">Amounts hidden</string>
+    <string name="qs_privacy_tile_off">Amounts visible</string>
+    <string name="shortcut_payslip_short">Payslip</string>
+    <string name="shortcut_payslip_long">Latest NoiPA payslip</string>
+    <string name="shortcut_budget_short">Budget</string>
+    <string name="shortcut_budget_long">Open family budget</string>
+    <string name="shortcut_career_short">Career</string>
+    <string name="shortcut_career_long">School career and absences</string>
+    <string name="shortcut_search_short">Search</string>
+    <string name="shortcut_search_long">Koradest global search</string>
 </resources>

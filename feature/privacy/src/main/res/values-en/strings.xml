@@ -150,4 +150,6 @@
     <string name="restore_error_empty">Enter the backup passphrase</string>
     <string name="restore_error_security">Wrong passphrase or corrupted file</string>
     <string name="restore_error_format">Invalid file: choose an encrypted JSON backup (.json.kdx)</string>
+    <string name="restore_preview_vault">Vault documents</string>
+    <string name="restore_preview_pdfs">Saved NoiPA PDFs</string>
 </resources>

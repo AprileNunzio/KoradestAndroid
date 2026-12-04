@@ -405,4 +405,10 @@
     <string name="noipa_message_reversal_date">Reversal or cancellation recorded on %1$s.</string>
     <string name="noipa_section_loading_title">Loading…</string>
     <string name="noipa_section_loading_detail">Still fetching live online data for “%1$s”. This screen will update automatically.</string>
+    <string name="noipa_audit_title">Automatic payslip check</string>
+    <string name="noipa_audit_brunetta">Check Brunetta deduction on exempt sick leave</string>
+    <string name="noipa_audit_rpd_cia">RPD/CIA allowance not detected on short substitution</string>
+    <string name="noipa_audit_net_drop">Notable net drop compared to previous month (%1$s)</string>
+    <string name="noipa_audit_tax_adj">Tax adjustment or recovery detected</string>
+    <string name="noipa_audit_loan_espero">Loan / salary assignment / Fondo Espero deduction</string>
 </resources>
