@@ -6,6 +6,11 @@ import java.time.LocalDate
 import java.time.YearMonth
 import java.util.Locale
 
+data class YearlySpend(
+    val year: Int,
+    val totalCents: Long,
+)
+
 data class SeasonalExpenseForecast(
     val key: String,
     val label: String,
@@ -18,6 +23,7 @@ data class SeasonalExpenseForecast(
     val maxCents: Long,
     val sampleYears: Int,
     val lastYearCents: Long,
+    val yearlyBreakdown: List<YearlySpend> = emptyList(),
 )
 
 data class MonthlyCategoryStat(
@@ -134,6 +140,7 @@ object SpendingStatisticsCalculator {
                 maxCents = totals.max(),
                 sampleYears = years.size,
                 lastYearCents = lastYear,
+                yearlyBreakdown = years.reversed().map { y -> YearlySpend(y, yearlyTotals.getValue(y)) },
             )
         }.sortedWith(
             compareByDescending<SeasonalExpenseForecast> { it.recommendedReserveCents }

@@ -394,4 +394,13 @@
     <string name="noipa_withholdings_compare_down">In %1$s, withholdings decreased by %2$s compared to %3$s.</string>
     <string name="noipa_withholdings_compare_same">In %1$s, withholdings were unchanged compared to %2$s.</string>
     <string name="noipa_withholdings_compare_more">Changes reflect gross income, IRPEF brackets, regional/municipal surtaxes, tax credits or active loans.</string>
+    <plurals name="noipa_same_month_title">
+        <item quantity="one">1 payslip for %2$s</item>
+        <item quantity="other">%1$d payslips for %2$s</item>
+    </plurals>
+    <string name="noipa_same_month_total">Total net for this month: %1$s</string>
+    <string name="noipa_payslip_default_issue">NoiPA issue</string>
+    <string name="noipa_messages_card_title">NoiPA messages and deductions</string>
+    <string name="noipa_messages_card_hint">Notices, reductions or notes reported by NoiPA for this month.</string>
+    <string name="noipa_message_reversal_date">Reversal or cancellation recorded on %1$s.</string>
 </resources>

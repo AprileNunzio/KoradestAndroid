@@ -28,6 +28,9 @@ data class Dashboard(
     val budgetStarted: Boolean,
     val dueSoon: List<DueItem>,
     val currentPayslip: com.nunziotech.koradest.core.model.Payslip? = null,
+    val currentMonthPayslips: List<com.nunziotech.koradest.core.model.Payslip> = emptyList(),
+    val currentMonthTotalNetCents: Long? = currentPayslip?.netCents,
+    val currentMonthNoticesCount: Int = 0,
     val currentPayslipDeltaCents: Long? = null,
     val previousPayslipMonth: YearMonth? = null,
 )
@@ -48,13 +51,41 @@ class ObserveDashboardUseCase @Inject constructor(
         val currentMonth = YearMonth.from(today)
         val ledger = FamilyBudget.ledger(data.entries, data.noipa, data.archive, data.plan, today)
         val stats = SpendingStatisticsCalculator.analyze(ledger, currentMonth, today)
-        val currentPayslip = data.noipa.payslips
-            .filter { it.referenceMonth == currentMonth }
-            .maxWithOrNull(compareBy({ it.producedOn }, { it.netCents }))
-            ?: data.noipa.payslips.maxWithOrNull(compareBy({ it.referenceMonth }, { it.producedOn }))
-        val previousPayslip = currentPayslip?.let {
-            com.nunziotech.koradest.core.domain.calc.PayslipAnalyzer.previousOf(it, data.noipa.payslips)
+        val displayMonth = if (data.noipa.payslips.any { it.referenceMonth == currentMonth }) {
+            currentMonth
+        } else {
+            data.noipa.payslips.maxOfOrNull { it.referenceMonth }
         }
+        val monthPayslips = displayMonth?.let { target ->
+            data.noipa.payslips
+                .filter { it.referenceMonth == target }
+                .sortedWith(compareByDescending<com.nunziotech.koradest.core.model.Payslip> { it.payableOn }
+                    .thenByDescending { it.producedOn }
+                    .thenByDescending { it.netCents })
+        }.orEmpty()
+        val currentPayslip = monthPayslips.firstOrNull()
+        val currentTotalCents = monthPayslips.takeIf { it.isNotEmpty() }?.sumOf { it.netCents }
+        val previousMonth = displayMonth?.let { target ->
+            data.noipa.payslips
+                .map { it.referenceMonth }
+                .filter { it.isBefore(target) }
+                .maxOrNull()
+        }
+        val previousTotalCents = previousMonth?.let { prev ->
+            data.noipa.payslips.filter { it.referenceMonth == prev }.sumOf { it.netCents }
+        }
+        val noticesCount = displayMonth?.let { target ->
+            val ymPrefix = "%04d%02d".format(target.year, target.monthValue)
+            data.archive.payments
+                .filter { payment ->
+                    payment.reference.installment.startsWith(ymPrefix) ||
+                        payment.payableOn?.let(YearMonth::from) == target
+                }
+                .sumOf { payment ->
+                    payment.reductions.size +
+                        (if (payment.cancelled || payment.reversalDate.isNotBlank()) 1 else 0)
+                }
+        } ?: 0
         Dashboard(
             now = now,
             userName = data.noipa.profile?.displayName.orEmpty(),
@@ -67,12 +98,15 @@ class ObserveDashboardUseCase @Inject constructor(
                 .filter { it.settleable || !it.date.isBefore(today) }
                 .take(DueShown),
             currentPayslip = currentPayslip,
-            currentPayslipDeltaCents = if (currentPayslip != null && previousPayslip != null) {
-                currentPayslip.netCents - previousPayslip.netCents
+            currentMonthPayslips = monthPayslips,
+            currentMonthTotalNetCents = currentTotalCents,
+            currentMonthNoticesCount = noticesCount,
+            currentPayslipDeltaCents = if (currentTotalCents != null && previousTotalCents != null) {
+                currentTotalCents - previousTotalCents
             } else {
                 null
             },
-            previousPayslipMonth = previousPayslip?.referenceMonth,
+            previousPayslipMonth = previousMonth,
         )
     }
 

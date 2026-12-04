@@ -240,6 +240,9 @@ internal fun LazyListScope.analysisPage(state: BudgetUiState, onEvent: (BudgetEv
     val picture = state.picture ?: return
     val hidden = state.amountsHidden
     item(key = "month") { MonthSelector(state.month, onEvent) }
+    if (picture.expectedCents > 0L || picture.toPayCents > 0L) {
+        item(key = "real-vs-projected") { RealVsProjectedCard(picture, hidden) }
+    }
     if (picture.byCategory.isEmpty()) {
         item(key = "empty") { Explanation(stringResource(R.string.budget_analysis_empty)) }
     } else {

@@ -103,6 +103,20 @@ internal fun NoipaScreen(state: NoipaUiState, onEvent: (NoipaEvent) -> Unit, mod
             val lastYear = remember(payslip, state.snapshot.payslips) {
                 com.nunziotech.koradest.core.domain.calc.PayslipAnalyzer.sameMonthLastYearOf(payslip, state.snapshot.payslips)
             }
+            val sameMonth = remember(payslip, state.snapshot.payslips) {
+                state.snapshot.payslips
+                    .filter { it.referenceMonth == payslip.referenceMonth }
+                    .sortedWith(compareByDescending<com.nunziotech.koradest.core.model.Payslip> { it.payableOn }
+                        .thenByDescending { it.producedOn }
+                        .thenByDescending { it.netCents })
+            }
+            val linkedPayments = remember(payslip, state.archive.payments) {
+                val ymPrefix = "%04d%02d".format(payslip.referenceMonth.year, payslip.referenceMonth.monthValue)
+                state.archive.payments.filter { detail ->
+                    detail.reference.installment.startsWith(ymPrefix) ||
+                        detail.payableOn?.let(java.time.YearMonth::from) == payslip.referenceMonth
+                }
+            }
             PayslipDetailRoute(
                 payslip = payslip,
                 previousPayslip = previous,
@@ -111,6 +125,9 @@ internal fun NoipaScreen(state: NoipaUiState, onEvent: (NoipaEvent) -> Unit, mod
                 onToggleAmounts = { onEvent(NoipaEvent.AmountsToggled) },
                 onBack = { onEvent(NoipaEvent.PayslipSelected(null)) },
                 modifier = modifier,
+                sameMonthPayslips = sameMonth,
+                linkedPayments = linkedPayments,
+                onSelectPayslip = { id -> onEvent(NoipaEvent.PayslipSelected(id)) },
             )
         }
         certificate != null -> {

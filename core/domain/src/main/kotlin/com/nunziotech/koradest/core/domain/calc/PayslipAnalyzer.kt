@@ -26,6 +26,7 @@ data class PayslipPdfItem(
 
 data class PayslipPdfAnalysis(
     val items: List<PayslipPdfItem>,
+    val messages: List<String> = emptyList(),
 )
 
 data class PayslipLineDelta(
@@ -48,6 +49,8 @@ data class PayslipComparison(
 object PayslipAnalyzer {
 
     private val AmountRegex = Regex("(?<![\\d,])(\\d{1,3}(?:\\.\\d{3})*,\\d{2})(?![\\d,])")
+    private val MessageHeaders = listOf("messaggi", "comunicazioni", "avvisi", "annotazioni", "note informative")
+    private val MessageKeywords = listOf("conguaglio", "trattenuta", "recupero", "debito", "storno", "sospensione", "riduzione", "avviso")
     private val Rules = listOf(
         Triple(PayslipPdfCategory.BASE_PAY, false, listOf("stipendio tabellare", "stipendio base", "assegni fissi")),
         Triple(PayslipPdfCategory.ALLOWANCE, false, listOf("indennita", "indennità", "r.p.d.", "c.i.a.", "retribuzione prof", "compenso indiv", "vacanza contrattuale")),
@@ -81,7 +84,34 @@ object PayslipAnalyzer {
                 }
             }
         }
-        return PayslipPdfAnalysis(found)
+        return PayslipPdfAnalysis(found, extractMessages(lines))
+    }
+
+    private fun extractMessages(lines: List<String>): List<String> {
+        val messages = linkedSetOf<String>()
+        var inSection = false
+        var sectionCount = 0
+        lines.forEach { line ->
+            val lower = line.lowercase()
+            if (MessageHeaders.any { lower == it || lower.startsWith("$it:") || lower.startsWith("$it ") }) {
+                inSection = true
+                sectionCount = 0
+                val afterColon = line.substringAfter(':', "").trim()
+                if (afterColon.length >= 12) messages.add(afterColon)
+                return@forEach
+            }
+            if (inSection) {
+                if (sectionCount >= 6 || lower.startsWith("pagina ") || lower.startsWith("totale ")) {
+                    inSection = false
+                } else if (line.length >= 12 && !AmountRegex.matches(line)) {
+                    messages.add(line)
+                    sectionCount++
+                }
+            } else if (line.length >= 28 && !AmountRegex.containsMatchIn(line) && MessageKeywords.any { it in lower }) {
+                messages.add(line)
+            }
+        }
+        return messages.take(6)
     }
 
     fun previousOf(current: Payslip, all: List<Payslip>): Payslip? =

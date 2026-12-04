@@ -89,6 +89,9 @@ internal fun LazyListScope.todayPage(state: BudgetUiState, onEvent: (BudgetEvent
     val excludedLiquidity = state.wallet?.takeIf { it.accounts.isNotEmpty() }?.excludedLiquidCents ?: 0L
     item(key = "hero") { Hero(picture, current, excludedLiquidity, state.amountsHidden) }
     item(key = "actions") { QuickActions(onEvent) }
+    if (current && (picture.expectedCents > 0L || picture.toPayCents > 0L)) {
+        item(key = "real-vs-projected") { RealVsProjectedCard(picture, state.amountsHidden) }
+    }
     state.spendingStats
         ?.takeIf { it.totalRecommendedReserveCents > 0L }
         ?.let { stats ->

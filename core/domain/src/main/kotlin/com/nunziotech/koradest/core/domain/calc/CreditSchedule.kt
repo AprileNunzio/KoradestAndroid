@@ -11,6 +11,8 @@ data class Credit(
     val date: LocalDate?,
     val amountCents: Long,
     val count: Int,
+    val monthTotalCents: Long = amountCents,
+    val monthCount: Int = count,
 ) {
     fun daysFrom(today: LocalDate): Int? = date?.let { ChronoUnit.DAYS.between(today, it).toInt() }
 }
@@ -58,7 +60,15 @@ data class CreditSchedule(
 
         private fun total(picked: Item, items: List<Item>): Credit {
             val together = items.filter { it.month == picked.month && it.date == picked.date }
-            return Credit(picked.month, picked.date, together.sumOf { it.amountCents }, together.size)
+            val inMonth = items.filter { it.month == picked.month }
+            return Credit(
+                month = picked.month,
+                date = picked.date,
+                amountCents = together.sumOf { it.amountCents },
+                count = together.size,
+                monthTotalCents = inMonth.sumOf { it.amountCents },
+                monthCount = inMonth.size,
+            )
         }
     }
 }

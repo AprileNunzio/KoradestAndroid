@@ -78,4 +78,19 @@ class PayslipAnalyzerTest {
         assertEquals(130_000L, yearComparison.previousNetCents)
         assertEquals(18_000L, yearComparison.netDeltaCents)
     }
+
+    @Test
+    fun extractsNoipaMessagesFromPdfText() {
+        val text = """
+            STIPENDIO TABELLARE 1.480,50
+            NETTO A PAGARE 1.269,60
+            MESSAGGI
+            Trattenuta per recupero debito conguaglio fiscale anno precedente
+            Eventuali comunicazioni sono disponibili sul portale NoiPA
+            TOTALE NETTO 1.269,60
+        """.trimIndent()
+        val analysis = PayslipAnalyzer.analyzeText(text)
+        assertEquals(2, analysis.messages.size)
+        assertTrue(analysis.messages.first().contains("conguaglio fiscale"))
+    }
 }

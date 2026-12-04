@@ -1,7 +1,9 @@
 package com.nunziotech.koradest.feature.bilancio.ui
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -19,6 +21,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Backspace
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
@@ -32,6 +36,10 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
@@ -63,6 +71,7 @@ import java.time.LocalDate
 private val TileWidth = 108.dp
 private val KeyHeight = 56.dp
 private val KeyRows = listOf("123", "456", "789", "${EntryDraft.Separator}0${EntryDraft.Erase}")
+private val QuickAmountsEuros = listOf(5, 10, 20, 50, 100)
 
 @Composable
 internal fun QuickEntryScreen(
@@ -80,6 +89,9 @@ internal fun QuickEntryScreen(
         draft.target == DraftTarget.PLANNED -> R.string.budget_new_recurring
         draft.type == MovementType.INCOME -> R.string.budget_new_income
         else -> R.string.budget_new_expense
+    }
+    var showAdvanced by rememberSaveable(draft.id) {
+        mutableStateOf(!draft.isNew || draft.target == DraftTarget.PLANNED)
     }
     ScreenScaffold(
         title = stringResource(title),
@@ -107,38 +119,84 @@ internal fun QuickEntryScreen(
                     change(draft.copy(type = type, category = null, sourceId = if (keeps) draft.sourceId else ""))
                 }
                 AmountDisplay(draft)
+                QuickAmountRow(
+                    selected = draft.amount.toIntOrNull(),
+                    onPick = { euros -> change(draft.copy(amount = euros.toString())) },
+                )
                 Keypad { change(draft.press(it)) }
                 Text(stringResource(R.string.budget_pick_category), style = MaterialTheme.typography.titleMedium)
                 CategoryGrid(draft.type, draft.category) { change(draft.copy(category = it)) }
                 Source(draft, plan, change)
-                When(draft, today, change)
-                OutlinedTextField(
-                    value = draft.note,
-                    onValueChange = { change(draft.copy(note = it.take(NoteLength))) },
-                    label = { Text(stringResource(R.string.budget_note)) },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                if (draft.type == MovementType.EXPENSE && draft.target == DraftTarget.ENTRY) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text(
-                            stringResource(R.string.budget_deductible_730),
-                            style = MaterialTheme.typography.bodyLarge,
-                            modifier = Modifier.weight(1f),
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = Dimensions.MinTouchTarget)
+                        .clickable { showAdvanced = !showAdvanced }
+                        .padding(vertical = Spacing.Xs),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = stringResource(R.string.budget_advanced_options),
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Icon(
+                        imageVector = if (showAdvanced) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                    )
+                }
+                AnimatedVisibility(visible = showAdvanced) {
+                    Column(verticalArrangement = Arrangement.spacedBy(Spacing.M)) {
+                        When(draft, today, change)
+                        OutlinedTextField(
+                            value = draft.note,
+                            onValueChange = { change(draft.copy(note = it.take(NoteLength))) },
+                            label = { Text(stringResource(R.string.budget_note)) },
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth(),
                         )
-                        androidx.compose.material3.Switch(
-                            checked = draft.deductible730,
-                            onCheckedChange = { change(draft.copy(deductible730 = it)) },
-                        )
+                        if (draft.type == MovementType.EXPENSE && draft.target == DraftTarget.ENTRY) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Text(
+                                    stringResource(R.string.budget_deductible_730),
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    modifier = Modifier.weight(1f),
+                                )
+                                androidx.compose.material3.Switch(
+                                    checked = draft.deductible730,
+                                    onCheckedChange = { change(draft.copy(deductible730 = it)) },
+                                )
+                            }
+                        }
                     }
                 }
             }
             SaveBar(draft.isReady) { onEvent(BudgetEvent.SaveDraft) }
         }
+    }
+}
+
+@Composable
+private fun QuickAmountRow(selected: Int?, onPick: (Int) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(Spacing.Xxs)) {
+        Text(
+            text = stringResource(R.string.budget_quick_amounts),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        ChoiceChips(
+            options = QuickAmountsEuros,
+            selected = selected,
+            label = { "$it €" },
+            onSelected = { it?.let(onPick) },
+        )
     }
 }
 

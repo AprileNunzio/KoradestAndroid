@@ -394,4 +394,13 @@
     <string name="noipa_withholdings_compare_down">Nel %1$s le ritenute sono diminuite di %2$s rispetto al %3$s.</string>
     <string name="noipa_withholdings_compare_same">Nel %1$s le ritenute sono rimaste invariate rispetto al %2$s.</string>
     <string name="noipa_withholdings_compare_more">Le variazioni dipendono da reddito lordo, scaglioni IRPEF, addizionali regionali/comunali, detrazioni o prestiti attivi.</string>
+    <plurals name="noipa_same_month_title">
+        <item quantity="one">1 cedolino per %2$s</item>
+        <item quantity="other">%1$d cedolini per %2$s</item>
+    </plurals>
+    <string name="noipa_same_month_total">Totale netto del mese: %1$s</string>
+    <string name="noipa_payslip_default_issue">Emissione NoiPA</string>
+    <string name="noipa_messages_card_title">Messaggi e trattenute NoiPA</string>
+    <string name="noipa_messages_card_hint">Comunicazioni, riduzioni o note rilevate da NoiPA per questa mensilità.</string>
+    <string name="noipa_message_reversal_date">Storno o annullamento registrato il %1$s.</string>
 </resources>

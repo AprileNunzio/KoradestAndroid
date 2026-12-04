@@ -1,20 +1,30 @@
 package com.nunziotech.koradest.feature.bilancio.ui
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Analytics
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Savings
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLocale
@@ -26,6 +36,7 @@ import com.nunziotech.koradest.core.designsystem.rich.Explanation
 import com.nunziotech.koradest.core.designsystem.rich.LabelValue
 import com.nunziotech.koradest.core.designsystem.rich.Pill
 import com.nunziotech.koradest.core.designsystem.rich.SurfaceCard
+import com.nunziotech.koradest.core.designsystem.theme.Dimensions
 import com.nunziotech.koradest.core.designsystem.theme.Spacing
 import com.nunziotech.koradest.core.domain.calc.MonthPicture
 import com.nunziotech.koradest.core.domain.calc.MonthlyCategoryStat
@@ -55,6 +66,8 @@ internal fun SeasonalReserveCard(
     val toSetAside = stats.seasonalForecasts.filter { it.recommendedReserveCents > 0L }
     if (toSetAside.isEmpty()) return
     val monthLabel = monthNameOnly(stats.targetMonth)
+    var showAll by rememberSaveable(stats.targetMonth.toString()) { mutableStateOf(false) }
+    val visible = if (showAll) toSetAside else toSetAside.take(ReserveItemsPreview)
     SurfaceCard(modifier = modifier) {
         Column(
             modifier = Modifier.fillMaxWidth().padding(Spacing.S),
@@ -79,8 +92,24 @@ internal fun SeasonalReserveCard(
                     money(stats.totalRecommendedReserveCents, hidden),
                 ),
             )
-            toSetAside.take(ReserveItemsPreview).forEach { item ->
+            Text(
+                text = stringResource(R.string.budget_seasonal_expand_hint),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            visible.forEach { item ->
                 SeasonalRow(item, monthLabel, hidden)
+            }
+            if (toSetAside.size > ReserveItemsPreview) {
+                TextButton(
+                    onClick = { showAll = !showAll },
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text(
+                        if (showAll) stringResource(R.string.budget_seasonal_show_less)
+                        else pluralStringResource(R.plurals.budget_seasonal_show_all, toSetAside.size, toSetAside.size),
+                    )
+                }
             }
             if (picture.remainingDays > 0 && picture.availableCents > 0L) {
                 HorizontalDivider()
@@ -196,37 +225,94 @@ internal fun HistoricalStatisticsSection(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun SeasonalRow(item: SeasonalExpenseForecast, monthLabel: String, hidden: Boolean) {
     val title = item.label.ifBlank { stringResource(item.category.style().label) }
     val yearsText = pluralStringResource(R.plurals.budget_stats_years, item.sampleYears, item.sampleYears)
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(Spacing.Xs),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.Xxs)) {
-            Text(title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
-            Text(
-                text = stringResource(
-                    R.string.budget_stats_seasonal_detail,
-                    monthLabel,
-                    yearsText,
-                    money(item.averageCents, hidden),
-                    money(item.spentThisMonthCents, hidden),
-                ),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+    val canExpand = item.yearlyBreakdown.isNotEmpty()
+    var expanded by rememberSaveable(item.key) { mutableStateOf(false) }
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .then(
+                if (canExpand) {
+                    Modifier.heightIn(min = Dimensions.MinTouchTarget).clickable { expanded = !expanded }
+                } else {
+                    Modifier
+                },
             )
+            .padding(vertical = Spacing.Xxs),
+        verticalArrangement = Arrangement.spacedBy(Spacing.Xxs),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(Spacing.Xs),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.Xxs)) {
+                Text(title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
+                Text(
+                    text = stringResource(
+                        R.string.budget_stats_seasonal_detail,
+                        monthLabel,
+                        yearsText,
+                        money(item.averageCents, hidden),
+                        money(item.spentThisMonthCents, hidden),
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Pill(
+                text = if (item.recommendedReserveCents > 0L) {
+                    stringResource(R.string.budget_stats_keep_aside, money(item.recommendedReserveCents, hidden))
+                } else {
+                    stringResource(R.string.budget_stats_covered)
+                },
+                accent = if (item.recommendedReserveCents > 0L) Accent.SECONDARY else Accent.PRIMARY,
+            )
+            if (canExpand) {
+                Icon(
+                    imageVector = if (expanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
-        Pill(
-            text = if (item.recommendedReserveCents > 0L) {
-                stringResource(R.string.budget_stats_keep_aside, money(item.recommendedReserveCents, hidden))
-            } else {
-                stringResource(R.string.budget_stats_covered)
-            },
-            accent = if (item.recommendedReserveCents > 0L) Accent.SECONDARY else Accent.PRIMARY,
-        )
+        AnimatedVisibility(visible = expanded && canExpand) {
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(top = Spacing.Xxs, bottom = Spacing.Xxs),
+                verticalArrangement = Arrangement.spacedBy(Spacing.Xxs),
+            ) {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.Xxs),
+                    verticalArrangement = Arrangement.spacedBy(Spacing.Xxs),
+                ) {
+                    item.yearlyBreakdown.forEach { yearly ->
+                        Pill(
+                            text = stringResource(
+                                R.string.budget_seasonal_year_entry,
+                                yearly.year.toString(),
+                                money(yearly.totalCents, hidden),
+                            ),
+                            accent = Accent.NEUTRAL,
+                        )
+                    }
+                }
+                if (item.sampleYears > 1) {
+                    Text(
+                        text = stringResource(
+                            R.string.budget_seasonal_range,
+                            money(item.minCents, hidden),
+                            money(item.maxCents, hidden),
+                        ),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        }
     }
 }
 

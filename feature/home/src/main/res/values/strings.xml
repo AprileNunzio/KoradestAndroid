@@ -186,4 +186,17 @@
         <item quantity="one">1 contratto NoiPA da classificare in Carriera</item>
         <item quantity="other">%1$d contratti NoiPA da classificare in Carriera</item>
     </plurals>
+    <plurals name="home_card_payslips_count">
+        <item quantity="one">1 cedolino</item>
+        <item quantity="other">%1$d cedolini</item>
+    </plurals>
+    <plurals name="home_card_installments_count">
+        <item quantity="one">1 rata</item>
+        <item quantity="other">%1$d rate</item>
+    </plurals>
+    <plurals name="home_card_noipa_notices">
+        <item quantity="one">1 avviso NoiPA</item>
+        <item quantity="other">%1$d avvisi NoiPA</item>
+    </plurals>
+    <string name="home_card_current_payment_action_multi">Tocca per vedere tutti i cedolini del mese</string>
 </resources>

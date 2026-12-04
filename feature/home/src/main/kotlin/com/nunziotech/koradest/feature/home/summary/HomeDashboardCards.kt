@@ -164,10 +164,20 @@ internal fun CurrentMonthPaymentBigCard(
     modifier: Modifier = Modifier,
 ) {
     val payslip = dashboard?.currentPayslip
+    val monthPayslips = dashboard?.currentMonthPayslips.orEmpty()
     val fallbackCredit = dashboard?.credits?.last
     val month = payslip?.referenceMonth ?: fallbackCredit?.month ?: dashboard?.now?.toLocalDate()?.let(YearMonth::from)
-    val amountCents = payslip?.netCents ?: fallbackCredit?.amountCents
+    val amountCents = dashboard?.currentMonthTotalNetCents
+        ?: payslip?.netCents
+        ?: fallbackCredit?.monthTotalCents
+        ?: fallbackCredit?.amountCents
     val date = payslip?.payableOn ?: fallbackCredit?.date
+    val payslipCount = when {
+        monthPayslips.isNotEmpty() -> monthPayslips.size
+        fallbackCredit != null -> fallbackCredit.monthCount
+        else -> 0
+    }
+    val noticesCount = dashboard?.currentMonthNoticesCount ?: 0
     val primaryText = when {
         amountCents == null -> stringResource(R.string.home_card_current_payment_empty)
         amountsHidden -> HiddenAmount
@@ -190,18 +200,33 @@ internal fun CurrentMonthPaymentBigCard(
     } else {
         null
     }
+    val countPart = if (payslipCount > 1) {
+        pluralStringResource(R.plurals.home_card_payslips_count, payslipCount, payslipCount)
+    } else {
+        null
+    }
+    val noticePart = if (noticesCount > 0) {
+        pluralStringResource(R.plurals.home_card_noipa_notices, noticesCount, noticesCount)
+    } else {
+        null
+    }
     val datePart = date?.let { stringResource(R.string.home_card_current_payment_paid_on, shortDate(it)) }
     val detailText = when {
         amountCents == null -> stringResource(R.string.home_card_current_payment_empty_hint)
-        else -> listOfNotNull(datePart, deltaPart).joinToString(" · ")
+        else -> listOfNotNull(countPart, datePart, deltaPart, noticePart).joinToString(" · ")
             .ifBlank { stringResource(R.string.home_card_current_payment_action) }
+    }
+    val actionLabel = if (payslipCount > 1) {
+        stringResource(R.string.home_card_current_payment_action_multi)
+    } else {
+        stringResource(R.string.home_card_current_payment_action)
     }
     HomeBigFeatureCard(
         title = stringResource(R.string.home_card_current_payment_title),
         badgeText = month?.let(::monthTitle),
         headline = primaryText,
         detail = detailText,
-        actionLabel = stringResource(R.string.home_card_current_payment_action),
+        actionLabel = actionLabel,
         icon = Icons.AutoMirrored.Filled.ReceiptLong,
         colors = Gradients.Ocean,
         index = 0,
@@ -223,9 +248,14 @@ internal fun NextPaymentBigCard(
     val primaryText = when {
         next == null -> stringResource(R.string.home_card_next_payment_empty)
         amountsHidden -> HiddenAmount
-        else -> MoneyFormatter.format(next.amountCents)
+        else -> MoneyFormatter.format(next.monthTotalCents)
     }
-    val detailText = when {
+    val countPart = if (next != null && next.monthCount > 1) {
+        pluralStringResource(R.plurals.home_card_installments_count, next.monthCount, next.monthCount)
+    } else {
+        null
+    }
+    val schedulePart = when {
         next == null -> stringResource(R.string.home_card_next_payment_empty_hint)
         next.date != null && today != null -> {
             val days = next.daysFrom(today)
@@ -238,6 +268,7 @@ internal fun NextPaymentBigCard(
         }
         else -> stringResource(R.string.home_card_next_payment_action)
     }
+    val detailText = listOfNotNull(countPart, schedulePart).joinToString(" · ")
     HomeBigFeatureCard(
         title = stringResource(R.string.home_card_next_payment_title),
         badgeText = expectedMonth?.let(::monthTitle),

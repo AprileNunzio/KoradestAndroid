@@ -186,4 +186,17 @@
         <item quantity="one">1 NoiPA contract to classify in Career</item>
         <item quantity="other">%1$d NoiPA contracts to classify in Career</item>
     </plurals>
+    <plurals name="home_card_payslips_count">
+        <item quantity="one">1 payslip</item>
+        <item quantity="other">%1$d payslips</item>
+    </plurals>
+    <plurals name="home_card_installments_count">
+        <item quantity="one">1 installment</item>
+        <item quantity="other">%1$d installments</item>
+    </plurals>
+    <plurals name="home_card_noipa_notices">
+        <item quantity="one">1 NoiPA notice</item>
+        <item quantity="other">%1$d NoiPA notices</item>
+    </plurals>
+    <string name="home_card_current_payment_action_multi">Tap to view all payslips of this month</string>
 </resources>

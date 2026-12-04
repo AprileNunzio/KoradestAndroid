@@ -57,6 +57,11 @@ class SpendingStatisticsCalculatorTest {
         assertEquals(30_000L, electricity.minCents)
         assertEquals(40_000L, electricity.maxCents)
         assertEquals(2, electricity.sampleYears)
+        assertEquals(2, electricity.yearlyBreakdown.size)
+        assertEquals(2025, electricity.yearlyBreakdown[0].year)
+        assertEquals(30_000L, electricity.yearlyBreakdown[0].totalCents)
+        assertEquals(2024, electricity.yearlyBreakdown[1].year)
+        assertEquals(40_000L, electricity.yearlyBreakdown[1].totalCents)
     }
 
     @Test

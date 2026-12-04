@@ -342,4 +342,22 @@
     <string name="budget_stats_monthly_overall_avg">Average monthly spend</string>
     <string name="budget_stats_monthly_row">Avg %1$s/month · this month %2$s</string>
     <string name="budget_stats_current_zero">€0</string>
+    <string name="budget_real_vs_projected_title">Real today vs End-of-month forecast</string>
+    <string name="budget_real_vs_projected_hint">Top bar shows money really available today; bottom bar projects end of month after upcoming NoiPA pay and bills.</string>
+    <string name="budget_real_vs_projected_spoken">Real available today %1$s, end-of-month forecast %2$s</string>
+    <string name="budget_real_today_label">Real today</string>
+    <string name="budget_projected_eom_label">End-of-month forecast</string>
+    <string name="budget_real_vs_projected_incoming">+%1$s incoming</string>
+    <string name="budget_real_vs_projected_incoming_date">+%1$s incoming (%2$s)</string>
+    <string name="budget_real_vs_projected_due">−%1$s due</string>
+    <string name="budget_seasonal_expand_hint">Tap an item to view the year-by-year history.</string>
+    <string name="budget_seasonal_year_entry">%1$s: %2$s</string>
+    <string name="budget_seasonal_range">Min %1$s · Max %2$s</string>
+    <plurals name="budget_seasonal_show_all">
+        <item quantity="one">Show all (%1$d item)</item>
+        <item quantity="other">Show all %1$d items</item>
+    </plurals>
+    <string name="budget_seasonal_show_less">Show less</string>
+    <string name="budget_quick_amounts">Quick amounts</string>
+    <string name="budget_advanced_options">More options (date, repeat, note, 730)</string>
 </resources>

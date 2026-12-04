@@ -342,4 +342,22 @@
     <string name="budget_stats_monthly_overall_avg">Spesa media mensile</string>
     <string name="budget_stats_monthly_row">Media %1$s/mese · questo mese %2$s</string>
     <string name="budget_stats_current_zero">0 €</string>
+    <string name="budget_real_vs_projected_title">Reale oggi vs Previsto a fine mese</string>
+    <string name="budget_real_vs_projected_hint">A sinistra i soldi realmente spendibili oggi, sotto la stima a fine mese dopo accrediti NoiPA e scadenze.</string>
+    <string name="budget_real_vs_projected_spoken">Disponibile reale oggi %1$s, previsto a fine mese %2$s</string>
+    <string name="budget_real_today_label">Reale oggi</string>
+    <string name="budget_projected_eom_label">Previsto fine mese</string>
+    <string name="budget_real_vs_projected_incoming">+%1$s in arrivo</string>
+    <string name="budget_real_vs_projected_incoming_date">+%1$s in arrivo (%2$s)</string>
+    <string name="budget_real_vs_projected_due">−%1$s da pagare</string>
+    <string name="budget_seasonal_expand_hint">Tocca una voce per vedere lo storico degli anni precedenti.</string>
+    <string name="budget_seasonal_year_entry">%1$s: %2$s</string>
+    <string name="budget_seasonal_range">Min %1$s · Max %2$s</string>
+    <plurals name="budget_seasonal_show_all">
+        <item quantity="one">Mostra tutte (%1$d voce)</item>
+        <item quantity="other">Mostra tutte le %1$d voci</item>
+    </plurals>
+    <string name="budget_seasonal_show_less">Mostra meno</string>
+    <string name="budget_quick_amounts">Importi rapidi</string>
+    <string name="budget_advanced_options">Altre opzioni (data, ripetizione, note, 730)</string>
 </resources>

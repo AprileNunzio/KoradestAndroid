@@ -32,6 +32,8 @@ class CreditScheduleTest {
         val result = schedule(payment(day, 100), payment(day, 200), payment(day.plusDays(8), 999))
         assertEquals(300L, result.next?.amountCents)
         assertEquals(2, result.next?.count)
+        assertEquals(1299L, result.next?.monthTotalCents)
+        assertEquals(3, result.next?.monthCount)
         assertEquals(16, result.next?.daysFrom(today))
         assertNull(result.last)
     }

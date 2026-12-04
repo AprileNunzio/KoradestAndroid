@@ -66,6 +66,9 @@ internal fun PayslipDetailRoute(
     onToggleAmounts: () -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    sameMonthPayslips: List<Payslip> = listOf(payslip),
+    linkedPayments: List<com.nunziotech.koradest.core.model.PaymentDetail> = emptyList(),
+    onSelectPayslip: (String) -> Unit = {},
     viewModel: PayslipDetailViewModel = hiltViewModel(key = payslip.id),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -105,10 +108,13 @@ internal fun PayslipDetailRoute(
     ) { padding ->
         PayslipDetailContent(
             payslip = payslip,
+            sameMonthPayslips = sameMonthPayslips,
+            linkedPayments = linkedPayments,
             previousComparison = previousComparison,
             lastYearComparison = lastYearComparison,
             amountsHidden = amountsHidden,
             state = state,
+            onSelectPayslip = onSelectPayslip,
             onViewPdf = { viewModel.loadPdf(payslip) },
             onAddToBudget = { viewModel.addToBudget(payslip, description) },
             modifier = Modifier.padding(padding),
@@ -119,10 +125,13 @@ internal fun PayslipDetailRoute(
 @Composable
 private fun PayslipDetailContent(
     payslip: Payslip,
+    sameMonthPayslips: List<Payslip>,
+    linkedPayments: List<com.nunziotech.koradest.core.model.PaymentDetail>,
     previousComparison: PayslipComparison?,
     lastYearComparison: PayslipComparison?,
     amountsHidden: Boolean,
     state: PayslipDetailState,
+    onSelectPayslip: (String) -> Unit,
     onViewPdf: () -> Unit,
     onAddToBudget: () -> Unit,
     modifier: Modifier = Modifier,
@@ -133,6 +142,22 @@ private fun PayslipDetailContent(
         contentPadding = PaddingValues(Spacing.M),
         verticalArrangement = Arrangement.spacedBy(Spacing.S),
     ) {
+        if (sameMonthPayslips.size > 1) {
+            item(key = "same-month") {
+                SameMonthPayslipsCard(
+                    current = payslip,
+                    sameMonth = sameMonthPayslips,
+                    amountsHidden = amountsHidden,
+                    onSelectPayslip = onSelectPayslip,
+                )
+            }
+        }
+        item(key = "noipa-messages") {
+            NoipaMessagesCard(
+                linkedPayments = linkedPayments,
+                pdfMessages = state.pdfAnalysis?.messages.orEmpty(),
+            )
+        }
         item(key = "totals") {
             Column(verticalArrangement = Arrangement.spacedBy(Spacing.Xs)) {
                 TotalRow(stringResource(R.string.noipa_net), payslip.netCents, MovementType.INCOME, amountsHidden)
