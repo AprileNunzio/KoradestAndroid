@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material.icons.Icons
@@ -38,10 +39,29 @@ import com.nunziotech.koradest.module.scoring.Title
 import com.nunziotech.koradest.module.scoring.TitleCategory
 import com.nunziotech.koradest.module.scoring.TitleKind
 
-internal fun LazyListScope.titlesPage(state: CareerUiState, onEvent: (CareerEvent) -> Unit) {
+internal fun LazyListScope.titlesPage(
+    state: CareerUiState,
+    onEvent: (CareerEvent) -> Unit,
+    searchQuery: String = "",
+    onSearchChanged: (String) -> Unit = {},
+) {
     item(key = "titles-summary") { TitlesSummaryCard(state) }
     item(key = "add-title") {
         ActionButton(stringResource(R.string.career_add_title), Icons.Filled.Add) { onEvent(CareerEvent.NewTitle) }
+    }
+    val allTitles = state.scoring.titles.sortedByDescending { it.obtainedOn }
+    if (allTitles.isEmpty()) {
+        item(key = "titles-empty") { Explanation(stringResource(R.string.career_titles_empty)) }
+        return
+    }
+    item(key = "title-search") {
+        androidx.compose.material3.OutlinedTextField(
+            value = searchQuery,
+            onValueChange = onSearchChanged,
+            label = { Text(stringResource(R.string.career_titles_search_hint)) },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth(),
+        )
     }
     item(key = "title-filters") {
         val options: List<TitleCategory?> = listOf(null) + TitleCategory.entries
@@ -52,10 +72,19 @@ internal fun LazyListScope.titlesPage(state: CareerUiState, onEvent: (CareerEven
             onSelected = { onEvent(CareerEvent.TitleCategorySelected(it)) },
         )
     }
-    val allTitles = state.scoring.titles.sortedByDescending { it.obtainedOn }
-    val filtered = state.titleCategoryFilter?.let { cat -> allTitles.filter { it.kind.category == cat } } ?: allTitles
-    if (allTitles.isEmpty()) {
-        item(key = "titles-empty") { Explanation(stringResource(R.string.career_titles_empty)) }
+    val needle = searchQuery.trim().lowercase()
+    val byCat = state.titleCategoryFilter?.let { cat -> allTitles.filter { it.kind.category == cat } } ?: allTitles
+    val filtered = if (needle.isEmpty()) {
+        byCat
+    } else {
+        byCat.filter { title ->
+            title.name.lowercase().contains(needle) ||
+                title.issuer.lowercase().contains(needle) ||
+                title.certificateCode.lowercase().contains(needle)
+        }
+    }
+    if (filtered.isEmpty()) {
+        item(key = "titles-search-empty") { Explanation(stringResource(R.string.career_titles_search_empty)) }
         return
     }
     val counted = state.scoreEndOfYear?.culture.orEmpty().associate { it.item to it.milli }

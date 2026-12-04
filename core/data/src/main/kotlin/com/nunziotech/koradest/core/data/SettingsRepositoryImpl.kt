@@ -31,6 +31,7 @@ internal class SecureSettingsRepository @Inject constructor(
             preferences.observeBoolean(HomeWelcomeDismissed, defaults.homeWelcomeDismissed),
             preferences.observeBoolean(HasChildrenDeclared, defaults.hasChildrenDeclared),
             preferences.observeBoolean(CareerSummaryGuideDismissed, defaults.careerSummaryGuideDismissed),
+            preferences.observeBoolean(EasyReading, defaults.easyReading),
         )
         return combine(sources) { values ->
             AppSettings(
@@ -46,6 +47,7 @@ internal class SecureSettingsRepository @Inject constructor(
                 homeWelcomeDismissed = values[9] as Boolean,
                 hasChildrenDeclared = values[10] as Boolean,
                 careerSummaryGuideDismissed = values[11] as Boolean,
+                easyReading = values[12] as Boolean,
             )
         }
     }
@@ -68,6 +70,7 @@ internal class SecureSettingsRepository @Inject constructor(
                 CareerSummaryGuideDismissed,
                 defaults.careerSummaryGuideDismissed,
             ),
+            easyReading = preferences.getBoolean(EasyReading, defaults.easyReading),
         )
         val next = transform(current)
         preferences.putString(Theme, next.theme.name)
@@ -82,6 +85,7 @@ internal class SecureSettingsRepository @Inject constructor(
         preferences.putBoolean(HomeWelcomeDismissed, next.homeWelcomeDismissed)
         preferences.putBoolean(HasChildrenDeclared, next.hasChildrenDeclared)
         preferences.putBoolean(CareerSummaryGuideDismissed, next.careerSummaryGuideDismissed)
+        preferences.putBoolean(EasyReading, next.easyReading)
     }
 
     private companion object {
@@ -97,5 +101,6 @@ internal class SecureSettingsRepository @Inject constructor(
         const val HomeWelcomeDismissed = "settings.home_welcome_dismissed"
         const val HasChildrenDeclared = "settings.has_children_declared"
         const val CareerSummaryGuideDismissed = "settings.career_summary_guide_dismissed"
+        const val EasyReading = "settings.easy_reading"
     }
 }

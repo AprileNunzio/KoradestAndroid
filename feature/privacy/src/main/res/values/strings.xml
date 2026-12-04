@@ -45,6 +45,8 @@
     <string name="appearance_dynamic_description">Usa i colori del tuo sfondo (Material You).</string>
     <string name="appearance_contrast">Contrasto elevato</string>
     <string name="appearance_contrast_description">Colori con contrasto massimo per una lettura più facile.</string>
+    <string name="appearance_easy_reading">Lettura facilitata</string>
+    <string name="appearance_easy_reading_description">Attiva alto contrasto, caratteri più grandi e animazioni ridotte in un solo tocco.</string>
     <string name="retention_description">Cedolini, certificazioni, assenze, movimenti e archivio NoiPA più vecchi del periodo scelto vengono eliminati. Profilo, conti, mutui, affitto e voci ricorrenti restano finché non li elimini.</string>
     <string name="retention_label">Elimina automaticamente dopo</string>
     <string name="retention_never">Mai</string>

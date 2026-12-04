@@ -45,6 +45,8 @@
     <string name="appearance_dynamic_description">Use colors from your wallpaper (Material You).</string>
     <string name="appearance_contrast">High contrast</string>
     <string name="appearance_contrast_description">Maximum contrast colors for easier reading.</string>
+    <string name="appearance_easy_reading">Easy reading</string>
+    <string name="appearance_easy_reading_description">Enables high contrast, larger text and reduced motion in one tap.</string>
     <string name="retention_description">Payslips, certificates, absences, movements and the NoiPA archive older than the chosen period are deleted. Profile, accounts, loans, rent and recurring items stay until you delete them.</string>
     <string name="retention_label">Delete automatically after</string>
     <string name="retention_never">Never</string>

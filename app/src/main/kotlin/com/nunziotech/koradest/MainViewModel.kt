@@ -134,4 +134,5 @@ internal fun AppSettings.toThemePreferences() = ThemePreferences(
     },
     dynamicColor = dynamicColor,
     highContrast = highContrast,
+    easyReading = easyReading,
 )

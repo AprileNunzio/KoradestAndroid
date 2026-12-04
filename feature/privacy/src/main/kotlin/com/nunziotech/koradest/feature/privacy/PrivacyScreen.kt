@@ -307,6 +307,12 @@ private fun SecuritySection(settings: AppSettings, biometricAvailable: Boolean, 
 
 @Composable
 private fun AppearanceSection(settings: AppSettings, onEvent: (PrivacySettingsEvent) -> Unit) {
+    ConsentSwitch(
+        title = stringResource(R.string.appearance_easy_reading),
+        description = stringResource(R.string.appearance_easy_reading_description),
+        checked = settings.easyReading,
+        onCheckedChange = { onEvent(PrivacySettingsEvent.EasyReadingChanged(it)) },
+    )
     ChoiceField(
         value = settings.theme,
         options = ThemeSetting.entries,

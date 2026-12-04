@@ -12,6 +12,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
+
+private const val EasyReadingMinFontScale = 1.2f
 
 enum class ThemeMode { SYSTEM, LIGHT, DARK }
 
@@ -19,6 +23,7 @@ data class ThemePreferences(
     val mode: ThemeMode = ThemeMode.LIGHT,
     val dynamicColor: Boolean = true,
     val highContrast: Boolean = false,
+    val easyReading: Boolean = false,
 )
 
 fun resolveColorScheme(
@@ -51,12 +56,25 @@ fun KoradestTheme(
         } else {
             null
         }
-    val colorScheme = remember(dark, preferences, dynamicScheme == null) {
-        resolveColorScheme(dark, preferences.highContrast, preferences.dynamicColor, dynamicScheme)
+    val effectiveHighContrast = preferences.highContrast || preferences.easyReading
+    val colorScheme = remember(dark, effectiveHighContrast, preferences.dynamicColor, dynamicScheme == null) {
+        resolveColorScheme(dark, effectiveHighContrast, preferences.dynamicColor, dynamicScheme)
     }
-    val reduceMotion = rememberReduceMotion()
+    val reduceMotion = rememberReduceMotion() || preferences.easyReading
     val motionScheme = if (reduceMotion) ReducedMotionScheme else MotionScheme.expressive()
-    CompositionLocalProvider(LocalReduceMotion provides reduceMotion) {
+    val currentDensity = LocalDensity.current
+    val effectiveDensity = if (preferences.easyReading) {
+        Density(
+            density = currentDensity.density,
+            fontScale = maxOf(currentDensity.fontScale, EasyReadingMinFontScale),
+        )
+    } else {
+        currentDensity
+    }
+    CompositionLocalProvider(
+        LocalReduceMotion provides reduceMotion,
+        LocalDensity provides effectiveDensity,
+    ) {
         MaterialExpressiveTheme(
             colorScheme = colorScheme,
             motionScheme = motionScheme,

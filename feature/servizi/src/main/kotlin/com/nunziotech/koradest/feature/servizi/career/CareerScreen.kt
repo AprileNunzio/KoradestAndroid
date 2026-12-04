@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.HelpOutline
 import androidx.compose.material3.PrimaryScrollableTabRow
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Tab
@@ -20,6 +22,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
@@ -143,12 +146,31 @@ private fun Pages(
 ) {
     val saved = rememberSaveableStateHolder()
     val isHome = state.tab == CareerTab.HOME
+    var glossaryOpen by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
+    var servicesQuery by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf("") }
+    var servicesFilter by androidx.compose.runtime.saveable.rememberSaveable {
+        androidx.compose.runtime.mutableStateOf(com.nunziotech.koradest.feature.servizi.career.services.ServiceQuickFilter.ALL)
+    }
+    var titlesQuery by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf("") }
     BackHandler(enabled = !isHome) { onEvent(CareerEvent.TabSelected(CareerTab.HOME)) }
+    if (glossaryOpen) {
+        com.nunziotech.koradest.feature.servizi.career.home.SchoolGlossaryDialog(
+            onDismiss = { glossaryOpen = false },
+        )
+    }
     ScreenScaffold(
         title = stringResource(if (isHome) R.string.career_title else state.tab.label()),
         modifier = modifier,
         onBack = if (isHome) null else ({ onEvent(CareerEvent.TabSelected(CareerTab.HOME)) }),
         snackbarHostState = snackbar,
+        actions = {
+            androidx.compose.material3.IconButton(onClick = { glossaryOpen = true }) {
+                androidx.compose.material3.Icon(
+                    imageVector = androidx.compose.material.icons.Icons.AutoMirrored.Filled.HelpOutline,
+                    contentDescription = stringResource(R.string.career_glossary_title),
+                )
+            }
+        },
     ) { padding ->
         if (state.loading) {
             LoadingState(Modifier.padding(padding))
@@ -185,6 +207,7 @@ private fun Pages(
                                         state = state,
                                         onEvent = onEvent,
                                         onOpenProfile = onOpenProfile,
+                                        onOpenGlossary = { glossaryOpen = true },
                                     )
                                     return@LazyColumn
                                 }
@@ -228,8 +251,21 @@ private fun Pages(
                                     CareerTab.HOME -> Unit
                                     CareerTab.SUMMARY -> summaryPage(state, onEvent, onExportPdf)
                                     CareerTab.APPLICATIONS -> applicationsPage(state, onEvent)
-                                    CareerTab.SERVICES -> servicesPage(state, onEvent, onPickPolisPdf)
-                                    CareerTab.TITLES -> titlesPage(state, onEvent)
+                                    CareerTab.SERVICES -> servicesPage(
+                                        state = state,
+                                        onEvent = onEvent,
+                                        onPickPolisPdf = onPickPolisPdf,
+                                        searchQuery = servicesQuery,
+                                        onSearchChanged = { servicesQuery = it },
+                                        quickFilter = servicesFilter,
+                                        onQuickFilterChanged = { servicesFilter = it },
+                                    )
+                                    CareerTab.TITLES -> titlesPage(
+                                        state = state,
+                                        onEvent = onEvent,
+                                        searchQuery = titlesQuery,
+                                        onSearchChanged = { titlesQuery = it },
+                                    )
                                     CareerTab.SCORES -> scoresPage(state, onEvent)
                                     CareerTab.FUTURE -> futurePage(state, onEvent)
                                     CareerTab.ABSENCES -> Unit

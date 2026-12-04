@@ -1,5 +1,6 @@
 package com.nunziotech.koradest.feature.servizi.career.services
 
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -29,10 +30,16 @@ import com.nunziotech.koradest.module.scoring.ServiceKind
 import com.nunziotech.koradest.module.scoring.ServicePeriod
 import com.nunziotech.koradest.module.scoring.ThirdBandEngine
 
+internal enum class ServiceQuickFilter { ALL, UNCLASSIFIED, RUNNING, ATA, SCHOOL }
+
 internal fun LazyListScope.servicesPage(
     state: CareerUiState,
     onEvent: (CareerEvent) -> Unit,
     onPickPolisPdf: () -> Unit,
+    searchQuery: String = "",
+    onSearchChanged: (String) -> Unit = {},
+    quickFilter: ServiceQuickFilter = ServiceQuickFilter.ALL,
+    onQuickFilterChanged: (ServiceQuickFilter) -> Unit = {},
 ) {
     item(key = "add") {
         ActionButton(stringResource(R.string.career_add_service), Icons.Filled.Add) { onEvent(CareerEvent.NewService) }
@@ -64,7 +71,62 @@ internal fun LazyListScope.servicesPage(
             )
         }
     }
-    val years = state.scoring.services.groupBy { ThirdBandEngine.schoolYearOf(it.start) }.toSortedMap(reverseOrder())
+    item(key = "services-search") {
+        androidx.compose.material3.OutlinedTextField(
+            value = searchQuery,
+            onValueChange = onSearchChanged,
+            label = { androidx.compose.material3.Text(stringResource(R.string.career_services_search_hint)) },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
+    item(key = "services-filters") {
+        val options = buildList {
+            add(ServiceQuickFilter.ALL)
+            if (unclassifiedCount > 0) add(ServiceQuickFilter.UNCLASSIFIED)
+            add(ServiceQuickFilter.RUNNING)
+            add(ServiceQuickFilter.ATA)
+            add(ServiceQuickFilter.SCHOOL)
+        }
+        com.nunziotech.koradest.core.designsystem.rich.ChoiceChips(
+            options = options,
+            selected = quickFilter,
+            label = {
+                stringResource(
+                    when (it) {
+                        ServiceQuickFilter.ALL -> R.string.career_services_filter_all
+                        ServiceQuickFilter.UNCLASSIFIED -> R.string.career_services_filter_unclassified
+                        ServiceQuickFilter.RUNNING -> R.string.career_services_filter_running
+                        ServiceQuickFilter.ATA -> R.string.career_services_filter_ata
+                        ServiceQuickFilter.SCHOOL -> R.string.career_services_filter_school
+                    },
+                )
+            },
+            onSelected = onQuickFilterChanged,
+        )
+    }
+    val needle = searchQuery.trim().lowercase()
+    val filtered = state.scoring.services.filter { period ->
+        val matchesFilter = when (quickFilter) {
+            ServiceQuickFilter.ALL -> true
+            ServiceQuickFilter.UNCLASSIFIED -> !period.isClassified
+            ServiceQuickFilter.RUNNING -> !period.start.isAfter(state.today) && !period.end.isBefore(state.today)
+            ServiceQuickFilter.ATA -> period.role != null
+            ServiceQuickFilter.SCHOOL -> period.kind == ServiceKind.OTHER_SCHOOL
+        }
+        val matchesQuery = needle.isEmpty() ||
+            period.schoolName.lowercase().contains(needle) ||
+            period.schoolCode.lowercase().contains(needle) ||
+            period.teachingClassCode.lowercase().contains(needle) ||
+            period.notes.lowercase().contains(needle) ||
+            period.role?.name?.lowercase()?.contains(needle) == true
+        matchesFilter && matchesQuery
+    }
+    if (filtered.isEmpty()) {
+        item(key = "filter-empty") { Explanation(stringResource(R.string.career_services_filter_empty)) }
+        return
+    }
+    val years = filtered.groupBy { ThirdBandEngine.schoolYearOf(it.start) }.toSortedMap(reverseOrder())
     years.forEach { (year, services) ->
         item(key = "year-$year") {
             GroupTitle(

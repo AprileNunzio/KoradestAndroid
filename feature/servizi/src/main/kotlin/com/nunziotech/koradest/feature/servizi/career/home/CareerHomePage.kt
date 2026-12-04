@@ -55,7 +55,16 @@ internal fun LazyListScope.careerHomePage(
     state: CareerUiState,
     onEvent: (CareerEvent) -> Unit,
     onOpenProfile: () -> Unit,
+    onOpenGlossary: () -> Unit,
 ) {
+    item(key = "career-home-guidance") {
+        CareerHomeGuidanceCard(
+            state = state,
+            onEvent = onEvent,
+            onOpenProfile = onOpenProfile,
+            onOpenGlossary = onOpenGlossary,
+        )
+    }
     item(key = "career-home-cards") {
         CareerHomeCardsList(
             state = state,

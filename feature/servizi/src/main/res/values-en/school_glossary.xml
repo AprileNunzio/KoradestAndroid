@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="career_guide_progress_title">Career setup: %1$d of %2$d</string>
+    <string name="career_guide_complete_title">Career profile complete</string>
+    <string name="career_guide_step_add_services">Next step: add or import your service periods</string>
+    <string name="career_guide_step_classify_services">Next step: assign a profile to imported contracts</string>
+    <string name="career_guide_step_add_titles">Next step: add your diploma and certificates in Qualifications</string>
+    <string name="career_guide_step_add_application">Next step: add your ranking application</string>
+    <string name="career_guide_step_ciad_or_profile">Next step: check CIAD or complete Personal Profile</string>
+    <string name="career_glossary_open_button">School acronyms glossary (RPD, CIAD, Art. 70…)</string>
+    <string name="career_glossary_title">Quick school &amp; CCNL glossary</string>
+    <string name="career_glossary_search">Search an acronym (e.g. RPD, CIAD, sick ceiling…)</string>
+    <string name="career_glossary_empty">No glossary term matches your search.</string>
+    <string name="career_glossary_close">Close</string>
+    <string name="glossary_rpd_term">RPD · Teachers Professional Allowance</string>
+    <string name="glossary_rpd_desc">Monthly allowance paid to permanent teachers and substitute teachers (including short-term contracts per EU/Supreme Court case law).</string>
+    <string name="glossary_cia_term">CIA · ATA Individual Accessory Allowance</string>
+    <string name="glossary_cia_desc">Fixed monthly allowance for ATA school staff, pro-rated to weekly contract hours.</string>
+    <string name="glossary_comporto_term">Sick-leave ceiling (Periodo di comporto)</string>
+    <string name="glossary_comporto_desc">Maximum sick days over 3 years with job protection (permanent staff: 18 paid months at 100%%/90%%/50%% + 18 unpaid months).</string>
+    <string name="glossary_art70_term">Art. 70 CCNL 2019–2021 (formerly Art. 59)</string>
+    <string name="glossary_art70_desc">Allows permanent ATA staff to accept a fixed-term appointment in a higher ATA profile while keeping their permanent post.</string>
+    <string name="glossary_ciad_term">CIAD · Digital Literacy Certification</string>
+    <string name="glossary_ciad_desc">Accredia-accredited International Digital Literacy Certification (DigComp 2.2) required for ATA profiles (except CS) under DM 89/2024.</string>
+    <string name="glossary_24m_term">24-month Permanent ATA Ranking (1st band)</string>
+    <string name="glossary_24m_desc">Provincial permanent ranking accessible after at least 23 months and 16 days of service in the profile.</string>
+    <string name="glossary_june_aug_term">30 June vs 31 August appointment</string>
+    <string name="glossary_june_aug_desc">31 August covers a vacant post for the full year; 30 June runs until the end of teaching activities (with pro-rated vacation).</string>
+    <string name="glossary_notal_term">Note L · DM 89/2024 safeguard clause</string>
+    <string name="glossary_notal_desc">Preserves ranking points already accrued in previous three-year periods under the scoring tables in force when earned.</string>
+    <string name="glossary_gps_term">GPS &amp; GAE (Teachers)</string>
+    <string name="glossary_gps_desc">Provincial Substitute Rankings (GPS, 1st band qualified / 2nd band unqualified) and Exhaustion Rankings (GAE) for teaching posts.</string>
+    <string name="career_services_search_hint">Search school, profile, code or notes</string>
+    <string name="career_services_filter_all">All</string>
+    <string name="career_services_filter_unclassified">Unclassified</string>
+    <string name="career_services_filter_running">Active</string>
+    <string name="career_services_filter_ata">ATA</string>
+    <string name="career_services_filter_school">Teacher/School</string>
+    <string name="career_services_filter_empty">No service matches the selected filter.</string>
+    <string name="career_titles_search_hint">Search title, issuer or code</string>
+    <string name="career_titles_search_empty">No qualification matches your search.</string>
+</resources>
