@@ -39,4 +39,14 @@
     <string name="career_services_filter_empty">Nessun servizio corrisponde al filtro selezionato.</string>
     <string name="career_titles_search_hint">Cerca titolo, ente o codice</string>
     <string name="career_titles_search_empty">Nessun titolo corrisponde alla ricerca.</string>
+    <string name="career_sync_loading_title">Caricamento contratti NoiPA in corso…</string>
+    <string name="career_sync_loading_detail">Stiamo recuperando i tuoi contratti scolastici online: compariranno qui automaticamente.</string>
+    <plurals name="career_service_gap_days">
+        <item quantity="one">1 giorno senza contratto · %2$s</item>
+        <item quantity="other">%1$d giorni senza contratto · %2$s → %3$s</item>
+    </plurals>
+    <string name="career_glossary_subtitle">Tutte le sigle della scuola e del CCNL spiegate in italiano semplice.</string>
+    <string name="glossary_cat_pay">Stipendio</string>
+    <string name="glossary_cat_rankings">Graduatorie</string>
+    <string name="glossary_cat_contracts">Contratti e assenze</string>
 </resources>

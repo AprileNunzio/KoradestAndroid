@@ -17,6 +17,7 @@ data class SchoolContract(
     val schoolCode: String,
     val weeklyHours: String,
     val status: String,
+    val rawCells: List<String> = emptyList(),
 ) {
     fun isActive(today: LocalDate): Boolean = !today.isBefore(start) && !today.isAfter(end)
 }
@@ -75,6 +76,7 @@ object SchoolRecords {
                 schoolCode = cells.firstOrNull { SchoolCodePattern.matches(it) }.orEmpty(),
                 weeklyHours = trailing.firstOrNull { HoursPattern.matches(it) }.orEmpty(),
                 status = trailing.firstOrNull { !HoursPattern.matches(it) && !SchoolCodePattern.matches(it) }.orEmpty(),
+                rawCells = cells,
             )
         }.distinct().sortedByDescending { it.start }
 

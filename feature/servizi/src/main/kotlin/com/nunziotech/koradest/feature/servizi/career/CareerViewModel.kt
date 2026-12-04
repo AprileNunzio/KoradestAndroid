@@ -76,6 +76,7 @@ class CareerViewModel @Inject constructor(
     @Volatile private var latestAbsences: List<Absence> = emptyList()
     @Volatile private var archive = NoipaArchive()
     @Volatile private var profileQualification = ""
+    @Volatile private var latestPayslips: List<com.nunziotech.koradest.core.model.Payslip> = emptyList()
     @Volatile private var latestService: CurrentService? = null
     @Volatile private var latestHasChildren: Boolean = false
 
@@ -104,7 +105,7 @@ class CareerViewModel @Inject constructor(
             Triple(hasChildren, settings.careerSummaryGuideDismissed, familyContext)
         }
         val noipaFlow = combine(noipa.observeArchive(), noipa.observeSnapshot()) { latest, snapshot ->
-            latest to snapshot.profile?.qualification.orEmpty()
+            Triple(latest, snapshot.profile?.qualification.orEmpty(), snapshot.payslips)
         }
         viewModelScope.launch(computation) {
             combine(
@@ -113,12 +114,13 @@ class CareerViewModel @Inject constructor(
                 noipaFlow,
                 currentService.observe(),
                 settingsAndChildrenFlow,
-            ) { scoring, list, noipaPair, service, flags ->
+            ) { scoring, list, noipaData, service, flags ->
                 val (hasChildren, summaryGuideDismissed, familyContext) = flags
                 unpaid = intervals(list)
                 latestAbsences = list
-                archive = noipaPair.first
-                profileQualification = noipaPair.second
+                archive = noipaData.first
+                profileQualification = noipaData.second
+                latestPayslips = noipaData.third
                 latestService = service
                 latestHasChildren = hasChildren
                 val planned = list.count { it.startDate.isAfter(today) }
@@ -321,6 +323,9 @@ class CareerViewModel @Inject constructor(
                     schoolCode = contract.schoolCode,
                     contractKind = contract.kind,
                     archive = latestArchive,
+                    rawCells = contract.rawCells,
+                    profileQualification = profileQualification,
+                    payslips = latestPayslips,
                 )
                 ServicePeriod(
                     id = "noipa:${contract.start}:${contract.end}",
@@ -338,6 +343,7 @@ class CareerViewModel @Inject constructor(
                     contract = NoipaServiceClassifier.contractType(contract.kind, contract.end),
                     weeklyHours = hours,
                     notes = contract.kind.take(200),
+                    teachingClassCode = classified?.teachingClassCode.orEmpty(),
                 )
             }
             when (val outcome = api.addServices(periods)) {

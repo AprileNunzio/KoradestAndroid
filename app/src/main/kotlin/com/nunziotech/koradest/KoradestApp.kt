@@ -85,21 +85,24 @@ fun KoradestApp(
             else -> navController.open(shortcut)
         }
     }
-    KoradestNavigationSuite(
-        destinations = destinations,
-        selectedKey = selected.name,
-        onSelect = { key -> navController.navigateTopLevel(TopLevelDestination.valueOf(key)) },
-        modifier = modifier,
+    androidx.compose.runtime.CompositionLocalProvider(
+        com.nunziotech.koradest.core.designsystem.rich.LocalNoipaSyncProgress provides syncProgress,
     ) {
-        androidx.compose.foundation.layout.Column {
-            com.nunziotech.koradest.ui.NoipaLiveSyncBar(progress = syncProgress)
-            val navModifier = if (syncProgress.active) {
-                Modifier
-                    .weight(1f)
-                    .consumeWindowInsets(androidx.compose.foundation.layout.WindowInsets.statusBars)
-            } else {
-                Modifier.weight(1f)
-            }
+        KoradestNavigationSuite(
+            destinations = destinations,
+            selectedKey = selected.name,
+            onSelect = { key -> navController.navigateTopLevel(TopLevelDestination.valueOf(key)) },
+            modifier = modifier,
+        ) {
+            androidx.compose.foundation.layout.Column {
+                com.nunziotech.koradest.ui.NoipaLiveSyncBar(progress = syncProgress)
+                val navModifier = if (syncProgress.active) {
+                    Modifier
+                        .weight(1f)
+                        .consumeWindowInsets(androidx.compose.foundation.layout.WindowInsets.statusBars)
+                } else {
+                    Modifier.weight(1f)
+                }
             NavHost(
                 navController = navController,
                 startDestination = HomeRoute,
@@ -138,6 +141,7 @@ fun KoradestApp(
                         appVersion = BuildConfig.VERSION_NAME,
                     )
                 }
+            }
             }
         }
     }

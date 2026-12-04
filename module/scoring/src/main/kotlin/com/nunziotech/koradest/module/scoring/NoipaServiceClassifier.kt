@@ -5,7 +5,9 @@ import com.nunziotech.koradest.core.model.NoipaArchive
 import com.nunziotech.koradest.core.model.NoipaFieldKey
 import com.nunziotech.koradest.core.model.NoipaRecord
 import com.nunziotech.koradest.core.model.NoipaRecordKind
+import com.nunziotech.koradest.core.model.Payslip
 import java.time.LocalDate
+import java.time.YearMonth
 import java.time.format.DateTimeFormatter
 import java.time.format.DateTimeParseException
 import java.time.format.ResolverStyle
@@ -14,10 +16,12 @@ import java.time.temporal.ChronoUnit
 data class ClassifiedService(
     val kind: ServiceKind,
     val role: AtaProfile?,
+    val teachingClassCode: String = "",
 )
 
 object NoipaServiceClassifier {
 
+    private const val EmploymentToleranceDays = 7L
     private val ItalianDate = DateTimeFormatter.ofPattern("dd/MM/uuuu").withResolverStyle(ResolverStyle.STRICT)
     private val IsoDate = DateTimeFormatter.ISO_LOCAL_DATE
     private val Whitespace = Regex("\\s+")
@@ -26,7 +30,9 @@ object NoipaServiceClassifier {
         "ass.te amm" to AtaProfile.ADMINISTRATIVE_ASSISTANT,
         "ass. amm" to AtaProfile.ADMINISTRATIVE_ASSISTANT,
         "ass amm" to AtaProfile.ADMINISTRATIVE_ASSISTANT,
+        "a.a." to AtaProfile.ADMINISTRATIVE_ASSISTANT,
         "direttore dei servizi" to AtaProfile.ADMINISTRATIVE_ASSISTANT,
+        "area dei funzionari" to AtaProfile.ADMINISTRATIVE_ASSISTANT,
         "funzionario" to AtaProfile.ADMINISTRATIVE_ASSISTANT,
         "elevata qualificazione" to AtaProfile.ADMINISTRATIVE_ASSISTANT,
         "dsga" to AtaProfile.ADMINISTRATIVE_ASSISTANT,
@@ -34,40 +40,64 @@ object NoipaServiceClassifier {
         "ass.te tec" to AtaProfile.TECHNICAL_ASSISTANT,
         "ass. tec" to AtaProfile.TECHNICAL_ASSISTANT,
         "ass tec" to AtaProfile.TECHNICAL_ASSISTANT,
+        "a.t." to AtaProfile.TECHNICAL_ASSISTANT,
         "cuoco" to AtaProfile.COOK,
         "cuoca" to AtaProfile.COOK,
         "infermier" to AtaProfile.NURSE,
         "guardarob" to AtaProfile.WARDROBE_KEEPER,
+        "operatore dei servizi agrari" to AtaProfile.FARM_OPERATOR,
+        "addetto aziende agr" to AtaProfile.FARM_OPERATOR,
+        "add. az. agr" to AtaProfile.FARM_OPERATOR,
         "agrari" to AtaProfile.FARM_OPERATOR,
         "aziende agr" to AtaProfile.FARM_OPERATOR,
+        "area degli operatori" to AtaProfile.SCHOOL_OPERATOR,
         "operatore scol" to AtaProfile.SCHOOL_OPERATOR,
         "op. scol" to AtaProfile.SCHOOL_OPERATOR,
         "op scol" to AtaProfile.SCHOOL_OPERATOR,
+        "o.s." to AtaProfile.SCHOOL_OPERATOR,
+        "area dei collaboratori" to AtaProfile.SCHOOL_COLLABORATOR,
         "collaboratore scol" to AtaProfile.SCHOOL_COLLABORATOR,
         "coll.re scol" to AtaProfile.SCHOOL_COLLABORATOR,
         "coll. scol" to AtaProfile.SCHOOL_COLLABORATOR,
+        "coll scol" to AtaProfile.SCHOOL_COLLABORATOR,
         "collab. scol" to AtaProfile.SCHOOL_COLLABORATOR,
+        "collab scol" to AtaProfile.SCHOOL_COLLABORATOR,
+        "c.s." to AtaProfile.SCHOOL_COLLABORATOR,
         "collaboratore" to AtaProfile.SCHOOL_COLLABORATOR,
     )
     private val Teaching = listOf(
         "docente",
+        "personale docente",
         "insegnante",
         "professore",
         "prof.",
         "doc.",
+        "ins.",
         "scuola dell'infanzia",
         "scuola infanzia",
         "scuola primaria",
         "scuola secondaria",
+        "scuola sec",
         "scuola materna",
         "scuola elementare",
         "scuola media",
+        "i grado",
+        "ii grado",
         "sostegno",
         "educatore",
         "personale educativo",
         "posto comune",
+        "classe di concorso",
+        "cl. conc",
+        "cattedra",
+        "potenziamento",
+        "religione cattolica",
+        "educazione motoria",
     )
-    private val TeachingClassCode = Regex("\\b(?:AAAA|EEEE|ADAA|ADEE|ADMM|ADSS|A0\\d{2}|A-\\d{2}|B0\\d{2}|B-\\d{2}|K0\\d{2})\\b")
+    private val TeachingClassCode = Regex(
+        "\\b(?:AAAA|EEEE|ADAA|ADEE|ADMM|ADSS|A0\\d{2}|A-\\d{2}|B0\\d{2}|B-\\d{2}|K0\\d{2}|A[BCDEFGHILMNOPQRSTUVZ]\\d{2}|BB\\d{2})\\b",
+    )
+    private val SidiAtaCode = Regex("\\b(KA01|K01|KA02|K02|KB01|KB02|KD01)\\b")
     private val CodePrefix = Regex("^(AA|AT|CS|OS|CO|IF|GU|CR)(?:$|\\s*[-/:])")
     private val CodeLabeled = Regex("\\b(?:PROFILO|ATA|QUALIFICA)\\s*:?\\s*(AA|AT|CS|OS|CO|IF|GU|CR)\\b")
 
@@ -80,6 +110,13 @@ object NoipaServiceClassifier {
         "IF" to AtaProfile.NURSE,
         "GU" to AtaProfile.WARDROBE_KEEPER,
         "CR" to AtaProfile.FARM_OPERATOR,
+        "KA01" to AtaProfile.SCHOOL_COLLABORATOR,
+        "K01" to AtaProfile.SCHOOL_COLLABORATOR,
+        "KA02" to AtaProfile.SCHOOL_OPERATOR,
+        "K02" to AtaProfile.SCHOOL_OPERATOR,
+        "KB01" to AtaProfile.ADMINISTRATIVE_ASSISTANT,
+        "KB02" to AtaProfile.TECHNICAL_ASSISTANT,
+        "KD01" to AtaProfile.ADMINISTRATIVE_ASSISTANT,
     )
 
     fun classifyText(raw: String): ClassifiedService? {
@@ -90,8 +127,12 @@ object NoipaServiceClassifier {
             return ClassifiedService(ServiceKind.PROFILE_SPECIFIC, role)
         }
         val upper = cleaned.uppercase()
-        if (Teaching.any { it in lower } || TeachingClassCode.containsMatchIn(upper)) {
-            return ClassifiedService(ServiceKind.OTHER_SCHOOL, null)
+        SidiAtaCode.find(upper)?.groupValues?.get(1)?.let { sidi ->
+            Codes[sidi]?.let { return ClassifiedService(ServiceKind.PROFILE_SPECIFIC, it) }
+        }
+        val classMatch = TeachingClassCode.find(upper)?.value.orEmpty()
+        if (classMatch.isNotEmpty() || Teaching.any { it in lower }) {
+            return ClassifiedService(ServiceKind.OTHER_SCHOOL, null, teachingClassCode = classMatch)
         }
         val code = CodePrefix.find(upper)?.groupValues?.get(1)
             ?: CodeLabeled.find(upper)?.groupValues?.get(1)
@@ -99,9 +140,10 @@ object NoipaServiceClassifier {
     }
 
     /**
-     * Classifica un contratto usando solo dati certi del contratto stesso o dei record
-     * d'impiego/pagamento sovrapposti. Se il profilo non è determinabile restituisce `null`
-     * così che l'utente possa assegnarlo manualmente (nessun fallback arbitrario).
+     * Classifica un contratto combinando tutti i segnali affidabili NoiPA (testo contratto,
+     * celle grezze della tabella NoiPA, record d'impiego sovrapposti, dettagli pagamento,
+     * voci RPD dei cedolini del periodo e qualifica di profilo univoca).
+     * Se nessun segnale affidabile identifica il profilo restituisce `null` (nessun fallback arbitrario).
      */
     fun classifyContractOrNull(
         start: LocalDate,
@@ -109,9 +151,15 @@ object NoipaServiceClassifier {
         schoolCode: String,
         contractKind: String,
         archive: NoipaArchive,
+        rawCells: List<String> = emptyList(),
+        profileQualification: String = "",
+        payslips: List<Payslip> = emptyList(),
     ): ClassifiedService? = classifyText(contractKind)
+        ?: fromRawCells(rawCells)
         ?: fromEmployment(start, end, archive.records)
         ?: fromPaymentContracts(start, end, schoolCode, archive)
+        ?: fromPayslips(start, end, payslips)
+        ?: fromConsistentProfile(profileQualification, archive.records)
 
     fun classifyContract(
         start: LocalDate,
@@ -121,8 +169,19 @@ object NoipaServiceClassifier {
         archive: NoipaArchive,
         profileQualification: String,
         fallback: AtaProfile,
+        rawCells: List<String> = emptyList(),
+        payslips: List<Payslip> = emptyList(),
     ): ClassifiedService {
-        classifyContractOrNull(start, end, schoolCode, contractKind, archive)?.let { return it }
+        classifyContractOrNull(
+            start = start,
+            end = end,
+            schoolCode = schoolCode,
+            contractKind = contractKind,
+            archive = archive,
+            rawCells = rawCells,
+            profileQualification = profileQualification,
+            payslips = payslips,
+        )?.let { return it }
         classifyText(profileQualification)?.let { return it }
         latestEmployment(archive.records)?.let { return it }
         return ClassifiedService(ServiceKind.PROFILE_SPECIFIC, fallback)
@@ -143,28 +202,74 @@ object NoipaServiceClassifier {
         }
     }
 
+    private fun fromRawCells(rawCells: List<String>): ClassifiedService? {
+        if (rawCells.isEmpty()) return null
+        return rawCells.firstNotNullOfOrNull(::classifyText)
+            ?: classifyText(rawCells.joinToString(" "))
+    }
+
     private fun fromEmployment(start: LocalDate, end: LocalDate, records: List<NoipaRecord>): ClassifiedService? {
         data class Candidate(
             val classified: ClassifiedService,
             val exactStart: Boolean,
             val overlapDays: Long,
         )
-        val candidates = records
-            .filter { it.kind == NoipaRecordKind.EMPLOYMENT }
-            .mapNotNull { record ->
-                val classified = classifyRecord(record) ?: return@mapNotNull null
-                val empStart = parseDate(field(record, NoipaFieldKey.START_DATE)) ?: return@mapNotNull null
-                val empEnd = parseDate(field(record, NoipaFieldKey.END_DATE)) ?: LocalDate.MAX
-                val from = maxOf(start, empStart)
-                val to = minOf(end, empEnd)
-                if (to.isBefore(from)) return@mapNotNull null
-                val overlap = ChronoUnit.DAYS.between(from, to) + 1
-                Candidate(classified, empStart == start, overlap)
-            }
-        return candidates
+        val employmentRecords = records.filter { it.kind == NoipaRecordKind.EMPLOYMENT }
+        val candidates = employmentRecords.mapNotNull { record ->
+            val classified = classifyRecord(record) ?: return@mapNotNull null
+            val empStart = parseDate(field(record, NoipaFieldKey.START_DATE)) ?: return@mapNotNull null
+            val empEnd = parseDate(field(record, NoipaFieldKey.END_DATE)) ?: LocalDate.MAX
+            val tolStart = if (empStart == LocalDate.MIN) empStart else empStart.minusDays(EmploymentToleranceDays)
+            val tolEnd = if (empEnd == LocalDate.MAX) empEnd else empEnd.plusDays(EmploymentToleranceDays)
+            val from = maxOf(start, tolStart)
+            val to = minOf(end, tolEnd)
+            if (to.isBefore(from)) return@mapNotNull null
+            val overlap = ChronoUnit.DAYS.between(from, to) + 1
+            Candidate(classified, empStart == start, overlap)
+        }
+        candidates
             .sortedWith(compareByDescending<Candidate> { it.exactStart }.thenByDescending { it.overlapDays })
             .firstOrNull()
             ?.classified
+            ?.let { return it }
+
+        // If employment records have no dates (common on NoiPA), use them only when unambiguous (single distinct role).
+        val undated = employmentRecords
+            .filter { parseDate(field(it, NoipaFieldKey.START_DATE)) == null }
+            .mapNotNull(::classifyRecord)
+            .distinctBy { it.kind to it.role }
+        return undated.singleOrNull()
+    }
+
+    private fun fromPayslips(start: LocalDate, end: LocalDate, payslips: List<Payslip>): ClassifiedService? {
+        if (payslips.isEmpty()) return null
+        val startYm = YearMonth.from(start)
+        val endYm = YearMonth.from(end)
+        val overlapping = payslips.filter { p ->
+            !p.referenceMonth.isBefore(startYm) && !p.referenceMonth.isAfter(endYm)
+        }
+        for (payslip in overlapping) {
+            val hasRpd = payslip.earnings.any { line ->
+                val d = line.description.lowercase()
+                "retribuzione prof" in d || "r.p.d." in d || Regex("\\brpd\\b").containsMatchIn(d)
+            }
+            if (hasRpd) return ClassifiedService(ServiceKind.OTHER_SCHOOL, null)
+            classifyText(payslip.issueType)?.let { return it }
+        }
+        return null
+    }
+
+    private fun fromConsistentProfile(
+        profileQualification: String,
+        records: List<NoipaRecord>,
+    ): ClassifiedService? {
+        val fromProfile = classifyText(profileQualification) ?: return null
+        val distinctEmployment = records
+            .filter { it.kind == NoipaRecordKind.EMPLOYMENT }
+            .mapNotNull(::classifyRecord)
+            .distinctBy { it.kind to it.role }
+        val hasConflict = distinctEmployment.any { it.kind != fromProfile.kind || it.role != fromProfile.role }
+        return if (hasConflict) null else fromProfile
     }
 
     private fun latestEmployment(records: List<NoipaRecord>): ClassifiedService? =
@@ -190,6 +295,8 @@ object NoipaServiceClassifier {
     ): ClassifiedService? {
         val startText = ItalianDate.format(start)
         val endText = ItalianDate.format(end)
+        val startYm = YearMonth.from(start)
+        val endYm = YearMonth.from(end)
         val rows = archive.payments.flatMap { it.contracts }
         val byDate = rows.filter { row ->
             val joined = row.joinToString(" ")
@@ -200,9 +307,24 @@ object NoipaServiceClassifier {
         } else {
             emptyList()
         }
-        return (byDate + bySchool).firstNotNullOfOrNull { row ->
+        val byMonth = archive.payments
+            .filter { detail ->
+                val ym = detail.payableOn?.let(YearMonth::from)
+                    ?: parseInstallmentMonth(detail.reference.installment)
+                ym != null && !ym.isBefore(startYm) && !ym.isAfter(endYm)
+            }
+            .flatMap { it.contracts }
+        return (byDate + bySchool + byMonth).firstNotNullOfOrNull { row ->
             row.firstNotNullOfOrNull(::classifyText) ?: classifyText(row.joinToString(" "))
         }
+    }
+
+    private fun parseInstallmentMonth(installment: String): YearMonth? {
+        val digits = installment.filter(Char::isDigit)
+        if (digits.length < 6) return null
+        val year = digits.substring(0, 4).toIntOrNull() ?: return null
+        val month = digits.substring(4, 6).toIntOrNull()?.takeIf { it in 1..12 } ?: return null
+        return YearMonth.of(year, month)
     }
 
     private fun field(record: NoipaRecord, key: NoipaFieldKey): String =

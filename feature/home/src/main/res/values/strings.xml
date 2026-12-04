@@ -199,4 +199,10 @@
         <item quantity="other">%1$d avvisi NoiPA</item>
     </plurals>
     <string name="home_card_current_payment_action_multi">Tocca per vedere tutti i cedolini del mese</string>
+    <string name="home_card_loading_title">Caricamento in corso…</string>
+    <string name="home_card_loading_badge">In aggiornamento</string>
+    <string name="home_card_updating_online">Aggiornamento in corso…</string>
+    <string name="home_card_loading_payslips_hint">Recupero cedolini da NoiPA in corso…</string>
+    <string name="home_card_loading_payments_hint">Recupero rate e date di esigibilità da NoiPA…</string>
+    <string name="home_card_loading_budget_hint">Sincronizzazione accrediti NoiPA in corso…</string>
 </resources>

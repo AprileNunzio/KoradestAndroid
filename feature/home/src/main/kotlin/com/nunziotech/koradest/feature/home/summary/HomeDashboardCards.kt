@@ -163,6 +163,7 @@ internal fun CurrentMonthPaymentBigCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val sync = com.nunziotech.koradest.core.designsystem.rich.LocalNoipaSyncProgress.current
     val payslip = dashboard?.currentPayslip
     val monthPayslips = dashboard?.currentMonthPayslips.orEmpty()
     val fallbackCredit = dashboard?.credits?.last
@@ -178,7 +179,9 @@ internal fun CurrentMonthPaymentBigCard(
         else -> 0
     }
     val noticesCount = dashboard?.currentMonthNoticesCount ?: 0
+    val loadingThisCard = sync.isLoadingPayslips || (amountCents == null && sync.active)
     val primaryText = when {
+        amountCents == null && loadingThisCard -> stringResource(R.string.home_card_loading_title)
         amountCents == null -> stringResource(R.string.home_card_current_payment_empty)
         amountsHidden -> HiddenAmount
         else -> MoneyFormatter.format(amountCents)
@@ -210,10 +213,16 @@ internal fun CurrentMonthPaymentBigCard(
     } else {
         null
     }
+    val syncPart = if (sync.isLoadingPayslips || sync.isLoadingPayments) {
+        stringResource(R.string.home_card_updating_online)
+    } else {
+        null
+    }
     val datePart = date?.let { stringResource(R.string.home_card_current_payment_paid_on, shortDate(it)) }
     val detailText = when {
+        amountCents == null && loadingThisCard -> stringResource(R.string.home_card_loading_payslips_hint)
         amountCents == null -> stringResource(R.string.home_card_current_payment_empty_hint)
-        else -> listOfNotNull(countPart, datePart, deltaPart, noticePart).joinToString(" · ")
+        else -> listOfNotNull(countPart, datePart, deltaPart, noticePart, syncPart).joinToString(" · ")
             .ifBlank { stringResource(R.string.home_card_current_payment_action) }
     }
     val actionLabel = if (payslipCount > 1) {
@@ -223,7 +232,11 @@ internal fun CurrentMonthPaymentBigCard(
     }
     HomeBigFeatureCard(
         title = stringResource(R.string.home_card_current_payment_title),
-        badgeText = month?.let(::monthTitle),
+        badgeText = if (loadingThisCard && amountCents == null) {
+            stringResource(R.string.home_card_loading_badge)
+        } else {
+            month?.let(::monthTitle)
+        },
         headline = primaryText,
         detail = detailText,
         actionLabel = actionLabel,
@@ -242,10 +255,13 @@ internal fun NextPaymentBigCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val sync = com.nunziotech.koradest.core.designsystem.rich.LocalNoipaSyncProgress.current
     val next = dashboard?.credits?.next
     val today = dashboard?.now?.toLocalDate()
     val expectedMonth = next?.month ?: today?.let { YearMonth.from(it).plusMonths(1) }
+    val loadingNext = sync.isLoadingPayments
     val primaryText = when {
+        next == null && loadingNext -> stringResource(R.string.home_card_loading_title)
         next == null -> stringResource(R.string.home_card_next_payment_empty)
         amountsHidden -> HiddenAmount
         else -> MoneyFormatter.format(next.monthTotalCents)
@@ -256,6 +272,7 @@ internal fun NextPaymentBigCard(
         null
     }
     val schedulePart = when {
+        next == null && loadingNext -> stringResource(R.string.home_card_loading_payments_hint)
         next == null -> stringResource(R.string.home_card_next_payment_empty_hint)
         next.date != null && today != null -> {
             val days = next.daysFrom(today)
@@ -268,10 +285,19 @@ internal fun NextPaymentBigCard(
         }
         else -> stringResource(R.string.home_card_next_payment_action)
     }
-    val detailText = listOfNotNull(countPart, schedulePart).joinToString(" · ")
+    val syncPart = if (next != null && loadingNext) {
+        stringResource(R.string.home_card_updating_online)
+    } else {
+        null
+    }
+    val detailText = listOfNotNull(countPart, schedulePart, syncPart).joinToString(" · ")
     HomeBigFeatureCard(
         title = stringResource(R.string.home_card_next_payment_title),
-        badgeText = expectedMonth?.let(::monthTitle),
+        badgeText = if (next == null && loadingNext) {
+            stringResource(R.string.home_card_loading_badge)
+        } else {
+            expectedMonth?.let(::monthTitle)
+        },
         headline = primaryText,
         detail = detailText,
         actionLabel = stringResource(R.string.home_card_next_payment_action),
@@ -290,25 +316,32 @@ internal fun RealAvailabilityBigCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val sync = com.nunziotech.koradest.core.designsystem.rich.LocalNoipaSyncProgress.current
     val month = dashboard?.month
     val started = dashboard?.budgetStarted == true
     val availableCents = month?.availableCents ?: 0L
     val negative = started && availableCents < 0L
     val primaryText = when {
+        !started && sync.isLoadingPayments -> stringResource(R.string.home_card_loading_title)
         !started -> MoneyFormatter.format(0L)
         amountsHidden -> HiddenAmount
         else -> MoneyFormatter.format(availableCents)
     }
-    val dailyText = if (started && month != null) {
-        val daily = if (amountsHidden) HiddenAmount else MoneyFormatter.format(month.dailyCents)
-        if (negative) stringResource(R.string.home_card_real_balance_short)
-        else stringResource(R.string.home_card_real_balance_daily, daily)
-    } else {
-        stringResource(R.string.home_card_real_balance_empty_hint)
+    val dailyText = when {
+        !started && sync.isLoadingPayments -> stringResource(R.string.home_card_loading_budget_hint)
+        started && month != null -> {
+            val daily = if (amountsHidden) HiddenAmount else MoneyFormatter.format(month.dailyCents)
+            val base = if (negative) stringResource(R.string.home_card_real_balance_short)
+            else stringResource(R.string.home_card_real_balance_daily, daily)
+            if (sync.isLoadingPayments) "$base · ${stringResource(R.string.home_card_updating_online)}" else base
+        }
+        else -> stringResource(R.string.home_card_real_balance_empty_hint)
     }
     val spentPill = if (started && month != null && month.spentCents > 0L) {
         val spent = if (amountsHidden) HiddenAmount else MoneyFormatter.format(month.spentCents)
         stringResource(R.string.home_card_real_balance_spent, spent)
+    } else if (sync.isLoadingPayments) {
+        stringResource(R.string.home_card_loading_badge)
     } else {
         null
     }

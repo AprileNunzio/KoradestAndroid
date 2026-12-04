@@ -39,4 +39,14 @@
     <string name="career_services_filter_empty">No service matches the selected filter.</string>
     <string name="career_titles_search_hint">Search title, issuer or code</string>
     <string name="career_titles_search_empty">No qualification matches your search.</string>
+    <string name="career_sync_loading_title">Loading NoiPA contracts…</string>
+    <string name="career_sync_loading_detail">Fetching your school contracts online: they will appear here automatically.</string>
+    <plurals name="career_service_gap_days">
+        <item quantity="one">1 day without a contract · %2$s</item>
+        <item quantity="other">%1$d days without a contract · %2$s → %3$s</item>
+    </plurals>
+    <string name="career_glossary_subtitle">Every school and CCNL acronym explained in plain language.</string>
+    <string name="glossary_cat_pay">Pay</string>
+    <string name="glossary_cat_rankings">Rankings</string>
+    <string name="glossary_cat_contracts">Contracts &amp; leave</string>
 </resources>

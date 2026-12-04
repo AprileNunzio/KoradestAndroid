@@ -57,6 +57,15 @@ internal fun LazyListScope.careerHomePage(
     onOpenProfile: () -> Unit,
     onOpenGlossary: () -> Unit,
 ) {
+    item(key = "career-sync-loading") {
+        val sync = com.nunziotech.koradest.core.designsystem.rich.LocalNoipaSyncProgress.current
+        if (sync.isLoadingContracts) {
+            com.nunziotech.koradest.core.designsystem.rich.SectionLoadingCard(
+                title = stringResource(R.string.career_sync_loading_title),
+                detail = stringResource(R.string.career_sync_loading_detail),
+            )
+        }
+    }
     item(key = "career-home-guidance") {
         CareerHomeGuidanceCard(
             state = state,

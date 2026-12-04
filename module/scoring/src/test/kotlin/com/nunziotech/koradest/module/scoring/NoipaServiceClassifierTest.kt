@@ -154,4 +154,64 @@ class NoipaServiceClassifierTest {
         )
         assertEquals(0, result.totalMilli)
     }
+
+    @Test
+    fun recognizesSidiCodesRawCellsRpdPayslipsAndConsistentProfile() {
+        assertEquals(
+            AtaProfile.SCHOOL_COLLABORATOR,
+            NoipaServiceClassifier.classifyText("KA01 AREA DEI COLLABORATORI")?.role,
+        )
+        assertEquals(
+            AtaProfile.ADMINISTRATIVE_ASSISTANT,
+            NoipaServiceClassifier.classifyText("KB01")?.role,
+        )
+        val fromCells = NoipaServiceClassifier.classifyContractOrNull(
+            start = LocalDate.of(2025, 9, 1),
+            end = LocalDate.of(2026, 6, 30),
+            schoolCode = "RMIC800001",
+            contractKind = "Supplenza breve",
+            archive = NoipaArchive(),
+            rawCells = listOf("N11", "KB02", "01/09/2025", "30/06/2026", "36:00"),
+        )
+        assertEquals(AtaProfile.TECHNICAL_ASSISTANT, fromCells?.role)
+
+        val teacherClass = NoipaServiceClassifier.classifyText("Contratto AB24 Lingua Inglese")
+        assertEquals(ServiceKind.OTHER_SCHOOL, teacherClass?.kind)
+        assertEquals("AB24", teacherClass?.teachingClassCode)
+
+        val rpdPayslip = com.nunziotech.koradest.core.model.Payslip(
+            id = "p1",
+            indexName = "p1",
+            referenceMonth = java.time.YearMonth.of(2025, 11),
+            netCents = 150_000L,
+            grossCents = 190_000L,
+            deductionsCents = 40_000L,
+            issueType = "Ordinaria",
+            administration = "MIM",
+            producedOn = LocalDate.of(2025, 11, 15),
+            payableOn = LocalDate.of(2025, 11, 23),
+            earnings = listOf(com.nunziotech.koradest.core.model.PayslipLine("010", "Retribuzione Prof. Docenti RPD", 17_450L)),
+            deductions = emptyList(),
+            pdfStored = false,
+        )
+        val fromRpd = NoipaServiceClassifier.classifyContractOrNull(
+            start = LocalDate.of(2025, 10, 1),
+            end = LocalDate.of(2025, 12, 20),
+            schoolCode = "RMIS001001",
+            contractKind = "Supplenza breve",
+            archive = NoipaArchive(),
+            payslips = listOf(rpdPayslip),
+        )
+        assertEquals(ServiceKind.OTHER_SCHOOL, fromRpd?.kind)
+
+        val fromProfile = NoipaServiceClassifier.classifyContractOrNull(
+            start = LocalDate.of(2025, 10, 1),
+            end = LocalDate.of(2025, 11, 30),
+            schoolCode = "RMIC800001",
+            contractKind = "Supplenza breve",
+            archive = NoipaArchive(),
+            profileQualification = "COLLABORATORE SCOLASTICO",
+        )
+        assertEquals(AtaProfile.SCHOOL_COLLABORATOR, fromProfile?.role)
+    }
 }

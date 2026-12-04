@@ -83,8 +83,17 @@ internal fun AnalysisScreen(
             modifier = Modifier.padding(padding).fillMaxSize(),
             contentPadding = PaddingValues(Spacing.M),
             verticalArrangement = Arrangement.spacedBy(Spacing.S),
-            content = content,
-        )
+        ) {
+            if (state.syncProgress.isLoadingDocumentsAndHistory) {
+                item(key = "analysis-loading") {
+                    com.nunziotech.koradest.core.designsystem.rich.SectionLoadingCard(
+                        title = stringResource(R.string.noipa_section_loading_title),
+                        detail = stringResource(R.string.noipa_section_loading_detail, stringResource(analysis.title())),
+                    )
+                }
+            }
+            content()
+        }
     }
 }
 

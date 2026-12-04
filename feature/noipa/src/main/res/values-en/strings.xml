@@ -403,4 +403,6 @@
     <string name="noipa_messages_card_title">NoiPA messages and deductions</string>
     <string name="noipa_messages_card_hint">Notices, reductions or notes reported by NoiPA for this month.</string>
     <string name="noipa_message_reversal_date">Reversal or cancellation recorded on %1$s.</string>
+    <string name="noipa_section_loading_title">Loading…</string>
+    <string name="noipa_section_loading_detail">Still fetching live online data for “%1$s”. This screen will update automatically.</string>
 </resources>

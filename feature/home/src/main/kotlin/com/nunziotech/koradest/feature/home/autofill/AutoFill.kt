@@ -144,6 +144,8 @@ object AutoFill {
                     archive = sources.archive,
                     profileQualification = profileQualification,
                     fallback = sources.scoring.target,
+                    rawCells = contract.rawCells,
+                    payslips = sources.noipa.payslips,
                 )
                 Proposal.Service(
                     ServicePeriod(
@@ -162,6 +164,7 @@ object AutoFill {
                         contract = contractType(contract),
                         weeklyHours = hours,
                         notes = contract.kind.take(200),
+                        teachingClassCode = classified.teachingClassCode,
                     ),
                 )
             }

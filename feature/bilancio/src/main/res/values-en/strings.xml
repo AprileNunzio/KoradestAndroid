@@ -360,4 +360,6 @@
     <string name="budget_seasonal_show_less">Show less</string>
     <string name="budget_quick_amounts">Quick amounts</string>
     <string name="budget_advanced_options">More options (date, repeat, note, 730)</string>
+    <string name="budget_sync_loading_title">Loading NoiPA credits…</string>
+    <string name="budget_sync_loading_detail">Salaries and upcoming payments will refresh automatically as soon as online sync finishes.</string>
 </resources>

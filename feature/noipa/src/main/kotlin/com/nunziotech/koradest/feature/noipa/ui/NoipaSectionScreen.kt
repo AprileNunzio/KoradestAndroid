@@ -90,6 +90,8 @@ internal fun NoipaSectionScreen(
     onEvent: (NoipaEvent) -> Unit,
 ) {
     val style = section.style()
+    val sync = state.syncProgress
+    val loadingThisSection = section.isSyncing(sync)
     var choice by rememberSaveable { mutableIntStateOf(0) }
     val content: LazyListScope.() -> Unit = when (section) {
         NoipaSection.PAYSLIPS -> payslipsContent(state, choice, { choice = it }, onEvent)
@@ -111,9 +113,25 @@ internal fun NoipaSectionScreen(
             verticalArrangement = Arrangement.spacedBy(Spacing.S),
         ) {
             item(key = "banner") { SectionBanner(style) }
+            if (loadingThisSection) {
+                item(key = "section-loading") {
+                    com.nunziotech.koradest.core.designsystem.rich.SectionLoadingCard(
+                        title = stringResource(R.string.noipa_section_loading_title),
+                        detail = stringResource(R.string.noipa_section_loading_detail, stringResource(style.title)),
+                    )
+                }
+            }
             content()
         }
     }
+}
+
+private fun NoipaSection.isSyncing(progress: com.nunziotech.koradest.core.model.NoipaSyncProgress): Boolean = when (this) {
+    NoipaSection.PAYSLIPS -> progress.isLoadingPayslips
+    NoipaSection.PAYMENTS -> progress.isLoadingPayments
+    NoipaSection.CONTRACTS -> progress.isLoadingContracts
+    NoipaSection.SALARY, NoipaSection.CERTIFICATES, NoipaSection.SEVERANCE -> progress.isLoadingDocumentsAndHistory
+    NoipaSection.PERSONAL -> progress.isLoadingProfile
 }
 
 @Composable
@@ -137,10 +155,13 @@ private fun SectionBanner(style: SectionStyle) {
 
 internal fun LazyListScope.emptySection(section: NoipaSection) {
     item(key = "empty") {
-        EmptyState(
-            icon = section.style().icon,
-            title = stringResource(R.string.noipa_section_empty),
-            message = stringResource(R.string.noipa_section_empty_message),
-        )
+        val sync = com.nunziotech.koradest.core.designsystem.rich.LocalNoipaSyncProgress.current
+        if (!section.isSyncing(sync)) {
+            EmptyState(
+                icon = section.style().icon,
+                title = stringResource(R.string.noipa_section_empty),
+                message = stringResource(R.string.noipa_section_empty_message),
+            )
+        }
     }
 }

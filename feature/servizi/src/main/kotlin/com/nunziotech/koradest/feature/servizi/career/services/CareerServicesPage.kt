@@ -1,10 +1,12 @@
 package com.nunziotech.koradest.feature.servizi.career.services
 
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.CloudDownload
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.UploadFile
 import androidx.compose.material.icons.filled.Work
 import androidx.compose.runtime.Composable
@@ -59,8 +61,22 @@ internal fun LazyListScope.servicesPage(
             onPickPolisPdf,
         )
     }
+    item(key = "services-sync-loading") {
+        val sync = com.nunziotech.koradest.core.designsystem.rich.LocalNoipaSyncProgress.current
+        if (sync.isLoadingContracts) {
+            com.nunziotech.koradest.core.designsystem.rich.SectionLoadingCard(
+                title = stringResource(R.string.career_sync_loading_title),
+                detail = stringResource(R.string.career_sync_loading_detail),
+            )
+        }
+    }
     if (state.scoring.services.isEmpty()) {
-        item(key = "empty") { Explanation(stringResource(R.string.career_services_empty)) }
+        item(key = "empty") {
+            val sync = com.nunziotech.koradest.core.designsystem.rich.LocalNoipaSyncProgress.current
+            if (!sync.isLoadingContracts) {
+                Explanation(stringResource(R.string.career_services_empty))
+            }
+        }
         return
     }
     val unclassifiedCount = state.scoring.services.count { !it.isClassified }
@@ -126,8 +142,11 @@ internal fun LazyListScope.servicesPage(
         item(key = "filter-empty") { Explanation(stringResource(R.string.career_services_filter_empty)) }
         return
     }
+    val showGaps = quickFilter == ServiceQuickFilter.ALL && needle.isEmpty()
     val years = filtered.groupBy { ThirdBandEngine.schoolYearOf(it.start) }.toSortedMap(reverseOrder())
-    years.forEach { (year, services) ->
+    val yearKeys = years.keys.toList()
+    yearKeys.forEachIndexed { yearIdx, year ->
+        val services = years.getValue(year)
         item(key = "year-$year") {
             GroupTitle(
                 stringResource(R.string.career_school_year, year, (year + 1) % 100),
@@ -135,8 +154,65 @@ internal fun LazyListScope.servicesPage(
             )
         }
         val ordered = services.sortedByDescending { it.start }
-        items(ordered.size, key = { "service-${ordered[it].id}" }) { index ->
-            ServiceRow(ordered[index], state, onEvent)
+        ordered.forEachIndexed { index, period ->
+            item(key = "service-${period.id}") {
+                ServiceRow(period, state, onEvent)
+            }
+            if (showGaps) {
+                val older = ordered.getOrNull(index + 1)
+                    ?: yearKeys.getOrNull(yearIdx + 1)?.let { nextYear ->
+                        years.getValue(nextYear).maxByOrNull { it.end }
+                    }
+                if (older != null) {
+                    val gapStart = older.end.plusDays(1)
+                    val gapEnd = period.start.minusDays(1)
+                    val gapDays = java.time.temporal.ChronoUnit.DAYS.between(older.end, period.start) - 1L
+                    if (gapDays > 0L) {
+                        item(key = "gap-${period.id}-${older.id}") {
+                            ServiceGapRow(gapDays = gapDays.toInt(), from = gapStart, to = gapEnd)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ServiceGapRow(gapDays: Int, from: java.time.LocalDate, to: java.time.LocalDate) {
+    androidx.compose.material3.Surface(
+        shape = androidx.compose.material3.MaterialTheme.shapes.medium,
+        color = androidx.compose.material3.MaterialTheme.colorScheme.surfaceContainerLow,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        androidx.compose.foundation.layout.Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(
+                    horizontal = com.nunziotech.koradest.core.designsystem.theme.Spacing.S,
+                    vertical = com.nunziotech.koradest.core.designsystem.theme.Spacing.Xs,
+                ),
+            horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(
+                com.nunziotech.koradest.core.designsystem.theme.Spacing.Xs,
+            ),
+            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+        ) {
+            androidx.compose.material3.Icon(
+                imageVector = Icons.Filled.Info,
+                contentDescription = null,
+                tint = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            androidx.compose.material3.Text(
+                text = pluralStringResource(
+                    R.plurals.career_service_gap_days,
+                    gapDays,
+                    gapDays,
+                    shortDate(from),
+                    shortDate(to),
+                ),
+                style = androidx.compose.material3.MaterialTheme.typography.labelMedium,
+                color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }

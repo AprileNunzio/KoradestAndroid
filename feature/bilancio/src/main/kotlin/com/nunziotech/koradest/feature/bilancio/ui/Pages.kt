@@ -87,6 +87,15 @@ internal fun LazyListScope.todayPage(state: BudgetUiState, onEvent: (BudgetEvent
         }
     }
     val excludedLiquidity = state.wallet?.takeIf { it.accounts.isNotEmpty() }?.excludedLiquidCents ?: 0L
+    item(key = "sync-loading") {
+        val sync = com.nunziotech.koradest.core.designsystem.rich.LocalNoipaSyncProgress.current
+        if (sync.isLoadingPayments) {
+            com.nunziotech.koradest.core.designsystem.rich.SectionLoadingCard(
+                title = stringResource(R.string.budget_sync_loading_title),
+                detail = stringResource(R.string.budget_sync_loading_detail),
+            )
+        }
+    }
     item(key = "hero") { Hero(picture, current, excludedLiquidity, state.amountsHidden) }
     item(key = "actions") { QuickActions(onEvent) }
     if (current && (picture.expectedCents > 0L || picture.toPayCents > 0L)) {

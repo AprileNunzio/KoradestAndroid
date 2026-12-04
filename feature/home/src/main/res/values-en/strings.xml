@@ -199,4 +199,10 @@
         <item quantity="other">%1$d NoiPA notices</item>
     </plurals>
     <string name="home_card_current_payment_action_multi">Tap to view all payslips of this month</string>
+    <string name="home_card_loading_title">Loading…</string>
+    <string name="home_card_loading_badge">Updating</string>
+    <string name="home_card_updating_online">Updating online…</string>
+    <string name="home_card_loading_payslips_hint">Fetching payslips from NoiPA…</string>
+    <string name="home_card_loading_payments_hint">Fetching installments and payment dates from NoiPA…</string>
+    <string name="home_card_loading_budget_hint">Syncing NoiPA credits…</string>
 </resources>

@@ -360,4 +360,6 @@
     <string name="budget_seasonal_show_less">Mostra meno</string>
     <string name="budget_quick_amounts">Importi rapidi</string>
     <string name="budget_advanced_options">Altre opzioni (data, ripetizione, note, 730)</string>
+    <string name="budget_sync_loading_title">Caricamento accrediti NoiPA in corso…</string>
+    <string name="budget_sync_loading_detail">Stipendi e rate in arrivo si aggiorneranno automaticamente appena termina il caricamento online.</string>
 </resources>

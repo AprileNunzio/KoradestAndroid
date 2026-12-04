@@ -403,4 +403,6 @@
     <string name="noipa_messages_card_title">Messaggi e trattenute NoiPA</string>
     <string name="noipa_messages_card_hint">Comunicazioni, riduzioni o note rilevate da NoiPA per questa mensilità.</string>
     <string name="noipa_message_reversal_date">Storno o annullamento registrato il %1$s.</string>
+    <string name="noipa_section_loading_title">Caricamento in corso…</string>
+    <string name="noipa_section_loading_detail">Stiamo ancora recuperando i dati aggiornati online per «%1$s». La pagina si aggiornerà automaticamente.</string>
 </resources>
