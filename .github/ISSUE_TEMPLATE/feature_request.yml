@@ -1,0 +1,35 @@
+name: Proposta Funzionalità
+description: Suggerisci una nuova funzione o un miglioramento per il personale scolastico
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Sezione dell'app
+      options:
+        - Home & Widget
+        - NoiPA, Cedolini & Rate
+        - Carriera ATA / Docenti GPS
+        - Assenze, Ferie & NASpI
+        - Bilancio Familiare & 730 Pro
+        - Cassaforte & Sicurezza
+        - UX / Accessibilità
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Quale esigenza risolve?
+      description: Spiega il contesto reale (es. supplenze brevi, domande POLIS, 730, gestione ferie).
+    validations:
+      required: true
+
+  - type: textarea
+    id: solution
+    attributes:
+      label: Soluzione proposta
+      description: Come immagini il funzionamento nell'app?
+    validations:
+      required: true

@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 💬 Discussioni & Domande della Community
+    url: https://github.com/AprileNunzio/KoradestAndroid/discussions
+    about: Fai domande, condividi idee o discuti di NoiPA, carriera scolastica e bilancio.
+  - name: 🔒 Segnala una Vulnerabilità di Sicurezza
+    url: https://github.com/AprileNunzio/KoradestAndroid/security/advisories/new
+    about: Segnala privatamente un problema di sicurezza senza esporlo pubblicamente.

@@ -1,0 +1,70 @@
+name: Segnalazione Bug
+description: Segnala un problema o un comportamento inatteso in Koradest Android
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Grazie per aiutarci a migliorare **Koradest**!
+        ⚠️ **Privacy**: oscura o rimuovi sempre dati personali (codice fiscale, IBAN, nomi reali, codici contratto o importi reali) prima di inviare la segnalazione.
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area interessata
+      options:
+        - Home & Widget
+        - NoiPA (Login SPID/CIE, Cedolini, CU)
+        - Rate & Supplenti Brevi
+        - Carriera Scuola (ATA / Docenti GPS)
+        - Assenze, Ferie, 104 & NASpI
+        - Bilancio Familiare & 730 Pro
+        - Cassaforte & Backup .kdx
+        - Privacy, Biometria & Impostazioni
+        - Altro
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Versione di Koradest
+      placeholder: "es. 2.0.81"
+    validations:
+      required: true
+
+  - type: input
+    id: android
+    attributes:
+      label: Versione Android & Dispositivo
+      placeholder: "es. Android 15 · Pixel 8"
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Cosa è successo?
+      description: Descrivi chiaramente il problema riscontrato e cosa ti aspettavi invece.
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Passaggi per riprodurre
+      placeholder: |
+        1. Apri la sezione '...'
+        2. Tocca su '...'
+        3. Osserva l'errore
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Verifica Privacy
+      options:
+        - label: Confermo di non aver incluso dati personali reali (codice fiscale, IBAN, cedolini o credenziali).
+          required: true

@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" width="1200" height="320" role="img" aria-label="Koradest Android — App privata e cifrata per il personale della scuola italiana">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0A1020"/>
+      <stop offset="52%" stop-color="#111C34"/>
+      <stop offset="100%" stop-color="#0D192B"/>
+    </linearGradient>
+    <radialGradient id="glowLeft" cx="18%" cy="22%" r="48%">
+      <stop offset="0%" stop-color="#10B981" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#10B981" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowRight" cx="85%" cy="80%" r="46%">
+      <stop offset="0%" stop-color="#6366F1" stop-opacity="0.30"/>
+      <stop offset="100%" stop-color="#6366F1" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="shieldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#34D399"/>
+      <stop offset="100%" stop-color="#6366F1"/>
+    </linearGradient>
+    <linearGradient id="titleGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="65%" stop-color="#E2E8F0"/>
+      <stop offset="100%" stop-color="#A7F3D0"/>
+    </linearGradient>
+    <pattern id="grid" width="36" height="36" patternUnits="userSpaceOnUse">
+      <path d="M 36 0 L 0 0 0 36" fill="none" stroke="#FFFFFF" stroke-opacity="0.035" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <!-- Outer rounded card -->
+  <rect x="2" y="2" width="1196" height="316" rx="24" fill="url(#bg)" stroke="#334155" stroke-opacity="0.65" stroke-width="1.5"/>
+  <rect x="2" y="2" width="1196" height="316" rx="24" fill="url(#grid)"/>
+  <rect x="2" y="2" width="1196" height="316" rx="24" fill="url(#glowLeft)"/>
+  <rect x="2" y="2" width="1196" height="316" rx="24" fill="url(#glowRight)"/>
+
+  <!-- Emblem: Shield + K monogram -->
+  <g transform="translate(88, 76)">
+    <rect x="0" y="0" width="136" height="136" rx="32" fill="#0F172A" fill-opacity="0.85" stroke="url(#shieldGrad)" stroke-width="2.5"/>
+    <path d="M68 24 L106 40 V72 C106 96 89 113 68 120 C47 113 30 96 30 72 V40 Z" fill="url(#shieldGrad)" fill-opacity="0.18" stroke="url(#shieldGrad)" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M54 50 V94 M54 73 L79 50 M65 64 L82 94" fill="none" stroke="#F8FAFC" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- Brand & Tagline -->
+  <g transform="translate(262, 108)">
+    <text x="0" y="0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="600" letter-spacing="2.4" fill="#34D399">ANDROID · OFFLINE-FIRST · ZERO SERVER</text>
+    <text x="0" y="54" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="56" font-weight="800" letter-spacing="-1.2" fill="url(#titleGrad)">Koradest</text>
+    <text x="0" y="92" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="21" font-weight="400" fill="#CBD5E1">
+      NoiPA, Rate Supplenti Brevi, Carriera ATA &amp; Docenti GPS, Assenze/NASpI e Bilancio 730 Pro
+    </text>
+  </g>
+
+  <!-- Feature pills -->
+  <g transform="translate(262, 232)" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="600">
+    <rect x="0" y="0" width="176" height="36" rx="18" fill="#1E293B" fill-opacity="0.9" stroke="#34D399" stroke-opacity="0.45"/>
+    <text x="88" y="23" text-anchor="middle" fill="#A7F3D0">SQLCipher + Tink AEAD</text>
+
+    <rect x="190" y="0" width="144" height="36" rx="18" fill="#1E293B" fill-opacity="0.9" stroke="#6366F1" stroke-opacity="0.5"/>
+    <text x="262" y="23" text-anchor="middle" fill="#C7D2FE">NoiPA SPID / CIE</text>
+
+    <rect x="348" y="0" width="160" height="36" rx="18" fill="#1E293B" fill-opacity="0.9" stroke="#38BDF8" stroke-opacity="0.45"/>
+    <text x="428" y="23" text-anchor="middle" fill="#BAE6FD">62.783 Scuole MIM</text>
+
+    <rect x="522" y="0" width="152" height="36" rx="18" fill="#1E293B" fill-opacity="0.9" stroke="#F59E0B" stroke-opacity="0.45"/>
+    <text x="598" y="23" text-anchor="middle" fill="#FDE68A">Jetpack Compose M3</text>
+
+    <rect x="688" y="0" width="150" height="36" rx="18" fill="#1E293B" fill-opacity="0.9" stroke="#A855F7" stroke-opacity="0.45"/>
+    <text x="763" y="23" text-anchor="middle" fill="#E9D5FF">Backup .kdx v4</text>
+  </g>
+</svg>
