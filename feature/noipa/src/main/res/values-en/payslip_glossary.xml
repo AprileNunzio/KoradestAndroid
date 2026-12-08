@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="noipa_line_tap_hint">Tap any item to see what it means</string>
+    <string name="noipa_line_close">Got it</string>
+    <string name="noipa_line_topic_base_pay">Base monthly salary set by the School collective agreement (CCNL) according to your role and seniority tier.</string>
+    <string name="noipa_line_topic_iis">Special Supplementary Allowance: fixed historical allowance folded into public-sector base pay.</string>
+    <string name="noipa_line_topic_rpd">Teacher Professional Allowance (RPD): fixed monthly allowance paid to teaching staff.</string>
+    <string name="noipa_line_topic_cia">Individual Supplementary Allowance (CIA): fixed monthly allowance paid to permanent and fixed-term ATA staff.</string>
+    <string name="noipa_line_topic_vacancy">Contract Vacancy Allowance: monthly advance paid while awaiting collective agreement renewal.</string>
+    <string name="noipa_line_topic_13th">Thirteenth-month pay: accrues proportionally to months worked during the year and is paid in December or at contract end.</string>
+    <string name="noipa_line_topic_arrears">Arrears, tax adjustments or recalculations referring to earlier months or years: they may increase or reduce this month\'s net pay.</string>
+    <string name="noipa_line_topic_social">Mandatory social security contributions (INPS Public Employees Fund) funding your future pension.</string>
+    <string name="noipa_line_topic_credit">Credit Fund (0.35%) / Welfare Fund: mandatory contribution granting access to subsidized INPS loans and mortgages.</string>
+    <string name="noipa_line_topic_irpef">Personal income tax (IRPEF): national tax withheld progressively on your taxable income.</string>
+    <string name="noipa_line_topic_regional">Regional IRPEF surtax paid to your region of tax residence, normally withheld in installments from March to November.</string>
+    <string name="noipa_line_topic_municipal">Municipal IRPEF surtax paid to your municipality of tax residence (balance plus advance if applicable).</string>
+    <string name="noipa_line_topic_credit_bonus">Tax credit or supplementary bonus: lowers withheld taxes or adds a net credit based on annual income.</string>
+    <string name="noipa_line_topic_loan">Monthly installment withheld directly from payroll for a salary-backed loan or INPS small loan.</string>
+    <string name="noipa_line_topic_union">Monthly union membership fee withheld at your request.</string>
+    <string name="noipa_line_topic_espero">Fondo Espero: supplementary pension fund for School staff, including employer matching contributions.</string>
+    <string name="noipa_line_topic_tfr">Severance pay (TFR/TFS): accrued amount paid out at the end of employment or contract.</string>
+    <string name="noipa_line_topic_generic">Specific NoiPA payslip line. Open the original PDF to check its code, reference period and rate.</string>
+</resources>

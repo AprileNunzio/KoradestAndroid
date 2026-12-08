@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="guide_noipa_today_title">NoiPA in short</string>
+    <string name="guide_noipa_today_summary">Latest salary, next payment and tips.</string>
+    <string name="guide_noipa_today_what">NoiPA is the Ministry system that pays public salaries. Your downloaded data is shown here.</string>
+    <string name="guide_noipa_today_how">After SPID or CIE sign in data stays on the phone, encrypted. \"Update\" downloads news. The payment date is when money arrives.</string>
+    <string name="guide_noipa_today_todo">Tap a card for details. Tap Update when you expect a new payment.</string>
+    <string name="guide_noipa_today_words">Net: money you receive. Issue: when it is prepared. Payment date: when available. Collected: when recorded as received.</string>
+    <string name="guide_noipa_pay_title">Salaries and payments</string>
+    <string name="guide_noipa_pay_summary">Payslips, payments and trends.</string>
+    <string name="guide_noipa_pay_what">The payslip is your pay statement; payment lookup also shows upcoming ones.</string>
+    <string name="guide_noipa_pay_how">Each payment has a net amount and payment date. Charts compare months and years.</string>
+    <string name="guide_noipa_pay_todo">Open a payslip to read, zoom, print or share the PDF.</string>
+    <string name="guide_noipa_pay_words">Gross: before deductions. Deductions: taxes and contributions. IRPEF: income tax. Arrears: money for past periods.</string>
+    <string name="guide_noipa_documents_title">Your documents</string>
+    <string name="guide_noipa_documents_summary">Tax certificate, contracts and end-of-service files.</string>
+    <string name="guide_noipa_documents_what">Official documents about your job.</string>
+    <string name="guide_noipa_documents_how">The tax certificate sums a year of income for your tax return. Contracts show periods and schools.</string>
+    <string name="guide_noipa_documents_todo">Download the certificate before filing. Check contracts are complete.</string>
+    <string name="guide_noipa_documents_words">CU: annual tax certificate. TFR/TFS: end-of-service payment. 730: tax return.</string>
+    <string name="guide_noipa_profile_title">Your NoiPA profile</string>
+    <string name="guide_noipa_profile_summary">Personal and payment data held by the Ministry.</string>
+    <string name="guide_noipa_profile_what">What the administration knows about you.</string>
+    <string name="guide_noipa_profile_how">Read only: correct it on the portal or with your school office.</string>
+    <string name="guide_noipa_profile_todo">Check role, pay band and bank account. If wrong, tell your school.</string>
+    <string name="guide_noipa_profile_words">Pay band: seniority level. IBAN: the account code receiving your salary.</string>
+</resources>

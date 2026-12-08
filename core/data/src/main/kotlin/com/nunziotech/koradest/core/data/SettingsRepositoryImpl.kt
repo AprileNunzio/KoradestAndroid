@@ -1,0 +1,106 @@
+package com.nunziotech.koradest.core.data
+
+import com.nunziotech.koradest.core.domain.repository.SettingsRepository
+import com.nunziotech.koradest.core.model.AppSettings
+import com.nunziotech.koradest.core.model.Outcome
+import com.nunziotech.koradest.core.model.RetentionPolicy
+import com.nunziotech.koradest.core.model.ThemeSetting
+import com.nunziotech.koradest.core.security.SecurePreferences
+import javax.inject.Inject
+import javax.inject.Singleton
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+
+@Singleton
+internal class SecureSettingsRepository @Inject constructor(
+    private val preferences: SecurePreferences,
+) : SettingsRepository {
+
+    override fun observe(): Flow<AppSettings> {
+        val defaults = AppSettings()
+        val sources: List<Flow<Any?>> = listOf(
+            preferences.observeString(Theme),
+            preferences.observeBoolean(Dynamic, defaults.dynamicColor),
+            preferences.observeBoolean(HighContrast, defaults.highContrast),
+            preferences.observeBoolean(Lock, defaults.biometricLockEnabled),
+            preferences.observeLong(LockTimeout),
+            preferences.observeLong(Retention),
+            preferences.observeBoolean(Reminders, defaults.reminders),
+            preferences.observeBoolean(HideAmounts, defaults.hideAmounts),
+            preferences.observeBoolean(ChecklistDismissed, defaults.onboardingChecklistDismissed),
+            preferences.observeBoolean(HomeWelcomeDismissed, defaults.homeWelcomeDismissed),
+            preferences.observeBoolean(HasChildrenDeclared, defaults.hasChildrenDeclared),
+            preferences.observeBoolean(CareerSummaryGuideDismissed, defaults.careerSummaryGuideDismissed),
+            preferences.observeBoolean(EasyReading, defaults.easyReading),
+        )
+        return combine(sources) { values ->
+            AppSettings(
+                theme = (values[0] as String?)?.let { name -> ThemeSetting.entries.firstOrNull { it.name == name } } ?: defaults.theme,
+                dynamicColor = values[1] as Boolean,
+                highContrast = values[2] as Boolean,
+                biometricLockEnabled = values[3] as Boolean,
+                lockTimeoutSeconds = (values[4] as Long?)?.toInt() ?: defaults.lockTimeoutSeconds,
+                retention = RetentionPolicy((values[5] as Long?)?.toInt()?.takeIf { it > 0 }),
+                reminders = values[6] as Boolean,
+                hideAmounts = values[7] as Boolean,
+                onboardingChecklistDismissed = values[8] as Boolean,
+                homeWelcomeDismissed = values[9] as Boolean,
+                hasChildrenDeclared = values[10] as Boolean,
+                careerSummaryGuideDismissed = values[11] as Boolean,
+                easyReading = values[12] as Boolean,
+            )
+        }
+    }
+
+    override suspend fun update(transform: (AppSettings) -> AppSettings): Outcome<Unit> = guardedStorage {
+        val defaults = AppSettings()
+        val current = AppSettings(
+            theme = preferences.getString(Theme)?.let { name -> ThemeSetting.entries.firstOrNull { it.name == name } } ?: ThemeSetting.LIGHT,
+            dynamicColor = preferences.getBoolean(Dynamic, defaults.dynamicColor),
+            highContrast = preferences.getBoolean(HighContrast, defaults.highContrast),
+            biometricLockEnabled = preferences.getBoolean(Lock, defaults.biometricLockEnabled),
+            lockTimeoutSeconds = preferences.getLong(LockTimeout)?.toInt() ?: defaults.lockTimeoutSeconds,
+            retention = RetentionPolicy(preferences.getLong(Retention)?.toInt()?.takeIf { it > 0 }),
+            reminders = preferences.getBoolean(Reminders, defaults.reminders),
+            hideAmounts = preferences.getBoolean(HideAmounts, defaults.hideAmounts),
+            onboardingChecklistDismissed = preferences.getBoolean(ChecklistDismissed, defaults.onboardingChecklistDismissed),
+            homeWelcomeDismissed = preferences.getBoolean(HomeWelcomeDismissed, defaults.homeWelcomeDismissed),
+            hasChildrenDeclared = preferences.getBoolean(HasChildrenDeclared, defaults.hasChildrenDeclared),
+            careerSummaryGuideDismissed = preferences.getBoolean(
+                CareerSummaryGuideDismissed,
+                defaults.careerSummaryGuideDismissed,
+            ),
+            easyReading = preferences.getBoolean(EasyReading, defaults.easyReading),
+        )
+        val next = transform(current)
+        preferences.putString(Theme, next.theme.name)
+        preferences.putBoolean(Dynamic, next.dynamicColor)
+        preferences.putBoolean(HighContrast, next.highContrast)
+        preferences.putBoolean(Lock, next.biometricLockEnabled)
+        preferences.putLong(LockTimeout, next.lockTimeoutSeconds.toLong())
+        preferences.putLong(Retention, (next.retention.years ?: 0).toLong())
+        preferences.putBoolean(Reminders, next.reminders)
+        preferences.putBoolean(HideAmounts, next.hideAmounts)
+        preferences.putBoolean(ChecklistDismissed, next.onboardingChecklistDismissed)
+        preferences.putBoolean(HomeWelcomeDismissed, next.homeWelcomeDismissed)
+        preferences.putBoolean(HasChildrenDeclared, next.hasChildrenDeclared)
+        preferences.putBoolean(CareerSummaryGuideDismissed, next.careerSummaryGuideDismissed)
+        preferences.putBoolean(EasyReading, next.easyReading)
+    }
+
+    private companion object {
+        const val Theme = "settings.theme"
+        const val Dynamic = "settings.dynamic_color"
+        const val HighContrast = "settings.high_contrast"
+        const val Lock = "settings.biometric_lock"
+        const val LockTimeout = "settings.lock_timeout"
+        const val Retention = "settings.retention_years"
+        const val Reminders = "settings.reminders"
+        const val HideAmounts = "settings.hide_amounts"
+        const val ChecklistDismissed = "settings.onboarding_checklist_dismissed"
+        const val HomeWelcomeDismissed = "settings.home_welcome_dismissed"
+        const val HasChildrenDeclared = "settings.has_children_declared"
+        const val CareerSummaryGuideDismissed = "settings.career_summary_guide_dismissed"
+        const val EasyReading = "settings.easy_reading"
+    }
+}

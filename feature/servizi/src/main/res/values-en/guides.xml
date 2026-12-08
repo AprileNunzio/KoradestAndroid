@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="guide_servizi_summary_title">Where you stand</string>
+    <string name="guide_servizi_summary_summary">How far you are from 24 months and how many points you have.</string>
+    <string name="guide_servizi_summary_what">A school career is measured in service and points. More points place you higher in the ranking.</string>
+    <string name="guide_servizi_summary_how">The 24 month requirement (23 months and 16 days) lets you apply for the permanent ranking. The third band score adds diploma grade, other qualifications and months of service. Forecasts use the future contracts and qualifications you enter.</string>
+    <string name="guide_servizi_summary_todo">Follow \"Complete your record\": service, diploma grade and qualifications. Choose the profile at the top.</string>
+    <string name="guide_servizi_summary_words">ATA: non-teaching staff. Third band: school ranking for substitutions. First band or 24 months: provincial permanent ranking. Profile: the job type.</string>
+    <string name="guide_servizi_services_title">How to add service</string>
+    <string name="guide_servizi_services_summary">Every contract with start and end dates, future ones too.</string>
+    <string name="guide_servizi_services_what">Service is the period you worked, or will work, under a contract.</string>
+    <string name="guide_servizi_services_how">A month of service earns points; more than 15 days counts as a month. Overlapping periods count once. Your own profile earns more than another profile or a private school.</string>
+    <string name="guide_servizi_services_todo">Import from NoiPA and check each contract profile, then add missing ones. For ongoing contracts enter the expected end date.</string>
+    <string name="guide_servizi_services_words">State: public school. Equalised: recognised private school. Substitution: fixed-term contract.</string>
+    <string name="guide_servizi_applications_title">Your applications and rankings</string>
+    <string name="guide_servizi_applications_summary">Record your submitted applications: Career adapts automatically to your chosen profiles.</string>
+    <string name="guide_servizi_applications_what">Stores your applications (e.g. third-band ATA 2024/2027, 24-month, GPS) with profiles, diploma and attached certificates.</string>
+    <string name="guide_servizi_applications_how">If you submit an application for AA and AT only, Summary, Scores and Future automatically filter to those profiles only.</string>
+    <string name="guide_servizi_applications_todo">Add diplomas and certificates under Qualifications first, then link them inside your application.</string>
+    <string name="guide_servizi_applications_words">Third band: school ranking. Active profiles: those declared in your applications. Protocol: Istanze Online receipt code.</string>
+    <string name="guide_servizi_titles_title">Diplomas, certificates and qualifications</string>
+    <string name="guide_servizi_titles_summary">Manage diplomas, degrees, CIAD and certificates in one library.</string>
+    <string name="guide_servizi_titles_what">A qualification is a diploma, degree, digital certification or professional credential.</string>
+    <string name="guide_servizi_titles_how">Enter grade and scale directly on your diploma or degree: points are calculated automatically and you can link them in your Applications.</string>
+    <string name="guide_servizi_titles_todo">Add your diplomas with grades, CIAD and certificates with issuer, hours and certificate code.</string>
+    <string name="guide_servizi_titles_words">CIAD: international digital literacy certificate. Grade scale: out of 10, 60, 100 or 110.</string>
+    <string name="guide_servizi_scores_title">How the score is built</string>
+    <string name="guide_servizi_scores_summary">Every point, year by year and profile by profile.</string>
+    <string name="guide_servizi_scores_what">The total that sets your place in the third band ranking.</string>
+    <string name="guide_servizi_scores_how">Points = access grade + qualifications + service. Each school year has a cap. \"All profiles\" compares your value in each.</string>
+    <string name="guide_servizi_scores_todo">Check each year looks right. Tap a profile for its details.</string>
+    <string name="guide_servizi_scores_words">School year: September to August. Cap: yearly point limit. DM 89/2024: the decree with the tables used.</string>
+    <string name="guide_servizi_future_title">Looking ahead</string>
+    <string name="guide_servizi_future_summary">Your points on a date and what is worth doing.</string>
+    <string name="guide_servizi_future_what">A forecast of your situation on a future day you choose.</string>
+    <string name="guide_servizi_future_how">Counts contracts, qualifications and absences entered up to that date. Scenarios add a period or qualification and show the gain.</string>
+    <string name="guide_servizi_future_todo">Pick the date, usually 31 August or the application deadline, and compare scenarios.</string>
+    <string name="guide_servizi_future_words">Forecast: an estimate, not a promise. Scenario: a \"what if\" test.</string>
+</resources>

@@ -1,0 +1,208 @@
+package com.nunziotech.koradest.core.network
+
+import com.nunziotech.koradest.core.model.AppError
+import com.nunziotech.koradest.core.model.NoipaRecordKind
+import com.nunziotech.koradest.core.model.Outcome
+import java.time.Instant
+import java.time.YearMonth
+import kotlinx.coroutines.runBlocking
+import okhttp3.OkHttpClient
+import okhttp3.mockwebserver.Dispatcher
+import okhttp3.mockwebserver.MockResponse
+import okhttp3.mockwebserver.MockWebServer
+import okhttp3.mockwebserver.RecordedRequest
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+
+class NoipaApiTest {
+
+    @get:Rule
+    val folder = TemporaryFolder()
+
+    private val server = MockWebServer()
+    private val clock = MutableClock(Instant.parse("2026-11-25T10:00:00Z"))
+    private lateinit var sessions: NoipaSessionStore
+    private lateinit var api: OkHttpNoipaApi
+
+    @Before
+    fun setUp() {
+        server.start()
+        sessions = NetworkTestSupport.sessionStore(folder.root, clock)
+        api = OkHttpNoipaApi(OkHttpClient.Builder().followRedirects(false).build(), sessions, server.url("/spa/services/"))
+    }
+
+    @After
+    fun tearDown() {
+        server.shutdown()
+    }
+
+    private fun signIn() = runBlocking { sessions.save("JSESSIONID=abc; LtpaToken2=xyz") }
+
+    private fun json(body: String, code: Int = 200) =
+        MockResponse().setResponseCode(code).setHeader("Content-Type", "application/json").setBody(body)
+
+    @Test
+    fun requestsWithoutSessionAreUnauthorizedAndNeverHitTheNetwork() = runBlocking {
+        assertEquals(Outcome.Failure(AppError.Unauthorized), api.payslips())
+        assertEquals(0, server.requestCount)
+    }
+
+    private fun ok(payload: String) = json("""{"esito":true,"message":"OK","errorMessage":null,"extraParams":$payload}""")
+
+    private fun payslipList(vararg ids: String) = ok(
+        ids.joinToString(",", "[", "]") { id ->
+            """{"id":"$id","index":"cedolino.2026","importoNetto":"1523.45","mensilitaRiferimento":"Ottobre   2026",
+            "dataProduzione":"202610","tipologiaEmissione":"Stipendi","amministrazioneTitolarePagamento":"MIM"}"""
+        },
+    )
+
+    @Test
+    fun payslipsAreReadFromTheEnvelopeWithExactCents() = runBlocking {
+        signIn()
+        server.enqueue(payslipList("remote-a"))
+        val payslip = (api.payslips() as Outcome.Success).value.single()
+        assertEquals(YearMonth.of(2026, 10), payslip.referenceMonth)
+        assertEquals(152_345L, payslip.netCents)
+        assertEquals("MIM", payslip.administration)
+        assertEquals("cedolino.2026", payslip.indexName)
+        assertNull(payslip.producedOn)
+        assertFalse(payslip.hasBreakdown)
+    }
+
+    @Test
+    fun payslipIdentifiersStayStableWhenServerRotatesRemoteIds() = runBlocking {
+        signIn()
+        server.enqueue(payslipList("remote-a", "remote-b"))
+        server.enqueue(payslipList("remote-c", "remote-d"))
+        val first = (api.payslips() as Outcome.Success).value.map { it.id }
+        val second = (api.payslips() as Outcome.Success).value.map { it.id }
+        assertEquals(first, second)
+        assertEquals(2, first.toSet().size)
+    }
+
+    @Test
+    fun payslipListIsRequestedWithPostSessionAndOrigin() = runBlocking {
+        signIn()
+        server.enqueue(ok("[]"))
+        api.payslips()
+        val request = server.takeRequest()
+        assertEquals("POST", request.method)
+        assertEquals("/spa/services/getUltimiCedolini?numeroCedolini=500", request.path)
+        assertEquals("JSESSIONID=abc; LtpaToken2=xyz", request.getHeader("Cookie"))
+        assertEquals("https://noipa.mef.gov.it", request.getHeader("Origin"))
+    }
+
+    @Test
+    fun itemsMissingMandatoryFieldsAreSkippedInsteadOfInventingValues() = runBlocking {
+        signIn()
+        server.enqueue(
+            ok(
+                """[{"id":"A","mensilitaRiferimento":"Maggio 2026"},{"mensilitaRiferimento":"Maggio 2026","importoNetto":"10.00"},
+                {"id":"C","mensilitaRiferimento":"Maggio 2026","importoNetto":"10.00"}]""",
+            ),
+        )
+        assertEquals(listOf(0L, 1_000L), (api.payslips() as Outcome.Success).value.map { it.netCents })
+    }
+
+    @Test
+    fun refusedRequestsAreReportedAsUnavailable() = runBlocking {
+        signIn()
+        server.enqueue(json("""{"esito":false,"message":"KO","errorMessage":["x"],"extraParams":null}"""))
+        assertEquals(Outcome.Failure(AppError.Unavailable), api.payslips())
+    }
+
+    @Test
+    fun profileCombinesIdentityAndQualification() = runBlocking {
+        signIn()
+        server.dispatcher = object : Dispatcher() {
+            override fun dispatch(request: RecordedRequest): MockResponse =
+                if (request.path.orEmpty().endsWith("getProfiloUtente")) {
+                    ok("""{"nome":"Mario","cognome":"Rossi"}""")
+                } else {
+                    ok("""[{"qualificaContrattuale":"Docente","amministrazione":"MIM"}]""")
+                }
+        }
+        val profile = (api.profile() as Outcome.Success).value!!
+        assertEquals("Mario Rossi", profile.displayName)
+        assertEquals("Docente", profile.qualification)
+        assertEquals("", profile.ibanLastFour)
+    }
+
+    @Test
+    fun certificatesAreReadFromThePagedList() = runBlocking {
+        signIn()
+        server.enqueue(ok("""{"list":[{"id":"remote","annoRif":"2025","nomeFile":"cu.pdf","progressivo":"1"}],"totalItems":1}"""))
+        val certificate = (api.certificates() as Outcome.Success).value.single()
+        assertEquals(2025, certificate.taxYear)
+        assertEquals(2026, certificate.certificationYear)
+        val post = server.takeRequest()
+        assertEquals("POST", post.method)
+        assertTrue(post.body.readUtf8().contains("\"currentPage\":1"))
+    }
+
+    @Test
+    fun personalRecordsKeepTheSectionsThatAnswer() = runBlocking {
+        signIn()
+        server.dispatcher = object : Dispatcher() {
+            override fun dispatch(request: RecordedRequest): MockResponse = when {
+                request.path.orEmpty().endsWith("getDatiUtente") -> ok("""{"datiPersona":{"email":"a@example.org"}}""")
+                else -> MockResponse().setResponseCode(503)
+            }
+        }
+        val record = (api.personalRecords() as Outcome.Success).value.single()
+        assertEquals(NoipaRecordKind.CONTACTS, record.kind)
+        assertEquals("a@example.org", record.fields.single().value)
+    }
+
+    @Test
+    fun authenticationFailuresAreReportedAsUnauthorized() = runBlocking {
+        signIn()
+        server.enqueue(MockResponse().setResponseCode(401))
+        assertEquals(Outcome.Failure(AppError.Unauthorized), api.payslips())
+        server.enqueue(MockResponse().setResponseCode(302).setHeader("Location", "https://accessnoipa.mef.gov.it/login"))
+        assertEquals(Outcome.Failure(AppError.Unauthorized), api.payslips())
+        server.enqueue(MockResponse().setResponseCode(200).setHeader("Content-Type", "text/html").setBody("<html>login</html>"))
+        assertEquals(Outcome.Failure(AppError.Unauthorized), api.payslips())
+    }
+
+    @Test
+    fun serverErrorsMalformedBodiesAndUnreachableHostsAreDistinguished() = runBlocking {
+        signIn()
+        server.enqueue(MockResponse().setResponseCode(503))
+        assertEquals(Outcome.Failure(AppError.Server(503)), api.payslips())
+        server.enqueue(json("not json"))
+        assertEquals(Outcome.Failure(AppError.Parsing), api.payslips())
+        server.enqueue(json("""{"unexpected":true}"""))
+        assertEquals(Outcome.Failure(AppError.Parsing), api.payslips())
+        server.shutdown()
+        assertEquals(Outcome.Failure(AppError.Network), api.payslips())
+    }
+
+    @Test
+    fun pdfIsPostedWithTheFreshRemoteIdAndValidated() = runBlocking {
+        signIn()
+        val pdf = "%PDF-1.7\n".toByteArray() + ByteArray(200) { 1 }
+        server.enqueue(payslipList("remote-a"))
+        val id = (api.payslips() as Outcome.Success).value.single().id
+        server.takeRequest()
+        server.enqueue(payslipList("remote-b"))
+        server.enqueue(MockResponse().setBody(okio.Buffer().write(pdf)))
+        assertEquals(pdf.toList(), (api.payslipPdf(id) as Outcome.Success).value.toList())
+        server.takeRequest()
+        val request = server.takeRequest()
+        assertEquals("POST", request.method)
+        assertEquals("/spa/services/downloadPDFCedolino?indexName=cedolino.2026&idCedolino=remote-b", request.path)
+        server.enqueue(payslipList("remote-c"))
+        server.enqueue(MockResponse().setBody("<html>" + "x".repeat(200) + "</html>"))
+        assertEquals(Outcome.Failure(AppError.Parsing), api.payslipPdf(id))
+        repeat(4) { server.enqueue(ok("[]")) }
+        assertEquals(Outcome.Failure(AppError.Unavailable), api.payslipPdf(id))
+    }
+}

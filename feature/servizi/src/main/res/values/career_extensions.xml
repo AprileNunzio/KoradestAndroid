@@ -1,0 +1,265 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="career_tab_applications">Domande</string>
+    <string name="career_profiles_active">I tuoi profili attivi</string>
+    <string name="career_active_profiles_banner">Profili filtrati dalle tue domande: %1$s</string>
+    <string name="career_missing_applications">Inserisci una domanda (es. 3ª fascia 2024/2027) per adattare i profili</string>
+
+    <!-- Domande -->
+    <string name="career_add_application">Aggiungi domanda</string>
+    <string name="career_edit_application">Modifica domanda</string>
+    <string name="career_applications_empty">Inserisci le domande presentate (es. Graduatoria 3ª fascia ATA 2024/2027) selezionando i profili scelti, il diploma e gli attestati da Titoli. Tutta Carriera si adatterà automaticamente.</string>
+    <string name="career_application_hint">Seleziona solo i profili presenti nella domanda: le altre sezioni di Carriera mostreranno solo quei profili.</string>
+    <string name="career_application_ranking_type">Tipo di graduatoria / domanda</string>
+    <string name="career_application_title">Titolo della domanda</string>
+    <string name="career_application_title_placeholder">Es. Terza fascia ATA 2024/2027</string>
+    <string name="career_application_period">Triennio / Anno scolastico</string>
+    <string name="career_application_province">Provincia</string>
+    <string name="career_application_date">Data di invio</string>
+    <string name="career_application_protocol">Protocollo Istanze Online</string>
+    <string name="career_application_status">Stato domanda</string>
+    <string name="career_application_profiles">Profili richiesti nella domanda</string>
+    <string name="career_application_access_diploma">Diploma / titolo di studio principale</string>
+    <string name="career_application_no_diploma">Nessun diploma selezionato</string>
+    <string name="career_application_attached_titles">Attestati e certificazioni allegati (da Titoli)</string>
+    <string name="career_application_no_titles_hint">Aggiungi prima i tuoi diplomi e attestati nella scheda Titoli per poterli allegare qui.</string>
+    <plurals name="career_application_titles_summary">
+        <item quantity="one">%1$d titolo allegato</item>
+        <item quantity="other">%1$d titoli allegati</item>
+    </plurals>
+    <string name="career_ranking_third_band">3ª fascia ATA</string>
+    <string name="career_ranking_permanent_24m">Permanente 24 mesi ATA</string>
+    <string name="career_ranking_gps">GPS Docenti</string>
+    <string name="career_ranking_competition">Concorso pubblico</string>
+    <string name="career_ranking_other">Altra domanda</string>
+    <string name="career_app_status_submitted">Inviata</string>
+    <string name="career_app_status_draft">Bozza</string>
+    <string name="career_app_status_ranked">In graduatoria</string>
+    <string name="career_app_status_expired">Scaduta</string>
+
+    <!-- Titoli potenziati -->
+    <string name="career_title_cat_all">Tutti</string>
+    <string name="career_title_cat_academic">Diplomi e lauree</string>
+    <string name="career_title_cat_digital">Digitali e CIAD</string>
+    <string name="career_title_cat_qualification">Qualifiche e lingue</string>
+    <string name="career_title_cat_other">Concorsi e corsi</string>
+    <string name="career_title_prof_diploma">Diploma di qualifica professionale (triennale)</string>
+    <string name="career_title_postgraduate">Master / Specializzazione / Dottorato</string>
+    <string name="career_title_honors">Con lode</string>
+    <string name="career_title_hours">Monte ore (es. 200)</string>
+    <plurals name="career_title_hours_row">
+        <item quantity="one">%1$d ora</item>
+        <item quantity="other">%1$d ore</item>
+    </plurals>
+    <string name="career_title_code">Codice certificato / Accreditamento</string>
+    <string name="career_title_expires">Scadenza (opzionale)</string>
+    <string name="career_title_expires_row">Scade il %1$s</string>
+    <string name="career_title_expired_tag">Scaduto</string>
+    <string name="career_title_used_in_app">In domanda</string>
+    <string name="career_title_scale_label">Scala del voto</string>
+    <string name="career_title_scale_none">Libero / Livello</string>
+    <string name="career_title_grade_auto">Voto automatico per punteggio: %1$s punti</string>
+    <string name="career_titles_summary_title">Libreria titoli e certificazioni</string>
+    <string name="career_titles_summary_academic">Titoli di studio</string>
+    <string name="career_titles_summary_certs">Certificazioni e attestati</string>
+    <string name="career_titles_summary_points">Punti titoli (%1$s)</string>
+    <string name="career_titles_ciad_ok">CIAD presente</string>
+    <string name="career_titles_ciad_missing">CIAD non inserita</string>
+    <string name="career_missing_diploma_grade">Aggiungi il voto al tuo diploma o laurea in Titoli</string>
+
+    <!-- Diritti e spettanze CCNL / ARAN 2026 in Riepilogo -->
+    <string name="career_entitlements_title">Diritti e spettanze assenze (CCNL / ARAN 2026)</string>
+    <string name="career_entitlements_subtitle">Calcolati sull\'ultimo contratto: %1$s · %2$s</string>
+    <string name="career_entitlements_no_contract">Nessun contratto registrato: inserisci il tuo ultimo servizio per personalizzare le spettanze (mostrato profilo supplenza breve di riferimento).</string>
+    <string name="career_staff_ata">Personale ATA</string>
+    <string name="career_staff_teacher">Personale Docente</string>
+    <string name="career_has_children_label">Dichiaro di avere figli</string>
+    <string name="career_has_children_hint">Mostra malattia figli, congedo parentale, maternità/paternità e riposi giornalieri.</string>
+    <string name="career_ent_group_health">Salute e malattia</string>
+    <string name="career_ent_group_leave">Ferie e permessi</string>
+    <string name="career_ent_group_civic">Cittadinanza, sangue e studio</string>
+    <string name="career_ent_group_children">Diritti genitori e figli</string>
+    <string name="career_ent_paid">Retribuito</string>
+    <string name="career_ent_unpaid">Non retribuito</string>
+    <string name="career_ent_used_year">Usati quest\'anno: %1$d</string>
+    <string name="career_ent_note">Riferimenti aggiornati al CCNL Istruzione e Ricerca vigente e orientamenti ARAN 2026. Verifica sempre eventuali circolari d\'istituto.</string>
+
+    <string name="career_ent_sick_title">Malattia</string>
+    <string name="career_ent_sick_perm">18 mesi nel triennio (540 gg): 9 mesi al 100%%, 3 mesi al 90%%, 6 mesi al 50%%.</string>
+    <string name="career_ent_sick_fixed">3 mesi retribuiti/anno (1° mese al 100%%, 2° e 3° al 50%%) · fino a 9 mesi nel triennio (mesi 4–9 senza assegni).</string>
+    <string name="career_ent_sick_short">1 mese (30 giorni) per anno scolastico al 50%%, entro la durata del contratto.</string>
+
+    <string name="career_ent_visits_title">Visite specialistiche ed esami</string>
+    <string name="career_ent_visits_ata">18 ore retribuite per anno scolastico (senza decurtazione Brunetta se fruite a ore).</string>
+    <string name="career_ent_visits_teacher">Imputabili a malattia con attestazione della struttura o permessi personali/brevi.</string>
+
+    <string name="career_ent_injury_title">Infortunio sul lavoro e gravi patologie</string>
+    <string name="career_ent_injury_desc">Retribuzione al 100%% ed esclusione dal comporto per infortunio INAIL e terapie salvavita (nei limiti del contratto per TD).</string>
+
+    <string name="career_ent_vacation_title">Ferie annuali</string>
+    <plurals name="career_ent_vacation_perm">
+        <item quantity="one">%1$d giorno lavorativo per anno scolastico (30 nei primi 3 anni, 32 oltre i 3 anni).</item>
+        <item quantity="other">%1$d giorni lavorativi per anno scolastico (30 nei primi 3 anni, 32 oltre i 3 anni).</item>
+    </plurals>
+    <string name="career_ent_vacation_temp">Proporzionali al servizio (su base %1$d gg/anno); monetizzabili a fine nomina se non godute per esigenze di servizio.</string>
+
+    <string name="career_ent_former_title">Festività soppresse</string>
+    <string name="career_ent_former_desc">4 giorni per anno scolastico (proporzionali ai mesi di servizio per contratti a termine).</string>
+
+    <string name="career_ent_personal_title">Motivi personali e familiari</string>
+    <string name="career_ent_personal_perm_ata">3 giorni retribuiti/anno, fruibili anche ad ore (18 ore/anno).</string>
+    <string name="career_ent_personal_perm_teacher">3 giorni retribuiti/anno + fino a 6 giorni di ferie per motivi personali.</string>
+    <string name="career_ent_personal_fixed_ata">3 giorni retribuiti/anno, fruibili anche ad ore (18 ore/anno).</string>
+    <string name="career_ent_personal_fixed_teacher">3 giorni retribuiti per anno scolastico (novità Art. 35 c.12 CCNL).</string>
+    <string name="career_ent_personal_short">Fino a 6 giorni non retribuiti per anno scolastico (interrompono anzianità).</string>
+
+    <string name="career_ent_short_permits_title">Permessi brevi a recupero</string>
+    <string name="career_ent_short_permits_ata">Fino a metà orario giornaliero, max 36 ore/anno (da recuperare entro 2 mesi).</string>
+    <string name="career_ent_short_permits_teacher">Fino a 2 ore/giorno, max orario settimanale di cattedra/anno (recupero entro 2 mesi).</string>
+
+    <string name="career_ent_bereavement_title">Permesso per lutto</string>
+    <string name="career_ent_bereavement_desc">3 giorni retribuiti per evento (anche non continuativi) per coniuge, convivente, parenti entro il 2° grado e affini di 1° grado.</string>
+
+    <string name="career_ent_marriage_title">Congedo matrimoniale / Unione civile</string>
+    <string name="career_ent_marriage_desc">15 giorni consecutivi retribuiti (entro la durata del contratto per tempo determinato e supplenze brevi).</string>
+
+    <string name="career_ent_104_title">Permessi Legge 104/1992</string>
+    <string name="career_ent_104_ata">3 giorni retribuiti al mese (frazionabili anche in 18 ore mensili) per assistenza o disabilità grave.</string>
+    <string name="career_ent_104_teacher">3 giorni retribuiti al mese per assistenza a familiare con disabilità grave o per sé.</string>
+
+    <string name="career_ent_blood_title">Donazione di sangue / midollo</string>
+    <string name="career_ent_blood_desc">1 giornata intera retribuita (24 ore) per ogni donazione con certificato del centro trasfusionale.</string>
+
+    <string name="career_ent_contests_title">Concorsi ed esami</string>
+    <string name="career_ent_contests_perm">8 giorni retribuiti per anno scolastico (inclusi eventuali giorni di viaggio).</string>
+    <string name="career_ent_contests_temp">8 giorni non retribuiti per anno scolastico (incluso viaggio; interrompono anzianità).</string>
+
+    <string name="career_ent_study_title">Diritto allo studio e formazione</string>
+    <string name="career_ent_study_ata">Fino a 150 ore/anno solare di permessi studio (su graduatoria USR; per ruolo e TD 30/06–31/08).</string>
+    <string name="career_ent_study_teacher">Fino a 150 ore/anno studio (USR) + 5 giorni/anno retribuiti per formazione docenti.</string>
+    <string name="career_ent_study_short">Contingente 150 ore non previsto di norma sulle supplenze brevi (restano i permessi esami non retribuiti).</string>
+
+    <string name="career_ent_duty_title">Seggi elettorali, testimonianze e cariche</string>
+    <string name="career_ent_duty_desc">Permessi retribuiti e riposi compensativi per funzioni elettorali, giuria o convocazione giudiziaria.</string>
+
+    <string name="career_ent_child_u3_title">Malattia del figlio (fino a 3 anni)</string>
+    <string name="career_ent_child_u3_desc">30 giorni retribuiti al 100%% per ciascun anno di età del figlio (poi senza limiti non retribuiti, validi per anzianità).</string>
+
+    <string name="career_ent_child_3_8_title">Malattia del figlio (da 3 a 8 anni)</string>
+    <string name="career_ent_child_3_8_desc">5 giorni lavorativi all\'anno per ciascun genitore e per ogni figlio (non retribuiti, validi per anzianità).</string>
+
+    <string name="career_ent_parental_title">Congedo parentale (fino a 12 anni)</string>
+    <string name="career_ent_parental_desc">Primi 30 giorni al 100%% per figlio; fino a 3 mesi all\'80%% entro i 6 anni (L. Bilancio 2025/2026) e 30%% residui. Preavviso 5 gg, non riduce le ferie.</string>
+
+    <string name="career_ent_maternity_title">Maternità e paternità obbligatoria</string>
+    <string name="career_ent_maternity_desc">Maternità: 5 mesi al 100%% (indennità 80%% fuori nomina TD). Paternità obbligatoria: 10 giorni lavorativi al 100%% (20 gg parto plurimo).</string>
+
+    <string name="career_ent_breastfeeding_title">Riposi giornalieri (allattamento)</string>
+    <string name="career_ent_breastfeeding_desc">2 ore retribuite al giorno (1 ora se orario inferiore a 6 ore) fino al compimento del 1° anno del figlio.</string>
+
+    <!-- Riepilogo vita lavorativa, card diritti 2-per-riga e dettaglio annuale punteggi -->
+    <string name="career_life_summary_title">La tua carriera</string>
+    <string name="career_life_summary_empty">Inserisci i tuoi contratti e titoli per costruire il riepilogo completo della tua carriera.</string>
+    <string name="career_latest_app_pill">Ultima domanda: %1$s</string>
+    <string name="career_latest_app_profiles_banner">Profili dall\'ultima domanda (%1$s): %2$s</string>
+    <string name="career_entitlements_tap_hint">Tocca una card per vedere tutti i dettagli e i riferimenti CCNL/ARAN.</string>
+    <string name="career_ent_used_short">Usati: %1$d</string>
+    <string name="career_close">Chiudi</string>
+    <plurals name="career_ent_badge_months">
+        <item quantity="one">%1$d mese</item>
+        <item quantity="other">%1$d mesi</item>
+    </plurals>
+    <plurals name="career_ent_badge_days">
+        <item quantity="one">%1$d giorno</item>
+        <item quantity="other">%1$d gg</item>
+    </plurals>
+    <plurals name="career_ent_badge_hours">
+        <item quantity="one">%1$d ora</item>
+        <item quantity="other">%1$d ore</item>
+    </plurals>
+    <plurals name="career_ent_badge_hours_day">
+        <item quantity="one">%1$d ora/gg</item>
+        <item quantity="other">%1$d ore/gg</item>
+    </plurals>
+    <plurals name="career_ent_badge_days_month">
+        <item quantity="one">%1$d gg/mese</item>
+        <item quantity="other">%1$d gg/mese</item>
+    </plurals>
+    <plurals name="career_ent_badge_days_100">
+        <item quantity="one">%1$d gg al 100%%</item>
+        <item quantity="other">%1$d gg al 100%%</item>
+    </plurals>
+    <string name="career_ent_badge_cert">Malattia</string>
+    <string name="career_ent_badge_exams">Esami</string>
+    <string name="career_ent_badge_maternity">5 mesi / 10 gg</string>
+    <string name="career_score_service_total">Totale servizio</string>
+    <string name="career_annual_tap_hint">Calcolo annuo: tocca un anno scolastico per vedere tutti i dettagli.</string>
+    <string name="career_annual_row_subtitle">%1$s · %2$s</string>
+    <string name="career_annual_detail_points">Punteggio anno</string>
+    <string name="career_annual_detail_duration">Servizio valutato</string>
+    <string name="career_annual_capped_notice">Applicato il massimale annuo (6,00 punti)</string>
+    <string name="career_annual_detail_lines">Dettaglio calcolo per tipologia</string>
+    <string name="career_annual_detail_contracts">Contratti svolti nell\'anno scolastico</string>
+    <string name="career_service_kind_specific">Nel profilo</string>
+    <string name="career_service_kind_other_school">Altro servizio scuola</string>
+    <string name="career_service_kind_pa">Pubblica amministrazione</string>
+    <string name="career_decree_applied">Tabella decreto applicata</string>
+    <string name="career_culture_safeguarded_label">%1$s (salvaguardato %2$s)</string>
+    <string name="career_title_safeguard_section">Già dichiarato entro il D.M. 50/2021</string>
+    <string name="career_title_safeguard_hint">Seleziona i profili su cui questa certificazione era già stata valutata entro il bando 2021/2024: il D.M. 89/2024 (Nota L) mantiene il punteggio storico (0,60 AA/AT, 0,30 CS) invece di 0,25.</string>
+    <string name="career_application_decree">Decreto Ministeriale</string>
+    <string name="career_application_decree_auto">Automatico dal triennio</string>
+    <string name="career_m24_card_title">Monitoraggio 24 mesi (I Fascia ATA)</string>
+    <string name="career_m24_card_subtitle">Traguardo di 23 mesi e 16 giorni (706 giorni) per ciascun profilo ATA</string>
+    <string name="career_m24_status_permanent">Di ruolo</string>
+    <string name="career_m24_status_reached">24 mesi raggiunti</string>
+    <string name="career_m24_status_almost">Quasi raggiunto</string>
+    <string name="career_m24_status_progress">In maturazione</string>
+    <string name="career_m24_detail_permanent">Servizio complessivo: %1$s · già titolare di ruolo su questo profilo</string>
+    <string name="career_m24_detail_reached_on">%1$s maturati · requisito raggiunto il %2$s (accesso I fascia)</string>
+    <string name="career_m24_detail_reached">%1$s maturati · pronto per la graduatoria permanente 24 mesi</string>
+    <string name="career_m24_detail_missing_projected">%1$s maturati · mancano %2$s (traguardo previsto il %3$s)</string>
+    <string name="career_m24_detail_missing">%1$s maturati · mancano %2$s ai 24 mesi</string>
+    <plurals name="career_ent_badge_years">
+        <item quantity="one">%1$d anno</item>
+        <item quantity="other">%1$d anni</item>
+    </plurals>
+    <string name="career_ent_104_extra_title">Congedo straordinario L. 104</string>
+    <string name="career_ent_104_extra_desc">Fino a 2 anni (24 mesi) retribuiti nell\'arco della vita lavorativa per assistere un familiare convivente con disabilità grave (art. 42 c. 5 D.Lgs. 151/2001), anche frazionabili.</string>
+    <string name="career_ent_paternity_title">Paternità obbligatoria</string>
+    <string name="career_ent_paternity_desc">10 giorni lavorativi retribuiti al 100% (20 in caso di parto plurimo), fruibili da 2 mesi prima a 5 mesi dopo la nascita del figlio, anche in contemporanea alla madre (D.Lgs. 105/2022).</string>
+    <string name="career_ent_pregnancy_risk_title">Gravidanza a rischio</string>
+    <string name="career_ent_pregnancy_risk_desc">Interdizione anticipata dal lavoro disposta da ASL/ITL, retribuita al 100% per tutto il periodo antecedente la maternità obbligatoria e totalmente esclusa dal comporto malattia (art. 17 D.Lgs. 151/2001).</string>
+    <string name="career_ent_prenatal_title">Visite prenatali</string>
+    <string name="career_ent_prenatal_desc">Permessi retribuiti al 100% per effettuare esami prenatali, accertamenti clinici o visite mediche specialistiche durante l\'orario di servizio (art. 14 D.Lgs. 151/2001).</string>
+    <string name="career_life_summary_not_in_service">Nessun servizio attivo oggi: ferie, permessi e malattia non maturano finché non inizi un nuovo contratto.</string>
+    <string name="career_home_summary_active">In servizio · %1$s maturati</string>
+    <string name="career_home_summary_idle">Nessun servizio attivo oggi · %1$s totali</string>
+    <string name="career_home_summary_empty">Quadro completo di diritti, stato e carriera</string>
+    <string name="career_home_profile_title">Profilo personale</string>
+    <string name="career_home_profile_sub">Dati personali, famiglia, Legge 104, gravidanza e documenti</string>
+    <string name="career_home_apps_empty">Inserisci le tue domande di graduatoria</string>
+    <string name="career_home_services_empty">Contratti e periodi di servizio (anche da NoiPA)</string>
+    <string name="career_home_titles_empty">Diplomi, lauree, certificazioni informatiche e titoli</string>
+    <string name="career_home_absences_active">Malattia, ferie, permessi e congedi del contratto</string>
+    <string name="career_home_absences_readonly">Storico consultabile (nessun servizio attivo oggi)</string>
+    <string name="career_home_scores_value">%1$s punti su profilo %2$s</string>
+    <string name="career_home_scores_empty">Calcolo dettagliato dei punteggi per anno e profilo</string>
+    <string name="career_home_future_sub">Proiezioni, scenari futuri e traguardo 24 mesi</string>
+    <plurals name="career_home_apps_count">
+        <item quantity="one">1 domanda registrata</item>
+        <item quantity="other">%1$d domande registrate</item>
+    </plurals>
+    <plurals name="career_home_services_count">
+        <item quantity="one">1 contratto registrato</item>
+        <item quantity="other">%1$d contratti registrati</item>
+    </plurals>
+    <plurals name="career_home_services_unclassified">
+        <item quantity="one">%1$d contratti · 1 profilo da assegnare</item>
+        <item quantity="other">%1$d contratti · %2$d profili da assegnare</item>
+    </plurals>
+    <plurals name="career_home_titles_count">
+        <item quantity="one">1 titolo inserito</item>
+        <item quantity="other">%1$d titoli inseriti</item>
+    </plurals>
+</resources>

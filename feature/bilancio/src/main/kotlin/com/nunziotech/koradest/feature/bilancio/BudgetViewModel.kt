@@ -1,0 +1,424 @@
+package com.nunziotech.koradest.feature.bilancio
+
+import kotlinx.coroutines.CoroutineDispatcher
+import com.nunziotech.koradest.core.domain.Computation
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.nunziotech.koradest.core.domain.calc.Debts
+import com.nunziotech.koradest.core.domain.calc.DueItem
+import com.nunziotech.koradest.core.domain.calc.FamilyBudget
+import com.nunziotech.koradest.core.domain.calc.LedgerOrigin
+import com.nunziotech.koradest.core.domain.calc.PayoffStrategy
+import com.nunziotech.koradest.core.domain.calc.Wallet
+import com.nunziotech.koradest.core.domain.calc.WalletPicture
+import com.nunziotech.koradest.core.domain.usecase.DeleteBudgetEntryUseCase
+import com.nunziotech.koradest.core.domain.usecase.DeletePlannedItemUseCase
+import com.nunziotech.koradest.core.domain.usecase.DeleteWalletItemUseCase
+import com.nunziotech.koradest.core.domain.usecase.SaveWalletItemUseCase
+import com.nunziotech.koradest.core.domain.usecase.SetEntrySourceUseCase
+import com.nunziotech.koradest.core.domain.usecase.SettleDueUseCase
+import com.nunziotech.koradest.core.domain.usecase.FamilyBudgetData
+import com.nunziotech.koradest.core.domain.usecase.ObserveFamilyBudgetUseCase
+import com.nunziotech.koradest.core.domain.usecase.ObserveSettingsUseCase
+import com.nunziotech.koradest.core.domain.usecase.SaveBudgetEntryUseCase
+import com.nunziotech.koradest.core.domain.usecase.SavePlannedItemUseCase
+import com.nunziotech.koradest.core.domain.usecase.SetNoipaIncomeUseCase
+import com.nunziotech.koradest.core.domain.usecase.SetSpendingLimitUseCase
+import com.nunziotech.koradest.core.domain.usecase.UpdateSettingsUseCase
+import com.nunziotech.koradest.core.model.AppError
+import com.nunziotech.koradest.core.model.BudgetCategory
+import com.nunziotech.koradest.core.model.BudgetEntry
+import com.nunziotech.koradest.core.model.FamilyPlan
+import com.nunziotech.koradest.core.model.Frequency
+import com.nunziotech.koradest.core.model.MovementType
+import com.nunziotech.koradest.core.model.Outcome
+import com.nunziotech.koradest.core.model.PlannedItem
+import dagger.hilt.android.lifecycle.HiltViewModel
+import java.time.Clock
+import java.time.LocalDate
+import java.time.YearMonth
+import java.util.UUID
+import javax.inject.Inject
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+private const val UpcomingDays = 45L
+
+@HiltViewModel
+class BudgetViewModel @Inject constructor(
+    observeBudget: ObserveFamilyBudgetUseCase,
+    observeSettings: ObserveSettingsUseCase,
+    private val updateSettings: UpdateSettingsUseCase,
+    private val saveEntry: SaveBudgetEntryUseCase,
+    private val deleteEntry: DeleteBudgetEntryUseCase,
+    private val savePlanned: SavePlannedItemUseCase,
+    private val deletePlanned: DeletePlannedItemUseCase,
+    private val settleDue: SettleDueUseCase,
+    private val saveItem: SaveWalletItemUseCase,
+    private val deleteItem: DeleteWalletItemUseCase,
+    private val setSource: SetEntrySourceUseCase,
+    private val setLimit: SetSpendingLimitUseCase,
+    private val setNoipaIncome: SetNoipaIncomeUseCase,
+    private val csvSource: BudgetCsvSource,
+    clock: Clock,
+    @Computation private val computation: CoroutineDispatcher,
+) : ViewModel() {
+
+    private val today = LocalDate.now(clock)
+    private val mutableState = MutableStateFlow(BudgetUiState(today = today, month = YearMonth.from(today)))
+    val state: StateFlow<BudgetUiState> = mutableState.asStateFlow()
+    @Volatile private var data: FamilyBudgetData? = null
+    @Volatile private var dismissedNoipa: Set<String> = emptySet()
+
+    init {
+        viewModelScope.launch(computation) {
+            observeBudget().collect { latest ->
+                data = latest
+                mutableState.update { project(it, latest) }
+            }
+        }
+        viewModelScope.launch {
+            observeSettings().collect { settings ->
+                mutableState.update { it.copy(amountsHidden = settings.hideAmounts) }
+            }
+        }
+    }
+
+    private fun project(current: BudgetUiState, latest: FamilyBudgetData): BudgetUiState {
+        val ledger = FamilyBudget.ledger(latest.entries, latest.noipa, latest.archive, latest.plan, today)
+        val spendingStats = com.nunziotech.koradest.core.domain.calc.SpendingStatisticsCalculator.analyze(
+            ledger, current.month, today,
+        )
+        val currentMonth = YearMonth.from(today)
+        val currentStats = if (current.month == currentMonth) {
+            spendingStats
+        } else {
+            com.nunziotech.koradest.core.domain.calc.SpendingStatisticsCalculator.analyze(ledger, currentMonth, today)
+        }
+        val picture = FamilyBudget.picture(ledger, latest.plan, current.month, today, spendingStats.totalRecommendedReserveCents)
+        val history = FamilyBudget.history(ledger, today)
+        val thisMonth = FamilyBudget.picture(ledger, latest.plan, currentMonth, today, currentStats.totalRecommendedReserveCents)
+        val limit = today.plusDays(UpcomingDays)
+        val expected = ledger
+            .filter { it.expected && !it.entry.date.isAfter(limit) }
+            .map {
+                DueItem(it.entry.date, it.entry.description, it.entry.amountCents, it.entry.category, null, false)
+            }
+        val wallet = Wallet.picture(latest.plan, ledger, today)
+        val cardDues = wallet.cards.mapNotNull { status ->
+            status.statement?.let {
+                DueItem(
+                    it.chargeOn, status.card.name, it.chargeCents, BudgetCategory.OTHER_EXPENSE,
+                    "${SettleDueUseCase.CardPrefix}:${status.card.id}", true,
+                )
+            }
+        }
+        val noipaToRecord = FamilyBudget.unrecordedNoipaCredits(latest.noipa, latest.archive, latest.entries, today)
+            .filterNot { it.sourceId in dismissedNoipa }
+        val tax730 = com.nunziotech.koradest.core.domain.calc.Tax730Calculator.summarize(
+            latest.entries, latest.plan, latest.noipa.certificates, current.month.year, latest.noipa.payslips,
+        )
+        val summerFund = com.nunziotech.koradest.core.domain.calc.Tax730Calculator.summerFund(history, today)
+        return current.copy(
+            wallet = wallet,
+            loans = latest.plan.loans.map(Debts::schedule),
+            payoff = payoff(latest.plan, wallet, current.payoffChoice),
+            loading = false,
+            ledger = ledger,
+            plan = latest.plan,
+            picture = picture,
+            history = history,
+            advice = FamilyBudget.advice(thisMonth, history, latest.plan, today),
+            upcoming = (FamilyBudget.dueItems(latest.plan, limit) + cardDues + expected).sortedBy { it.date },
+            noipaToRecord = noipaToRecord,
+            tax730 = tax730,
+            summerFund = summerFund,
+            spendingStats = spendingStats,
+        )
+    }
+
+    private fun payoff(plan: FamilyPlan, wallet: WalletPicture, choice: PayoffChoice): PayoffStrategy? {
+        val debts = Debts.debts(plan.loans, wallet.cards, choice.includeMortgage)
+        return if (debts.isEmpty()) null else Debts.strategy(debts, choice.extraCents, choice.method)
+    }
+
+    fun onEvent(event: BudgetEvent) {
+        when (event) {
+            is BudgetEvent.TabSelected -> mutableState.update { it.copy(tab = event.tab) }
+            is BudgetEvent.MonthShifted -> mutableState.update { current ->
+                val moved = current.copy(month = current.month.plusMonths(event.months))
+                data?.let { project(moved, it) } ?: moved
+            }
+            is BudgetEvent.FilterSelected -> mutableState.update { it.copy(filter = event.type) }
+            is BudgetEvent.SearchChanged -> mutableState.update { it.copy(searchQuery = event.query) }
+            is BudgetEvent.CsvChosen -> importCsv(event.uri)
+            is BudgetEvent.NewEntry -> newDraft(event.type, event.target)
+            is BudgetEvent.EditEntry -> editEntry(event.id)
+            is BudgetEvent.EditPlanned -> {
+                if (':' in event.id) openForm(event.id.substringAfter(':')) else editPlanned(event.id)
+            }
+            is BudgetEvent.NewItem -> mutableState.update {
+                it.copy(form = WalletForm.blank(UUID.randomUUID().toString(), event.kind, it.plan, today))
+            }
+            is BudgetEvent.EditItem -> openForm(event.id)
+            is BudgetEvent.FormChanged -> mutableState.update { it.copy(form = event.form) }
+            BudgetEvent.FormSaved -> saveForm()
+            BudgetEvent.FormDismissed -> mutableState.update { it.copy(form = null, deletePrompt = false) }
+            is BudgetEvent.LoanOpened -> mutableState.update { it.copy(openLoanId = event.id) }
+            is BudgetEvent.PayoffChanged -> mutableState.update { current ->
+                val wallet = current.wallet
+                current.copy(
+                    payoffChoice = event.choice,
+                    payoff = wallet?.let { payoff(current.plan, it, event.choice) },
+                )
+            }
+            is BudgetEvent.DraftChanged -> mutableState.update { it.copy(draft = event.draft) }
+            BudgetEvent.SaveDraft -> persist()
+            BudgetEvent.DraftDismissed -> mutableState.update { it.copy(draft = null, deletePrompt = false) }
+            BudgetEvent.DeleteRequested -> mutableState.update { it.copy(deletePrompt = true) }
+            BudgetEvent.DeleteConfirmed -> delete()
+            BudgetEvent.DeleteDismissed -> mutableState.update { it.copy(deletePrompt = false) }
+            is BudgetEvent.Settle -> perform(BudgetNotice.SETTLED) { settleDue(event.plannedId, today) }
+            is BudgetEvent.RecordNoipa -> recordNoipa(event.sourceId)
+            is BudgetEvent.DismissNoipa -> dismissNoipa(event.sourceId)
+            is BudgetEvent.LimitRequested -> mutableState.update { it.copy(limitEditor = event.category) }
+            is BudgetEvent.LimitSaved -> saveLimit(event.monthlyCents)
+            BudgetEvent.LimitDismissed -> mutableState.update { it.copy(limitEditor = null) }
+            is BudgetEvent.NoipaIncomeToggled -> perform(BudgetNotice.SAVED) { setNoipaIncome(event.enabled) }
+            BudgetEvent.AmountsToggled -> toggleAmounts()
+            BudgetEvent.FeedbackShown -> mutableState.update { it.copy(failure = null, notice = null, csvImported = null) }
+        }
+    }
+
+    private fun importCsv(uri: String?) {
+        if (uri == null) return
+        val existing = data?.entries.orEmpty()
+        val accountId = defaultSource()
+        viewModelScope.launch(computation) {
+            val text = csvSource.readText(uri)
+            if (text == null) {
+                mutableState.update { it.copy(failure = AppError.Storage) }
+                return@launch
+            }
+            val parsed = com.nunziotech.koradest.core.domain.calc.BankCsvImporter.parse(text, existing)
+            var count = 0
+            for (entry in parsed) {
+                val saved = saveEntry(entry)
+                if (saved is Outcome.Failure) {
+                    mutableState.update { it.copy(failure = saved.error) }
+                    return@launch
+                }
+                if (accountId.isNotEmpty()) setSource(entry.id, accountId)
+                count++
+            }
+            mutableState.update { it.copy(csvImported = count) }
+        }
+    }
+
+    private fun recordNoipa(sourceId: String) {
+        val proposal = mutableState.value.noipaToRecord.firstOrNull { it.sourceId == sourceId } ?: return
+        val accountId = defaultSource()
+        val entry = BudgetEntry(
+            id = "noipa-rec:${UUID.randomUUID()}",
+            date = proposal.date,
+            description = proposal.description,
+            amountCents = proposal.amountCents,
+            category = proposal.category,
+            recurring = false,
+            notes = "NoiPA",
+            sourcePayslipId = proposal.sourceId,
+        )
+        perform(BudgetNotice.SAVED) {
+            val saved = saveEntry(entry)
+            if (saved is Outcome.Failure) saved else setSource(entry.id, accountId)
+        }
+    }
+
+    private fun dismissNoipa(sourceId: String) {
+        dismissedNoipa = dismissedNoipa + sourceId
+        mutableState.update { current ->
+            current.copy(noipaToRecord = current.noipaToRecord.filterNot { it.sourceId == sourceId })
+        }
+    }
+
+    private fun toggleAmounts() {
+        val next = !mutableState.value.amountsHidden
+        mutableState.update { it.copy(amountsHidden = next) }
+        viewModelScope.launch { updateSettings { it.copy(hideAmounts = next) } }
+    }
+
+    private fun openForm(id: String) {
+        mutableState.update { it.copy(form = WalletForm.of(id, it.plan) ?: it.form) }
+    }
+
+    private fun saveForm() {
+        val current = mutableState.value
+        val item = current.form?.toItem(current.plan, today) ?: return
+        perform(BudgetNotice.SAVED) { saveItem(item) }
+    }
+
+    private fun defaultSource(): String {
+        val accounts = mutableState.value.plan.accounts
+        return (accounts.firstOrNull { it.receivesNoipa } ?: accounts.firstOrNull())?.id.orEmpty()
+    }
+
+    private fun newDraft(type: MovementType, target: DraftTarget) {
+        val source = defaultSource()
+        mutableState.update {
+            it.copy(
+                draft = EntryDraft(
+                    id = UUID.randomUUID().toString(),
+                    target = target,
+                    isNew = true,
+                    type = type,
+                    date = today,
+                    sourceId = source,
+                    frequency = if (target == DraftTarget.PLANNED) Frequency.MONTHLY else Frequency.ONCE,
+                ),
+            )
+        }
+    }
+
+    private fun editEntry(id: String) {
+        val found = mutableState.value.ledger.firstOrNull { it.entry.id == id } ?: return
+        if (found.origin == LedgerOrigin.NOIPA) {
+            mutableState.update { it.copy(notice = BudgetNotice.FROM_NOIPA) }
+            return
+        }
+        val entry = found.entry
+        mutableState.update {
+            it.copy(
+                draft = EntryDraft(
+                    id = entry.id,
+                    target = DraftTarget.ENTRY,
+                    isNew = false,
+                    type = entry.type,
+                    amount = EntryDraft.amountText(entry.amountCents),
+                    category = entry.category,
+                    date = entry.date,
+                    note = entry.description,
+                    sourceId = it.plan.sources[entry.id].orEmpty(),
+                    deductible730 = com.nunziotech.koradest.core.domain.calc.Tax730Calculator.Tag730 in entry.notes.lowercase(),
+                ),
+            )
+        }
+    }
+
+    private fun editPlanned(id: String) {
+        val item = mutableState.value.plan.items.firstOrNull { it.id == id } ?: return
+        mutableState.update {
+            it.copy(
+                draft = EntryDraft(
+                    id = item.id,
+                    target = DraftTarget.PLANNED,
+                    isNew = false,
+                    type = item.type,
+                    amount = EntryDraft.amountText(item.amountCents),
+                    category = item.category,
+                    date = item.nextDue ?: item.anchor,
+                    note = item.description,
+                    frequency = item.frequency,
+                    sourceId = item.sourceId,
+                ),
+            )
+        }
+    }
+
+    private fun persist() {
+        val draft = mutableState.value.draft ?: return
+        val category = draft.category ?: return
+        if (!draft.isReady) return
+        val description = draft.note.trim().ifEmpty { category.name }
+        perform(BudgetNotice.SAVED) {
+            when {
+                draft.target == DraftTarget.PLANNED -> savePlanned(planned(draft, category, description, 0))
+                draft.frequency == Frequency.ONCE -> record(draft, entry(draft, category, description, false))
+                draft.date.isAfter(today) -> savePlanned(planned(draft, category, description, 0))
+                else -> {
+                    val recorded = record(draft, entry(draft, category, description, true))
+                    if (recorded is Outcome.Failure) recorded else savePlanned(planned(draft, category, description, 1))
+                }
+            }
+        }
+    }
+
+    private suspend fun record(draft: EntryDraft, entry: BudgetEntry): Outcome<Unit> {
+        val saved = saveEntry(entry)
+        return if (saved is Outcome.Failure) saved else setSource(entry.id, draft.sourceId)
+    }
+
+    private fun entry(draft: EntryDraft, category: BudgetCategory, description: String, recurring: Boolean): BudgetEntry {
+        val previous = mutableState.value.ledger.firstOrNull { it.entry.id == draft.id }?.entry
+        val cleanNotes = previous?.notes.orEmpty().replace(com.nunziotech.koradest.core.domain.calc.Tax730Calculator.Tag730, "", ignoreCase = true).trim()
+        val notes = if (draft.deductible730 && draft.type == MovementType.EXPENSE) {
+            listOf(cleanNotes, com.nunziotech.koradest.core.domain.calc.Tax730Calculator.Tag730).filter { it.isNotEmpty() }.joinToString(" ")
+        } else {
+            cleanNotes
+        }
+        return BudgetEntry(
+            id = draft.id,
+            date = draft.date,
+            description = description,
+            amountCents = draft.amountCents,
+            category = category,
+            recurring = previous?.recurring ?: recurring,
+            notes = notes,
+            sourcePayslipId = previous?.sourcePayslipId,
+        )
+    }
+
+    private fun planned(draft: EntryDraft, category: BudgetCategory, description: String, settled: Int): PlannedItem =
+        PlannedItem(
+            id = draft.id,
+            description = description,
+            amountCents = draft.amountCents,
+            category = category,
+            frequency = draft.frequency,
+            anchor = draft.date,
+            settled = settled,
+            sourceId = draft.sourceId,
+        )
+
+    private fun delete() {
+        val form = mutableState.value.form
+        if (form != null) {
+            perform(BudgetNotice.DELETED) { deleteItem(form.id) }
+            return
+        }
+        val draft = mutableState.value.draft ?: return
+        perform(BudgetNotice.DELETED) {
+            if (draft.target == DraftTarget.PLANNED) {
+                deletePlanned(draft.id)
+            } else {
+                val deleted = deleteEntry(draft.id)
+                if (deleted is Outcome.Failure) deleted else setSource(draft.id, "")
+            }
+        }
+    }
+
+    private fun saveLimit(monthlyCents: Long) {
+        val category = mutableState.value.limitEditor ?: return
+        mutableState.update { it.copy(limitEditor = null) }
+        perform(BudgetNotice.SAVED) { setLimit(category, monthlyCents) }
+    }
+
+    private fun perform(notice: BudgetNotice, action: suspend () -> Outcome<Unit>) {
+        viewModelScope.launch {
+            when (val outcome = action()) {
+                is Outcome.Success -> mutableState.update {
+                    it.copy(draft = null, form = null, deletePrompt = false, notice = notice)
+                }
+                is Outcome.Failure -> mutableState.update {
+                    if (outcome.error == AppError.Validation(DeleteWalletItemUseCase.AccountInUse)) {
+                        it.copy(deletePrompt = false, notice = BudgetNotice.ACCOUNT_IN_USE)
+                    } else {
+                        it.copy(deletePrompt = false, failure = outcome.error)
+                    }
+                }
+            }
+        }
+    }
+}

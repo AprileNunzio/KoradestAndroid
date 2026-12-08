@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="guide_assenze_absences_title">Recording absences</string>
+    <string name="guide_assenze_absences_summary">Holidays, leave and sickness, planned ones too.</string>
+    <string name="guide_assenze_absences_what">The log of days you do not work, used for sick leave limits and service.</string>
+    <string name="guide_assenze_absences_how">The sick leave limit is the number of sickness days keeping your job, over the last 3 years. Only unpaid leave is removed from scoring service. Health data needs your consent.</string>
+    <string name="guide_assenze_absences_todo">Add each absence with dates. For sickness enter the certificate number.</string>
+    <string name="guide_assenze_absences_words">Sick leave limit: maximum sickness period keeping the job. Unpaid leave: absence without salary. Law 104: care leave.</string>
+</resources>

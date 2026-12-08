@@ -1,0 +1,53 @@
+pluginManagement {
+    includeBuild("build-logic")
+    repositories {
+        google {
+            content {
+                includeGroupByRegex("com\\.android.*")
+                includeGroupByRegex("com\\.google.*")
+                includeGroupByRegex("androidx.*")
+            }
+        }
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories {
+        google {
+            content {
+                includeGroupByRegex("com\\.android.*")
+                includeGroupByRegex("com\\.google.*")
+                includeGroupByRegex("androidx.*")
+            }
+        }
+        mavenCentral()
+    }
+}
+
+enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
+
+rootProject.name = "Koradest"
+
+include(":app")
+include(":core:model")
+include(":core:domain")
+include(":core:data")
+include(":core:database")
+include(":core:network")
+include(":core:security")
+include(":core:designsystem")
+include(":feature:home")
+include(":feature:noipa")
+include(":feature:bilancio")
+include(":feature:assenze")
+include(":feature:privacy")
+include(":feature:anagrafica")
+include(":feature:famiglia")
+include(":feature:servizi")
+include(":module:profile")
+include(":module:family")
+include(":module:schools")
+include(":module:scoring")

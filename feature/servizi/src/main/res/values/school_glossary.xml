@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="career_guide_progress_title">Configurazione Carriera: %1$d su %2$d</string>
+    <string name="career_guide_complete_title">Profilo Carriera completo</string>
+    <string name="career_guide_step_add_services">Prossimo passo: inserisci o importa i tuoi servizi</string>
+    <string name="career_guide_step_classify_services">Prossimo passo: assegna il profilo ai contratti importati</string>
+    <string name="career_guide_step_add_titles">Prossimo passo: inserisci diploma e certificazioni in Titoli</string>
+    <string name="career_guide_step_add_application">Prossimo passo: aggiungi la tua domanda di graduatoria</string>
+    <string name="career_guide_step_ciad_or_profile">Prossimo passo: verifica CIAD o completa il Profilo Personale</string>
+    <string name="career_glossary_open_button">Glossario sigle scuola (RPD, CIAD, Art. 70…)</string>
+    <string name="career_glossary_title">Glossario rapido scuola e CCNL</string>
+    <string name="career_glossary_search">Cerca una sigla (es. RPD, CIAD, comporto…)</string>
+    <string name="career_glossary_empty">Nessuna sigla trovata per questa ricerca.</string>
+    <string name="career_glossary_close">Chiudi</string>
+    <string name="glossary_rpd_term">RPD · Retribuzione Professionale Docenti</string>
+    <string name="glossary_rpd_desc">Compenso mensile accessorio spettante ai docenti di ruolo e ai supplenti (incluse supplenze brevi secondo giurisprudenza UE/Cassazione).</string>
+    <string name="glossary_cia_term">CIA · Compenso Individuale Accessorio</string>
+    <string name="glossary_cia_desc">Indennità mensile fissa per il personale ATA, proporzionata alle ore di contratto.</string>
+    <string name="glossary_comporto_term">Periodo di comporto (malattia)</string>
+    <string name="glossary_comporto_desc">Numero massimo di giorni di malattia nel triennio con conservazione del posto (ruolo: 18 mesi retribuiti a fasce 100%%/90%%/50%% + 18 mesi non retribuiti).</string>
+    <string name="glossary_art70_term">Art. 70 CCNL 2019–2021 (ex Art. 59)</string>
+    <string name="glossary_art70_desc">Permette al personale ATA di ruolo di accettare un incarico a tempo determinato in un profilo superiore (es. da CS ad AA) conservando il posto di ruolo.</string>
+    <string name="glossary_ciad_term">CIAD · Alfabetizzazione Digitale</string>
+    <string name="glossary_ciad_desc">Certificazione Internazionale di Alfabetizzazione Digitale (accreditata Accredia / DigComp 2.2) richiesta per l\'accesso ai profili ATA (escluso CS) dal DM 89/2024.</string>
+    <string name="glossary_24m_term">Graduatoria 24 mesi ATA (1ª fascia)</string>
+    <string name="glossary_24m_desc">Graduatoria permanente provinciale a cui si accede con almeno 23 mesi e 16 giorni di servizio nel profilo (o qualifica corrispondente).</string>
+    <string name="glossary_june_aug_term">Supplenza 30 giugno vs 31 agosto</string>
+    <string name="glossary_june_aug_desc">Al 31 agosto copre un posto vacante su organico di diritto; al 30 giugno copre un posto fino al termine delle attività didattiche (ferie pro-rata sui mesi lavorati).</string>
+    <string name="glossary_notal_term">Nota L · Clausola di salvaguardia DM 89/2024</string>
+    <string name="glossary_notal_desc">Garantisce la conservazione del punteggio già maturato nei trienni precedenti secondo le tabelle vigenti al momento dell\'acquisizione.</string>
+    <string name="glossary_gps_term">GPS e GAE (Docenti)</string>
+    <string name="glossary_gps_desc">Graduatorie Provinciali per le Supplenze (GPS, 1ª fascia abilitati / 2ª fascia non abilitati) e Graduatorie ad Esaurimento (GAE) per nomine in ruolo e supplenze.</string>
+    <string name="career_services_search_hint">Cerca scuola, profilo, codice o note</string>
+    <string name="career_services_filter_all">Tutti</string>
+    <string name="career_services_filter_unclassified">Da classificare</string>
+    <string name="career_services_filter_running">In corso</string>
+    <string name="career_services_filter_ata">ATA</string>
+    <string name="career_services_filter_school">Docente/Scuola</string>
+    <string name="career_services_filter_empty">Nessun servizio corrisponde al filtro selezionato.</string>
+    <string name="career_titles_search_hint">Cerca titolo, ente o codice</string>
+    <string name="career_titles_search_empty">Nessun titolo corrisponde alla ricerca.</string>
+    <string name="career_sync_loading_title">Caricamento contratti NoiPA in corso…</string>
+    <string name="career_sync_loading_detail">Stiamo recuperando i tuoi contratti scolastici online: compariranno qui automaticamente.</string>
+    <plurals name="career_service_gap_days">
+        <item quantity="one">1 giorno senza contratto · %2$s</item>
+        <item quantity="other">%1$d giorni senza contratto · %2$s → %3$s</item>
+    </plurals>
+    <string name="career_glossary_subtitle">Tutte le sigle della scuola e del CCNL spiegate in italiano semplice.</string>
+    <string name="glossary_cat_pay">Stipendio</string>
+    <string name="glossary_cat_rankings">Graduatorie</string>
+    <string name="glossary_cat_contracts">Contratti e assenze</string>
+</resources>

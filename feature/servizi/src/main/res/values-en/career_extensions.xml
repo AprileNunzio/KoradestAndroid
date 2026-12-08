@@ -1,0 +1,265 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="career_tab_applications">Applications</string>
+    <string name="career_profiles_active">Your active profiles</string>
+    <string name="career_active_profiles_banner">Profiles filtered from your applications: %1$s</string>
+    <string name="career_missing_applications">Add an application (e.g. 3rd band 2024/2027) to tailor active profiles</string>
+
+    <!-- Applications -->
+    <string name="career_add_application">Add application</string>
+    <string name="career_edit_application">Edit application</string>
+    <string name="career_applications_empty">Add your submitted applications (e.g. 3rd-band ATA 2024/2027) picking your chosen profiles, diploma and certificates from Qualifications. Career adapts automatically.</string>
+    <string name="career_application_hint">Select only the profiles included in this application: all other Career tabs will show only those profiles.</string>
+    <string name="career_application_ranking_type">Ranking / application type</string>
+    <string name="career_application_title">Application title</string>
+    <string name="career_application_title_placeholder">e.g. 3rd-band ATA 2024/2027</string>
+    <string name="career_application_period">Period / School years</string>
+    <string name="career_application_province">Province</string>
+    <string name="career_application_date">Submission date</string>
+    <string name="career_application_protocol">Istanze Online protocol</string>
+    <string name="career_application_status">Application status</string>
+    <string name="career_application_profiles">Profiles selected in this application</string>
+    <string name="career_application_access_diploma">Main diploma / qualification</string>
+    <string name="career_application_no_diploma">No diploma selected</string>
+    <string name="career_application_attached_titles">Attached certificates &amp; titles (from Qualifications)</string>
+    <string name="career_application_no_titles_hint">Add diplomas and certificates in the Qualifications tab first so you can attach them here.</string>
+    <plurals name="career_application_titles_summary">
+        <item quantity="one">%1$d attached qualification</item>
+        <item quantity="other">%1$d attached qualifications</item>
+    </plurals>
+    <string name="career_ranking_third_band">3rd-band ATA</string>
+    <string name="career_ranking_permanent_24m">24-month permanent ATA</string>
+    <string name="career_ranking_gps">Teachers GPS</string>
+    <string name="career_ranking_competition">Public competition</string>
+    <string name="career_ranking_other">Other application</string>
+    <string name="career_app_status_submitted">Submitted</string>
+    <string name="career_app_status_draft">Draft</string>
+    <string name="career_app_status_ranked">Ranked</string>
+    <string name="career_app_status_expired">Expired</string>
+
+    <!-- Enhanced Titles -->
+    <string name="career_title_cat_all">All</string>
+    <string name="career_title_cat_academic">Diplomas &amp; degrees</string>
+    <string name="career_title_cat_digital">Digital &amp; CIAD</string>
+    <string name="career_title_cat_qualification">Qualifications &amp; languages</string>
+    <string name="career_title_cat_other">Competitions &amp; courses</string>
+    <string name="career_title_prof_diploma">Three-year vocational diploma</string>
+    <string name="career_title_postgraduate">Master / Postgraduate / PhD</string>
+    <string name="career_title_honors">With honors</string>
+    <string name="career_title_hours">Training hours (e.g. 200)</string>
+    <plurals name="career_title_hours_row">
+        <item quantity="one">%1$d hour</item>
+        <item quantity="other">%1$d hours</item>
+    </plurals>
+    <string name="career_title_code">Certificate / Accreditation code</string>
+    <string name="career_title_expires">Expiry date (optional)</string>
+    <string name="career_title_expires_row">Expires %1$s</string>
+    <string name="career_title_expired_tag">Expired</string>
+    <string name="career_title_used_in_app">In application</string>
+    <string name="career_title_scale_label">Grade scale</string>
+    <string name="career_title_scale_none">Free / Level</string>
+    <string name="career_title_grade_auto">Automatic grade score: %1$s points</string>
+    <string name="career_titles_summary_title">Qualifications &amp; certificates library</string>
+    <string name="career_titles_summary_academic">Academic titles</string>
+    <string name="career_titles_summary_certs">Certificates &amp; credentials</string>
+    <string name="career_titles_summary_points">Title points (%1$s)</string>
+    <string name="career_titles_ciad_ok">CIAD recorded</string>
+    <string name="career_titles_ciad_missing">CIAD missing</string>
+    <string name="career_missing_diploma_grade">Add the grade to your diploma or degree in Qualifications</string>
+
+    <!-- CCNL / ARAN 2026 Contract Entitlements -->
+    <string name="career_entitlements_title">Absence rights &amp; entitlements (CCNL / ARAN 2026)</string>
+    <string name="career_entitlements_subtitle">Based on latest contract: %1$s · %2$s</string>
+    <string name="career_entitlements_no_contract">No contract recorded yet: add your latest service to personalize rights (showing short-substitution reference).</string>
+    <string name="career_staff_ata">ATA Staff</string>
+    <string name="career_staff_teacher">Teaching Staff</string>
+    <string name="career_has_children_label">I declare having children</string>
+    <string name="career_has_children_hint">Shows child sickness, parental leave, maternity/paternity and daily rests.</string>
+    <string name="career_ent_group_health">Health &amp; sick leave</string>
+    <string name="career_ent_group_leave">Leave &amp; permits</string>
+    <string name="career_ent_group_civic">Civic, blood donation &amp; study</string>
+    <string name="career_ent_group_children">Parents &amp; children rights</string>
+    <string name="career_ent_paid">Paid</string>
+    <string name="career_ent_unpaid">Unpaid</string>
+    <string name="career_ent_used_year">Used this year: %1$d</string>
+    <string name="career_ent_note">References aligned with current CCNL Istruzione e Ricerca and ARAN 2026 guidelines. Always verify school directives.</string>
+
+    <string name="career_ent_sick_title">Sick leave</string>
+    <string name="career_ent_sick_perm">18 months in 3 years (540 d): 9 months at 100%%, 3 months at 90%%, 6 months at 50%%.</string>
+    <string name="career_ent_sick_fixed">3 paid months/year (1st month 100%%, 2nd–3rd 50%%) · up to 9 months in 3 years (months 4–9 unpaid).</string>
+    <string name="career_ent_sick_short">1 month (30 days) per school year at 50%%, within contract duration.</string>
+
+    <string name="career_ent_visits_title">Specialist medical visits &amp; exams</string>
+    <string name="career_ent_visits_ata">18 paid hours per school year (no Brunetta deduction when taken hourly).</string>
+    <string name="career_ent_visits_teacher">Recorded as sick leave with clinic certificate or personal/short permits.</string>
+
+    <string name="career_ent_injury_title">Work injury &amp; severe illness</string>
+    <string name="career_ent_injury_desc">100%% pay and excluded from sick ceiling for INAIL work injury and life-saving therapy (within fixed-term duration).</string>
+
+    <string name="career_ent_vacation_title">Annual vacation</string>
+    <plurals name="career_ent_vacation_perm">
+        <item quantity="one">%1$d working day per school year (30 in first 3 years, 32 after 3 years).</item>
+        <item quantity="other">%1$d working days per school year (30 in first 3 years, 32 after 3 years).</item>
+    </plurals>
+    <string name="career_ent_vacation_temp">Pro-rated to service (base %1$d d/yr); payable at contract end if unused for service needs.</string>
+
+    <string name="career_ent_former_title">Former public holidays</string>
+    <string name="career_ent_former_desc">4 days per school year (pro-rated to months worked for fixed-term contracts).</string>
+
+    <string name="career_ent_personal_title">Personal &amp; family leave</string>
+    <string name="career_ent_personal_perm_ata">3 paid days/year, also usable hourly (18 hours/year).</string>
+    <string name="career_ent_personal_perm_teacher">3 paid days/year + up to 6 vacation days for personal reasons.</string>
+    <string name="career_ent_personal_fixed_ata">3 paid days/year, also usable hourly (18 hours/year).</string>
+    <string name="career_ent_personal_fixed_teacher">3 paid days per school year (Art. 35 c.12 CCNL).</string>
+    <string name="career_ent_personal_short">Up to 6 unpaid days per school year (interrupts seniority).</string>
+
+    <string name="career_ent_short_permits_title">Short recoverable permits</string>
+    <string name="career_ent_short_permits_ata">Up to half a workday, max 36 hours/year (recovered within 2 months).</string>
+    <string name="career_ent_short_permits_teacher">Up to 2 hours/day, max weekly teaching hours/year (recovered within 2 months).</string>
+
+    <string name="career_ent_bereavement_title">Bereavement leave</string>
+    <string name="career_ent_bereavement_desc">3 paid days per event (even non-consecutive) for spouse, partner, relatives within 2nd degree and 1st-degree in-laws.</string>
+
+    <string name="career_ent_marriage_title">Marriage / Civil union leave</string>
+    <string name="career_ent_marriage_desc">15 consecutive paid days (within contract duration for fixed-term and short substitutions).</string>
+
+    <string name="career_ent_104_title">Law 104/1992 permits</string>
+    <string name="career_ent_104_ata">3 paid days per month (also split into 18 hours/month) for severe disability care or self.</string>
+    <string name="career_ent_104_teacher">3 paid days per month for severe disability care or self.</string>
+
+    <string name="career_ent_blood_title">Blood / bone marrow donation</string>
+    <string name="career_ent_blood_desc">1 full paid day (24 hours) per donation with blood center certificate.</string>
+
+    <string name="career_ent_contests_title">Competitions &amp; exams</string>
+    <string name="career_ent_contests_perm">8 paid days per school year (including travel days).</string>
+    <string name="career_ent_contests_temp">8 unpaid days per school year (including travel; interrupts seniority).</string>
+
+    <string name="career_ent_study_title">Study leave &amp; training</string>
+    <string name="career_ent_study_ata">Up to 150 hours/calendar year study leave (USR ranking; permanent and 30/06–31/08 contracts).</string>
+    <string name="career_ent_study_teacher">Up to 150 hours/yr study leave (USR) + 5 paid days/yr for teacher training.</string>
+    <string name="career_ent_study_short">150-hour quota is not normally available on short substitutions (unpaid exam leave applies).</string>
+
+    <string name="career_ent_duty_title">Polling duty, court &amp; public office</string>
+    <string name="career_ent_duty_desc">Paid leave and compensatory rest for electoral polling duties, jury or court summons.</string>
+
+    <string name="career_ent_child_u3_title">Child sickness (under 3 years)</string>
+    <string name="career_ent_child_u3_desc">30 paid days at 100%% per year of child\'s age (unlimited unpaid thereafter, valid for seniority).</string>
+
+    <string name="career_ent_child_3_8_title">Child sickness (ages 3 to 8)</string>
+    <string name="career_ent_child_3_8_desc">5 working days per year per parent and per child (unpaid, valid for seniority).</string>
+
+    <string name="career_ent_parental_title">Parental leave (up to age 12)</string>
+    <string name="career_ent_parental_desc">First 30 days at 100%% per child; up to 3 months at 80%% before age 6 (2025/2026 Budget Law) and 30%% thereafter. 5-day notice, does not reduce vacation.</string>
+
+    <string name="career_ent_maternity_title">Compulsory maternity &amp; paternity</string>
+    <string name="career_ent_maternity_desc">Maternity: 5 months at 100%% (80%% INPS allowance outside fixed-term). Compulsory paternity: 10 working days at 100%% (20 for multiple births).</string>
+
+    <string name="career_ent_breastfeeding_title">Daily nursing rests</string>
+    <string name="career_ent_breastfeeding_desc">2 paid hours per day (1 hour if workday under 6 hours) until child turns 1.</string>
+
+    <!-- Career life summary, 2-per-row entitlement tiles and annual score detail -->
+    <string name="career_life_summary_title">Your career</string>
+    <string name="career_life_summary_empty">Add your contracts and qualifications to build your complete career summary.</string>
+    <string name="career_latest_app_pill">Latest application: %1$s</string>
+    <string name="career_latest_app_profiles_banner">Profiles from latest application (%1$s): %2$s</string>
+    <string name="career_entitlements_tap_hint">Tap a card to view all details and CCNL/ARAN references.</string>
+    <string name="career_ent_used_short">Used: %1$d</string>
+    <string name="career_close">Close</string>
+    <plurals name="career_ent_badge_months">
+        <item quantity="one">%1$d month</item>
+        <item quantity="other">%1$d months</item>
+    </plurals>
+    <plurals name="career_ent_badge_days">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d d</item>
+    </plurals>
+    <plurals name="career_ent_badge_hours">
+        <item quantity="one">%1$d hour</item>
+        <item quantity="other">%1$d hrs</item>
+    </plurals>
+    <plurals name="career_ent_badge_hours_day">
+        <item quantity="one">%1$d hr/day</item>
+        <item quantity="other">%1$d hrs/day</item>
+    </plurals>
+    <plurals name="career_ent_badge_days_month">
+        <item quantity="one">%1$d d/mo</item>
+        <item quantity="other">%1$d d/mo</item>
+    </plurals>
+    <plurals name="career_ent_badge_days_100">
+        <item quantity="one">%1$d d at 100%%</item>
+        <item quantity="other">%1$d d at 100%%</item>
+    </plurals>
+    <string name="career_ent_badge_cert">Sick leave</string>
+    <string name="career_ent_badge_exams">Exams</string>
+    <string name="career_ent_badge_maternity">5 mo / 10 d</string>
+    <string name="career_score_service_total">Total service</string>
+    <string name="career_annual_tap_hint">Annual breakdown: tap a school year to view full details.</string>
+    <string name="career_annual_row_subtitle">%1$s · %2$s</string>
+    <string name="career_annual_detail_points">Year score</string>
+    <string name="career_annual_detail_duration">Evaluated service</string>
+    <string name="career_annual_capped_notice">Annual cap applied (6.00 points)</string>
+    <string name="career_annual_detail_lines">Calculation breakdown by type</string>
+    <string name="career_annual_detail_contracts">Contracts in this school year</string>
+    <string name="career_service_kind_specific">Target profile</string>
+    <string name="career_service_kind_other_school">Other school service</string>
+    <string name="career_service_kind_pa">Public administration</string>
+    <string name="career_decree_applied">Applied ministerial decree</string>
+    <string name="career_culture_safeguarded_label">%1$s (safeguarded %2$s)</string>
+    <string name="career_title_safeguard_section">Already declared up to D.M. 50/2021</string>
+    <string name="career_title_safeguard_hint">Select profiles where this certification was already scored up to the 2021/2024 call: D.M. 89/2024 (Note L) preserves the historical score (0.60 AA/AT, 0.30 CS) instead of 0.25.</string>
+    <string name="career_application_decree">Ministerial decree</string>
+    <string name="career_application_decree_auto">Automatic from period</string>
+    <string name="career_m24_card_title">24-month tracking (ATA Band I)</string>
+    <string name="career_m24_card_subtitle">Threshold of 23 months and 16 days (706 days) per ATA profile</string>
+    <string name="career_m24_status_permanent">Permanent role</string>
+    <string name="career_m24_status_reached">24 months reached</string>
+    <string name="career_m24_status_almost">Almost reached</string>
+    <string name="career_m24_status_progress">In progress</string>
+    <string name="career_m24_detail_permanent">Total service: %1$s · already permanent on this profile</string>
+    <string name="career_m24_detail_reached_on">%1$s accrued · requirement reached on %2$s (Band I eligible)</string>
+    <string name="career_m24_detail_reached">%1$s accrued · ready for the 24-month permanent ranking</string>
+    <string name="career_m24_detail_missing_projected">%1$s accrued · %2$s remaining (projected on %3$s)</string>
+    <string name="career_m24_detail_missing">%1$s accrued · %2$s remaining to 24 months</string>
+    <plurals name="career_ent_badge_years">
+        <item quantity="one">%1$d year</item>
+        <item quantity="other">%1$d years</item>
+    </plurals>
+    <string name="career_ent_104_extra_title">Law 104 extraordinary leave</string>
+    <string name="career_ent_104_extra_desc">Up to 2 years (24 months) paid leave over your working life to care for a cohabiting family member with severe disability (art. 42 para. 5 D.Lgs. 151/2001), also splittable.</string>
+    <string name="career_ent_paternity_title">Mandatory paternity leave</string>
+    <string name="career_ent_paternity_desc">10 working days paid at 100% (20 for multiple births), usable from 2 months before to 5 months after birth, even simultaneously with the mother (D.Lgs. 105/2022).</string>
+    <string name="career_ent_pregnancy_risk_title">High-risk pregnancy</string>
+    <string name="career_ent_pregnancy_risk_desc">Early leave authorized by ASL/ITL, paid at 100% until mandatory maternity leave begins and fully excluded from the sick-leave ceiling (art. 17 D.Lgs. 151/2001).</string>
+    <string name="career_ent_prenatal_title">Prenatal check-ups</string>
+    <string name="career_ent_prenatal_desc">100% paid permits for prenatal tests, clinical checks and specialist visits scheduled during working hours (art. 14 D.Lgs. 151/2001).</string>
+    <string name="career_life_summary_not_in_service">No active service today: leave, permits and sick leave do not accrue until a new contract starts.</string>
+    <string name="career_home_summary_active">In service · %1$s accrued</string>
+    <string name="career_home_summary_idle">No active service today · %1$s total</string>
+    <string name="career_home_summary_empty">Complete overview of rights, status and career</string>
+    <string name="career_home_profile_title">Personal profile</string>
+    <string name="career_home_profile_sub">Personal data, family, Law 104, pregnancy and documents</string>
+    <string name="career_home_apps_empty">Add your ranking applications</string>
+    <string name="career_home_services_empty">Contracts and service periods (also from NoiPA)</string>
+    <string name="career_home_titles_empty">Diplomas, degrees, digital certificates and titles</string>
+    <string name="career_home_absences_active">Sick leave, vacation, permits and contract leave</string>
+    <string name="career_home_absences_readonly">History viewable (no active service today)</string>
+    <string name="career_home_scores_value">%1$s points for %2$s</string>
+    <string name="career_home_scores_empty">Detailed score breakdown by year and profile</string>
+    <string name="career_home_future_sub">Projections, what-if scenarios and 24-month milestone</string>
+    <plurals name="career_home_apps_count">
+        <item quantity="one">1 application recorded</item>
+        <item quantity="other">%1$d applications recorded</item>
+    </plurals>
+    <plurals name="career_home_services_count">
+        <item quantity="one">1 contract recorded</item>
+        <item quantity="other">%1$d contracts recorded</item>
+    </plurals>
+    <plurals name="career_home_services_unclassified">
+        <item quantity="one">%1$d contracts · 1 profile to assign</item>
+        <item quantity="other">%1$d contracts · %2$d profiles to assign</item>
+    </plurals>
+    <plurals name="career_home_titles_count">
+        <item quantity="one">1 title recorded</item>
+        <item quantity="other">%1$d titles recorded</item>
+    </plurals>
+</resources>

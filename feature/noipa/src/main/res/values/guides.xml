@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="guide_noipa_today_title">NoiPA in breve</string>
+    <string name="guide_noipa_today_summary">L\'ultimo stipendio, il prossimo pagamento e i consigli.</string>
+    <string name="guide_noipa_today_what">NoiPA è il sistema del Ministero che paga gli stipendi pubblici. Qui vedi i tuoi dati scaricati.</string>
+    <string name="guide_noipa_today_how">Dopo l\'accesso con SPID o CIE i dati restano sul telefono, cifrati. \"Aggiorna\" scarica le novità. La data di accredito è il giorno in cui i soldi arrivano.</string>
+    <string name="guide_noipa_today_todo">Tocca una scheda per aprire il dettaglio. Tocca Aggiorna quando aspetti un nuovo pagamento.</string>
+    <string name="guide_noipa_today_words">Netto: soldi che ricevi. Emissione: quando il pagamento viene preparato. Accredito: quando è disponibile. Riscosso: quando risulta incassato.</string>
+    <string name="guide_noipa_pay_title">Stipendi e pagamenti</string>
+    <string name="guide_noipa_pay_summary">Cedolini, accrediti e andamento nel tempo.</string>
+    <string name="guide_noipa_pay_what">Il cedolino è la busta paga; la consultazione pagamenti mostra anche quelli in arrivo.</string>
+    <string name="guide_noipa_pay_how">Ogni pagamento ha un importo netto e una data di accredito. I grafici confrontano mesi e anni.</string>
+    <string name="guide_noipa_pay_todo">Apri il cedolino per leggere il PDF, ingrandirlo, stamparlo o condividerlo.</string>
+    <string name="guide_noipa_pay_words">Lordo: prima delle trattenute. Trattenute: tasse e contributi. IRPEF: imposta sul reddito. Arretrati: soldi di periodi passati.</string>
+    <string name="guide_noipa_documents_title">I tuoi documenti</string>
+    <string name="guide_noipa_documents_summary">Certificazione Unica, contratti e pratiche di fine servizio.</string>
+    <string name="guide_noipa_documents_what">I documenti ufficiali collegati al tuo lavoro.</string>
+    <string name="guide_noipa_documents_how">La CU riassume i redditi di un anno e serve per la dichiarazione dei redditi. I contratti mostrano periodi e scuole.</string>
+    <string name="guide_noipa_documents_todo">Scarica la CU prima del 730. Controlla che i contratti siano completi.</string>
+    <string name="guide_noipa_documents_words">CU: Certificazione Unica. TFR/TFS: somma pagata a fine servizio. 730: dichiarazione dei redditi.</string>
+    <string name="guide_noipa_profile_title">Il tuo profilo NoiPA</string>
+    <string name="guide_noipa_profile_summary">I dati anagrafici e di accredito registrati dal Ministero.</string>
+    <string name="guide_noipa_profile_what">Le informazioni che l\'amministrazione ha su di te.</string>
+    <string name="guide_noipa_profile_how">Sono in sola lettura: si correggono sul portale o presso la segreteria.</string>
+    <string name="guide_noipa_profile_todo">Controlla qualifica, fascia e conto di accredito. Se sono errati, segnalalo alla scuola.</string>
+    <string name="guide_noipa_profile_words">Fascia stipendiale: livello legato all\'anzianità. IBAN: codice del conto dove arriva lo stipendio.</string>
+</resources>

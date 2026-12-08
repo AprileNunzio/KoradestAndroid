@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="guide_bilancio_today_title">Come si legge questa pagina</string>
+    <string name="guide_bilancio_today_summary">Quanto puoi ancora spendere questo mese, in un colpo d\'occhio.</string>
+    <string name="guide_bilancio_today_what">È la fotografia del mese: soldi che entrano, soldi già spesi e pagamenti che devono ancora uscire.</string>
+    <string name="guide_bilancio_today_how">Disponibile = entrate del mese (anche quelle in arrivo) meno spese fatte, meno pagamenti ancora da fare. \"Al giorno\" divide quel numero per i giorni che restano.</string>
+    <string name="guide_bilancio_today_todo">Tocca Spesa o Entrata ogni volta che spendi o ricevi soldi. Bastano pochi secondi.</string>
+    <string name="guide_bilancio_today_words">Entrata: soldi che ricevi. Uscita: soldi che paghi. In programma: pagamenti con una data futura.</string>
+    <string name="guide_bilancio_movements_title">Cosa sono i movimenti</string>
+    <string name="guide_bilancio_movements_summary">L\'elenco di ogni euro entrato o uscito, giorno per giorno.</string>
+    <string name="guide_bilancio_movements_what">Un movimento è una singola operazione: la spesa al supermercato, una bolletta, lo stipendio.</string>
+    <string name="guide_bilancio_movements_how">I movimenti sono raggruppati per giorno. Quelli \"Da NoiPA\" arrivano da soli dagli stipendi scaricati. Usa le frecce per cambiare mese.</string>
+    <string name="guide_bilancio_movements_todo">Tocca un movimento per correggerlo o eliminarlo. Scegli con quale conto o carta hai pagato, così i saldi tornano.</string>
+    <string name="guide_bilancio_movements_words">Categoria: il tipo di spesa. In arrivo: operazione con data futura, non ancora avvenuta.</string>
+    <string name="guide_bilancio_accounts_title">Conti e carte</string>
+    <string name="guide_bilancio_accounts_summary">Dove sono i tuoi soldi e quanto devi alle carte.</string>
+    <string name="guide_bilancio_accounts_what">Un conto è un posto in cui tieni soldi: banca, libretto, prepagata o contanti. Una carta è un modo di pagare.</string>
+    <string name="guide_bilancio_accounts_how">Scrivi il saldo di oggi: da quel giorno l\'app aggiunge le entrate e toglie le spese assegnate a quel conto. La carta di debito toglie subito dal conto. La carta di credito accumula e si paga dopo, con l\'estratto conto.</string>
+    <string name="guide_bilancio_accounts_todo">1) Nuovo conto con il saldo attuale. 2) Attiva \"Qui arriva lo stipendio NoiPA\" sul conto giusto. 3) Aggiungi le carte. 4) Quando la banca addebita l\'estratto, tocca \"Segna estratto pagato\".</string>
+    <string name="guide_bilancio_accounts_words">Saldo: soldi presenti. Plafond: limite di spesa della carta. Estratto conto: riepilogo mensile da pagare. Trasferimento: spostare soldi tra tuoi conti, non è una spesa.</string>
+    <string name="guide_bilancio_debts_title">Affitto, mutui e prestiti</string>
+    <string name="guide_bilancio_debts_summary">Quanto devi ancora, quando paghi e come finire prima.</string>
+    <string name="guide_bilancio_debts_what">Qui tieni gli impegni fissi: affitto, mutuo, finanziamenti, cessione del quinto.</string>
+    <string name="guide_bilancio_debts_how">Per un prestito inserisci debito residuo, rata, tasso e prossima scadenza: l\'app calcola quante rate mancano e quanti interessi pagherai. La cessione del quinto è già tolta in busta paga, quindi non viene contata due volte. \"Valanga\" paga prima il debito col tasso più alto, \"Palla di neve\" il più piccolo.</string>
+    <string name="guide_bilancio_debts_todo">Copia i dati dall\'estratto della banca. A ogni pagamento tocca \"Pagata\" o \"Segna rata pagata\".</string>
+    <string name="guide_bilancio_debts_words">Debito residuo: quanto devi ancora. TAN: tasso di interesse annuo. Ammortamento: calendario delle rate. Interessi: il costo del prestito.</string>
+    <string name="guide_bilancio_analysis_title">A cosa serve l\'analisi</string>
+    <string name="guide_bilancio_analysis_summary">Capire dove vanno i soldi e se stai mettendo da parte.</string>
+    <string name="guide_bilancio_analysis_what">Grafici e consigli calcolati solo sui dati che hai inserito.</string>
+    <string name="guide_bilancio_analysis_how" formatted="false">La torta mostra le spese per categoria. La regola 50/30/20 è un riferimento: metà al necessario, 30% ai desideri, 20% da parte. Il grafico dei 12 mesi confronta entrate e uscite.</string>
+    <string name="guide_bilancio_analysis_todo">Guarda la fetta più grande e chiediti se si può ridurre. Più movimenti inserisci, più i numeri sono veri.</string>
+    <string name="guide_bilancio_analysis_words">Necessario: casa, cibo, salute, bollette. Desideri: svago, ristoranti, viaggi. Saldo: entrate meno uscite.</string>
+    <string name="guide_bilancio_plan_title">Il piano del mese</string>
+    <string name="guide_bilancio_plan_summary">Spese che si ripetono e limiti per non sforare.</string>
+    <string name="guide_bilancio_plan_what">Le voci ricorrenti sono pagamenti che tornano con regolarità. I limiti sono tetti di spesa per categoria.</string>
+    <string name="guide_bilancio_plan_how" formatted="false">Una voce ricorrente compare tra le scadenze e passa nei movimenti quando la segni pagata. Il limite ti avvisa quando arrivi all\'80% e quando lo superi.</string>
+    <string name="guide_bilancio_plan_todo">Inserisci bollette, abbonamenti e rate con \"Ogni mese\". Imposta un limite realistico per spesa e svago.</string>
+    <string name="guide_bilancio_plan_words">Ricorrente: si ripete. Scadenza: giorno entro cui pagare. Limite: massimo che vuoi spendere in un mese.</string>
+</resources>

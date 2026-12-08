@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="guide_bilancio_today_title">How to read this page</string>
+    <string name="guide_bilancio_today_summary">How much you can still spend this month, at a glance.</string>
+    <string name="guide_bilancio_today_what">A picture of the month: money coming in, money already spent and payments still due.</string>
+    <string name="guide_bilancio_today_how">Available = this month income (including expected) minus spending done, minus payments still due. \"Per day\" splits it over the remaining days.</string>
+    <string name="guide_bilancio_today_todo">Tap Expense or Income whenever you spend or receive money. It takes seconds.</string>
+    <string name="guide_bilancio_today_words">Income: money you receive. Expense: money you pay. Coming up: payments with a future date.</string>
+    <string name="guide_bilancio_movements_title">What movements are</string>
+    <string name="guide_bilancio_movements_summary">Every euro in or out, day by day.</string>
+    <string name="guide_bilancio_movements_what">A movement is a single operation: groceries, a bill, your salary.</string>
+    <string name="guide_bilancio_movements_how">Movements are grouped by day. \"From NoiPA\" ones arrive automatically from downloaded salaries. Use the arrows to change month.</string>
+    <string name="guide_bilancio_movements_todo">Tap a movement to fix or delete it. Choose the account or card used so balances add up.</string>
+    <string name="guide_bilancio_movements_words">Category: the kind of expense. Expected: a future operation.</string>
+    <string name="guide_bilancio_accounts_title">Accounts and cards</string>
+    <string name="guide_bilancio_accounts_summary">Where your money is and what you owe on cards.</string>
+    <string name="guide_bilancio_accounts_what">An account is where you keep money: bank, savings, prepaid or cash. A card is a way to pay.</string>
+    <string name="guide_bilancio_accounts_how">Enter today\'s balance: from then the app adds income and subtracts spending assigned to it. A debit card takes money at once. A credit card builds up and is paid later with the statement.</string>
+    <string name="guide_bilancio_accounts_todo">1) New account with the current balance. 2) Turn on \"NoiPA salary arrives here\" on the right account. 3) Add cards. 4) When the bank charges the statement, tap \"Mark statement as paid\".</string>
+    <string name="guide_bilancio_accounts_words">Balance: money held. Credit limit: card spending cap. Statement: monthly summary to pay. Transfer: moving your own money, not an expense.</string>
+    <string name="guide_bilancio_debts_title">Rent, mortgages and loans</string>
+    <string name="guide_bilancio_debts_summary">What you still owe, when you pay and how to finish sooner.</string>
+    <string name="guide_bilancio_debts_what">Your fixed commitments: rent, mortgage, loans, salary-backed loan.</string>
+    <string name="guide_bilancio_debts_how">For a loan enter outstanding amount, instalment, rate and next date: the app computes remaining instalments and interest. A salary-backed loan is already withheld from pay, so it is not counted twice. \"Avalanche\" pays the highest rate first, \"Snowball\" the smallest debt.</string>
+    <string name="guide_bilancio_debts_todo">Copy figures from your bank statement. At each payment tap \"Paid\" or \"Mark instalment as paid\".</string>
+    <string name="guide_bilancio_debts_words">Outstanding: what you still owe. Rate: yearly interest. Schedule: instalment calendar. Interest: the cost of borrowing.</string>
+    <string name="guide_bilancio_analysis_title">What analysis is for</string>
+    <string name="guide_bilancio_analysis_summary">See where money goes and whether you are saving.</string>
+    <string name="guide_bilancio_analysis_what">Charts and tips computed only on the data you entered.</string>
+    <string name="guide_bilancio_analysis_how" formatted="false">The ring shows spending by category. The 50/30/20 rule is a guide: half for needs, 30% for wants, 20% saved. The 12 month chart compares income and spending.</string>
+    <string name="guide_bilancio_analysis_todo">Look at the biggest slice and ask whether it can shrink. The more you enter, the truer the numbers.</string>
+    <string name="guide_bilancio_analysis_words">Needs: home, food, health, bills. Wants: leisure, restaurants, travel. Balance: income minus spending.</string>
+    <string name="guide_bilancio_plan_title">The monthly plan</string>
+    <string name="guide_bilancio_plan_summary">Repeating costs and limits to stay on track.</string>
+    <string name="guide_bilancio_plan_what">Recurring items are payments that come back regularly. Limits are spending caps per category.</string>
+    <string name="guide_bilancio_plan_how" formatted="false">A recurring item shows among due dates and moves to movements when marked paid. A limit warns you at 80% and when exceeded.</string>
+    <string name="guide_bilancio_plan_todo">Add bills, subscriptions and instalments as \"Every month\". Set realistic limits for groceries and leisure.</string>
+    <string name="guide_bilancio_plan_words">Recurring: repeats. Due date: pay by this day. Limit: the most you want to spend in a month.</string>
+</resources>

@@ -1,0 +1,211 @@
+package com.nunziotech.koradest.core.domain.usecase
+
+import com.nunziotech.koradest.core.domain.calc.Debts
+import com.nunziotech.koradest.core.domain.calc.LedgerEntry
+import com.nunziotech.koradest.core.domain.calc.LedgerOrigin
+import com.nunziotech.koradest.core.domain.calc.Wallet
+import com.nunziotech.koradest.core.domain.repository.BudgetRepository
+import com.nunziotech.koradest.core.domain.repository.FamilyPlanRepository
+import com.nunziotech.koradest.core.model.Account
+import com.nunziotech.koradest.core.model.AppError
+import com.nunziotech.koradest.core.model.BudgetCategory
+import com.nunziotech.koradest.core.model.BudgetEntry
+import com.nunziotech.koradest.core.model.Card
+import com.nunziotech.koradest.core.model.CardPayment
+import com.nunziotech.koradest.core.model.FamilyPlan
+import com.nunziotech.koradest.core.model.Lease
+import com.nunziotech.koradest.core.model.Loan
+import com.nunziotech.koradest.core.model.LoanKind
+import com.nunziotech.koradest.core.model.Outcome
+import com.nunziotech.koradest.core.model.Transfer
+import java.time.LocalDate
+import javax.inject.Inject
+import kotlinx.coroutines.flow.first
+
+sealed interface WalletItem {
+    val id: String
+
+    data class OfAccount(val account: Account) : WalletItem {
+        override val id: String get() = account.id
+    }
+
+    data class OfCard(val card: Card) : WalletItem {
+        override val id: String get() = card.id
+    }
+
+    data class OfTransfer(val transfer: Transfer) : WalletItem {
+        override val id: String get() = transfer.id
+    }
+
+    data class OfLoan(val loan: Loan) : WalletItem {
+        override val id: String get() = loan.id
+    }
+
+    data class OfLease(val lease: Lease) : WalletItem {
+        override val id: String get() = lease.id
+    }
+}
+
+class SaveWalletItemUseCase @Inject constructor(private val plans: FamilyPlanRepository) {
+    suspend operator fun invoke(item: WalletItem): Outcome<Unit> {
+        val error = when (item) {
+            is WalletItem.OfAccount -> Account.validate(item.account)
+            is WalletItem.OfCard -> Card.validate(item.card)
+            is WalletItem.OfTransfer -> Transfer.validate(item.transfer)
+            is WalletItem.OfLoan -> Loan.validate(item.loan)
+            is WalletItem.OfLease -> Lease.validate(item.lease)
+        }
+        if (error != null) return Outcome.Failure(error)
+        return plans.update { plan -> plan.with(item) }
+    }
+
+    private fun FamilyPlan.with(item: WalletItem): FamilyPlan = when (item) {
+        is WalletItem.OfAccount -> {
+            val others = accounts.filterNot { it.id == item.id }.map {
+                if (item.account.receivesNoipa) it.copy(receivesNoipa = false) else it
+            }
+            val replaced = if (accounts.any { it.id == item.id }) {
+                accounts.map { current -> others.firstOrNull { it.id == current.id } ?: item.account }
+            } else {
+                others + item.account
+            }
+            copy(accounts = replaced)
+        }
+        is WalletItem.OfCard -> copy(cards = cards.filterNot { it.id == item.id } + item.card)
+        is WalletItem.OfTransfer -> copy(transfers = transfers.filterNot { it.id == item.id } + item.transfer)
+        is WalletItem.OfLoan -> copy(loans = loans.filterNot { it.id == item.id } + item.loan)
+        is WalletItem.OfLease -> copy(leases = leases.filterNot { it.id == item.id } + item.lease)
+    }
+}
+
+class DeleteWalletItemUseCase @Inject constructor(private val plans: FamilyPlanRepository) {
+    suspend operator fun invoke(id: String): Outcome<Unit> {
+        val current = plans.observe().first()
+        val isAccount = current.accounts.any { it.id == id }
+        if (isAccount && current.cards.any { it.accountId == id }) {
+            return Outcome.Failure(AppError.Validation(AccountInUse))
+        }
+        return plans.update { plan ->
+            plan.copy(
+                accounts = plan.accounts.filterNot { it.id == id },
+                cards = plan.cards.filterNot { it.id == id },
+                cardPayments = plan.cardPayments.filterNot { it.cardId == id },
+                transfers = plan.transfers.filterNot {
+                    it.id == id || it.fromAccountId == id || it.toAccountId == id
+                },
+                loans = plan.loans.filterNot { it.id == id }
+                    .map { if (it.accountId == id) it.copy(accountId = "") else it },
+                leases = plan.leases.filterNot { it.id == id }
+                    .map { if (it.accountId == id) it.copy(accountId = "") else it },
+                items = plan.items.map { if (it.sourceId == id) it.copy(sourceId = "") else it },
+                sources = plan.sources.filterValues { it != id },
+            )
+        }
+    }
+
+    companion object {
+        const val AccountInUse = "account.inUse"
+    }
+}
+
+class SetEntrySourceUseCase @Inject constructor(private val plans: FamilyPlanRepository) {
+    suspend operator fun invoke(entryId: String, sourceId: String): Outcome<Unit> = plans.update { plan ->
+        plan.copy(sources = if (sourceId.isBlank()) plan.sources - entryId else plan.sources + (entryId to sourceId))
+    }
+}
+
+class SettleDueUseCase @Inject constructor(
+    private val budget: BudgetRepository,
+    private val plans: FamilyPlanRepository,
+    private val settlePlanned: SettlePlannedItemUseCase,
+) {
+    suspend operator fun invoke(dueId: String, paidOn: LocalDate): Outcome<Unit> {
+        val plan = plans.observe().first()
+        val id = dueId.substringAfter(':')
+        return when (dueId.substringBefore(':', "")) {
+            LoanPrefix -> plan.loans.firstOrNull { it.id == id }?.let { payLoan(it, paidOn) } ?: missing()
+            LeasePrefix -> plan.leases.firstOrNull { it.id == id }?.let { payLease(it, paidOn) } ?: missing()
+            CardPrefix -> payCard(plan, id, paidOn)
+            else -> settlePlanned(dueId, paidOn)
+        }
+    }
+
+    private suspend fun payLoan(loan: Loan, paidOn: LocalDate): Outcome<Unit> {
+        val next = Debts.schedule(loan).installments.firstOrNull() ?: return missing()
+        if (!loan.withheldFromPay) {
+            val category = if (loan.kind == LoanKind.MORTGAGE) {
+                BudgetCategory.RENT_MORTGAGE
+            } else {
+                BudgetCategory.LOAN_INSTALLMENT
+            }
+            val saved = record("$LoanPrefix:${loan.id}:${next.date}", paidOn, loan.name, next.amountCents, category)
+            if (saved is Outcome.Failure) return saved
+        }
+        return plans.update { plan ->
+            plan.copy(
+                loans = plan.loans.map {
+                    if (it.id != loan.id) it else it.copy(
+                        residualCents = next.residualCents,
+                        paidCount = it.paidCount + 1,
+                        nextDue = Debts.following(it.nextDue, it.dueDay),
+                    )
+                },
+                sources = plan.linked("$LoanPrefix:${loan.id}:${next.date}", loan.accountId),
+            )
+        }
+    }
+
+    private suspend fun payLease(lease: Lease, paidOn: LocalDate): Outcome<Unit> {
+        val key = "$LeasePrefix:${lease.id}:${lease.nextDue}"
+        val saved = record(key, paidOn, lease.name, lease.monthlyCents, BudgetCategory.RENT_MORTGAGE)
+        if (saved is Outcome.Failure) return saved
+        return plans.update { plan ->
+            plan.copy(
+                leases = plan.leases.map {
+                    if (it.id != lease.id) it else it.copy(nextDue = Debts.following(it.nextDue, it.dueDay))
+                },
+                sources = plan.linked(key, lease.accountId),
+            )
+        }
+    }
+
+    private suspend fun payCard(plan: FamilyPlan, id: String, paidOn: LocalDate): Outcome<Unit> {
+        val entries = budget.observeEntries().first().map { LedgerEntry(it, LedgerOrigin.MANUAL, it.date.isAfter(paidOn)) }
+        val status = Wallet.picture(plan, entries, paidOn).cards.firstOrNull { it.card.id == id } ?: return missing()
+        val statement = status.statement ?: return missing()
+        val interest = status.monthlyInterestCents
+        val key = "$CardPrefix:$id:${statement.closing}"
+        if (interest > 0L) {
+            val saved = record(key, paidOn, status.card.name, interest, BudgetCategory.OTHER_EXPENSE)
+            if (saved is Outcome.Failure) return saved
+        }
+        return plans.update { current ->
+            current.copy(
+                cardPayments = current.cardPayments +
+                    CardPayment(id, statement.closing, paidOn, statement.chargeCents),
+                sources = if (interest > 0L) current.linked(key, id) else current.sources,
+            )
+        }
+    }
+
+    private fun FamilyPlan.linked(entryId: String, sourceId: String): Map<String, String> =
+        if (sourceId.isBlank()) sources else sources + (entryId to sourceId)
+
+    private suspend fun record(
+        id: String,
+        date: LocalDate,
+        description: String,
+        amount: Long,
+        category: BudgetCategory,
+    ): Outcome<Unit> = budget.saveEntry(
+        BudgetEntry(id, date, description, amount, category, recurring = true, notes = "", sourcePayslipId = null),
+    )
+
+    private fun missing(): Outcome<Unit> = Outcome.Failure(AppError.Validation("item"))
+
+    companion object {
+        const val LoanPrefix = "loan"
+        const val LeasePrefix = "lease"
+        const val CardPrefix = "card"
+    }
+}
