@@ -51,11 +51,20 @@ internal class NoipaRepositoryImpl @Inject constructor(
     private val audit: AuditRepository,
     private val clock: Clock,
     private val archive: NoipaArchiveStore,
+    @com.nunziotech.koradest.core.domain.ApplicationScope applicationScope: kotlinx.coroutines.CoroutineScope,
+    @com.nunziotech.koradest.core.domain.IoDispatcher ioDispatcher: kotlinx.coroutines.CoroutineDispatcher,
 ) : NoipaRepository {
 
     private val syncProgress = MutableStateFlow(NoipaSyncProgress())
     private val paymentSyncHelper = NoipaPaymentSyncHelper(api)
-    private val documentPrefetcher = NoipaDocumentPrefetcher(api, dao, cipher, secureDirectory)
+    private val documentPrefetcher = NoipaDocumentPrefetcher(
+        api = api,
+        dao = dao,
+        cipher = cipher,
+        secureDirectory = secureDirectory,
+        scope = applicationScope,
+        ioDispatcher = ioDispatcher,
+    )
 
     override fun observeSnapshot(): Flow<NoipaSnapshot> = combine(
         dao.observeProfile(),
@@ -160,21 +169,24 @@ internal class NoipaRepositoryImpl @Inject constructor(
             emitProgress(NoipaSyncStage.PAYMENT_DETAILS, 2, totalSteps)
             val currentArchive = archive.read()
             val syncRows = if (recentSchool.isNotEmpty()) recentSchool else currentArchive.school
+            var chunkStorageFailure: Outcome.Failure? = null
             val paymentsOutcome = bounded(DetailMillis) {
-                paymentSyncHelper.fetchRecentOrderSummaries(syncRows, currentArchive.payments, today)
+                paymentSyncHelper.fetchRecentOrderSummaries(syncRows, currentArchive.payments, today) { chunk ->
+                    val stored = guardedStorage {
+                        archive.update { it.merged(newPayments = chunk, at = clock.instant()) }
+                    }
+                    if (stored is Outcome.Failure && chunkStorageFailure == null) {
+                        chunkStorageFailure = stored
+                    } else if (stored is Outcome.Success) {
+                        anyStored = true
+                    }
+                }
             }
+            chunkStorageFailure?.let { return it }
             outcomes += paymentsOutcome
             if (isUnauthorized(paymentsOutcome)) {
                 signOut()
                 return Outcome.Failure(AppError.Unauthorized)
-            }
-            val paymentDetails = paymentsOutcome.getOrNull().orEmpty()
-            if (paymentDetails.isNotEmpty()) {
-                val stored = guardedStorage {
-                    archive.update { it.merged(newPayments = paymentDetails, at = clock.instant()) }
-                }
-                if (stored is Outcome.Failure) return stored
-                anyStored = true
             }
             val updatedArchive = archive.read()
             val pendingInstallmentOutcome = bounded(DetailMillis) {
@@ -248,33 +260,23 @@ internal class NoipaRepositoryImpl @Inject constructor(
 
             if (olderYears.isNotEmpty()) {
                 emitProgress(NoipaSyncStage.ARCHIVE_HISTORY, 4, totalSteps)
-                var consecutiveEmpty = 0
-                for (year in olderYears) {
-                    val yearOutcome = bounded(StepMillis) { api.schoolHistory(listOf(year)) }
-                    if (isUnauthorized(yearOutcome)) {
-                        signOut()
-                        return Outcome.Failure(AppError.Unauthorized)
-                    }
-                    if (yearOutcome is Outcome.Success) {
-                        val rows = yearOutcome.value
-                        val stored = guardedStorage {
-                            archive.update {
-                                it.merged(
-                                    newSchool = rows,
-                                    newSyncedHistoricalYears = setOf(year),
-                                    at = clock.instant(),
-                                )
-                            }
-                        }
-                        if (stored is Outcome.Failure) return stored
-                        if (rows.isNotEmpty()) {
-                            anyStored = true
-                            consecutiveEmpty = 0
-                        } else {
-                            consecutiveEmpty++
-                            if (consecutiveEmpty >= MaxConsecutiveEmptyYears) break
+                val historyOutcome = paymentSyncHelper.syncOlderSchoolYears(olderYears, StepMillis) { rows, years ->
+                    guardedStorage {
+                        archive.update {
+                            it.merged(
+                                newSchool = rows,
+                                newSyncedHistoricalYears = years,
+                                at = clock.instant(),
+                            )
                         }
                     }
+                }
+                when (historyOutcome) {
+                    is Outcome.Failure -> {
+                        if (historyOutcome.error == AppError.Unauthorized) signOut()
+                        return historyOutcome
+                    }
+                    is Outcome.Success -> if (historyOutcome.value) anyStored = true
                 }
             }
 
@@ -463,7 +465,6 @@ internal class NoipaRepositoryImpl @Inject constructor(
         const val TickMillis = 15_000L
         const val HistoryAttempts = 3
         const val SchoolHistoryYears = 30
-        const val MaxConsecutiveEmptyYears = 4
         const val RecentYears = 1
         const val StepMillis = 45_000L
         const val DetailMillis = 40_000L

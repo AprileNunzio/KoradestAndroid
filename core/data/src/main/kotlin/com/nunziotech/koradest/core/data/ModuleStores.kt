@@ -164,4 +164,14 @@ internal object ModuleApisModule {
     @Provides
     @Computation
     fun computationDispatcher(): CoroutineDispatcher = Dispatchers.Default
+
+    @Provides
+    @com.nunziotech.koradest.core.domain.IoDispatcher
+    fun ioDispatcher(): CoroutineDispatcher = Dispatchers.IO
+
+    @Provides
+    @Singleton
+    @com.nunziotech.koradest.core.domain.ApplicationScope
+    fun applicationScope(): kotlinx.coroutines.CoroutineScope =
+        kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + Dispatchers.Default)
 }

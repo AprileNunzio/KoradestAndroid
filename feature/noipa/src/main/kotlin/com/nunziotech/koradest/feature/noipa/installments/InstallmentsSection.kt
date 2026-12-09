@@ -105,7 +105,7 @@ internal fun LazyListScope.installmentsTabContent(
                     .takeIf { it > 0L }?.let { formatAmount(it, hidden) },
             )
         }
-        items(allPending, key = { "pending-${it.period}" }) { report ->
+        items(allPending, key = { "pending-${it.period}" }, contentType = { "installment_row" }) { report ->
             InstallmentReportRow(
                 report = report,
                 today = state.today,
@@ -116,13 +116,13 @@ internal fun LazyListScope.installmentsTabContent(
     }
 
     if (filterMode != FilterPending && allPaidInYear.isNotEmpty()) {
-        item(key = "group-paid") {
+        item(key = "group-paid", contentType = "group_title") {
             GroupTitle(
                 text = stringResource(R.string.noipa_installments_group_paid, year),
                 trailing = formatAmount(allPaidInYear.sumOf { it.totalAmountCents }, hidden),
             )
         }
-        items(allPaidInYear, key = { "paid-${it.period}" }) { report ->
+        items(allPaidInYear, key = { "paid-${it.period}" }, contentType = { "installment_row" }) { report ->
             InstallmentReportRow(
                 report = report,
                 today = state.today,
@@ -133,10 +133,10 @@ internal fun LazyListScope.installmentsTabContent(
     }
 
     if (filterMode == FilterAll && allBlockedInYear.isNotEmpty()) {
-        item(key = "group-blocked") {
+        item(key = "group-blocked", contentType = "group_title") {
             GroupTitle(text = stringResource(R.string.noipa_installments_group_blocked))
         }
-        items(allBlockedInYear, key = { "blocked-${it.period}" }) { report ->
+        items(allBlockedInYear, key = { "blocked-${it.period}" }, contentType = { "installment_row" }) { report ->
             InstallmentReportRow(
                 report = report,
                 today = state.today,
@@ -227,6 +227,8 @@ private fun InstallmentReportRow(
     val stageText = stringResource(installmentStageLabel(report.stage))
     val date = report.collectedOn ?: report.payableOn
     val highlight = when {
+        report.verification == com.nunziotech.koradest.core.domain.calc.InstallmentVerification.SETTLED_HISTORICAL ->
+            stringResource(R.string.noipa_installment_historical_settled)
         report.isPaid && date != null -> creditLabel(date, today)
         report.isArrears -> "${stringResource(R.string.noipa_installment_arrears_tag)} · $stageText"
         date != null -> "$stageText · ${creditLabel(date, today)}"

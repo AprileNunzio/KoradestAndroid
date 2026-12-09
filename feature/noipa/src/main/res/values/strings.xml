@@ -465,6 +465,7 @@
     <string name="noipa_installments_verify_action">Verifica rate pendenti</string>
     <string name="noipa_installments_verifying">Verifica in corso…</string>
     <string name="noipa_installment_school_auth_short">Autoriz. scuola %1$s</string>
+    <string name="noipa_installment_historical_settled">Storico · tocca per dettagliare</string>
     <plurals name="noipa_installments_unpriced_count">
         <item quantity="one">+1 in calcolo</item>
         <item quantity="other">+%1$d in calcolo</item>

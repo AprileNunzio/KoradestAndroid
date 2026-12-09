@@ -1,5 +1,6 @@
 package com.nunziotech.koradest.feature.noipa
 
+import androidx.compose.runtime.Immutable
 import com.nunziotech.koradest.core.domain.calc.InstallmentStatusReport
 import com.nunziotech.koradest.core.domain.calc.SchoolContract
 import com.nunziotech.koradest.core.domain.calc.SchoolInstallment
@@ -13,17 +14,24 @@ import com.nunziotech.koradest.core.model.PaymentDetail
 import com.nunziotech.koradest.core.model.PaymentReference
 import java.time.LocalDate
 import java.time.YearMonth
+import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.ImmutableMap
+import kotlinx.collections.immutable.persistentListOf
+import kotlinx.collections.immutable.persistentMapOf
+import kotlinx.collections.immutable.toImmutableList
+import kotlinx.collections.immutable.toImmutableMap
 
+@Immutable
 data class NoipaDerivedData(
-    val payments: List<SchoolPayment> = emptyList(),
-    val installments: List<SchoolInstallment> = emptyList(),
-    val contracts: List<SchoolContract> = emptyList(),
-    val severance: List<SeveranceFile> = emptyList(),
-    val installmentReports: List<InstallmentStatusReport> = emptyList(),
-    val pendingInstallments: List<InstallmentStatusReport> = emptyList(),
-    val paymentDetailsByRef: Map<PaymentReference, PaymentDetail> = emptyMap(),
-    val installmentDetailsByKey: Map<String, InstallmentDetail> = emptyMap(),
-    val creditDates: Map<Pair<YearMonth, Long>, LocalDate> = emptyMap(),
+    val payments: ImmutableList<SchoolPayment> = persistentListOf(),
+    val installments: ImmutableList<SchoolInstallment> = persistentListOf(),
+    val contracts: ImmutableList<SchoolContract> = persistentListOf(),
+    val severance: ImmutableList<SeveranceFile> = persistentListOf(),
+    val installmentReports: ImmutableList<InstallmentStatusReport> = persistentListOf(),
+    val pendingInstallments: ImmutableList<InstallmentStatusReport> = persistentListOf(),
+    val paymentDetailsByRef: ImmutableMap<PaymentReference, PaymentDetail> = persistentMapOf(),
+    val installmentDetailsByKey: ImmutableMap<String, InstallmentDetail> = persistentMapOf(),
+    val creditDates: ImmutableMap<Pair<YearMonth, Long>, LocalDate> = persistentMapOf(),
     val activeContract: SchoolContract? = null,
     val nextUpcomingPayment: SchoolPayment? = null,
 ) {
@@ -61,15 +69,15 @@ data class NoipaDerivedData(
                 .filter { it.isUpcoming(today, paymentDetailsByRef[it.reference]) }
                 .minByOrNull { it.paidIn }
             return NoipaDerivedData(
-                payments = payments,
-                installments = installments,
-                contracts = contracts,
-                severance = severance,
-                installmentReports = reports,
-                pendingInstallments = pending,
-                paymentDetailsByRef = paymentDetailsByRef,
-                installmentDetailsByKey = installmentDetailsByKey,
-                creditDates = creditDates,
+                payments = payments.toImmutableList(),
+                installments = installments.toImmutableList(),
+                contracts = contracts.toImmutableList(),
+                severance = severance.toImmutableList(),
+                installmentReports = reports.toImmutableList(),
+                pendingInstallments = pending.toImmutableList(),
+                paymentDetailsByRef = paymentDetailsByRef.toImmutableMap(),
+                installmentDetailsByKey = installmentDetailsByKey.toImmutableMap(),
+                creditDates = creditDates.toImmutableMap(),
                 activeContract = activeContract,
                 nextUpcomingPayment = nextUpcomingPayment,
             )

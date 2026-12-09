@@ -8,13 +8,14 @@ import com.nunziotech.koradest.core.model.TaxCertificate
 import com.nunziotech.koradest.core.network.NoipaApi
 import com.nunziotech.koradest.core.security.StreamingFileCipher
 import java.io.File
+import java.util.concurrent.atomic.AtomicReference
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
@@ -25,6 +26,9 @@ internal class NoipaDocumentPrefetcher(
     private val dao: NoipaDao,
     private val cipher: StreamingFileCipher,
     private val secureDirectory: File,
+    private val scope: CoroutineScope,
+    private val ioDispatcher: CoroutineDispatcher,
+    private val initialDelayMillis: Long = DefaultInitialDelayMillis,
 ) {
 
     private sealed interface Target {
@@ -46,24 +50,31 @@ internal class NoipaDocumentPrefetcher(
         }
     }
 
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-    private var activeJob: Job? = null
+    private val activeJob = AtomicReference<Job?>(null)
 
     fun startInBackground(
         payslips: List<Payslip>,
         certificates: List<TaxCertificate>,
-    ) {
-        if (activeJob?.isActive == true) return
+    ): Job? {
+        if (activeJob.get()?.isActive == true) return activeJob.get()
         val queue = buildPriorityQueue(payslips, certificates)
-        if (queue.isEmpty()) return
-        activeJob = scope.launch {
-            prefetchQueue(queue)
+        if (queue.isEmpty()) return null
+        val job = scope.launch(ioDispatcher) {
+            try {
+                prefetchQueue(queue)
+            } finally {
+                activeJob.compareAndSet(coroutineContext[Job], null)
+            }
         }
+        val previous = activeJob.getAndSet(job)
+        if (previous != null && previous.isActive) {
+            previous.cancel()
+        }
+        return job
     }
 
     fun cancel() {
-        activeJob?.cancel()
-        activeJob = null
+        activeJob.getAndSet(null)?.cancel()
     }
 
     private fun buildPriorityQueue(
@@ -87,7 +98,7 @@ internal class NoipaDocumentPrefetcher(
     }
 
     private suspend fun prefetchQueue(queue: List<Target>) {
-        kotlinx.coroutines.delay(InitialDelayMillis)
+        if (initialDelayMillis > 0L) delay(initialDelayMillis)
         val semaphore = Semaphore(Concurrency)
         var consecutiveFailures = 0
         for (chunk in queue.chunked(ChunkSize)) {
@@ -130,13 +141,13 @@ internal class NoipaDocumentPrefetcher(
         }
     }
 
-    private companion object {
+    companion object {
         const val PriorityPayslips = 3
         const val PriorityCertificates = 2
         const val Concurrency = 2
         const val ChunkSize = 4
         const val MaxConsecutiveFailures = 4
-        const val InitialDelayMillis = 1_500L
+        const val DefaultInitialDelayMillis = 1_500L
         const val PerDocumentTimeoutMillis = 25_000L
     }
 }

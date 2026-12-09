@@ -59,9 +59,10 @@
             </intent-filter>
         </receiver>
 
-        <receiver
-            android:name=".notifications.DailyPaymentCheckReceiver"
-            android:exported="false" />
+        <service
+            android:name=".notifications.DailyPaymentCheckJobService"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
 
         <service
             android:name=".privacy.PrivacyTileService"

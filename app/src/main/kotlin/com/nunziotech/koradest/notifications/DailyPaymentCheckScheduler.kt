@@ -1,49 +1,42 @@
 package com.nunziotech.koradest.notifications
 
-import android.app.AlarmManager
-import android.app.PendingIntent
+import android.app.job.JobInfo
+import android.app.job.JobScheduler
+import android.content.ComponentName
 import android.content.Context
-import android.content.Intent
 import dagger.hilt.android.qualifiers.ApplicationContext
-import java.time.Clock
-import java.time.LocalDate
-import java.time.LocalTime
-import java.time.ZonedDateTime
+import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
 class DailyPaymentCheckScheduler @Inject constructor(
     @ApplicationContext private val context: Context,
-    private val clock: Clock,
 ) {
-    private val alarms: AlarmManager
-        get() = context.getSystemService(AlarmManager::class.java)
+    private val scheduler: JobScheduler
+        get() = context.getSystemService(JobScheduler::class.java)
 
     fun scheduleNext() {
-        val now = ZonedDateTime.now(clock)
-        val todayRun = ZonedDateTime.of(LocalDate.now(clock), CheckTime, clock.zone)
-        val nextRun = if (now.isBefore(todayRun)) todayRun else todayRun.plusDays(1)
-        alarms.setAndAllowWhileIdle(
-            AlarmManager.RTC_WAKEUP,
-            nextRun.toInstant().toEpochMilli(),
-            pendingIntent(),
-        )
+        if (scheduler.getPendingJob(JobId) != null) return
+        val component = ComponentName(context, DailyPaymentCheckJobService::class.java)
+        val info = JobInfo.Builder(JobId, component)
+            .setPeriodic(IntervalMillis, FlexMillis)
+            .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY)
+            .setRequiresBatteryNotLow(true)
+            .setPersisted(true)
+            .setBackoffCriteria(InitialBackoffMillis, JobInfo.BACKOFF_POLICY_EXPONENTIAL)
+            .build()
+        scheduler.schedule(info)
     }
 
     fun cancel() {
-        alarms.cancel(pendingIntent())
+        scheduler.cancel(JobId)
     }
 
-    private fun pendingIntent(): PendingIntent = PendingIntent.getBroadcast(
-        context,
-        RequestCode,
-        Intent(context, DailyPaymentCheckReceiver::class.java).setAction(DailyPaymentCheckReceiver.ActionDailyCheck),
-        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-    )
-
     private companion object {
-        val CheckTime: LocalTime = LocalTime.of(9, 30)
-        const val RequestCode = 9030
+        const val JobId = 9030
+        val IntervalMillis = TimeUnit.HOURS.toMillis(24)
+        val FlexMillis = TimeUnit.HOURS.toMillis(2)
+        val InitialBackoffMillis = TimeUnit.SECONDS.toMillis(30)
     }
 }

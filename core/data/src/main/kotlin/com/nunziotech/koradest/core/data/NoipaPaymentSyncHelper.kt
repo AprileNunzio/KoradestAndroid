@@ -33,6 +33,7 @@ internal class NoipaPaymentSyncHelper(
         rows: List<SchoolPayrollRow>,
         existing: List<PaymentDetail>,
         today: LocalDate,
+        onChunkReady: suspend (List<PaymentDetail>) -> Unit = {},
     ): Outcome<List<PaymentDetail>> {
         val oldest = YearMonth.from(today).minusMonths(DetailMonths)
         val existingByRef = existing.associateBy { it.reference }
@@ -47,12 +48,27 @@ internal class NoipaPaymentSyncHelper(
             .filterNot { it in settled }
             .take(DetailBatch)
         if (wanted.isEmpty()) return Outcome.Success(emptyList())
-        return when (val outcome = api.paymentOrderSummaries(wanted)) {
-            is Outcome.Failure -> outcome
-            is Outcome.Success -> Outcome.Success(
-                outcome.value.map { incoming -> mergeSummaryWithExisting(incoming, existingByRef[incoming.reference]) },
-            )
+        val collected = ArrayList<PaymentDetail>()
+        var firstFailure: Outcome.Failure? = null
+        for (chunk in wanted.chunked(OrderChunkSize)) {
+            when (val outcome = api.paymentOrderSummaries(chunk)) {
+                is Outcome.Failure -> {
+                    if (outcome.error == AppError.Unauthorized) return outcome
+                    if (firstFailure == null) firstFailure = outcome
+                }
+                is Outcome.Success -> {
+                    val merged = outcome.value.map { incoming ->
+                        mergeSummaryWithExisting(incoming, existingByRef[incoming.reference])
+                    }
+                    if (merged.isNotEmpty()) {
+                        collected += merged
+                        onChunkReady(merged)
+                    }
+                }
+            }
         }
+        val failed = firstFailure
+        return if (collected.isEmpty() && failed != null) failed else Outcome.Success(collected)
     }
 
     suspend fun fetchPendingInstallmentDetails(
@@ -179,11 +195,69 @@ internal class NoipaPaymentSyncHelper(
         )
     }
 
+    suspend fun syncOlderSchoolYears(
+        years: List<Int>,
+        stepMillis: Long,
+        onFlush: suspend (List<SchoolPayrollRow>, Set<Int>) -> Outcome<Unit>,
+    ): Outcome<Boolean> {
+        var consecutiveEmpty = 0
+        var anyStored = false
+        val pendingRows = ArrayList<SchoolPayrollRow>()
+        val pendingYears = HashSet<Int>()
+        var flushFailure: Outcome.Failure? = null
+
+        suspend fun flush() {
+            if (pendingYears.isEmpty()) return
+            val rowsToSave = pendingRows.toList()
+            val yearsToSave = pendingYears.toSet()
+            pendingRows.clear()
+            pendingYears.clear()
+            val stored = onFlush(rowsToSave, yearsToSave)
+            if (stored is Outcome.Failure && flushFailure == null) {
+                flushFailure = stored
+            } else if (stored is Outcome.Success && rowsToSave.isNotEmpty()) {
+                anyStored = true
+            }
+        }
+
+        try {
+            for (year in years) {
+                val yearOutcome = withTimeoutOrNull(stepMillis) {
+                    api.schoolHistory(listOf(year))
+                } ?: Outcome.Failure(AppError.Network)
+                if (yearOutcome is Outcome.Failure && yearOutcome.error == AppError.Unauthorized) {
+                    return yearOutcome
+                }
+                if (yearOutcome is Outcome.Success) {
+                    val rows = yearOutcome.value
+                    pendingYears += year
+                    if (rows.isNotEmpty()) {
+                        pendingRows += rows
+                        consecutiveEmpty = 0
+                    } else {
+                        consecutiveEmpty++
+                    }
+                    if (pendingYears.size >= HistoryFlushBatch) {
+                        flush()
+                        flushFailure?.let { return it }
+                    }
+                    if (consecutiveEmpty >= MaxConsecutiveEmptyYears) break
+                }
+            }
+        } finally {
+            flush()
+        }
+        return flushFailure ?: Outcome.Success(anyStored)
+    }
+
     private companion object {
         const val DetailMonths = 24L
         const val DetailBatch = 40
+        const val OrderChunkSize = 8
         const val PendingDetailBatch = 6
         const val InstallmentConcurrency = 3
         const val SingleInstallmentTimeoutMillis = 15_000L
+        const val MaxConsecutiveEmptyYears = 4
+        const val HistoryFlushBatch = 3
     }
 }
