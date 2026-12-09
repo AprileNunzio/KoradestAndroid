@@ -94,3 +94,10 @@ class SetSpendingLimitUseCase @Inject constructor(private val plans: FamilyPlanR
 class SetNoipaIncomeUseCase @Inject constructor(private val plans: FamilyPlanRepository) {
     suspend operator fun invoke(enabled: Boolean): Outcome<Unit> = plans.update { it.copy(noipaIncome = enabled) }
 }
+
+class SetNoipaCreditIgnoredUseCase @Inject constructor(private val plans: FamilyPlanRepository) {
+    suspend operator fun invoke(sourceId: String, ignored: Boolean): Outcome<Unit> = plans.update { plan ->
+        val next = if (ignored) plan.ignoredNoipaSourceIds + sourceId else plan.ignoredNoipaSourceIds - sourceId
+        plan.copy(ignoredNoipaSourceIds = next)
+    }
+}

@@ -134,6 +134,15 @@ internal fun LazyListScope.todayPage(state: BudgetUiState, onEvent: (BudgetEvent
             )
         }
     }
+    if (state.ignoredNoipaCredits.isNotEmpty()) {
+        item(key = "noipa-ignored-panel") {
+            IgnoredNoipaCreditsPanel(
+                ignored = state.ignoredNoipaCredits,
+                hidden = state.amountsHidden,
+                onEvent = onEvent,
+            )
+        }
+    }
     if (state.upcoming.isNotEmpty()) {
         item(key = "upcoming-title") {
             GroupTitle(stringResource(R.string.budget_upcoming), Modifier.semantics { heading() })
@@ -418,5 +427,52 @@ private fun MovementRow(item: LedgerEntry, memberName: String, hidden: Boolean, 
         onClick = { onEvent(BudgetEvent.EditEntry(entry.id)) },
     ) {
         Text(signed(entry.amountCents, entry.type, hidden), style = MaterialTheme.typography.titleMedium)
+    }
+}
+
+@Composable
+private fun IgnoredNoipaCreditsPanel(
+    ignored: List<com.nunziotech.koradest.core.domain.calc.NoipaCreditProposal>,
+    hidden: Boolean,
+    onEvent: (BudgetEvent) -> Unit,
+) {
+    val expanded = androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
+    Column(verticalArrangement = Arrangement.spacedBy(Spacing.Xs)) {
+        androidx.compose.material3.OutlinedButton(
+            onClick = { expanded.value = !expanded.value },
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Text(
+                if (expanded.value) {
+                    stringResource(R.string.budget_noipa_ignored_hide)
+                } else {
+                    pluralStringResource(R.plurals.budget_noipa_ignored_show, ignored.size, ignored.size)
+                },
+            )
+        }
+        androidx.compose.animation.AnimatedVisibility(visible = expanded.value) {
+            Column(verticalArrangement = Arrangement.spacedBy(Spacing.Xs)) {
+                ignored.forEach { proposal ->
+                    ListRow(
+                        icon = Icons.Filled.AccountBalanceWallet,
+                        accent = Accent.SECONDARY,
+                        title = proposal.description,
+                        subtitle = "${shortDate(proposal.date)} · ${signed(proposal.amountCents, MovementType.INCOME, hidden)}",
+                        trailing = {
+                            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.Xxs), verticalAlignment = Alignment.CenterVertically) {
+                                FilledTonalButton(onClick = { onEvent(BudgetEvent.RecordNoipa(proposal.sourceId)) }) {
+                                    Text(stringResource(R.string.budget_noipa_record_action))
+                                }
+                                androidx.compose.material3.TextButton(
+                                    onClick = { onEvent(BudgetEvent.RestoreIgnoredNoipa(proposal.sourceId)) },
+                                ) {
+                                    Text(stringResource(R.string.budget_noipa_restore_action))
+                                }
+                            }
+                        },
+                    )
+                }
+            }
+        }
     }
 }

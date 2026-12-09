@@ -77,7 +77,6 @@ class BudgetViewModel @Inject constructor(
     private val mutableState = MutableStateFlow(BudgetUiState(today = today, month = YearMonth.from(today)))
     val state: StateFlow<BudgetUiState> = mutableState.asStateFlow()
     @Volatile private var data: FamilyBudgetData? = null
-    @Volatile private var dismissedNoipa: Set<String> = emptySet()
     @Volatile private var discoveryAutoStarted = false
 
     init {
@@ -137,8 +136,10 @@ class BudgetViewModel @Inject constructor(
                 )
             }
         }
-        val noipaToRecord = FamilyBudget.unrecordedNoipaCredits(latest.noipa, latest.archive, latest.entries, today)
-            .filterNot { it.sourceId in dismissedNoipa }
+        val ignoredIds = latest.plan.ignoredNoipaSourceIds
+        val allNoipaProposals = FamilyBudget.unrecordedNoipaCredits(latest.noipa, latest.archive, latest.entries, today)
+        val noipaToRecord = allNoipaProposals.filterNot { it.sourceId in ignoredIds }
+        val ignoredNoipaCredits = allNoipaProposals.filter { it.sourceId in ignoredIds }
         val tax730 = com.nunziotech.koradest.core.domain.calc.Tax730Calculator.summarize(
             latest.entries, latest.plan, latest.noipa.certificates, current.month.year, latest.noipa.payslips,
         )
@@ -161,6 +162,7 @@ class BudgetViewModel @Inject constructor(
             advice = FamilyBudget.advice(thisMonth, history, latest.plan, today),
             upcoming = (FamilyBudget.dueItems(latest.plan, limit) + cardDues + expected).sortedBy { it.date },
             noipaToRecord = noipaToRecord,
+            ignoredNoipaCredits = ignoredNoipaCredits,
             tax730 = tax730,
             summerFund = summerFund,
             spendingStats = spendingStats,
@@ -214,7 +216,6 @@ class BudgetViewModel @Inject constructor(
             BudgetEvent.DeleteDismissed -> mutableState.update { it.copy(deletePrompt = false) }
             is BudgetEvent.Settle -> perform(BudgetNotice.SETTLED) { settleDue(event.plannedId, today) }
             is BudgetEvent.RecordNoipa -> recordNoipa(event.sourceId)
-            is BudgetEvent.DismissNoipa -> dismissNoipa(event.sourceId)
             is BudgetEvent.LimitRequested -> mutableState.update { it.copy(limitEditor = event.category) }
             is BudgetEvent.LimitSaved -> saveLimit(event.monthlyCents)
             BudgetEvent.LimitDismissed -> mutableState.update { it.copy(limitEditor = null) }
@@ -251,7 +252,9 @@ class BudgetViewModel @Inject constructor(
     }
 
     private fun recordNoipa(sourceId: String) {
-        val proposal = mutableState.value.noipaToRecord.firstOrNull { it.sourceId == sourceId } ?: return
+        val current = mutableState.value
+        val proposal = (current.noipaToRecord + current.ignoredNoipaCredits)
+            .firstOrNull { it.sourceId == sourceId } ?: return
         val accountId = defaultSource()
         val entry = BudgetEntry(
             id = "noipa-rec:${UUID.randomUUID()}",
@@ -265,14 +268,13 @@ class BudgetViewModel @Inject constructor(
         )
         perform(BudgetNotice.SAVED) {
             val saved = saveEntry(entry)
-            if (saved is Outcome.Failure) saved else setSource(entry.id, accountId)
-        }
-    }
-
-    private fun dismissNoipa(sourceId: String) {
-        dismissedNoipa = dismissedNoipa + sourceId
-        mutableState.update { current ->
-            current.copy(noipaToRecord = current.noipaToRecord.filterNot { it.sourceId == sourceId })
+            if (saved is Outcome.Failure) {
+                saved
+            } else {
+                val src = setSource(entry.id, accountId)
+                if (src is Outcome.Failure) src
+                else householdCoordinator.setNoipaCreditIgnored(sourceId, ignored = false)
+            }
         }
     }
 

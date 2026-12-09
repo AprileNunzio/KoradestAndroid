@@ -104,6 +104,7 @@ data class BudgetUiState(
     val advice: List<BudgetAdvice> = emptyList(),
     val upcoming: List<DueItem> = emptyList(),
     val noipaToRecord: List<com.nunziotech.koradest.core.domain.calc.NoipaCreditProposal> = emptyList(),
+    val ignoredNoipaCredits: List<com.nunziotech.koradest.core.domain.calc.NoipaCreditProposal> = emptyList(),
     val tax730: com.nunziotech.koradest.core.domain.calc.Tax730Summary? = null,
     val summerFund: com.nunziotech.koradest.core.domain.calc.SummerFundPlan? = null,
     val spendingStats: com.nunziotech.koradest.core.domain.calc.SpendingStatisticsSummary? = null,
@@ -167,6 +168,7 @@ sealed interface BudgetEvent {
     data class Settle(val plannedId: String) : BudgetEvent
     data class RecordNoipa(val sourceId: String) : BudgetEvent
     data class DismissNoipa(val sourceId: String) : BudgetEvent
+    data class RestoreIgnoredNoipa(val sourceId: String) : BudgetEvent
     data class NewItem(val kind: FormKind) : BudgetEvent
     data class EditItem(val id: String) : BudgetEvent
     data class FormChanged(val form: WalletForm) : BudgetEvent

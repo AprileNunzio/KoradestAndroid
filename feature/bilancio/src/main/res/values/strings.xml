@@ -490,4 +490,10 @@
     <string name="sync_keep_mine">Tieni mio</string>
     <string name="sync_keep_partner">Partner</string>
     <string name="sync_keep_both">Entrambi</string>
+    <plurals name="budget_noipa_ignored_show">
+        <item quantity="one">%1$d accredito NoiPA ignorato</item>
+        <item quantity="other">%1$d accrediti NoiPA ignorati</item>
+    </plurals>
+    <string name="budget_noipa_ignored_hide">Nascondi accrediti ignorati</string>
+    <string name="budget_noipa_restore_action">Ripristina</string>
 </resources>

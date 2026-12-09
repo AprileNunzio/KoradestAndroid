@@ -490,4 +490,10 @@
     <string name="sync_keep_mine">Keep mine</string>
     <string name="sync_keep_partner">Partner\'s</string>
     <string name="sync_keep_both">Keep both</string>
+    <plurals name="budget_noipa_ignored_show">
+        <item quantity="one">%1$d ignored NoiPA credit</item>
+        <item quantity="other">%1$d ignored NoiPA credits</item>
+    </plurals>
+    <string name="budget_noipa_ignored_hide">Hide ignored credits</string>
+    <string name="budget_noipa_restore_action">Restore</string>
 </resources>

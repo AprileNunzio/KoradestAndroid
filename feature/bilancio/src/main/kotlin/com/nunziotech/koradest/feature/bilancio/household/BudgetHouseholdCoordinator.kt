@@ -11,6 +11,7 @@ import com.nunziotech.koradest.core.domain.usecase.SaveBudgetEntryUseCase
 import com.nunziotech.koradest.core.domain.usecase.SaveFamilyAssetUseCase
 import com.nunziotech.koradest.core.domain.usecase.SaveSavingsGoalUseCase
 import com.nunziotech.koradest.core.domain.usecase.SetEntryAttributionUseCase
+import com.nunziotech.koradest.core.domain.usecase.SetNoipaCreditIgnoredUseCase
 import com.nunziotech.koradest.core.domain.usecase.StartHouseholdPairingUseCase
 import com.nunziotech.koradest.core.domain.usecase.StopHouseholdPairingUseCase
 import com.nunziotech.koradest.core.domain.usecase.SyncHouseholdPeerUseCase
@@ -32,6 +33,7 @@ import javax.inject.Inject
 class BudgetHouseholdCoordinator @Inject constructor(
     val observeSync: ObserveHouseholdSyncUseCase,
     val setEntryAttribution: SetEntryAttributionUseCase,
+    val setNoipaCreditIgnored: SetNoipaCreditIgnoredUseCase,
     private val updateHousehold: UpdateHouseholdConfigUseCase,
     private val saveGoal: SaveSavingsGoalUseCase,
     private val contributeGoal: ContributeSavingsGoalUseCase,
@@ -63,6 +65,12 @@ class BudgetHouseholdCoordinator @Inject constructor(
         runAction: (BudgetNotice?, suspend () -> Outcome<Unit>) -> Unit,
     ): Boolean {
         when (event) {
+            is BudgetEvent.DismissNoipa -> runAction(null) {
+                setNoipaCreditIgnored(event.sourceId, ignored = true)
+            }
+            is BudgetEvent.RestoreIgnoredNoipa -> runAction(BudgetNotice.SAVED) {
+                setNoipaCreditIgnored(event.sourceId, ignored = false)
+            }
             is BudgetEvent.HouseholdModeChanged -> runAction(BudgetNotice.SAVED) {
                 updateHousehold { it.copy(mode = event.mode) }
             }
