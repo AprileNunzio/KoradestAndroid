@@ -326,46 +326,45 @@ class NoipaApiTest {
     @Test
     fun fiscalYearDelegationsCollectingContractsAndSupportTaxonomyWork() = runBlocking {
         signIn()
-        server.enqueue(ok("""{"annoFiscale":2026,"anni":[2026,2025]}"""))
+        server.dispatcher = object : Dispatcher() {
+            override fun dispatch(request: RecordedRequest): MockResponse = when (request.path) {
+                "/spa/services/getAnnoFiscale" -> ok("""{"annoFiscale":2026,"anni":[2026,2025]}""")
+                "/spa/services/getAllRapportoLavoro" -> ok(
+                    """[{"id":"c-1","amministrazione":"MIM","qualificaContrattuale":"Docente","descContract":"Tempo determinato",
+                    "descModPay":"Bonifico bancario","bankName":"Intesa","iban":"IT60X0542811101000000123456","decorrenza":"01/09/2026"}]""",
+                )
+                "/spa/services/getDatiUtente" -> ok("""{"datiPersona":{}}""")
+                "/spa/services/distribuzione-annua-ritenute" -> ok(
+                    """[{"anno":2026,"ripartizioneImporti":[{"codRitenuta":"SIN01","descrizione":"Delega sindacale CISL","importo":"18.50"}]}]""",
+                )
+                "/spa/services/getRichieste" -> ok(
+                    """[{"id":"ins-1","insuranceName":"Generali","insuranceCodWithholding":"ASS9","insuranceContractCode":"POL-77",
+                    "insuranceDelegationStatus":"Attiva","insuranceEffetctiveDate":"01/01/2026","insuranceTotalAmount":"45.00"}]""",
+                )
+                "/spa/services/getSelectTipologiaSegnalazione" -> ok(
+                    """[{"id":"T1","text":"Stipendio"},{"id":"T2","text":"Certificazione Unica"}]""",
+                )
+                "/spa/services/getAllAmministrazioneAssistenza" -> ok(
+                    """[{"codeAdministration":"MIM","descriptionAdministration":"Ministero Istruzione"}]""",
+                )
+                else -> MockResponse().setResponseCode(404)
+            }
+        }
+
         val fiscal = (api.fiscalYearInfo() as Outcome.Success).value!!
         assertEquals(2026, fiscal.fiscalYear)
         assertEquals(listOf(2026, 2025), fiscal.availableYears)
-        assertEquals("/spa/services/getAnnoFiscale", server.takeRequest().path)
 
-        server.enqueue(
-            ok(
-                """[{"id":"c-1","amministrazione":"MIM","qualificaContrattuale":"Docente","descContract":"Tempo determinato",
-                "descModPay":"Bonifico bancario","bankName":"Intesa","iban":"IT60X0542811101000000123456","decorrenza":"01/09/2026"}]""",
-            ),
-        )
-        server.enqueue(ok("""{"datiPersona":{}}"""))
         val contracts = (api.collectingContracts() as Outcome.Success).value
         assertEquals(1, contracts.size)
         assertEquals("Bonifico bancario", contracts.single().paymentMode)
         assertEquals("IT60 •••• 3456", contracts.single().ibanMasked)
-        server.takeRequest()
-        server.takeRequest()
 
-        server.enqueue(
-            ok(
-                """[{"anno":2026,"ripartizioneImporti":[{"codRitenuta":"SIN01","descrizione":"Delega sindacale CISL","importo":"18.50"}]}]""",
-            ),
-        )
-        server.enqueue(
-            ok(
-                """[{"id":"ins-1","insuranceName":"Generali","insuranceCodWithholding":"ASS9","insuranceContractCode":"POL-77",
-                "insuranceDelegationStatus":"Attiva","insuranceEffetctiveDate":"01/01/2026","insuranceTotalAmount":"45.00"}]""",
-            ),
-        )
         val delegations = (api.delegations() as Outcome.Success).value
         assertEquals(2, delegations.size)
         assertTrue(delegations.any { it.provider == "Generali" && it.amountCents == 4_500L })
         assertTrue(delegations.any { it.code == "SIN01" && it.category == "Sindacato" })
-        server.takeRequest()
-        server.takeRequest()
 
-        server.enqueue(ok("""[{"id":"T1","text":"Stipendio"},{"id":"T2","text":"Certificazione Unica"}]"""))
-        server.enqueue(ok("""[{"codeAdministration":"MIM","descriptionAdministration":"Ministero Istruzione"}]"""))
         val taxonomy = (api.supportTaxonomy() as Outcome.Success).value
         assertEquals(2, taxonomy.requestTypes.size)
         assertEquals("MIM", taxonomy.administrations.single().code)
