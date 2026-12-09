@@ -103,7 +103,7 @@ class NoipaViewModelTest {
         return NoipaViewModel(
             observeNoipa, observeArchive, observeSyncProgress, observeSession, observeConsents, observeSettings,
             scoring, updateSettings, capture, sync, signOut, setConsent, applySalary, paymentDetail, installmentDetail,
-            verifyPending, ExternalSignInGuard(clock), clock,
+            verifyPending, ExternalSignInGuard(clock), clock, UnconfinedTestDispatcher(),
         )
     }
 
@@ -281,7 +281,7 @@ class NoipaViewModelTest {
         val model = NoipaViewModel(
             observeNoipa, observeArchive, observeSyncProgress, observeSession, observeConsents, observeSettings,
             scoring, updateSettings, capture, sync, signOut, setConsent, applySalary, paymentDetail, installmentDetail,
-            verifyPending, ExternalSignInGuard(clock), clock,
+            verifyPending, ExternalSignInGuard(clock), clock, UnconfinedTestDispatcher(),
         )
         model.onEvent(NoipaEvent.InstallmentSelected(java.time.YearMonth.of(2026, 11)))
         assertEquals(java.time.YearMonth.of(2026, 11), model.state.value.selectedInstallment)

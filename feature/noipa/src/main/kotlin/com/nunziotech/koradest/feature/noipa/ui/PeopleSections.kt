@@ -47,7 +47,6 @@ import com.nunziotech.koradest.core.designsystem.rich.shortDate
 import com.nunziotech.koradest.core.designsystem.theme.Dimensions
 import com.nunziotech.koradest.core.designsystem.theme.Spacing
 import com.nunziotech.koradest.core.domain.calc.SchoolContract
-import com.nunziotech.koradest.core.domain.calc.SchoolRecords
 import com.nunziotech.koradest.core.domain.calc.SeveranceFile
 import com.nunziotech.koradest.core.domain.repository.SessionState
 import com.nunziotech.koradest.core.model.NoipaRecord
@@ -68,7 +67,7 @@ private fun schoolYear(date: LocalDate): String {
 }
 
 internal fun contractsContent(state: NoipaUiState, onEvent: (NoipaEvent) -> Unit): LazyListScope.() -> Unit = {
-    val contracts = SchoolRecords.contracts(state.archive.school)
+    val contracts = state.derived.contracts
     if (contracts.isEmpty()) {
         emptySection(NoipaSection.CONTRACTS)
     } else {
@@ -141,7 +140,7 @@ private fun ContractCard(contract: SchoolContract, today: LocalDate) {
 }
 
 internal fun severanceContent(state: NoipaUiState): LazyListScope.() -> Unit = {
-    val files = SchoolRecords.severance(state.archive.school)
+    val files = state.derived.severance
     if (files.isEmpty()) {
         emptySection(NoipaSection.SEVERANCE)
     } else {

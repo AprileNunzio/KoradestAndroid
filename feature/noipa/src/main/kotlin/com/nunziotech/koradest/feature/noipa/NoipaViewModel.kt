@@ -37,6 +37,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
@@ -63,20 +64,29 @@ class NoipaViewModel @Inject constructor(
     private val verifyPendingInstallments: com.nunziotech.koradest.core.domain.usecase.VerifyPendingInstallmentsUseCase,
     private val externalSignIn: ExternalSignInGuard,
     clock: Clock,
+    @com.nunziotech.koradest.core.domain.Computation computation: kotlinx.coroutines.CoroutineDispatcher,
 ) : ViewModel() {
 
     private val mutableState = MutableStateFlow(NoipaUiState(today = LocalDate.now(clock)))
     val state: StateFlow<NoipaUiState> = mutableState.asStateFlow()
 
     init {
+        val today = LocalDate.now(clock)
         viewModelScope.launch {
-            observeNoipa().collect { snapshot -> mutableState.update { it.copy(loading = false, snapshot = snapshot) } }
-        }
-        viewModelScope.launch {
-            combine(observeArchive(), scoring.observe()) { archive, career ->
-                archive to isPermanentStaff(career, archive)
-            }.collect { (archive, permanent) ->
-                mutableState.update { it.copy(archive = archive, isPermanentStaff = permanent) }
+            combine(observeNoipa(), observeArchive(), scoring.observe()) { snapshot, archive, career ->
+                val derived = NoipaDerivedData.compute(snapshot, archive, today)
+                val permanent = isPermanentStaff(career, archive, derived.contracts)
+                Triple(snapshot, archive, derived to permanent)
+            }.flowOn(computation).collect { (snapshot, archive, computed) ->
+                mutableState.update {
+                    it.copy(
+                        loading = false,
+                        snapshot = snapshot,
+                        archive = archive,
+                        derived = computed.first,
+                        isPermanentStaff = computed.second,
+                    )
+                }
             }
         }
         viewModelScope.launch {
@@ -139,9 +149,9 @@ class NoipaViewModel @Inject constructor(
         mutableState.update { it.copy(selectedInstallment = period) }
         if (period == null) return
         val current = mutableState.value
-        val payments = SchoolRecords.paymentsForInstallment(period, SchoolRecords.payments(current.archive.school))
+        val payments = SchoolRecords.paymentsForInstallment(period, current.derived.payments)
             .mapNotNull { it.reference }
-        val entries = SchoolRecords.installments(current.archive.school).filter { it.period == period }
+        val entries = current.derived.installments.filter { it.period == period }
         val installmentRefs = entries.mapNotNull { it.reference }
         val detailRef = entries.firstOrNull { it.detailRef.isNotEmpty() }?.detailRef.orEmpty()
         refreshPaymentDetails((payments + installmentRefs).distinct())
@@ -299,10 +309,14 @@ class NoipaViewModel @Inject constructor(
     }
 }
 
-internal fun isPermanentStaff(career: ScoringProfile, archive: NoipaArchive): Boolean {
+internal fun isPermanentStaff(
+    career: ScoringProfile,
+    archive: NoipaArchive,
+    contracts: List<com.nunziotech.koradest.core.domain.calc.SchoolContract> = SchoolRecords.contracts(archive.school),
+): Boolean {
     if (career.seniority.tenureStart != null) return true
     if (career.services.any { it.contract == ContractType.PERMANENT }) return true
-    if (SchoolRecords.contracts(archive.school).any { it.kind.contains("indeterminato", ignoreCase = true) }) {
+    if (contracts.any { it.kind.contains("indeterminato", ignoreCase = true) }) {
         return true
     }
     val relationValues = archive.records

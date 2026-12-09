@@ -49,7 +49,6 @@ import com.nunziotech.koradest.core.designsystem.rich.shortDate
 import com.nunziotech.koradest.core.designsystem.theme.Dimensions
 import com.nunziotech.koradest.core.designsystem.theme.Spacing
 import com.nunziotech.koradest.core.domain.calc.SchoolPayment
-import com.nunziotech.koradest.core.domain.calc.SchoolRecords
 import com.nunziotech.koradest.core.model.PaymentDetail
 import com.nunziotech.koradest.feature.noipa.NoipaEvent
 import com.nunziotech.koradest.feature.noipa.NoipaUiState
@@ -115,8 +114,8 @@ internal fun PaymentDetailScreen(
     val detail = state.archive.payments.firstOrNull { it.reference == payment.reference }
     val payslips = state.snapshot.payslips.filter { it.referenceMonth == payment.paidIn }
     val payslip = payslips.firstOrNull { it.netCents == payment.amountCents } ?: payslips.singleOrNull()
-    val installments = SchoolRecords.installments(state.archive.school).filter { it.period == payment.competence }
-    val previous = SchoolRecords.payments(state.archive.school)
+    val installments = state.derived.installments.filter { it.period == payment.competence }
+    val previous = state.derived.payments
         .filter { it.paidIn < payment.paidIn && it.description == payment.description }
         .maxByOrNull { it.paidIn }
     val amount = detail?.netCents ?: payment.amountCents

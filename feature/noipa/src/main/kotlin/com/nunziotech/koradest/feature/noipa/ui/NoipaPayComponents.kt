@@ -52,7 +52,6 @@ import com.nunziotech.koradest.core.designsystem.rich.countingCents
 import com.nunziotech.koradest.core.designsystem.rich.monthTitle
 import com.nunziotech.koradest.core.designsystem.rich.shortMonth
 import com.nunziotech.koradest.core.designsystem.theme.Spacing
-import com.nunziotech.koradest.core.domain.calc.SchoolRecords
 import com.nunziotech.koradest.feature.noipa.LoginProvider
 import com.nunziotech.koradest.feature.noipa.NoipaAnalysis
 import com.nunziotech.koradest.feature.noipa.NoipaEvent
@@ -186,11 +185,11 @@ private fun SectionTile(section: NoipaSection, count: Int, modifier: Modifier = 
 
 private fun sectionCount(section: NoipaSection, state: NoipaUiState): Int = when (section) {
     NoipaSection.PAYSLIPS -> state.snapshot.payslips.size
-    NoipaSection.PAYMENTS -> SchoolRecords.payments(state.archive.school).size
+    NoipaSection.PAYMENTS -> state.derived.payments.size
     NoipaSection.SALARY -> state.archive.salaries.size
     NoipaSection.CERTIFICATES -> state.snapshot.certificates.size
-    NoipaSection.CONTRACTS -> SchoolRecords.contracts(state.archive.school).size
-    NoipaSection.SEVERANCE -> SchoolRecords.severance(state.archive.school).size
+    NoipaSection.CONTRACTS -> state.derived.contracts.size
+    NoipaSection.SEVERANCE -> state.derived.severance.size
     NoipaSection.PERSONAL -> 0
 }
 

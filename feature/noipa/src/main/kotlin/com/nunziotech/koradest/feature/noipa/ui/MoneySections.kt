@@ -43,7 +43,6 @@ import com.nunziotech.koradest.core.designsystem.rich.appear
 import com.nunziotech.koradest.core.designsystem.rich.monthTitle
 import com.nunziotech.koradest.core.designsystem.theme.Dimensions
 import com.nunziotech.koradest.core.designsystem.theme.Spacing
-import com.nunziotech.koradest.core.domain.calc.SchoolRecords
 import com.nunziotech.koradest.core.model.AnnualSalary
 import com.nunziotech.koradest.core.model.Payslip
 import com.nunziotech.koradest.core.model.SalaryComponent
@@ -80,7 +79,7 @@ internal fun payslipsContent(
                 supporting = pluralStringResource(R.plurals.noipa_payslip_count, selected.size, selected.size),
             )
         }
-        val credits = SchoolRecords.creditDates(SchoolRecords.payments(state.archive.school), state.archive.payments)
+        val credits = state.derived.creditDates
         items(selected, key = { it.id }) { payslip ->
             PayslipItem(payslip, credits[payslip.referenceMonth to payslip.netCents], state.today) {
                 onEvent(NoipaEvent.PayslipSelected(payslip.id))
@@ -121,15 +120,15 @@ internal fun paymentsContent(
     onChoice: (Int) -> Unit,
     onEvent: (NoipaEvent) -> Unit,
 ): LazyListScope.() -> Unit = {
-    val payments = SchoolRecords.payments(state.archive.school)
-    val installments = SchoolRecords.installments(state.archive.school)
+    val payments = state.derived.payments
+    val installments = state.derived.installments
     val tab = choice % YearFactor
     val chosenYear = (choice % FilterFactor) / YearFactor
     val filterModeForYear = (choice / FilterFactor) % 3
     if (payments.isEmpty() && installments.isEmpty()) {
         emptySection(NoipaSection.PAYMENTS)
     } else {
-        val details = state.archive.payments.associateBy { it.reference }
+        val details = state.derived.paymentDetailsByRef
         val upcoming = payments.filter { it.isUpcoming(state.today, details[it.reference]) }.sortedBy { it.paidIn }
         items(upcoming.size, key = { "upcoming-$it" }) { index ->
             val payment = upcoming[index]

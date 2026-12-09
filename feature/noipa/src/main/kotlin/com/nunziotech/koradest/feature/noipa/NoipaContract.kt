@@ -34,6 +34,7 @@ data class NoipaUiState(
     val loading: Boolean = true,
     val snapshot: NoipaSnapshot = NoipaSnapshot(null, emptyList(), emptyList(), emptyList()),
     val archive: NoipaArchive = NoipaArchive(),
+    val derived: NoipaDerivedData = NoipaDerivedData(),
     val syncProgress: NoipaSyncProgress = NoipaSyncProgress(),
     val isPermanentStaff: Boolean = false,
     val session: SessionState = SessionState.SignedOut,

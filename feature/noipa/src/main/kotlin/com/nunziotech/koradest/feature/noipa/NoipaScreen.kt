@@ -19,7 +19,6 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nunziotech.koradest.core.designsystem.component.ConfirmDialog
 import com.nunziotech.koradest.core.designsystem.component.message
-import com.nunziotech.koradest.core.domain.calc.SchoolRecords
 import com.nunziotech.koradest.feature.noipa.seniority.SeniorityRoute
 import com.nunziotech.koradest.feature.noipa.ui.AnalysisScreen
 import com.nunziotech.koradest.feature.noipa.ui.InstallmentDetailScreen
@@ -69,9 +68,9 @@ fun NoipaRoute(
 internal fun NoipaScreen(state: NoipaUiState, onEvent: (NoipaEvent) -> Unit, modifier: Modifier = Modifier) {
     val payslip = state.selectedPayslip
     val certificate = state.selectedCertificate
-    val payment = remember(state.selectedPayment, state.archive.school) {
+    val payment = remember(state.selectedPayment, state.derived.payments) {
         state.selectedPayment?.let { reference ->
-            SchoolRecords.payments(state.archive.school).firstOrNull { it.reference == reference }
+            state.derived.payments.firstOrNull { it.reference == reference }
         }
     }
     val selectedInstallment = state.selectedInstallment

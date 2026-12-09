@@ -52,7 +52,6 @@ import com.nunziotech.koradest.core.designsystem.theme.Dimensions
 import com.nunziotech.koradest.core.designsystem.theme.Spacing
 import com.nunziotech.koradest.core.domain.calc.AdviceKind
 import com.nunziotech.koradest.core.domain.calc.SchoolContract
-import com.nunziotech.koradest.core.domain.calc.SchoolRecords
 import com.nunziotech.koradest.core.domain.repository.SessionState
 import com.nunziotech.koradest.feature.noipa.NoipaAnalysis
 import com.nunziotech.koradest.feature.noipa.NoipaEvent
@@ -74,10 +73,8 @@ internal fun LazyListScope.todayPage(state: NoipaUiState, onEvent: (NoipaEvent) 
             SeniorityCard(onClick = { onEvent(NoipaEvent.AnalysisSelected(NoipaAnalysis.SENIORITY)) })
         }
     }
-    val details = state.archive.payments.associateBy { it.reference }
-    val next = SchoolRecords.payments(state.archive.school)
-        .filter { it.isUpcoming(state.today, details[it.reference]) }
-        .minByOrNull { it.paidIn }
+    val details = state.derived.paymentDetailsByRef
+    val next = state.derived.nextUpcomingPayment
     if (next != null) {
         item(key = "next-payment") {
             UpcomingPaymentCard(next, details[next.reference], state.today, state.amountsHidden, Modifier.appear(1)) {
@@ -85,13 +82,7 @@ internal fun LazyListScope.todayPage(state: NoipaUiState, onEvent: (NoipaEvent) 
             }
         }
     }
-    val pendingReports = SchoolRecords.evaluateInstallments(
-        rows = state.archive.school,
-        paymentDetails = state.archive.payments,
-        payslips = state.snapshot.payslips,
-        today = state.today,
-        installmentDetails = state.archive.installmentDetails,
-    ).filter { it.isPending }.sortedBy { it.period }
+    val pendingReports = state.derived.pendingInstallments
     if (pendingReports.isNotEmpty()) {
         item(key = "pending-installments") {
             val oldest = pendingReports.first()
@@ -117,7 +108,7 @@ internal fun LazyListScope.todayPage(state: NoipaUiState, onEvent: (NoipaEvent) 
             ) { Icon(Icons.Filled.ChevronRight, contentDescription = null) }
         }
     }
-    val active = SchoolRecords.contracts(state.archive.school).firstOrNull { it.isActive(state.today) }
+    val active = state.derived.activeContract
     if (active != null) {
         item(key = "contract") {
             CurrentContract(active, state.today) { onEvent(NoipaEvent.SectionSelected(NoipaSection.CONTRACTS)) }
@@ -239,9 +230,7 @@ private fun Hero(state: NoipaUiState, onEvent: (NoipaEvent) -> Unit) {
                 }
             }
             val credit = latest?.let {
-                SchoolRecords.creditDates(SchoolRecords.payments(state.archive.school), state.archive.payments)[
-                    it.referenceMonth to it.netCents,
-                ]
+                state.derived.creditDates[it.referenceMonth to it.netCents]
             }
             if (credit != null) {
                 GlassPill(creditLabel(credit, state.today), icon = Icons.Filled.CalendarMonth)

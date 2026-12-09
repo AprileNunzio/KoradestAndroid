@@ -58,26 +58,26 @@ internal fun InstallmentDetailScreen(
     modifier: Modifier = Modifier,
 ) {
     val hidden = state.amountsHidden
-    val entries = SchoolRecords.installments(state.archive.school).filter { it.period == period }
-    val allPayments = SchoolRecords.payments(state.archive.school)
-    val linked = SchoolRecords.paymentsForInstallment(period, allPayments)
-    val details = state.archive.payments.associateBy { it.reference }
-    val contracts = SchoolRecords.contractsForPeriod(period, SchoolRecords.contracts(state.archive.school))
+    val periodKey = SchoolRecords.periodKey(period)
+    val installmentDetail = state.derived.installmentDetailsByKey[periodKey]
+    val details = state.derived.paymentDetailsByRef
+    val report = state.derived.installmentReports.firstOrNull { it.period == period }
+        ?: SchoolRecords.evaluateInstallment(
+            period = period,
+            entries = state.derived.installments.filter { it.period == period },
+            allPayments = state.derived.payments,
+            detailsByRef = details,
+            payslips = state.snapshot.payslips,
+            allContracts = state.derived.contracts,
+            today = state.today,
+            installmentDetail = installmentDetail,
+        )
+    val entries = report.entries
+    val linked = report.linkedPayments
+    val contracts = report.linkedContracts
     val primary = linked.firstOrNull()
     val primaryDetail = primary?.reference?.let { details[it] }
         ?: entries.firstNotNullOfOrNull { it.reference?.let(details::get) }
-    val periodKey = SchoolRecords.periodKey(period)
-    val installmentDetail = state.archive.installmentDetails.firstOrNull { it.periodKey == periodKey }
-    val report = SchoolRecords.evaluateInstallment(
-        period = period,
-        entries = entries,
-        allPayments = allPayments,
-        detailsByRef = details,
-        payslips = state.snapshot.payslips,
-        allContracts = SchoolRecords.contracts(state.archive.school),
-        today = state.today,
-        installmentDetail = installmentDetail,
-    )
     val totalCents = report.totalAmountCents
         .takeIf { it > 0L }
         ?: installmentDetail?.estimatedNetCents

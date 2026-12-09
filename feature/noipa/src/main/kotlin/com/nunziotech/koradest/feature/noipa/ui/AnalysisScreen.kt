@@ -45,7 +45,6 @@ import com.nunziotech.koradest.core.designsystem.rich.shortMonth
 import com.nunziotech.koradest.core.designsystem.theme.Spacing
 import com.nunziotech.koradest.core.domain.calc.NoipaInsights
 import com.nunziotech.koradest.core.domain.calc.PaymentKind
-import com.nunziotech.koradest.core.domain.calc.SchoolRecords
 import com.nunziotech.koradest.feature.noipa.NoipaAnalysis
 import com.nunziotech.koradest.feature.noipa.NoipaEvent
 import com.nunziotech.koradest.feature.noipa.NoipaUiState
@@ -250,7 +249,7 @@ private fun PaymentKind.label(): Int = when (this) {
 }
 
 private fun paymentAnalysis(state: NoipaUiState, chosen: Int, onChosen: (Int) -> Unit): LazyListScope.() -> Unit = {
-    val payments = SchoolRecords.payments(state.archive.school)
+    val payments = state.derived.payments
     if (payments.isEmpty()) {
         noData()
     } else {
@@ -388,7 +387,7 @@ private fun salaryAnalysis(state: NoipaUiState): LazyListScope.() -> Unit = {
 }
 
 private fun serviceAnalysis(state: NoipaUiState): LazyListScope.() -> Unit = {
-    val contracts = SchoolRecords.contracts(state.archive.school)
+    val contracts = state.derived.contracts
     val years = NoipaInsights.serviceYears(contracts, state.today)
     if (years.isEmpty()) {
         noData()

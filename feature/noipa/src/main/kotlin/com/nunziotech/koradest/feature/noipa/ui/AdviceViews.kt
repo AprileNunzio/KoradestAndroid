@@ -50,7 +50,6 @@ import com.nunziotech.koradest.core.domain.calc.Advice
 import com.nunziotech.koradest.core.domain.calc.AdviceInput
 import com.nunziotech.koradest.core.domain.calc.AdviceKind
 import com.nunziotech.koradest.core.domain.calc.NoipaInsights
-import com.nunziotech.koradest.core.domain.calc.SchoolRecords
 import com.nunziotech.koradest.feature.noipa.NoipaUiState
 import com.nunziotech.koradest.feature.noipa.R
 
@@ -60,9 +59,9 @@ internal fun adviceFor(state: NoipaUiState): List<Advice> = NoipaInsights.advice
     AdviceInput(
         today = state.today,
         payslips = state.snapshot.payslips,
-        payments = SchoolRecords.payments(state.archive.school),
+        payments = state.derived.payments,
         details = state.archive.payments,
-        contracts = SchoolRecords.contracts(state.archive.school),
+        contracts = state.derived.contracts,
         salaries = state.archive.salaries,
         latestCertificateYear = state.snapshot.certificates.maxOfOrNull { it.taxYear },
     ),

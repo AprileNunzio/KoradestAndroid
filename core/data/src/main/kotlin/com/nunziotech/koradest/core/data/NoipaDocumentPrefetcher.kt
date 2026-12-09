@@ -87,6 +87,7 @@ internal class NoipaDocumentPrefetcher(
     }
 
     private suspend fun prefetchQueue(queue: List<Target>) {
+        kotlinx.coroutines.delay(InitialDelayMillis)
         val semaphore = Semaphore(Concurrency)
         var consecutiveFailures = 0
         for (chunk in queue.chunked(ChunkSize)) {
@@ -135,6 +136,7 @@ internal class NoipaDocumentPrefetcher(
         const val Concurrency = 2
         const val ChunkSize = 4
         const val MaxConsecutiveFailures = 4
+        const val InitialDelayMillis = 1_500L
         const val PerDocumentTimeoutMillis = 25_000L
     }
 }

@@ -92,14 +92,7 @@ internal fun NoipaSectionScreen(
     val style = section.style()
     val sync = state.syncProgress
     val loadingThisSection = section.isSyncing(sync)
-    val hasPendingInstallments = section == NoipaSection.PAYMENTS &&
-        com.nunziotech.koradest.core.domain.calc.SchoolRecords.evaluateInstallments(
-            rows = state.archive.school,
-            paymentDetails = state.archive.payments,
-            payslips = state.snapshot.payslips,
-            today = state.today,
-            installmentDetails = state.archive.installmentDetails,
-        ).any { it.isPending }
+    val hasPendingInstallments = section == NoipaSection.PAYMENTS && state.derived.hasPendingInstallments
     var choice by rememberSaveable(section) { mutableIntStateOf(if (hasPendingInstallments) 1 else 0) }
     val content: LazyListScope.() -> Unit = when (section) {
         NoipaSection.PAYSLIPS -> payslipsContent(state, choice, { choice = it }, onEvent)

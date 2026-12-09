@@ -289,9 +289,11 @@ internal class NoipaRepositoryImpl @Inject constructor(
                 failures.first()
             } else {
                 audit.record(AuditAction.PAYROLL_SYNC, Subject)
-                val storedPayslips = dao.observePayslips().first().map { it.toModel() }
-                val storedCertificates = dao.observeCertificates().first().map { it.toModel() }
-                documentPrefetcher.startInBackground(storedPayslips, storedCertificates)
+                if (sessions.cookieHeader() != null) {
+                    val storedPayslips = dao.observePayslips().first().map { it.toModel() }
+                    val storedCertificates = dao.observeCertificates().first().map { it.toModel() }
+                    documentPrefetcher.startInBackground(storedPayslips, storedCertificates)
+                }
                 failures.firstOrNull { it.error != AppError.Unavailable && it.error != AppError.Unauthorized }
                     ?: Outcome.Success(Unit)
             }

@@ -39,7 +39,6 @@ import com.nunziotech.koradest.core.designsystem.theme.Dimensions
 import com.nunziotech.koradest.core.designsystem.theme.Spacing
 import com.nunziotech.koradest.core.domain.calc.InstallmentStage
 import com.nunziotech.koradest.core.domain.calc.InstallmentStatusReport
-import com.nunziotech.koradest.core.domain.calc.SchoolRecords
 import com.nunziotech.koradest.feature.noipa.NoipaEvent
 import com.nunziotech.koradest.feature.noipa.NoipaUiState
 import com.nunziotech.koradest.feature.noipa.R
@@ -64,14 +63,8 @@ internal fun LazyListScope.installmentsTabContent(
     onEvent: (NoipaEvent) -> Unit,
 ) {
     val hidden = state.amountsHidden
-    val allReports = SchoolRecords.evaluateInstallments(
-        rows = state.archive.school,
-        paymentDetails = state.archive.payments,
-        payslips = state.snapshot.payslips,
-        today = state.today,
-        installmentDetails = state.archive.installmentDetails,
-    )
-    val allPending = allReports.filter { it.isPending }.sortedBy { it.period }
+    val allReports = state.derived.installmentReports
+    val allPending = state.derived.pendingInstallments
     val allPaidInYear = allReports.filter { it.isPaid && it.period.year == year }.sortedByDescending { it.period }
     val allBlockedInYear = allReports.filter {
         it.stage == InstallmentStage.CANCELLED_OR_BLOCKED && it.period.year == year
