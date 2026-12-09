@@ -105,7 +105,6 @@ class BudgetViewModel @Inject constructor(
 
     override fun onCleared() {
         householdCoordinator.stopDiscovery()
-        super.onCleared()
     }
 
     private fun project(current: BudgetUiState, latest: FamilyBudgetData): BudgetUiState {

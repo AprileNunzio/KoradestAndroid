@@ -31,6 +31,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -117,15 +118,20 @@ private fun FamilyHeroCard(state: BudgetUiState) {
                 icon = Icons.Filled.Person,
             )
             GlassPill(
-                text = stringResource(
-                    if (sync.scanning) R.string.sync_scanner_active else R.string.sync_scanner_idle,
+                text = pluralStringResource(
+                    if (sync.scanning) R.plurals.sync_scanner_active else R.plurals.sync_scanner_idle,
+                    sync.discoveredPeers.size,
                     sync.discoveredPeers.size,
                 ),
                 icon = Icons.Filled.Wifi,
             )
             if (household.pendingConflicts.isNotEmpty()) {
                 GlassPill(
-                    text = stringResource(R.string.sync_conflicts_banner, household.pendingConflicts.size),
+                    text = pluralStringResource(
+                        R.plurals.sync_conflicts_banner,
+                        household.pendingConflicts.size,
+                        household.pendingConflicts.size,
+                    ),
                     icon = Icons.Filled.Warning,
                 )
             }

@@ -374,7 +374,7 @@
     <string name="guide_bilancio_wealth_summary">Calcola il patrimonio netto familiare, l\'autonomia di emergenza e i salvadanai per vacanze e progetti.</string>
     <string name="guide_bilancio_wealth_what">Somma conti, obiettivi di risparmio, depositi, investimenti e immobili, sottraendo mutui e finanziamenti.</string>
     <string name="guide_bilancio_wealth_how">Aggiungi obiettivi condivisi (vacanze, fondo emergenza, bollo/assicurazione) e versa ogni mese la quota consigliata.</string>
-    <string name="guide_bilancio_wealth_todo">Crea almeno un fondo emergenza da 3-6 mesi di spese e i fondi annuali per evitare imprevisti.</string>
+    <string name="guide_bilancio_wealth_todo">Crea almeno un fondo emergenza da 3–6 mesi di spese e i fondi annuali per evitare imprevisti.</string>
     <string name="guide_bilancio_wealth_words">Patrimonio netto · Autonomia · Salvadanaio · Sinking Fund</string>
     <string name="guide_bilancio_family_title">Famiglia, Coppia &amp; Sync Wi-Fi</string>
     <string name="guide_bilancio_family_summary">Usa Bilancio da solo, in conto unico familiare o con spese divise e sincronizzazione crittografata in Wi-Fi.</string>
@@ -397,7 +397,10 @@
     <string name="wealth_sinking_fund_badge">Fondo annuale</string>
     <string name="wealth_goal_contribute">+ Versa</string>
     <string name="wealth_contribution_euros">Importo da versare (€)</string>
-    <string name="wealth_goal_monthly_hint">Consigliato: %1$s/mese nei prossimi %2$d mesi</string>
+    <plurals name="wealth_goal_monthly_hint">
+        <item quantity="one">Consigliato: %1$s/mese nel prossimo %2$d mese</item>
+        <item quantity="other">Consigliato: %1$s/mese nei prossimi %2$d mesi</item>
+    </plurals>
     <string name="wealth_goal_cat_vacation">Vacanze</string>
     <string name="wealth_goal_cat_emergency">Emergenza</string>
     <string name="wealth_goal_cat_home">Casa</string>
@@ -429,7 +432,7 @@
     <string name="household_mode_split_short">Spese divise</string>
     <string name="household_mode_single_desc">Gestione personale classica senza conguagli tra più persone.</string>
     <string name="household_mode_shared_desc">Tutte le entrate e uscite confluiscono nel budget familiare con il nome di chi le inserisce.</string>
-    <string name="household_mode_split_desc">Ogni spesa può essere divisa 50/50, proporzionale al reddito o personale 100%, con calcolo automatico del conguaglio.</string>
+    <string name="household_mode_split_desc" formatted="false">Ogni spesa può essere divisa 50/50, proporzionale al reddito o personale 100%, con calcolo automatico del conguaglio.</string>
     <string name="household_members_title">Componenti della famiglia</string>
     <string name="household_members_empty">Aggiungi i nomi dei componenti (es. i due partner) per attribuire ogni entrata e spesa.</string>
     <string name="household_member_add">Aggiungi componente</string>
@@ -452,8 +455,14 @@
     <string name="household_transfer_label">%1$s deve a %2$s</string>
     <string name="household_mark_settled">Segna saldato</string>
     <string name="sync_p2p_title">Sincronizzazione Wi-Fi locale (Zero-Server)</string>
-    <string name="sync_scanner_active">Scanner Wi-Fi attivo · %1$d dispositivi trovati</string>
-    <string name="sync_scanner_idle">Scanner Wi-Fi in pausa · %1$d dispositivi</string>
+    <plurals name="sync_scanner_active">
+        <item quantity="one">Scanner Wi-Fi attivo · %1$d dispositivo trovato</item>
+        <item quantity="other">Scanner Wi-Fi attivo · %1$d dispositivi trovati</item>
+    </plurals>
+    <plurals name="sync_scanner_idle">
+        <item quantity="one">Scanner Wi-Fi in pausa · %1$d dispositivo</item>
+        <item quantity="other">Scanner Wi-Fi in pausa · %1$d dispositivi</item>
+    </plurals>
     <string name="sync_lan_scanner_title">Scanner IP Wi-Fi in background</string>
     <string name="sync_lan_scanner_desc">Trova automaticamente il dispositivo del partner sulla stessa rete anche se l\'IP DHCP cambia.</string>
     <string name="sync_show_qr">Mostra QR / Codice</string>
@@ -470,7 +479,10 @@
     <string name="sync_peer_offline">Non rilevato sulla Wi-Fi attuale</string>
     <string name="sync_now">Sincronizza</string>
     <string name="sync_auto_background">Sincronizza automaticamente quando vicino</string>
-    <string name="sync_conflicts_banner">%1$d possibili duplicati da verificare</string>
+    <plurals name="sync_conflicts_banner">
+        <item quantity="one">%1$d possibile duplicato da verificare</item>
+        <item quantity="other">%1$d possibili duplicati da verificare</item>
+    </plurals>
     <string name="sync_conflicts_title">Conflitti dello stesso giorno</string>
     <string name="sync_conflicts_explain">Entrambi i dispositivi hanno registrato un movimento molto simile nello stesso giorno. Scegli cosa mantenere:</string>
     <string name="sync_conflict_local">Sul tuo telefono</string>

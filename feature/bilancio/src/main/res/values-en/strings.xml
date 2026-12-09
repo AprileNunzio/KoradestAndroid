@@ -374,7 +374,7 @@
     <string name="guide_bilancio_wealth_summary">Track family net worth, emergency runway months, and shared savings pots for holidays and projects.</string>
     <string name="guide_bilancio_wealth_what">Sums accounts, savings goals, deposits, investments, and property, minus mortgages and loans.</string>
     <string name="guide_bilancio_wealth_how">Create shared goals (holidays, emergency fund, annual bills) and contribute the monthly recommended share.</string>
-    <string name="guide_bilancio_wealth_todo">Keep an emergency fund covering 3-6 months of expenses plus sinking funds for annual bills.</string>
+    <string name="guide_bilancio_wealth_todo">Keep an emergency fund covering 3–6 months of expenses plus sinking funds for annual bills.</string>
     <string name="guide_bilancio_wealth_words">Net worth · Runway · Savings pot · Sinking fund</string>
     <string name="guide_bilancio_family_title">Family, Couple &amp; Wi-Fi Sync</string>
     <string name="guide_bilancio_family_summary">Use Budget solo, as a shared family pool, or with couple split expenses and encrypted LAN sync.</string>
@@ -397,7 +397,10 @@
     <string name="wealth_sinking_fund_badge">Sinking fund</string>
     <string name="wealth_goal_contribute">+ Add</string>
     <string name="wealth_contribution_euros">Contribution amount (€)</string>
-    <string name="wealth_goal_monthly_hint">Recommended: %1$s/mo over the next %2$d months</string>
+    <plurals name="wealth_goal_monthly_hint">
+        <item quantity="one">Recommended: %1$s/mo over the next %2$d month</item>
+        <item quantity="other">Recommended: %1$s/mo over the next %2$d months</item>
+    </plurals>
     <string name="wealth_goal_cat_vacation">Holidays</string>
     <string name="wealth_goal_cat_emergency">Emergency</string>
     <string name="wealth_goal_cat_home">Home</string>
@@ -429,7 +432,7 @@
     <string name="household_mode_split_short">Split</string>
     <string name="household_mode_single_desc">Classic personal budget without multi-member settlements.</string>
     <string name="household_mode_shared_desc">All income and expenses flow into one shared family budget tagged by member name.</string>
-    <string name="household_mode_split_desc">Each expense can be split 50/50, proportional to income, or 100% personal with automatic settlement.</string>
+    <string name="household_mode_split_desc" formatted="false">Each expense can be split 50/50, proportional to income, or 100% personal with automatic settlement.</string>
     <string name="household_members_title">Household members</string>
     <string name="household_members_empty">Add household member names (e.g. both partners) to attribute every income and expense.</string>
     <string name="household_member_add">Add member</string>
@@ -452,8 +455,14 @@
     <string name="household_transfer_label">%1$s owes %2$s</string>
     <string name="household_mark_settled">Mark settled</string>
     <string name="sync_p2p_title">Local Wi-Fi Sync (Zero-Server)</string>
-    <string name="sync_scanner_active">Wi-Fi scanner active · %1$d devices found</string>
-    <string name="sync_scanner_idle">Wi-Fi scanner paused · %1$d devices</string>
+    <plurals name="sync_scanner_active">
+        <item quantity="one">Wi-Fi scanner active · %1$d device found</item>
+        <item quantity="other">Wi-Fi scanner active · %1$d devices found</item>
+    </plurals>
+    <plurals name="sync_scanner_idle">
+        <item quantity="one">Wi-Fi scanner paused · %1$d device</item>
+        <item quantity="other">Wi-Fi scanner paused · %1$d devices</item>
+    </plurals>
     <string name="sync_lan_scanner_title">Background Wi-Fi IP scanner</string>
     <string name="sync_lan_scanner_desc">Automatically discovers your partner\'s device on the same LAN even when DHCP IP changes.</string>
     <string name="sync_show_qr">Show QR / Code</string>
@@ -470,7 +479,10 @@
     <string name="sync_peer_offline">Not detected on current Wi-Fi</string>
     <string name="sync_now">Sync now</string>
     <string name="sync_auto_background">Auto-sync when nearby</string>
-    <string name="sync_conflicts_banner">%1$d possible duplicates to review</string>
+    <plurals name="sync_conflicts_banner">
+        <item quantity="one">%1$d possible duplicate to review</item>
+        <item quantity="other">%1$d possible duplicates to review</item>
+    </plurals>
     <string name="sync_conflicts_title">Same-day conflicts</string>
     <string name="sync_conflicts_explain">Both devices recorded a very similar movement on the same day. Choose what to keep:</string>
     <string name="sync_conflict_local">On your phone</string>

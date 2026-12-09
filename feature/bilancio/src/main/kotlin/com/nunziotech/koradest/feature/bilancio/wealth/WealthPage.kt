@@ -27,6 +27,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLocale
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -53,7 +55,6 @@ import com.nunziotech.koradest.feature.bilancio.BudgetUiState
 import com.nunziotech.koradest.feature.bilancio.R
 import com.nunziotech.koradest.feature.bilancio.ui.money
 import java.time.LocalDate
-import java.util.Locale
 
 internal fun LazyListScope.wealthPage(state: BudgetUiState, onEvent: (BudgetEvent) -> Unit) {
     val summary = state.netWorth ?: return
@@ -83,6 +84,7 @@ internal fun LazyListScope.wealthPage(state: BudgetUiState, onEvent: (BudgetEven
 @Composable
 private fun NetWorthHeroCard(summary: NetWorthSummary, hidden: Boolean) {
     val negative = summary.netWorthCents < 0L
+    val locale = LocalLocale.current.platformLocale
     GradientCard(
         colors = if (negative) Gradients.Sunset else Gradients.Emerald,
         modifier = Modifier.appear(0),
@@ -118,7 +120,7 @@ private fun NetWorthHeroCard(summary: NetWorthSummary, hidden: Boolean) {
                 icon = Icons.Filled.Shield,
             )
             val runwayText = if (summary.emergencyRunwayMonths > 0.0) {
-                String.format(Locale.getDefault(), "%.1f", summary.emergencyRunwayMonths)
+                String.format(locale, "%.1f", summary.emergencyRunwayMonths)
             } else {
                 "0"
             }
@@ -254,11 +256,13 @@ private fun GoalCard(
                 }
             }
             if (projection.monthlyRecommendedCents > 0L) {
+                val months = projection.monthsRemaining ?: 1
                 Text(
-                    text = stringResource(
-                        R.string.wealth_goal_monthly_hint,
+                    text = pluralStringResource(
+                        R.plurals.wealth_goal_monthly_hint,
+                        months,
                         money(projection.monthlyRecommendedCents, hidden),
-                        projection.monthsRemaining ?: 1,
+                        months,
                     ),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
