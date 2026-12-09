@@ -147,7 +147,7 @@
     <string name="career_weekly_hours">Weekly hours</string>
     <string name="career_full_hours">Full-time hours</string>
     <string name="career_hours_help">ATA full time is 36 hours. In third band rankings part time counts in full.</string>
-    <string name="career_hours_row">Hours %1$d of %2$d</string>
+    <string name="career_hours_row">Hours: %1$d / %2$d</string>
     <string name="career_protocol">Contract reference</string>
     <string name="career_protocol_row">Ref. %1$s</string>
     <string name="career_signed">Contract date</string>

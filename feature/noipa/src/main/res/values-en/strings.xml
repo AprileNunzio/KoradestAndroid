@@ -475,7 +475,7 @@
     <string name="noipa_payslip_open_message_pdf">Open message PDF</string>
     <string name="noipa_payslip_open_message_pdf_indexed">Open message PDF #%1$d</string>
     <string name="noipa_payslip_has_message_badge">Message attached</string>
-    <string name="noipa_payslip_loading_year">Loading %1$d payslips…</string>
+    <string name="noipa_payslip_loading_year">Loading payslips for %1$d…</string>
     <string name="noipa_rata_payable_on">Payable date</string>
     <string name="noipa_rata_expense_auth_date">Expense auth. date</string>
     <string name="noipa_rata_spending_code">Spending code</string>
