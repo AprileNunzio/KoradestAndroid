@@ -65,7 +65,7 @@ fun NoipaRoute(
 }
 
 @Composable
-internal fun NoipaScreen(state: NoipaUiState, onEvent: (NoipaEvent) -> Unit, modifier: Modifier = Modifier) {
+fun NoipaScreen(state: NoipaUiState, onEvent: (NoipaEvent) -> Unit, modifier: Modifier = Modifier) {
     val payslip = state.selectedPayslip
     val certificate = state.selectedCertificate
     val payment = remember(state.selectedPayment, state.derived.payments) {

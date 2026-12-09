@@ -115,11 +115,13 @@ sha256sum -c Koradest-*.apk.sha256
   - Contatori **Permessi retribuiti CCNL** (motivi personali, esami/concorsi, lutto, matrimonio, **Legge 104** mensile), evidenza **decurtazione Brunetta** e comporto triennale.
   - **Assistente Fine Contratto & NASpI**: soglie INPS storicizzate per anno, proiezione **décalage −3% dal 6°/8° mese** ed esportazione diretta delle scadenze in calendario **`.ics`** (RFC 5545).
 
-### 💶 Bilancio Familiare Pro, "Pronto per il 730 Pro" & Gestione Debiti
-- **Ponte 1-tap NoiPA → Bilancio**: registra con un tocco gli stipendi e i pagamenti NoiPA già riscossi con deduplicazione automatica.
-- **Importazione estratti conto bancari (CSV)**: auto-rilevamento delimitatore per banche italiane, auto-categorizzazione, tag automatico `#730`, deduplicazione e ricerca istantanea.
-- **Sezione "Pronto per il 730 Pro" & Fondo Estate / Precari**: calcolo reale interessi mutuo tramite **ammortamento alla francese**, filtro **tracciabilità `#contanti`** (con eccezione farmacie/SSN), tetto assicurazioni 530 €, **deducibilità Fondo Espero** ad aliquota marginale IRPEF rilevata dai cedolini NoiPA, esportazione **Riepilogo CAF (`.txt`)** e piano risparmio **Fondo Estate**.
-- **Conti, Carte, Casa, Debiti e Analisi**: saldi multi-conto, carte di debito/credito, affitti, mutui/prestiti (inclusa cessione del quinto), simulatore estinzione **Valanga / Palla di neve**, regola 50/30/20 e andamento 12 mesi.
+### 💶 Bilancio Familiare Pro, Patrimonio, Sync P2P Wi-Fi & 730 Pro
+- **Singolo, Conto Unico o Spese Condivise (Coppia)**: usabile da soli o in famiglia/coppia con attribuzione per persona su ogni entrata/uscita, regole di divisione (`50/50`, proporzionale al reddito, personale 100%) e **Conguaglio Coppia** automatico con saldo in 1 tap.
+- **Sync P2P Wi-Fi Locale Crittografato (Zero-Server)**: associazione via **QR / codice temporaneo** (chiave 256-bit, fingerprint SHA-256, scadenza 2 min), scambio **AES-256-GCM** sulla LAN senza server esterni, **scanner mDNS in background** che gestisce IP DHCP dinamici e **risoluzione interattiva dei conflitti dello stesso giorno** (*Tieni mio*, *Partner*, *Entrambi*).
+- **Patrimonio Netto, Autonomia & Salvadanai Condivisi**: calcolo in tempo reale del **Patrimonio Netto** (conti + salvadanai + depositi/ETF/immobili/fondo pensione − debiti), **Mesi di Autonomia di Emergenza**, obiettivi condivisi (Vacanze, Emergenza, Casa, Auto, Figli) e **Fondi Spese Annuali (Sinking Funds)** per bollo, assicurazione e TARI.
+- **Ponte 1-tap NoiPA → Bilancio & Importazione CSV**: registra con un tocco gli accrediti NoiPA o importa estratti conto bancari CSV con auto-categorizzazione, deduplicazione e ricerca istantanea.
+- **Sezione "Pronto per il 730 Pro" & Fondo Estate / Precari**: interessi mutuo (ammortamento alla francese), filtro tracciabilità `#contanti`, tetto assicurazioni 530 €, deducibilità **Fondo Espero**, export **Riepilogo CAF (`.txt`)** e piano risparmio **Fondo Estate**.
+- **Conti, Carte, Casa, Debiti e Analisi**: saldi multi-conto, carte di debito/credito, affitti, mutui/prestiti, simulatore estinzione **Valanga / Palla di neve**, regola 50/30/20 e andamento 12 mesi.
 
 ### 🔐 Cassaforte Documenti, Backup `.kdx` v4 & Centro Privacy GDPR
 - **Cassaforte Documenti Cifrata**: archivio locale protetto con Streaming AEAD per contratti firmati, certificati di servizio, diplomi/CIAD, documenti d'identità e ricevute 730, con promemoria Doze-safe ripristinati automaticamente dopo il riavvio del dispositivo.
@@ -135,6 +137,7 @@ sha256sum -c Koradest-*.apk.sha256
 | **Database** | Room cifrato con **SQLCipher** (`AES-256`), passphrase gestita tramite **Google Tink** con chiave master nell'**Android Keystore** (**StrongBox** quando disponibile, vincolo dispositivo sbloccato). |
 | **Preferenze & Archivio** | DataStore cifrato con **AEAD** autenticato legato al nome della chiave. |
 | **Documenti PDF & Cassaforte** | Cedolini, CU e documenti della Cassaforte salvati localmente con **Streaming AEAD**; backup cloud disabilitato (`allowBackup=false`). |
+| **Sync P2P Famiglia** | Scambio diretto LAN crittografato **AES-256-GCM** con associazione QR/fingerprint SHA-256, validazione IP privato e discovery locale mDNS (`_koradest._tcp.`) — zero server esterni. |
 | **Rete** | **OkHttp** con TLS 1.2/1.3, redirect automatici disabilitati e **Certificate Pinning** su `noipa.mef.gov.it` e `accessnoipa.mef.gov.it` con pin di backup. WebView di login isolata (`file://` e `content://` disabilitati, errori SSL bloccati). |
 | **Accesso & Schermo** | Blocco biometrico di Classe 3 (o credenziali del dispositivo) attivo di default con timeout configurabile, `FLAG_SECURE` globale contro screenshot, **Widget cifrato con Tink AEAD** e modalità privacy persistente (Widget + Quick Settings Tile). |
 | **Backup & Ripristino** | Formato `.kdx` v4 cifrato con frase segreta utente (**PBKDF2-HMAC-SHA512**, 600.000 iterazioni + **AES-256-GCM**) completo di Cassaforte e PDF NoiPA. Specifica in [`docs/export-format.md`](docs/export-format.md). |
@@ -146,15 +149,27 @@ Per segnalare una vulnerabilità consulta la nostra [Security Policy](SECURITY.m
 
 ## 🎨 Design System e Screenshot
 
-Material 3 nativo con supporto completo a **Chiaro**, **Scuro**, **Dynamic Color (Android 12+)**, **Alto Contrasto**, scalatura font fino al **200%** e layout adattivo smartphone/tablet:
+Material 3 nativo con supporto completo a **Chiaro**, **Scuro**, **Dynamic Color (Android 12+)**, **Alto Contrasto**, scalatura font fino al **200%** e layout adattivo smartphone/tablet. Tutti gli screenshot sono generati direttamente dal codice Jetpack Compose reale con **dati 100% fittizi**:
 
-| Chiaro | Scuro | Dynamic Color |
-| :---: | :---: | :---: |
-| <img src="docs/screenshots/phone_light.png" alt="Tema Chiaro" width="240" /> | <img src="docs/screenshots/phone_dark.png" alt="Tema Scuro" width="240" /> | <img src="docs/screenshots/phone_dynamic.png" alt="Dynamic Color" width="240" /> |
+### 📱 Schermate Principali (Smartphone)
 
-| Alto Contrasto | Font 200% | Tablet Adattivo |
+| Home (Chiaro) | Home (Scuro) | NoiPA · Stipendi & Hub |
 | :---: | :---: | :---: |
-| <img src="docs/screenshots/phone_high_contrast.png" alt="Alto Contrasto" width="240" /> | <img src="docs/screenshots/phone_font_200.png" alt="Scalatura Font 200%" width="240" /> | <img src="docs/screenshots/tablet_light.png" alt="Layout Tablet" width="320" /> |
+| <img src="docs/screenshots/screen_home_light.png" alt="Home Tema Chiaro" width="240" /> | <img src="docs/screenshots/screen_home_dark.png" alt="Home Tema Scuro" width="240" /> | <img src="docs/screenshots/screen_noipa_hub.png" alt="NoiPA Hub" width="240" /> |
+
+| NoiPA · Rate & Arretrati | Bilancio · Oggi | Bilancio · Patrimonio & Salvadanai |
+| :---: | :---: | :---: |
+| <img src="docs/screenshots/screen_noipa_payments.png" alt="NoiPA Rate e Pagamenti" width="240" /> | <img src="docs/screenshots/screen_bilancio_today.png" alt="Bilancio Oggi" width="240" /> | <img src="docs/screenshots/screen_bilancio_wealth.png" alt="Bilancio Patrimonio e Salvadanai" width="240" /> |
+
+| Bilancio · Famiglia & Sync P2P | Carriera Scuola · ATA & GPS | Assenze, Ferie & NASpI |
+| :---: | :---: | :---: |
+| <img src="docs/screenshots/screen_bilancio_family_sync.png" alt="Bilancio Famiglia e Sync P2P" width="240" /> | <img src="docs/screenshots/screen_career.png" alt="Carriera Scolastica" width="240" /> | <img src="docs/screenshots/screen_absences.png" alt="Assenze e NASpI" width="240" /> |
+
+### ♿ Accessibilità & Tablet Adattivo
+
+| Alto Contrasto (WCAG) | Scalatura Font 200% | Tablet Adattivo (1280×800dp) |
+| :---: | :---: | :---: |
+| <img src="docs/screenshots/phone_high_contrast.png" alt="Alto Contrasto" width="240" /> | <img src="docs/screenshots/phone_font_200.png" alt="Scalatura Font 200%" width="240" /> | <img src="docs/screenshots/screen_tablet_home.png" alt="Layout Tablet Home" width="320" /> |
 
 ---
 
