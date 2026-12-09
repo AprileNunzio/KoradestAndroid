@@ -48,9 +48,11 @@ data class EntryDraft(
     val frequency: Frequency = Frequency.ONCE,
     val sourceId: String = "",
     val deductible730: Boolean = false,
+    val cashPayment: Boolean = false,
     val memberId: String = "",
     val paidByMemberId: String = "",
     val splitRule: SplitRule = SplitRule.EQUAL_50_50,
+    val ownerShareBps: Int = 5_000,
 ) {
     val amountCents: Long
         get() {

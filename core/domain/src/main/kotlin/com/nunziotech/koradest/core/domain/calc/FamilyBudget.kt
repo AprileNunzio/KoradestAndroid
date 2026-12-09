@@ -208,12 +208,14 @@ object FamilyBudget {
         archive: NoipaArchive,
         manual: List<BudgetEntry>,
         today: LocalDate,
+        ignoredSourceIds: Set<String> = emptySet(),
     ): List<LedgerEntry> {
         val linked = manual.mapNotNull { it.sourcePayslipId }.toSet()
+        val excluded = linked + ignoredSourceIds
         val payments = SchoolRecords.payments(archive.school)
         val credits = SchoolRecords.creditDates(payments, archive.payments)
         val paid = snapshot.payslips.filter { it.netCents > 0L }
-        val fromPayslips = paid.filterNot { it.id in linked }.map { payslip ->
+        val fromPayslips = paid.filterNot { it.id in excluded }.map { payslip ->
             val date = payslip.payableOn
                 ?: credits[payslip.referenceMonth to payslip.netCents]
                 ?: payslip.referenceMonth.atDay(DefaultCreditDay)
@@ -230,7 +232,7 @@ object FamilyBudget {
         val details = archive.payments.associateBy { it.reference }
         val upcoming = payments
             .filter { (it.paidIn to it.amountCents) !in covered }
-            .filterNot { paymentSourceId(it) in linked }
+            .filterNot { paymentSourceId(it) in excluded }
             .filter { it.isUpcoming(today, details[it.reference]) }
             .mapIndexed { index, payment ->
                 val detail = details[payment.reference]
@@ -254,7 +256,11 @@ object FamilyBudget {
         today: LocalDate,
     ): List<LedgerEntry> {
         val own = manual.map { LedgerEntry(it, LedgerOrigin.MANUAL, it.date.isAfter(today)) }
-        val automatic = if (plan.noipaIncome) noipaIncome(snapshot, archive, manual, today) else emptyList()
+        val automatic = if (plan.noipaIncome) {
+            noipaIncome(snapshot, archive, manual, today, plan.ignoredNoipaSourceIds)
+        } else {
+            emptyList()
+        }
         return (own + automatic).sortedWith(compareByDescending<LedgerEntry> { it.entry.date }.thenBy { it.entry.id })
     }
 
@@ -342,7 +348,11 @@ object FamilyBudget {
             ).minOrNull()
         val done = expenses.filterNot { it.expected }
         val spent = done.sumOf { it.entry.amountCents }
-        val wallet = if (month == current && plan.accounts.isNotEmpty()) Wallet.picture(plan, ledger, today) else null
+        val wallet = if (month == current && plan.accounts.any { it.countsInMonthlyBudget }) {
+            Wallet.picture(plan, ledger, today)
+        } else {
+            null
+        }
         val accountBased = wallet != null
         val accountsPool = wallet?.budgetLiquidCents ?: 0L
         val includedCards = wallet?.includedCardMonthlyCents ?: 0L

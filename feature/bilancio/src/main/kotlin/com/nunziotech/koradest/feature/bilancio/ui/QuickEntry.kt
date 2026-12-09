@@ -177,6 +177,21 @@ internal fun QuickEntryScreen(
                                     onCheckedChange = { change(draft.copy(deductible730 = it)) },
                                 )
                             }
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Text(
+                                    stringResource(R.string.budget_cash_payment_730),
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    modifier = Modifier.weight(1f),
+                                )
+                                androidx.compose.material3.Switch(
+                                    checked = draft.cashPayment,
+                                    onCheckedChange = { change(draft.copy(cashPayment = it)) },
+                                )
+                            }
                         }
                     }
                 }
@@ -411,20 +426,34 @@ private fun MemberAttributionSection(draft: EntryDraft, plan: FamilyPlan, change
         if (expense && plan.household.mode == HouseholdMode.SPLIT_EXPENSES) {
             Text(stringResource(R.string.household_split_rule_title), style = MaterialTheme.typography.titleMedium)
             ChoiceChips(
-                options = listOf(SplitRule.EQUAL_50_50, SplitRule.PROPORTIONAL_INCOME, SplitRule.PERSONAL_100),
+                options = listOf(
+                    SplitRule.EQUAL_50_50,
+                    SplitRule.PROPORTIONAL_INCOME,
+                    SplitRule.CUSTOM_PERCENT,
+                    SplitRule.PERSONAL_100,
+                ),
                 selected = draft.splitRule,
                 label = { rule ->
                     stringResource(
                         when (rule) {
                             SplitRule.EQUAL_50_50 -> R.string.household_split_equal
                             SplitRule.PROPORTIONAL_INCOME -> R.string.household_split_proportional
-                            SplitRule.CUSTOM_PERCENT -> R.string.household_split_equal
+                            SplitRule.CUSTOM_PERCENT -> R.string.household_split_custom
                             SplitRule.PERSONAL_100 -> R.string.household_split_personal
                         },
                     )
                 },
                 onSelected = { change(draft.copy(splitRule = it)) },
             )
+            if (draft.splitRule == SplitRule.CUSTOM_PERCENT) {
+                Text(stringResource(R.string.household_split_custom_share), style = MaterialTheme.typography.labelLarge)
+                ChoiceChips(
+                    options = listOf(2_000, 3_000, 4_000, 5_000, 6_000, 7_000, 8_000),
+                    selected = draft.ownerShareBps,
+                    label = { bps -> "${bps / 100}%" },
+                    onSelected = { bps -> change(draft.copy(ownerShareBps = bps)) },
+                )
+            }
         }
     }
 }

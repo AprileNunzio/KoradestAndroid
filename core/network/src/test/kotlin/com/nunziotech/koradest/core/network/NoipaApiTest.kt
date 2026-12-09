@@ -5,6 +5,7 @@ import com.nunziotech.koradest.core.model.NoipaRecordKind
 import com.nunziotech.koradest.core.model.Outcome
 import java.time.Instant
 import java.time.YearMonth
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import okhttp3.OkHttpClient
 import okhttp3.mockwebserver.Dispatcher
@@ -398,16 +399,17 @@ class NoipaApiTest {
     @Test
     fun schoolSessionHandlesConcurrentAbsorbAndRenewalSafely() = runBlocking {
         val session = SchoolSession("JSESSIONID=init")
-        val jobs = List(16) { index ->
-            kotlinx.coroutines.launch(kotlinx.coroutines.Dispatchers.Default) {
-                repeat(50) { step ->
-                    session.absorb(listOf("C$index=val$step; Path=/"))
-                    session.consumeRenewal()
-                    assertTrue(session.header.contains("JSESSIONID=init"))
+        kotlinx.coroutines.coroutineScope {
+            repeat(16) { index ->
+                launch(kotlinx.coroutines.Dispatchers.Default) {
+                    repeat(50) { step ->
+                        session.absorb(listOf("C$index=val$step; Path=/"))
+                        session.consumeRenewal()
+                        assertTrue(session.header.contains("JSESSIONID=init"))
+                    }
                 }
             }
         }
-        jobs.forEach { it.join() }
         assertTrue(session.header.contains("C0="))
         assertTrue(session.header.contains("C15="))
     }

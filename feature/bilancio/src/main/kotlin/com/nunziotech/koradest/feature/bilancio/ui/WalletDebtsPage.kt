@@ -52,7 +52,9 @@ internal fun LazyListScope.debtsPage(state: BudgetUiState, onEvent: (BudgetEvent
     val hidden = state.amountsHidden
     val loans = state.loans
     val monthly = loans.filter { it.loan.residualCents > 0L }.sumOf { it.loan.installmentCents }
-    val housing = state.plan.leases.sumOf { it.monthlyCents } +
+    val housing = state.plan.leases
+        .filter { lease -> lease.endsOn == null || !lease.nextDue.isAfter(lease.endsOn) }
+        .sumOf { it.monthlyCents } +
         loans.filter { it.loan.kind == LoanKind.MORTGAGE && it.loan.residualCents > 0L }
             .sumOf { it.loan.installmentCents }
     val picture = state.picture

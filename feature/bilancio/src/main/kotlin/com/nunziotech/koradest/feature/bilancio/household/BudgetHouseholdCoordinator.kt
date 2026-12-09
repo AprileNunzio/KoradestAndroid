@@ -7,7 +7,6 @@ import com.nunziotech.koradest.core.domain.usecase.DeleteSavingsGoalUseCase
 import com.nunziotech.koradest.core.domain.usecase.ObserveHouseholdSyncUseCase
 import com.nunziotech.koradest.core.domain.usecase.PairHouseholdDeviceUseCase
 import com.nunziotech.koradest.core.domain.usecase.ResolveSyncConflictUseCase
-import com.nunziotech.koradest.core.domain.usecase.SaveBudgetEntryUseCase
 import com.nunziotech.koradest.core.domain.usecase.SaveFamilyAssetUseCase
 import com.nunziotech.koradest.core.domain.usecase.SaveSavingsGoalUseCase
 import com.nunziotech.koradest.core.domain.usecase.SetEntryAttributionUseCase
@@ -16,17 +15,15 @@ import com.nunziotech.koradest.core.domain.usecase.StartHouseholdPairingUseCase
 import com.nunziotech.koradest.core.domain.usecase.StopHouseholdPairingUseCase
 import com.nunziotech.koradest.core.domain.usecase.SyncHouseholdPeerUseCase
 import com.nunziotech.koradest.core.domain.usecase.UpdateHouseholdConfigUseCase
-import com.nunziotech.koradest.core.model.BudgetCategory
-import com.nunziotech.koradest.core.model.BudgetEntry
-import com.nunziotech.koradest.core.model.EntryAttribution
 import com.nunziotech.koradest.core.model.GoalContribution
 import com.nunziotech.koradest.core.model.HouseholdMember
 import com.nunziotech.koradest.core.model.Outcome
-import com.nunziotech.koradest.core.model.SplitRule
+import com.nunziotech.koradest.core.model.SettlementRecord
 import com.nunziotech.koradest.feature.bilancio.BudgetEvent
 import com.nunziotech.koradest.feature.bilancio.BudgetNotice
 import com.nunziotech.koradest.feature.bilancio.BudgetUiState
 import java.time.LocalDate
+import java.time.YearMonth
 import java.util.UUID
 import javax.inject.Inject
 
@@ -40,7 +37,6 @@ class BudgetHouseholdCoordinator @Inject constructor(
     private val deleteGoal: DeleteSavingsGoalUseCase,
     private val saveAsset: SaveFamilyAssetUseCase,
     private val deleteAsset: DeleteFamilyAssetUseCase,
-    private val saveEntry: SaveBudgetEntryUseCase,
     private val startPairing: StartHouseholdPairingUseCase,
     private val stopPairing: StopHouseholdPairingUseCase,
     private val pairDevice: PairHouseholdDeviceUseCase,
@@ -171,28 +167,20 @@ class BudgetHouseholdCoordinator @Inject constructor(
         event: BudgetEvent.MarkSettlementPaid,
         today: LocalDate,
     ): Outcome<Unit> {
-        val fromName = current.plan.household.memberName(event.fromMemberId)
-        val toName = current.plan.household.memberName(event.toMemberId)
-        val entry = BudgetEntry(
+        if (event.amountCents <= 0L || event.fromMemberId == event.toMemberId) {
+            return Outcome.Success(Unit)
+        }
+        val settlementDate = if (YearMonth.from(today) == current.month) today else current.month.atEndOfMonth()
+        val record = SettlementRecord(
             id = "settle:${UUID.randomUUID()}",
-            date = today,
-            description = "$fromName -> $toName",
+            date = settlementDate,
+            fromMemberId = event.fromMemberId,
+            toMemberId = event.toMemberId,
             amountCents = event.amountCents,
-            category = BudgetCategory.OTHER_EXPENSE,
-            recurring = false,
-            notes = "settlement",
-            sourcePayslipId = null,
+            updatedAtEpochMs = System.currentTimeMillis(),
         )
-        val saved = saveEntry(entry)
-        if (saved is Outcome.Failure) return saved
-        return setEntryAttribution.set(
-            entry.id,
-            EntryAttribution(
-                memberId = event.fromMemberId,
-                paidByMemberId = event.fromMemberId,
-                splitRule = SplitRule.CUSTOM_PERCENT,
-                ownerShareBps = 0,
-            ),
-        )
+        return updateHousehold { cfg ->
+            cfg.copy(settlements = cfg.settlements + record)
+        }
     }
 }

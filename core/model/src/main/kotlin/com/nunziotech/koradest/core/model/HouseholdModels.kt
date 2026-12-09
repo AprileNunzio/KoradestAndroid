@@ -67,6 +67,16 @@ data class SyncConflict(
 )
 
 @Serializable
+data class SettlementRecord(
+    val id: String,
+    val date: java.time.LocalDate,
+    val fromMemberId: String,
+    val toMemberId: String,
+    val amountCents: Long,
+    val updatedAtEpochMs: Long = 0L,
+)
+
+@Serializable
 data class HouseholdConfig(
     val mode: HouseholdMode = HouseholdMode.SINGLE,
     val members: List<HouseholdMember> = emptyList(),
@@ -75,6 +85,7 @@ data class HouseholdConfig(
     val entryAttributions: Map<String, EntryAttribution> = emptyMap(),
     val pendingConflicts: List<SyncConflict> = emptyList(),
     val tombstones: Map<String, Long> = emptyMap(),
+    val settlements: List<SettlementRecord> = emptyList(),
 ) {
     fun memberName(memberId: String): String =
         members.firstOrNull { it.id == memberId }?.name.orEmpty()

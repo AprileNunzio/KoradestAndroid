@@ -448,7 +448,10 @@
     <string name="household_split_rule_title">Divisione spesa</string>
     <string name="household_split_equal">50 / 50</string>
     <string name="household_split_proportional">Proporzionale</string>
+    <string name="household_split_custom">Personalizzata</string>
+    <string name="household_split_custom_share">Quota di chi paga</string>
     <string name="household_split_personal">Personale 100%</string>
+    <string name="budget_cash_payment_730">Pagato in contanti (non tracciabile 730)</string>
     <string name="household_settlement_title">Conguaglio del mese</string>
     <string name="household_member_paid_vs_owed">Pagato %1$s · Quota %2$s</string>
     <string name="household_settlement_even">Siete perfettamente in pari questo mese.</string>

@@ -14,9 +14,10 @@ data class MemberLedgerSummary(
     val paidSharedCents: Long,
     val owedSharedCents: Long,
     val personalExpenseCents: Long,
+    val settledAdjustmentCents: Long = 0L,
 ) {
     val netSettlementCents: Long
-        get() = paidSharedCents - owedSharedCents
+        get() = paidSharedCents - owedSharedCents + settledAdjustmentCents
 }
 
 data class SettlementTransfer(
@@ -39,6 +40,7 @@ object CoupleSettlementEngine {
     fun calculate(
         entries: List<BudgetEntry>,
         household: HouseholdConfig,
+        month: java.time.YearMonth? = null,
     ): HouseholdSettlementReport {
         val members = household.members
         if (members.size < 2) {
@@ -55,6 +57,7 @@ object CoupleSettlementEngine {
         val paidSharedByMember = members.associate { it.id to 0L }.toMutableMap()
         val owedSharedByMember = members.associate { it.id to 0L }.toMutableMap()
         val personalByMember = members.associate { it.id to 0L }.toMutableMap()
+        val settledAdjustmentByMember = members.associate { it.id to 0L }.toMutableMap()
         var totalShared = 0L
 
         for (entry in entries) {
@@ -140,6 +143,24 @@ object CoupleSettlementEngine {
             }
         }
 
+        if (household.mode == HouseholdMode.SPLIT_EXPENSES) {
+            val activeMonths = if (month != null) {
+                setOf(month)
+            } else {
+                entries.map { java.time.YearMonth.from(it.date) }.toSet()
+            }
+            for (record in household.settlements) {
+                if (record.amountCents <= 0L) continue
+                if (activeMonths.isNotEmpty() && java.time.YearMonth.from(record.date) !in activeMonths) continue
+                if (record.fromMemberId !in settledAdjustmentByMember || record.toMemberId !in settledAdjustmentByMember) continue
+                if (record.fromMemberId == record.toMemberId) continue
+                settledAdjustmentByMember[record.fromMemberId] =
+                    (settledAdjustmentByMember[record.fromMemberId] ?: 0L) + record.amountCents
+                settledAdjustmentByMember[record.toMemberId] =
+                    (settledAdjustmentByMember[record.toMemberId] ?: 0L) - record.amountCents
+            }
+        }
+
         val summaries = members.map { member ->
             MemberLedgerSummary(
                 member = member,
@@ -147,6 +168,7 @@ object CoupleSettlementEngine {
                 paidSharedCents = paidSharedByMember[member.id] ?: 0L,
                 owedSharedCents = owedSharedByMember[member.id] ?: 0L,
                 personalExpenseCents = personalByMember[member.id] ?: 0L,
+                settledAdjustmentCents = settledAdjustmentByMember[member.id] ?: 0L,
             )
         }
         val transfers = if (household.mode == HouseholdMode.SPLIT_EXPENSES) {

@@ -44,7 +44,8 @@ object NetWorthCalculator {
         val assetsCents = plan.assets.sumOf { it.valueCents }
         val totalAssets = liquidCents + goalsSavedCents + assetsCents
         val loansRemaining = loans.sumOf { it.loan.residualCents }
-        val totalLiabilities = loansRemaining + negativeAccounts
+        val cardDebt = wallet?.cardDebtCents ?: 0L
+        val totalLiabilities = loansRemaining + negativeAccounts + cardDebt
         val netWorth = totalAssets - totalLiabilities
 
         val emergencySavings = liquidCents + plan.savingsGoals
