@@ -61,6 +61,7 @@ object SpendingStatisticsCalculator {
         ledger: List<LedgerEntry>,
         targetMonth: YearMonth,
         today: LocalDate,
+        pendingDueItems: List<DueItem> = emptyList(),
     ): SpendingStatisticsSummary {
         val realizedExpenses = ledger.filter { item ->
             !item.expected &&
@@ -75,7 +76,12 @@ object SpendingStatisticsCalculator {
         }
         val priorMonthsExpenses = realizedExpenses.filter { YearMonth.from(it.entry.date) < targetMonth }
 
-        val seasonalForecasts = buildSeasonalForecasts(priorSameMonthExpenses, currentMonthExpenses)
+        val targetPendingExpenses = pendingDueItems.filter {
+            it.category.type == MovementType.EXPENSE &&
+                it.amountCents > 0L &&
+                YearMonth.from(it.date) == targetMonth
+        }
+        val seasonalForecasts = buildSeasonalForecasts(priorSameMonthExpenses, currentMonthExpenses, targetPendingExpenses)
         val priorSameMonthYears = priorSameMonthExpenses.map { it.entry.date.year }.distinct().size
 
         val monthlyByMonth = priorMonthsExpenses.groupBy { YearMonth.from(it.entry.date) }
@@ -105,12 +111,15 @@ object SpendingStatisticsCalculator {
     private fun buildSeasonalForecasts(
         priorSameMonth: List<LedgerEntry>,
         currentMonth: List<LedgerEntry>,
+        pendingDueItems: List<DueItem>,
     ): List<SeasonalExpenseForecast> {
         if (priorSameMonth.isEmpty()) return emptyList()
 
-        val priorByGroup = priorSameMonth.groupBy { seasonalGroupKey(it) }
-        val currentByGroup = currentMonth.groupBy { seasonalGroupKey(it) }
+        val priorByGroup = priorSameMonth.groupBy { seasonalGroupKey(it.entry.category, it.entry.description) }
+        val currentByGroup = currentMonth.groupBy { seasonalGroupKey(it.entry.category, it.entry.description) }
             .mapValues { (_, items) -> items.sumOf { it.entry.amountCents } }
+        val pendingByGroup = pendingDueItems.groupBy { seasonalGroupKey(it.category, it.description) }
+            .mapValues { (_, items) -> items.sumOf { it.amountCents } }
 
         return priorByGroup.map { (group, entries) ->
             val yearlyTotals = entries
@@ -121,7 +130,8 @@ object SpendingStatisticsCalculator {
             val average = totals.sum() / totals.size
             val lastYear = yearlyTotals.getValue(years.last())
             val spentNow = currentByGroup[group] ?: 0L
-            val reserve = (average - spentNow).coerceAtLeast(0L)
+            val plannedInToPay = pendingByGroup[group] ?: 0L
+            val reserve = (average - spentNow - plannedInToPay).coerceAtLeast(0L)
             val displayLabel = entries
                 .sortedByDescending { it.entry.date }
                 .first()
@@ -178,17 +188,17 @@ object SpendingStatisticsCalculator {
         val isSpecificItem: Boolean,
     )
 
-    private fun seasonalGroupKey(item: LedgerEntry): SeasonalGroup {
-        val raw = item.entry.description.trim()
-        val generic = raw.isEmpty() || raw.equals(item.entry.category.name, ignoreCase = true)
+    private fun seasonalGroupKey(category: BudgetCategory, description: String): SeasonalGroup {
+        val raw = description.trim()
+        val generic = raw.isEmpty() || raw.equals(category.name, ignoreCase = true)
         if (generic) {
-            return SeasonalGroup(item.entry.category, "", isSpecificItem = false)
+            return SeasonalGroup(category, "", isSpecificItem = false)
         }
         val normalized = normalizeLabel(raw)
         return if (normalized.length >= 2) {
-            SeasonalGroup(item.entry.category, normalized, isSpecificItem = true)
+            SeasonalGroup(category, normalized, isSpecificItem = true)
         } else {
-            SeasonalGroup(item.entry.category, "", isSpecificItem = false)
+            SeasonalGroup(category, "", isSpecificItem = false)
         }
     }
 

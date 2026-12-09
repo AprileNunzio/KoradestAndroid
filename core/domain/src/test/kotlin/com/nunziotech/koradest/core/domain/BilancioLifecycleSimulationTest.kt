@@ -439,4 +439,131 @@ class BilancioLifecycleSimulationTest {
         )
         assertEquals(0, mKeepBothA2.newConflicts.size)
     }
+
+    @Test
+    fun twentyFourMonthSingleAndFamilyStressSimulation() {
+        // 1. Account-based savings advice must use true monthly net, NEVER cumulative checking balance
+        val today = LocalDate.of(2026, 12, 9)
+        val bigChecking = Account("chk", "Conto", AccountKind.CHECKING, 1_000_000L, LocalDate.of(2026, 12, 1))
+        val plan = FamilyPlan(accounts = listOf(bigChecking), noipaIncome = false)
+        val overspentLedger = FamilyBudget.ledger(
+            listOf(
+                BudgetEntry("inc", LocalDate.of(2026, 12, 2), "Stipendio", 180_000L, BudgetCategory.SALARY, false, "", null),
+                BudgetEntry("exp", LocalDate.of(2026, 12, 5), "Spese varie", 220_000L, BudgetCategory.OTHER_EXPENSE, false, "", null),
+            ),
+            NoipaSnapshot(null, emptyList(), emptyList(), emptyList()),
+            NoipaArchive(),
+            plan,
+            today,
+        )
+        val overspentPic = FamilyBudget.picture(overspentLedger, plan, YearMonth.of(2026, 12), today)
+        val overspentAdvice = FamilyBudget.advice(overspentPic, FamilyBudget.history(overspentLedger, today), plan, today)
+        assertFalse(
+            "Overspending 2200 EUR on 1800 EUR income must NOT trigger SAVING_WELL even with 10,000 EUR in bank",
+            overspentAdvice.any { it.kind == com.nunziotech.koradest.core.domain.calc.BudgetAdviceKind.SAVING_WELL },
+        )
+
+        // 2. Seasonal reserve must NOT double-count a recurring rent/bill already in pendingDueItems
+        val rentPlanned = PlannedItem("rent", "Affitto", 70_000L, BudgetCategory.RENT_MORTGAGE, Frequency.MONTHLY, LocalDate.of(2026, 12, 28))
+        val billPlanned = PlannedItem("luce", "Bolletta Luce", 10_000L, BudgetCategory.HOUSING_UTILITIES, Frequency.MONTHLY, LocalDate.of(2026, 12, 20))
+        val planWithDues = FamilyPlan(items = listOf(rentPlanned, billPlanned), noipaIncome = false)
+        val histLedger = FamilyBudget.ledger(
+            listOf(
+                BudgetEntry("r25", LocalDate.of(2025, 12, 28), "Affitto", 70_000L, BudgetCategory.RENT_MORTGAGE, true, "", null),
+                BudgetEntry("b25", LocalDate.of(2025, 12, 20), "Bolletta Luce", 22_000L, BudgetCategory.HOUSING_UTILITIES, false, "", null),
+                BudgetEntry("x25", LocalDate.of(2025, 12, 15), "Regali Natale", 30_000L, BudgetCategory.GIFTS, false, "", null),
+            ),
+            NoipaSnapshot(null, emptyList(), emptyList(), emptyList()),
+            NoipaArchive(),
+            planWithDues,
+            today,
+        )
+        val dues = FamilyBudget.dueItems(planWithDues, YearMonth.of(2026, 12).atEndOfMonth())
+        val stats = SpendingStatisticsCalculator.analyze(histLedger, YearMonth.of(2026, 12), today, dues)
+        // Affitto 70k already in dues -> 0 reserve; Bolletta Luce 22k - 10k planned = 12k spike; Regali 30k -> total 42k (not 122k!)
+        assertEquals(42_000L, stats.totalRecommendedReserveCents)
+
+        // 3. Pre-opening CardPayment must NOT reduce openingDebtCents & credit card REFUND must reduce debt
+        val cardOpen = LocalDate.of(2026, 11, 1)
+        val cc = Card("cc", "Visa", CardKind.CREDIT, "chk", cardOpen, limitCents = 200_000L, openingDebtCents = 50_000L)
+        val cardPlan = FamilyPlan(
+            accounts = listOf(Account("chk", "Conto", AccountKind.CHECKING, 300_000L, cardOpen)),
+            cards = listOf(cc),
+            cardPayments = listOf(
+                com.nunziotech.koradest.core.model.CardPayment("cc", LocalDate.of(2026, 10, 31), LocalDate.of(2026, 10, 15), 20_000L),
+            ),
+            sources = mapOf("ref1" to "cc"),
+        )
+        val refundLedger = FamilyBudget.ledger(
+            listOf(BudgetEntry("ref1", LocalDate.of(2026, 11, 10), "Rimborso Amazon", 12_000L, BudgetCategory.REFUND, false, "", null)),
+            NoipaSnapshot(null, emptyList(), emptyList(), emptyList()),
+            NoipaArchive(),
+            cardPlan,
+            today,
+        )
+        val ccWallet = Wallet.picture(cardPlan, refundLedger, today)
+        assertEquals("Pre-opening payment ignored, refund applied: 50000 - 12000 = 38000", 38_000L, ccWallet.cardDebtCents)
+
+        // 4. Overflow-safe monthlyInterest on extreme balance & 50% APR
+        val extremeInterest = Wallet.monthlyInterest(10_000_000_000_000L, 5_000)
+        assertTrue("Extreme interest must be positive without Long overflow", extremeInterest > 0L)
+
+        // 5. 24-month multi-member family stress loop with SettlementRecord P2P sync convergence
+        val members = listOf(
+            HouseholdMember("m1", "Giulia", 0, 220_000L, isLocalOwner = true),
+            HouseholdMember("m2", "Marco", 1, 180_000L, isLocalOwner = false),
+            HouseholdMember("m3", "Elena", 2, 100_000L, isLocalOwner = false),
+        )
+        var settlementsA = emptyList<SettlementRecord>()
+        var settlementsB = emptyList<SettlementRecord>()
+        var allEntries = emptyList<BudgetEntry>()
+        var allAttrs = emptyMap<String, EntryAttribution>()
+
+        for (mIndex in 0 until 24) {
+            val ym = YearMonth.of(2025, 1).plusMonths(mIndex.toLong())
+            val d1 = ym.atDay(5)
+            val d2 = ym.atDay(12)
+            val d3 = ym.atDay(18)
+            val e1 = BudgetEntry("e_${ym}_1", d1, "Affitto $ym", 90_000L + mIndex * 100L, BudgetCategory.RENT_MORTGAGE, true, "", null)
+            val e2 = BudgetEntry("e_${ym}_2", d2, "Spesa $ym", 33_333L, BudgetCategory.GROCERIES, false, "", null)
+            val e3 = BudgetEntry("e_${ym}_3", d3, "Cena $ym", 12_500L, BudgetCategory.EATING_OUT, false, "", null)
+            val monthEntries = listOf(e1, e2, e3)
+            allEntries = allEntries + monthEntries
+            allAttrs = allAttrs + mapOf(
+                e1.id to EntryAttribution("m1", "m1", SplitRule.PROPORTIONAL_INCOME, updatedAtEpochMs = 1000L + mIndex),
+                e2.id to EntryAttribution("m2", "m2", SplitRule.EQUAL_50_50, updatedAtEpochMs = 1000L + mIndex),
+                e3.id to EntryAttribution("m3", "m3", SplitRule.CUSTOM_PERCENT, ownerShareBps = 7_000, updatedAtEpochMs = 1000L + mIndex),
+            )
+            val cfgBefore = HouseholdConfig(HouseholdMode.SPLIT_EXPENSES, members, entryAttributions = allAttrs, settlements = settlementsA)
+            val repBefore = CoupleSettlementEngine.calculate(monthEntries, cfgBefore, ym)
+            assertEquals("Net sum must be 0 in $ym", 0L, repBefore.members.sumOf { it.netSettlementCents })
+
+            // Record every suggested transfer on Device A, then sync to Device B!
+            val newRecs = repBefore.transfers.mapIndexed { idx, t ->
+                SettlementRecord(
+                    id = "s_${ym}_$idx",
+                    date = ym.atDay(28),
+                    fromMemberId = t.fromMember.id,
+                    toMemberId = t.toMember.id,
+                    amountCents = t.amountCents,
+                    updatedAtEpochMs = 2000L + mIndex,
+                )
+            }
+            settlementsA = settlementsA + newRecs
+            val syncB = HouseholdSyncMergeEngine.merge(
+                localEntries = emptyList(), localAttributions = emptyMap(), localTombstones = emptyMap(),
+                localGoals = emptyList(), localAssets = emptyList(),
+                remoteEntries = monthEntries, remoteAttributions = allAttrs, remoteTombstones = emptyMap(),
+                remoteGoals = emptyList(), remoteAssets = emptyList(),
+                remotePeerName = "Giulia", nowEpochMs = 3000L + mIndex,
+                localSettlements = settlementsB, remoteSettlements = settlementsA,
+            )
+            settlementsB = syncB.settlements
+            val cfgAfterB = HouseholdConfig(HouseholdMode.SPLIT_EXPENSES, members, entryAttributions = allAttrs, settlements = settlementsB)
+            val repAfterB = CoupleSettlementEngine.calculate(monthEntries, cfgAfterB, ym)
+            assertTrue("After syncing settlements, $ym must be completely even on Device B", repAfterB.transfers.isEmpty())
+            assertEquals(repBefore.totalSharedExpensesCents, repAfterB.totalSharedExpensesCents)
+        }
+        assertEquals(settlementsA.map { it.id }.toSet(), settlementsB.map { it.id }.toSet())
+    }
 }

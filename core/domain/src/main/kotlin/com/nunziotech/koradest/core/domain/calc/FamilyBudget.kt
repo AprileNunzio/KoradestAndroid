@@ -429,9 +429,14 @@ object FamilyBudget {
             }
         }
         if (income > 0L && picture.spentCents > 0L) {
-            val saving = (picture.availableCents * 100 / income).toInt()
+            val monthlyNet = if (picture.accountBased) {
+                income - picture.spentCents - picture.toPayCents
+            } else {
+                picture.availableCents
+            }
+            val saving = (monthlyNet * 100 / income).toInt()
             if (saving >= GoodSaving) {
-                advice += BudgetAdvice(BudgetAdviceKind.SAVING_WELL, picture.availableCents, saving)
+                advice += BudgetAdvice(BudgetAdviceKind.SAVING_WELL, monthlyNet, saving)
             } else if (saving >= 0) {
                 advice += BudgetAdvice(BudgetAdviceKind.SAVING_LOW, income * GoodSaving / 100, saving)
             }

@@ -341,6 +341,8 @@ internal class HouseholdSyncRepositoryImpl @Inject constructor(
             remoteAssets = packet.assets,
             remotePeerName = peer.name,
             nowEpochMs = clock.millis(),
+            localSettlements = plan.household.settlements,
+            remoteSettlements = packet.settlements,
         )
         val localById = localEntries.associateBy { it.id }
         for (entry in merged.entries) {
@@ -355,7 +357,27 @@ internal class HouseholdSyncRepositoryImpl @Inject constructor(
             }
         }
         planRepository.update { current ->
-            val existingConflictIds = current.household.pendingConflicts.map { it.id }.toSet()
+            val combinedTombstones = HashMap(current.household.tombstones).apply {
+                for ((id, ts) in merged.tombstones) {
+                    if (ts > (this[id] ?: 0L)) this[id] = ts
+                }
+            }
+            val combinedAttrs = HashMap(merged.attributions).apply {
+                for ((id, attr) in current.household.entryAttributions) {
+                    val existing = this[id]
+                    if (existing == null || attr.updatedAtEpochMs > existing.updatedAtEpochMs) {
+                        if ((combinedTombstones[id] ?: 0L) <= attr.updatedAtEpochMs) {
+                            this[id] = attr
+                        }
+                    }
+                }
+            }
+            val activeExistingConflicts = current.household.pendingConflicts.filterNot { conflict ->
+                val localDeleted = (combinedTombstones[conflict.localEntry.id] ?: 0L) > conflict.localAttribution.updatedAtEpochMs
+                val remoteDeleted = (combinedTombstones[conflict.remoteEntry.id] ?: 0L) > conflict.remoteAttribution.updatedAtEpochMs
+                localDeleted || remoteDeleted
+            }
+            val existingConflictIds = activeExistingConflicts.map { it.id }.toSet()
             val addedConflicts = merged.newConflicts.filterNot { it.id in existingConflictIds }
             val updatedPeers = current.household.trustedPeers.map { p ->
                 if (p.peerId == peer.peerId) p.copy(lastSyncEpochMs = clock.millis()) else p
@@ -365,9 +387,10 @@ internal class HouseholdSyncRepositoryImpl @Inject constructor(
                 assets = merged.assets,
                 household = current.household.copy(
                     trustedPeers = updatedPeers,
-                    entryAttributions = merged.attributions,
-                    tombstones = merged.tombstones,
-                    pendingConflicts = current.household.pendingConflicts + addedConflicts,
+                    entryAttributions = combinedAttrs,
+                    tombstones = combinedTombstones,
+                    pendingConflicts = activeExistingConflicts + addedConflicts,
+                    settlements = merged.settlements,
                 ),
             )
         }
@@ -391,6 +414,7 @@ internal class HouseholdSyncRepositoryImpl @Inject constructor(
             tombstones = plan.household.tombstones,
             goals = plan.savingsGoals,
             assets = plan.assets,
+            settlements = plan.household.settlements,
         )
     }
 

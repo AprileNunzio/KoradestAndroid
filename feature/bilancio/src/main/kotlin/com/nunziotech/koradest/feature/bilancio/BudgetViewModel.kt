@@ -107,14 +107,22 @@ class BudgetViewModel @Inject constructor(
 
     private fun project(current: BudgetUiState, latest: FamilyBudgetData): BudgetUiState {
         val ledger = FamilyBudget.ledger(latest.entries, latest.noipa, latest.archive, latest.plan, today)
-        val spendingStats = com.nunziotech.koradest.core.domain.calc.SpendingStatisticsCalculator.analyze(
-            ledger, current.month, today,
-        )
         val currentMonth = YearMonth.from(today)
+        val monthDue = if (current.month < currentMonth) {
+            emptyList()
+        } else {
+            FamilyBudget.dueItems(latest.plan, current.month.atEndOfMonth())
+        }
+        val spendingStats = com.nunziotech.koradest.core.domain.calc.SpendingStatisticsCalculator.analyze(
+            ledger, current.month, today, monthDue,
+        )
         val currentStats = if (current.month == currentMonth) {
             spendingStats
         } else {
-            com.nunziotech.koradest.core.domain.calc.SpendingStatisticsCalculator.analyze(ledger, currentMonth, today)
+            val thisMonthDue = FamilyBudget.dueItems(latest.plan, currentMonth.atEndOfMonth())
+            com.nunziotech.koradest.core.domain.calc.SpendingStatisticsCalculator.analyze(
+                ledger, currentMonth, today, thisMonthDue,
+            )
         }
         val picture = FamilyBudget.picture(ledger, latest.plan, current.month, today, spendingStats.totalRecommendedReserveCents)
         val history = FamilyBudget.history(ledger, today)
@@ -229,6 +237,7 @@ class BudgetViewModel @Inject constructor(
         if (uri == null) return
         val existing = data?.entries.orEmpty()
         val accountId = defaultSource()
+        val ownerId = mutableState.value.plan.household.localOwner?.id.orEmpty()
         viewModelScope.launch(computation) {
             val text = csvSource.readText(uri)
             if (text == null) {
@@ -244,6 +253,12 @@ class BudgetViewModel @Inject constructor(
                     return@launch
                 }
                 if (accountId.isNotEmpty()) setSource(entry.id, accountId)
+                if (ownerId.isNotBlank()) {
+                    householdCoordinator.setEntryAttribution.set(
+                        entry.id,
+                        EntryAttribution(memberId = ownerId, paidByMemberId = ownerId),
+                    )
+                }
                 count++
             }
             mutableState.update { it.copy(csvImported = count) }

@@ -50,7 +50,8 @@ class ObserveDashboardUseCase @Inject constructor(
         val today = now.toLocalDate()
         val currentMonth = YearMonth.from(today)
         val ledger = FamilyBudget.ledger(data.entries, data.noipa, data.archive, data.plan, today)
-        val stats = SpendingStatisticsCalculator.analyze(ledger, currentMonth, today)
+        val monthDue = FamilyBudget.dueItems(data.plan, currentMonth.atEndOfMonth())
+        val stats = SpendingStatisticsCalculator.analyze(ledger, currentMonth, today, monthDue)
         val displayMonth = if (data.noipa.payslips.any { it.referenceMonth == currentMonth }) {
             currentMonth
         } else {

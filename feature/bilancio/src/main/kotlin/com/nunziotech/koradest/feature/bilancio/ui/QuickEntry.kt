@@ -346,8 +346,9 @@ private fun CategoryGrid(type: MovementType, selected: BudgetCategory?, onSelect
 private fun Source(draft: EntryDraft, plan: FamilyPlan, change: (EntryDraft) -> Unit) {
     if (plan.accounts.isEmpty()) return
     val expense = draft.type == MovementType.EXPENSE
+    val allowCards = expense || draft.category == BudgetCategory.REFUND
     val names = plan.accounts.associate { it.id to it.name } +
-        if (expense) plan.cards.associate { it.id to it.name } else emptyMap()
+        if (allowCards) plan.cards.associate { it.id to it.name } else emptyMap()
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.Xs)) {
         Text(
             stringResource(if (expense) R.string.budget_paid_with else R.string.budget_received_on),

@@ -7,6 +7,7 @@ import com.nunziotech.koradest.core.model.EntryAttribution
 import com.nunziotech.koradest.core.model.FamilyAsset
 import com.nunziotech.koradest.core.model.LocalDateSerializer
 import com.nunziotech.koradest.core.model.SavingsGoal
+import com.nunziotech.koradest.core.model.SettlementRecord
 import java.io.DataInputStream
 import java.io.DataOutputStream
 import java.net.InetSocketAddress
@@ -27,6 +28,7 @@ internal data class SyncWirePacket(
     val tombstones: Map<String, Long> = emptyMap(),
     val goals: List<SavingsGoal> = emptyList(),
     val assets: List<FamilyAsset> = emptyList(),
+    val settlements: List<SettlementRecord> = emptyList(),
 )
 
 internal object LanSyncTransport {

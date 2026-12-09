@@ -4,6 +4,7 @@ import com.nunziotech.koradest.core.model.BudgetEntry
 import com.nunziotech.koradest.core.model.EntryAttribution
 import com.nunziotech.koradest.core.model.FamilyAsset
 import com.nunziotech.koradest.core.model.SavingsGoal
+import com.nunziotech.koradest.core.model.SettlementRecord
 import com.nunziotech.koradest.core.model.SyncConflict
 import kotlin.math.abs
 
@@ -16,6 +17,7 @@ data class SyncMergeResult(
     val newConflicts: List<SyncConflict>,
     val addedCount: Int,
     val updatedCount: Int,
+    val settlements: List<SettlementRecord> = emptyList(),
 )
 
 enum class ConflictResolution {
@@ -42,6 +44,8 @@ object HouseholdSyncMergeEngine {
         remoteAssets: List<FamilyAsset>,
         remotePeerName: String,
         nowEpochMs: Long,
+        localSettlements: List<SettlementRecord> = emptyList(),
+        remoteSettlements: List<SettlementRecord> = emptyList(),
     ): SyncMergeResult {
         val mergedTombstones = HashMap<String, Long>(localTombstones)
         for ((id, ts) in remoteTombstones) {
@@ -119,6 +123,13 @@ object HouseholdSyncMergeEngine {
             updatedOf = { it.updatedAtEpochMs },
             tombstones = mergedTombstones,
         )
+        val mergedSettlements = mergeByTimestamp(
+            local = localSettlements,
+            remote = remoteSettlements,
+            idOf = { it.id },
+            updatedOf = { it.updatedAtEpochMs },
+            tombstones = mergedTombstones,
+        )
 
         return SyncMergeResult(
             entries = entriesById.values.sortedByDescending { it.date },
@@ -129,6 +140,7 @@ object HouseholdSyncMergeEngine {
             newConflicts = conflicts,
             addedCount = added,
             updatedCount = updated,
+            settlements = mergedSettlements,
         )
     }
 
