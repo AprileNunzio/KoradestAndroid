@@ -61,7 +61,9 @@ import com.nunziotech.koradest.core.designsystem.theme.Spacing
 import com.nunziotech.koradest.core.model.BudgetCategory
 import com.nunziotech.koradest.core.model.FamilyPlan
 import com.nunziotech.koradest.core.model.Frequency
+import com.nunziotech.koradest.core.model.HouseholdMode
 import com.nunziotech.koradest.core.model.MovementType
+import com.nunziotech.koradest.core.model.SplitRule
 import com.nunziotech.koradest.feature.bilancio.BudgetEvent
 import com.nunziotech.koradest.feature.bilancio.DraftTarget
 import com.nunziotech.koradest.feature.bilancio.EntryDraft
@@ -127,6 +129,7 @@ internal fun QuickEntryScreen(
                 Text(stringResource(R.string.budget_pick_category), style = MaterialTheme.typography.titleMedium)
                 CategoryGrid(draft.type, draft.category) { change(draft.copy(category = it)) }
                 Source(draft, plan, change)
+                MemberAttributionSection(draft, plan, change)
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -384,6 +387,43 @@ private fun When(draft: EntryDraft, today: LocalDate, change: (EntryDraft) -> Un
                 selected = draft.frequency,
                 label = { stringResource(it.label()) },
                 onSelected = { change(draft.copy(frequency = it)) },
+            )
+        }
+    }
+}
+
+@Composable
+private fun MemberAttributionSection(draft: EntryDraft, plan: FamilyPlan, change: (EntryDraft) -> Unit) {
+    val members = plan.household.members
+    if (members.size < 2 || draft.target != DraftTarget.ENTRY) return
+    val expense = draft.type == MovementType.EXPENSE
+    Column(verticalArrangement = Arrangement.spacedBy(Spacing.Xs)) {
+        Text(
+            stringResource(if (expense) R.string.household_entry_paid_by else R.string.household_entry_received_by),
+            style = MaterialTheme.typography.titleMedium,
+        )
+        ChoiceChips(
+            options = members.map { it.id },
+            selected = draft.memberId.ifBlank { members.first().id },
+            label = { id -> members.firstOrNull { it.id == id }?.name.orEmpty() },
+            onSelected = { id -> change(draft.copy(memberId = id, paidByMemberId = id)) },
+        )
+        if (expense && plan.household.mode == HouseholdMode.SPLIT_EXPENSES) {
+            Text(stringResource(R.string.household_split_rule_title), style = MaterialTheme.typography.titleMedium)
+            ChoiceChips(
+                options = listOf(SplitRule.EQUAL_50_50, SplitRule.PROPORTIONAL_INCOME, SplitRule.PERSONAL_100),
+                selected = draft.splitRule,
+                label = { rule ->
+                    stringResource(
+                        when (rule) {
+                            SplitRule.EQUAL_50_50 -> R.string.household_split_equal
+                            SplitRule.PROPORTIONAL_INCOME -> R.string.household_split_proportional
+                            SplitRule.CUSTOM_PERCENT -> R.string.household_split_equal
+                            SplitRule.PERSONAL_100 -> R.string.household_split_personal
+                        },
+                    )
+                },
+                onSelected = { change(draft.copy(splitRule = it)) },
             )
         }
     }

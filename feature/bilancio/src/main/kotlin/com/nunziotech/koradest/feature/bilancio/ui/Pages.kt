@@ -359,6 +359,19 @@ internal fun LazyListScope.movementsPage(
             onSelected = { onEvent(BudgetEvent.FilterSelected(it)) },
         )
     }
+    if (state.plan.household.members.size >= 2) {
+        item(key = "member-filter") {
+            ChoiceChips(
+                options = listOf<String?>(null) + state.plan.household.members.map { it.id },
+                selected = state.memberFilter,
+                label = { id ->
+                    if (id == null) stringResource(R.string.household_all_members)
+                    else state.plan.household.memberName(id)
+                },
+                onSelected = { onEvent(BudgetEvent.MemberFilterSelected(it)) },
+            )
+        }
+    }
     val entries = state.monthEntries
     if (entries.isEmpty()) {
         item(key = "empty") { Explanation(stringResource(R.string.budget_no_movements)) }
@@ -367,7 +380,16 @@ internal fun LazyListScope.movementsPage(
         item(key = "day-$date") {
             GroupTitle(shortDate(date), trailing = dayTotal(ofDay, state.amountsHidden))
         }
-        items(ofDay.size, key = { "entry-${ofDay[it].entry.id}" }) { index -> MovementRow(ofDay[index], state.amountsHidden, onEvent) }
+        items(ofDay.size, key = { "entry-${ofDay[it].entry.id}" }) { index ->
+            val entry = ofDay[index]
+            val memberName = if (state.plan.household.members.size >= 2) {
+                val attrId = state.plan.household.entryAttributions[entry.entry.id]?.memberId.orEmpty()
+                state.plan.household.memberName(attrId)
+            } else {
+                ""
+            }
+            MovementRow(entry, memberName, state.amountsHidden, onEvent)
+        }
     }
 }
 
@@ -378,7 +400,7 @@ private fun dayTotal(entries: List<LedgerEntry>, hidden: Boolean): String {
 }
 
 @Composable
-private fun MovementRow(item: LedgerEntry, hidden: Boolean, onEvent: (BudgetEvent) -> Unit) {
+private fun MovementRow(item: LedgerEntry, memberName: String, hidden: Boolean, onEvent: (BudgetEvent) -> Unit) {
     val entry = item.entry
     val style = entry.category.style()
     val category = stringResource(style.label)
@@ -392,7 +414,7 @@ private fun MovementRow(item: LedgerEntry, hidden: Boolean, onEvent: (BudgetEven
             item.expected -> stringResource(R.string.budget_expected)
             else -> null
         },
-        subtitle = category,
+        subtitle = if (memberName.isNotBlank()) "$category · $memberName" else category,
         onClick = { onEvent(BudgetEvent.EditEntry(entry.id)) },
     ) {
         Text(signed(entry.amountCents, entry.type, hidden), style = MaterialTheme.typography.titleMedium)

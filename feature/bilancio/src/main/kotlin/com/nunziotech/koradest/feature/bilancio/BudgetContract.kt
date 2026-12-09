@@ -1,23 +1,32 @@
 package com.nunziotech.koradest.feature.bilancio
 
 import com.nunziotech.koradest.core.domain.calc.BudgetAdvice
+import com.nunziotech.koradest.core.domain.calc.ConflictResolution
 import com.nunziotech.koradest.core.domain.calc.DueItem
+import com.nunziotech.koradest.core.domain.calc.HouseholdSettlementReport
 import com.nunziotech.koradest.core.domain.calc.LedgerEntry
 import com.nunziotech.koradest.core.domain.calc.LoanPlan
 import com.nunziotech.koradest.core.domain.calc.MonthFlow
 import com.nunziotech.koradest.core.domain.calc.MonthPicture
+import com.nunziotech.koradest.core.domain.calc.NetWorthSummary
 import com.nunziotech.koradest.core.domain.calc.PayoffMethod
 import com.nunziotech.koradest.core.domain.calc.PayoffStrategy
 import com.nunziotech.koradest.core.domain.calc.WalletPicture
+import com.nunziotech.koradest.core.domain.repository.HouseholdSyncState
 import com.nunziotech.koradest.core.model.AppError
 import com.nunziotech.koradest.core.model.BudgetCategory
+import com.nunziotech.koradest.core.model.FamilyAsset
 import com.nunziotech.koradest.core.model.FamilyPlan
 import com.nunziotech.koradest.core.model.Frequency
+import com.nunziotech.koradest.core.model.HouseholdMember
+import com.nunziotech.koradest.core.model.HouseholdMode
 import com.nunziotech.koradest.core.model.MovementType
+import com.nunziotech.koradest.core.model.SavingsGoal
+import com.nunziotech.koradest.core.model.SplitRule
 import java.time.LocalDate
 import java.time.YearMonth
 
-enum class BudgetTab { TODAY, MOVEMENTS, ACCOUNTS, DEBTS, ANALYSIS, PLAN }
+enum class BudgetTab { TODAY, MOVEMENTS, WEALTH, ACCOUNTS, DEBTS, ANALYSIS, PLAN, FAMILY_SYNC }
 
 data class PayoffChoice(
     val extraCents: Long = 10_000L,
@@ -39,6 +48,9 @@ data class EntryDraft(
     val frequency: Frequency = Frequency.ONCE,
     val sourceId: String = "",
     val deductible730: Boolean = false,
+    val memberId: String = "",
+    val paidByMemberId: String = "",
+    val splitRule: SplitRule = SplitRule.EQUAL_50_50,
 ) {
     val amountCents: Long
         get() {
@@ -78,7 +90,7 @@ data class EntryDraft(
     }
 }
 
-enum class BudgetNotice { SAVED, DELETED, SETTLED, FROM_NOIPA, ACCOUNT_IN_USE }
+enum class BudgetNotice { SAVED, DELETED, SETTLED, FROM_NOIPA, ACCOUNT_IN_USE, SYNCED, PAIRED, CONFLICT_RESOLVED }
 
 data class BudgetUiState(
     val today: LocalDate,
@@ -95,9 +107,13 @@ data class BudgetUiState(
     val tax730: com.nunziotech.koradest.core.domain.calc.Tax730Summary? = null,
     val summerFund: com.nunziotech.koradest.core.domain.calc.SummerFundPlan? = null,
     val spendingStats: com.nunziotech.koradest.core.domain.calc.SpendingStatisticsSummary? = null,
+    val netWorth: NetWorthSummary? = null,
+    val settlement: HouseholdSettlementReport? = null,
+    val syncState: HouseholdSyncState = HouseholdSyncState(),
     val searchQuery: String = "",
     val csvImported: Int? = null,
     val filter: MovementType? = null,
+    val memberFilter: String? = null,
     val draft: EntryDraft? = null,
     val limitEditor: BudgetCategory? = null,
     val wallet: WalletPicture? = null,
@@ -114,16 +130,19 @@ data class BudgetUiState(
     val monthEntries: List<LedgerEntry>
         get() {
             val query = searchQuery.trim().lowercase()
+            val ownerId = plan.household.localOwner?.id.orEmpty()
             return ledger.filter { item ->
                 val matchesType = filter == null || item.entry.type == filter
+                val attrMember = plan.household.entryAttributions[item.entry.id]?.memberId.orEmpty().ifBlank { ownerId }
+                val matchesMember = memberFilter == null || attrMember == memberFilter
                 if (query.isNotEmpty()) {
-                    matchesType && (
+                    matchesType && matchesMember && (
                         item.entry.description.lowercase().contains(query) ||
                             item.entry.notes.lowercase().contains(query) ||
                             item.entry.category.name.lowercase().contains(query)
                         )
                 } else {
-                    YearMonth.from(item.entry.date) == month && matchesType
+                    YearMonth.from(item.entry.date) == month && matchesType && matchesMember
                 }
             }
         }
@@ -133,6 +152,7 @@ sealed interface BudgetEvent {
     data class TabSelected(val tab: BudgetTab) : BudgetEvent
     data class MonthShifted(val months: Long) : BudgetEvent
     data class FilterSelected(val type: MovementType?) : BudgetEvent
+    data class MemberFilterSelected(val memberId: String?) : BudgetEvent
     data class SearchChanged(val query: String) : BudgetEvent
     data class CsvChosen(val uri: String?) : BudgetEvent
     data class NewEntry(val type: MovementType, val target: DraftTarget = DraftTarget.ENTRY) : BudgetEvent
@@ -160,4 +180,26 @@ sealed interface BudgetEvent {
     data class NoipaIncomeToggled(val enabled: Boolean) : BudgetEvent
     data object AmountsToggled : BudgetEvent
     data object FeedbackShown : BudgetEvent
+    data class HouseholdModeChanged(val mode: HouseholdMode) : BudgetEvent
+    data class SaveHouseholdMember(val member: HouseholdMember) : BudgetEvent
+    data class DeleteHouseholdMember(val memberId: String) : BudgetEvent
+    data class SaveSavingsGoal(val goal: SavingsGoal) : BudgetEvent
+    data class ContributeSavingsGoal(
+        val goalId: String,
+        val amountCents: Long,
+        val memberId: String,
+        val note: String,
+    ) : BudgetEvent
+    data class DeleteSavingsGoal(val goalId: String) : BudgetEvent
+    data class SaveFamilyAsset(val asset: FamilyAsset) : BudgetEvent
+    data class DeleteFamilyAsset(val assetId: String) : BudgetEvent
+    data class MarkSettlementPaid(val fromMemberId: String, val toMemberId: String, val amountCents: Long) : BudgetEvent
+    data object StartPairingHost : BudgetEvent
+    data object StopPairingHost : BudgetEvent
+    data class PairWithPayload(val payload: String) : BudgetEvent
+    data class SyncWithPeer(val peerId: String) : BudgetEvent
+    data class TogglePeerAutoSync(val peerId: String, val enabled: Boolean) : BudgetEvent
+    data class RemoveTrustedPeer(val peerId: String) : BudgetEvent
+    data class ToggleLanDiscovery(val enabled: Boolean) : BudgetEvent
+    data class ResolveSyncConflict(val conflictId: String, val resolution: ConflictResolution) : BudgetEvent
 }

@@ -85,10 +85,16 @@ class BudgetViewModelTest {
                 Outcome.Success(Unit)
             }
         }
+        val coordinator = mockk<com.nunziotech.koradest.feature.bilancio.household.BudgetHouseholdCoordinator>(relaxed = true).also {
+            every { it.observeSync() } returns flowOf(com.nunziotech.koradest.core.domain.repository.HouseholdSyncState())
+            every { it.handle(any(), any(), any(), any()) } returns false
+            coEvery { it.setEntryAttribution.set(any(), any()) } returns Outcome.Success(Unit)
+            coEvery { it.setEntryAttribution.markDeleted(any()) } returns Outcome.Success(Unit)
+        }
         return BudgetViewModel(
             observe, observeSettings, updateSettings, saveEntry, mockk<DeleteBudgetEntryUseCase>(), savePlanned, mockk<DeletePlannedItemUseCase>(),
             mockk<SettleDueUseCase>(), mockk<SaveWalletItemUseCase>(), mockk<DeleteWalletItemUseCase>(), setSource,
-            mockk<SetSpendingLimitUseCase>(), mockk<SetNoipaIncomeUseCase>(), BudgetCsvSource { null }, clock, kotlinx.coroutines.Dispatchers.Unconfined,
+            mockk<SetSpendingLimitUseCase>(), mockk<SetNoipaIncomeUseCase>(), coordinator, BudgetCsvSource { null }, clock, kotlinx.coroutines.Dispatchers.Unconfined,
         )
     }
 

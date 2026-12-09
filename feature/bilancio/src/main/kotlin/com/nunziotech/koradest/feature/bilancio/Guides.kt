@@ -51,4 +51,20 @@ internal object Guides {
         R.string.guide_bilancio_plan_todo,
         R.string.guide_bilancio_plan_words,
     )
+    val WEALTH = Guide(
+        R.string.guide_bilancio_wealth_title,
+        R.string.guide_bilancio_wealth_summary,
+        R.string.guide_bilancio_wealth_what,
+        R.string.guide_bilancio_wealth_how,
+        R.string.guide_bilancio_wealth_todo,
+        R.string.guide_bilancio_wealth_words,
+    )
+    val FAMILY_SYNC = Guide(
+        R.string.guide_bilancio_family_title,
+        R.string.guide_bilancio_family_summary,
+        R.string.guide_bilancio_family_what,
+        R.string.guide_bilancio_family_how,
+        R.string.guide_bilancio_family_todo,
+        R.string.guide_bilancio_family_words,
+    )
 }

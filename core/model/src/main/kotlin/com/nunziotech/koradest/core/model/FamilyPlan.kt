@@ -77,4 +77,7 @@ data class FamilyPlan(
     val loans: List<Loan> = emptyList(),
     val leases: List<Lease> = emptyList(),
     val sources: Map<String, String> = emptyMap(),
+    val household: HouseholdConfig = HouseholdConfig(),
+    val savingsGoals: List<SavingsGoal> = emptyList(),
+    val assets: List<FamilyAsset> = emptyList(),
 )

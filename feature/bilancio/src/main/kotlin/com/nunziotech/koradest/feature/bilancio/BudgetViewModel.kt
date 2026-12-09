@@ -4,35 +4,40 @@ import kotlinx.coroutines.CoroutineDispatcher
 import com.nunziotech.koradest.core.domain.Computation
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.nunziotech.koradest.core.domain.calc.CoupleSettlementEngine
 import com.nunziotech.koradest.core.domain.calc.Debts
 import com.nunziotech.koradest.core.domain.calc.DueItem
 import com.nunziotech.koradest.core.domain.calc.FamilyBudget
 import com.nunziotech.koradest.core.domain.calc.LedgerOrigin
+import com.nunziotech.koradest.core.domain.calc.NetWorthCalculator
 import com.nunziotech.koradest.core.domain.calc.PayoffStrategy
 import com.nunziotech.koradest.core.domain.calc.Wallet
 import com.nunziotech.koradest.core.domain.calc.WalletPicture
 import com.nunziotech.koradest.core.domain.usecase.DeleteBudgetEntryUseCase
 import com.nunziotech.koradest.core.domain.usecase.DeletePlannedItemUseCase
 import com.nunziotech.koradest.core.domain.usecase.DeleteWalletItemUseCase
-import com.nunziotech.koradest.core.domain.usecase.SaveWalletItemUseCase
-import com.nunziotech.koradest.core.domain.usecase.SetEntrySourceUseCase
-import com.nunziotech.koradest.core.domain.usecase.SettleDueUseCase
 import com.nunziotech.koradest.core.domain.usecase.FamilyBudgetData
 import com.nunziotech.koradest.core.domain.usecase.ObserveFamilyBudgetUseCase
 import com.nunziotech.koradest.core.domain.usecase.ObserveSettingsUseCase
 import com.nunziotech.koradest.core.domain.usecase.SaveBudgetEntryUseCase
 import com.nunziotech.koradest.core.domain.usecase.SavePlannedItemUseCase
+import com.nunziotech.koradest.core.domain.usecase.SaveWalletItemUseCase
+import com.nunziotech.koradest.core.domain.usecase.SetEntrySourceUseCase
 import com.nunziotech.koradest.core.domain.usecase.SetNoipaIncomeUseCase
 import com.nunziotech.koradest.core.domain.usecase.SetSpendingLimitUseCase
+import com.nunziotech.koradest.core.domain.usecase.SettleDueUseCase
 import com.nunziotech.koradest.core.domain.usecase.UpdateSettingsUseCase
 import com.nunziotech.koradest.core.model.AppError
 import com.nunziotech.koradest.core.model.BudgetCategory
 import com.nunziotech.koradest.core.model.BudgetEntry
+import com.nunziotech.koradest.core.model.EntryAttribution
 import com.nunziotech.koradest.core.model.FamilyPlan
 import com.nunziotech.koradest.core.model.Frequency
 import com.nunziotech.koradest.core.model.MovementType
 import com.nunziotech.koradest.core.model.Outcome
 import com.nunziotech.koradest.core.model.PlannedItem
+import com.nunziotech.koradest.core.model.SplitRule
+import com.nunziotech.koradest.feature.bilancio.household.BudgetHouseholdCoordinator
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.Clock
 import java.time.LocalDate
@@ -62,6 +67,7 @@ class BudgetViewModel @Inject constructor(
     private val setSource: SetEntrySourceUseCase,
     private val setLimit: SetSpendingLimitUseCase,
     private val setNoipaIncome: SetNoipaIncomeUseCase,
+    private val householdCoordinator: BudgetHouseholdCoordinator,
     private val csvSource: BudgetCsvSource,
     clock: Clock,
     @Computation private val computation: CoroutineDispatcher,
@@ -72,12 +78,17 @@ class BudgetViewModel @Inject constructor(
     val state: StateFlow<BudgetUiState> = mutableState.asStateFlow()
     @Volatile private var data: FamilyBudgetData? = null
     @Volatile private var dismissedNoipa: Set<String> = emptySet()
+    @Volatile private var discoveryAutoStarted = false
 
     init {
         viewModelScope.launch(computation) {
             observeBudget().collect { latest ->
                 data = latest
                 mutableState.update { project(it, latest) }
+                if (!discoveryAutoStarted && latest.plan.household.trustedPeers.isNotEmpty()) {
+                    discoveryAutoStarted = true
+                    householdCoordinator.startDiscoveryIfNeeded(mutableState.value)
+                }
             }
         }
         viewModelScope.launch {
@@ -85,6 +96,16 @@ class BudgetViewModel @Inject constructor(
                 mutableState.update { it.copy(amountsHidden = settings.hideAmounts) }
             }
         }
+        viewModelScope.launch {
+            householdCoordinator.observeSync().collect { sync ->
+                mutableState.update { it.copy(syncState = sync) }
+            }
+        }
+    }
+
+    override fun onCleared() {
+        householdCoordinator.stopDiscovery()
+        super.onCleared()
     }
 
     private fun project(current: BudgetUiState, latest: FamilyBudgetData): BudgetUiState {
@@ -108,6 +129,7 @@ class BudgetViewModel @Inject constructor(
                 DueItem(it.entry.date, it.entry.description, it.entry.amountCents, it.entry.category, null, false)
             }
         val wallet = Wallet.picture(latest.plan, ledger, today)
+        val loans = latest.plan.loans.map(Debts::schedule)
         val cardDues = wallet.cards.mapNotNull { status ->
             status.statement?.let {
                 DueItem(
@@ -122,9 +144,15 @@ class BudgetViewModel @Inject constructor(
             latest.entries, latest.plan, latest.noipa.certificates, current.month.year, latest.noipa.payslips,
         )
         val summerFund = com.nunziotech.koradest.core.domain.calc.Tax730Calculator.summerFund(history, today)
+        val avgMonthlyExpense = history.map { it.expenseCents }.filter { it > 0L }.let { list ->
+            if (list.isEmpty()) picture.spentCents else list.sum() / list.size
+        }
+        val netWorth = NetWorthCalculator.calculate(latest.plan, wallet, loans, avgMonthlyExpense, today)
+        val monthOnlyEntries = ledger.filter { YearMonth.from(it.entry.date) == current.month }.map { it.entry }
+        val settlement = CoupleSettlementEngine.calculate(monthOnlyEntries, latest.plan.household)
         return current.copy(
             wallet = wallet,
-            loans = latest.plan.loans.map(Debts::schedule),
+            loans = loans,
             payoff = payoff(latest.plan, wallet, current.payoffChoice),
             loading = false,
             ledger = ledger,
@@ -137,6 +165,8 @@ class BudgetViewModel @Inject constructor(
             tax730 = tax730,
             summerFund = summerFund,
             spendingStats = spendingStats,
+            netWorth = netWorth,
+            settlement = settlement,
         )
     }
 
@@ -146,6 +176,7 @@ class BudgetViewModel @Inject constructor(
     }
 
     fun onEvent(event: BudgetEvent) {
+        if (householdCoordinator.handle(event, mutableState.value, today, ::performOptional)) return
         when (event) {
             is BudgetEvent.TabSelected -> mutableState.update { it.copy(tab = event.tab) }
             is BudgetEvent.MonthShifted -> mutableState.update { current ->
@@ -153,6 +184,7 @@ class BudgetViewModel @Inject constructor(
                 data?.let { project(moved, it) } ?: moved
             }
             is BudgetEvent.FilterSelected -> mutableState.update { it.copy(filter = event.type) }
+            is BudgetEvent.MemberFilterSelected -> mutableState.update { it.copy(memberFilter = event.memberId) }
             is BudgetEvent.SearchChanged -> mutableState.update { it.copy(searchQuery = event.query) }
             is BudgetEvent.CsvChosen -> importCsv(event.uri)
             is BudgetEvent.NewEntry -> newDraft(event.type, event.target)
@@ -190,6 +222,7 @@ class BudgetViewModel @Inject constructor(
             is BudgetEvent.NoipaIncomeToggled -> perform(BudgetNotice.SAVED) { setNoipaIncome(event.enabled) }
             BudgetEvent.AmountsToggled -> toggleAmounts()
             BudgetEvent.FeedbackShown -> mutableState.update { it.copy(failure = null, notice = null, csvImported = null) }
+            else -> Unit
         }
     }
 
@@ -267,6 +300,7 @@ class BudgetViewModel @Inject constructor(
 
     private fun newDraft(type: MovementType, target: DraftTarget) {
         val source = defaultSource()
+        val ownerId = mutableState.value.plan.household.localOwner?.id.orEmpty()
         mutableState.update {
             it.copy(
                 draft = EntryDraft(
@@ -277,6 +311,9 @@ class BudgetViewModel @Inject constructor(
                     date = today,
                     sourceId = source,
                     frequency = if (target == DraftTarget.PLANNED) Frequency.MONTHLY else Frequency.ONCE,
+                    memberId = ownerId,
+                    paidByMemberId = ownerId,
+                    splitRule = SplitRule.EQUAL_50_50,
                 ),
             )
         }
@@ -290,6 +327,8 @@ class BudgetViewModel @Inject constructor(
         }
         val entry = found.entry
         mutableState.update {
+            val attr = it.plan.household.entryAttributions[entry.id]
+            val ownerId = it.plan.household.localOwner?.id.orEmpty()
             it.copy(
                 draft = EntryDraft(
                     id = entry.id,
@@ -302,6 +341,9 @@ class BudgetViewModel @Inject constructor(
                     note = entry.description,
                     sourceId = it.plan.sources[entry.id].orEmpty(),
                     deductible730 = com.nunziotech.koradest.core.domain.calc.Tax730Calculator.Tag730 in entry.notes.lowercase(),
+                    memberId = attr?.memberId.orEmpty().ifBlank { ownerId },
+                    paidByMemberId = attr?.paidByMemberId.orEmpty().ifBlank { attr?.memberId.orEmpty().ifBlank { ownerId } },
+                    splitRule = attr?.splitRule ?: SplitRule.EQUAL_50_50,
                 ),
             )
         }
@@ -347,7 +389,19 @@ class BudgetViewModel @Inject constructor(
 
     private suspend fun record(draft: EntryDraft, entry: BudgetEntry): Outcome<Unit> {
         val saved = saveEntry(entry)
-        return if (saved is Outcome.Failure) saved else setSource(entry.id, draft.sourceId)
+        if (saved is Outcome.Failure) return saved
+        val src = setSource(entry.id, draft.sourceId)
+        if (src is Outcome.Failure) return src
+        val actor = draft.memberId.ifBlank { mutableState.value.plan.household.localOwner?.id.orEmpty() }
+        val payer = draft.paidByMemberId.ifBlank { actor }
+        return householdCoordinator.setEntryAttribution.set(
+            entry.id,
+            EntryAttribution(
+                memberId = actor,
+                paidByMemberId = payer,
+                splitRule = draft.splitRule,
+            ),
+        )
     }
 
     private fun entry(draft: EntryDraft, category: BudgetCategory, description: String, recurring: Boolean): BudgetEntry {
@@ -394,7 +448,12 @@ class BudgetViewModel @Inject constructor(
                 deletePlanned(draft.id)
             } else {
                 val deleted = deleteEntry(draft.id)
-                if (deleted is Outcome.Failure) deleted else setSource(draft.id, "")
+                if (deleted is Outcome.Failure) {
+                    deleted
+                } else {
+                    setSource(draft.id, "")
+                    householdCoordinator.setEntryAttribution.markDeleted(draft.id)
+                }
             }
         }
     }
@@ -406,10 +465,14 @@ class BudgetViewModel @Inject constructor(
     }
 
     private fun perform(notice: BudgetNotice, action: suspend () -> Outcome<Unit>) {
+        performOptional(notice, action)
+    }
+
+    private fun performOptional(notice: BudgetNotice?, action: suspend () -> Outcome<Unit>) {
         viewModelScope.launch {
             when (val outcome = action()) {
                 is Outcome.Success -> mutableState.update {
-                    it.copy(draft = null, form = null, deletePrompt = false, notice = notice)
+                    it.copy(draft = null, form = null, deletePrompt = false, notice = notice ?: it.notice)
                 }
                 is Outcome.Failure -> mutableState.update {
                     if (outcome.error == AppError.Validation(DeleteWalletItemUseCase.AccountInUse)) {
