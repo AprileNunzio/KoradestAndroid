@@ -71,6 +71,8 @@ internal fun PayslipDetailRoute(
     sameMonthPayslips: List<Payslip> = listOf(payslip),
     linkedPayments: List<com.nunziotech.koradest.core.model.PaymentDetail> = emptyList(),
     onSelectPayslip: (String) -> Unit = {},
+    autoOpenMessageId: String? = null,
+    onAutoOpenConsumed: () -> Unit = {},
     viewModel: PayslipDetailViewModel = hiltViewModel(key = payslip.id),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -83,6 +85,12 @@ internal fun PayslipDetailRoute(
     }
     val lastYearComparison = remember(payslip, lastYearPayslip) {
         lastYearPayslip?.let { PayslipAnalyzer.compare(payslip, it) }
+    }
+    LaunchedEffect(autoOpenMessageId) {
+        if (!autoOpenMessageId.isNullOrBlank()) {
+            viewModel.loadMessagePdf(payslip, autoOpenMessageId)
+            onAutoOpenConsumed()
+        }
     }
     LaunchedEffect(state.failure, state.addedToBudget) {
         when {

@@ -263,4 +263,62 @@ class NoipaApiTest {
         server.enqueue(MockResponse().setResponseCode(401))
         assertEquals(Outcome.Success(false), api.isSessionAlive())
     }
+
+    @Test
+    fun base64AndAlfrescoPayslipMessageIdsAreAccepted() = runBlocking {
+        signIn()
+        server.enqueue(
+            ok(
+                """[{"id":"remote-b64","index":"cedolino.2026","importoNetto":"1500.00","mensilitaRiferimento":"Dicembre 2026",
+                "dataProduzione":"202612","tipologiaEmissione":"Stipendi","amministrazioneTitolarePagamento":"MIM",
+                "messaggi":null,"idMessaggiList":["abc+def/123==","workspace://SpacesStore/a1b2-c3d4"]}]""",
+            ),
+        )
+        val payslip = (api.payslips() as Outcome.Success).value.single()
+        assertTrue(payslip.hasOfficialMessages)
+        assertEquals(listOf("abc+def/123==", "workspace://SpacesStore/a1b2-c3d4"), payslip.messageIds)
+    }
+
+    @Test
+    fun extrasEndpointsParseSelfDeclarationsSecuritySupportAndNews() = runBlocking {
+        signIn()
+        server.enqueue(
+            ok(
+                """[{"id":"decl-1","anno":2026,"mensilitaRiferimento":"Ottobre 2026",
+                "tipologiaEmissione":"Stipendio","importoNetto":"1520.00","autodichiarazione":true}]""",
+            ),
+        )
+        val declarations = (api.paymentSelfDeclarations() as Outcome.Success).value
+        assertEquals(1, declarations.size)
+        assertEquals("decl-1", declarations.single().id)
+        assertEquals(152_000L, declarations.single().amountCents)
+        server.takeRequest()
+
+        server.enqueue(
+            ok("""{"mailValidata":true,"telefonoValidato":true,"otpValidato":true,"faseInnalzamentoSicurezza":"LIVELLO_2"}"""),
+        )
+        server.enqueue(
+            ok("""[{"data":"09/12/2026 10:15","authenticationDescription":"SPID","esito":"OK"}]"""),
+        )
+        val security = (api.accountSecurity() as Outcome.Success).value!!
+        assertEquals(true, security.emailValidated)
+        assertEquals(true, security.otpEnabled)
+        assertEquals(1, security.recentAccesses.size)
+        assertEquals("/profilo/services/get-sicurezza-profilo", server.takeRequest().path)
+        assertEquals("/spa/services/getUltimiAccessi", server.takeRequest().path)
+
+        server.enqueue(
+            ok("""[{"id":"r-1","requestProtocol":"PROT-99","date":"01/12/2026","area":"Stipendi","tematica":"Cedolino","statusRequestDesc":"In lavorazione"}]"""),
+        )
+        val requests = (api.supportRequests() as Outcome.Success).value
+        assertEquals("PROT-99", requests.single().protocol)
+        server.takeRequest()
+
+        server.enqueue(
+            ok("""{"news":[{"id":"n-1","titoloNews":"Calendario pagamenti","data":"05/12/2026","body":"<p>Esigibilità 23 dicembre</p>"}]}"""),
+        )
+        val news = (api.noipaNews() as Outcome.Success).value
+        assertEquals("Calendario pagamenti", news.single().title)
+        assertEquals("Esigibilità 23 dicembre", news.single().summary)
+    }
 }

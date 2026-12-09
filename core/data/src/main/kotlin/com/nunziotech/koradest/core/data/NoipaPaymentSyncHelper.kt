@@ -2,6 +2,7 @@ package com.nunziotech.koradest.core.data
 
 import com.nunziotech.koradest.core.domain.calc.SchoolRecords
 import com.nunziotech.koradest.core.model.AppError
+import com.nunziotech.koradest.core.model.ContractDetail
 import com.nunziotech.koradest.core.model.InstallmentDetail
 import com.nunziotech.koradest.core.model.NoipaArchive
 import com.nunziotech.koradest.core.model.Outcome
@@ -108,6 +109,35 @@ internal class NoipaPaymentSyncHelper(
         val unauthorized = results.filterIsInstance<Outcome.Failure>().firstOrNull { it.error == AppError.Unauthorized }
         if (unauthorized != null) return unauthorized
         return Outcome.Success(results.filterIsInstance<Outcome.Success<InstallmentDetail?>>().mapNotNull { it.value })
+    }
+
+    suspend fun fetchMissingContractDetails(
+        rows: List<SchoolPayrollRow>,
+        existingDetails: List<ContractDetail>,
+    ): Outcome<List<ContractDetail>> {
+        val existingIds = existingDetails.map { it.contractId }.toSet()
+        val missingIds = SchoolRecords.contracts(rows)
+            .sortedByDescending { it.start }
+            .map { it.detailId }
+            .filter { it.isNotBlank() && it !in existingIds }
+            .distinct()
+            .take(ContractPrefetchBatch)
+        if (missingIds.isEmpty()) return Outcome.Success(emptyList())
+        val semaphore = Semaphore(ContractConcurrency)
+        val results = coroutineScope {
+            missingIds.map { contractId ->
+                async {
+                    semaphore.withPermit {
+                        withTimeoutOrNull(SingleContractTimeoutMillis) {
+                            api.contractDetail(contractId)
+                        } ?: Outcome.Failure(AppError.Network)
+                    }
+                }
+            }.awaitAll()
+        }
+        val unauthorized = results.filterIsInstance<Outcome.Failure>().firstOrNull { it.error == AppError.Unauthorized }
+        if (unauthorized != null) return unauthorized
+        return Outcome.Success(results.filterIsInstance<Outcome.Success<ContractDetail?>>().mapNotNull { it.value })
     }
 
     suspend fun verifyPending(
@@ -263,6 +293,9 @@ internal class NoipaPaymentSyncHelper(
         const val PendingDetailBatch = 6
         const val InstallmentConcurrency = 3
         const val SingleInstallmentTimeoutMillis = 15_000L
+        const val ContractPrefetchBatch = 10
+        const val ContractConcurrency = 2
+        const val SingleContractTimeoutMillis = 12_000L
         const val MaxConsecutiveEmptyYears = 4
         const val HistoryFlushBatch = 3
     }

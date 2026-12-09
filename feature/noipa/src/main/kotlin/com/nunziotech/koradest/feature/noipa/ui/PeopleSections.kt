@@ -59,6 +59,8 @@ import com.nunziotech.koradest.feature.noipa.NoipaSection
 import com.nunziotech.koradest.feature.noipa.NoipaUiState
 import com.nunziotech.koradest.feature.noipa.R
 import com.nunziotech.koradest.feature.noipa.label
+import com.nunziotech.koradest.feature.noipa.security.AccountSecurityCard
+import com.nunziotech.koradest.feature.noipa.support.SupportRequestsCard
 import java.time.LocalDate
 import java.time.Month
 import java.time.temporal.ChronoUnit
@@ -227,8 +229,16 @@ internal fun personalContent(state: NoipaUiState, onEvent: (NoipaEvent) -> Unit)
             )
         }
     }
-    if (records.isEmpty()) emptySection(NoipaSection.PERSONAL)
+    if (records.isEmpty() && state.archive.accountSecurity == null && state.archive.supportRequests.isEmpty()) {
+        emptySection(NoipaSection.PERSONAL)
+    }
     items(records.size, key = { "record-$it" }) { index -> RecordCard(records[index]) }
+    state.archive.accountSecurity?.let { security ->
+        item(key = "account-security") { AccountSecurityCard(security) }
+    }
+    if (state.archive.supportRequests.isNotEmpty()) {
+        item(key = "support-requests") { SupportRequestsCard(state.archive.supportRequests) }
+    }
     if (state.session is SessionState.Active) {
         item(key = "sign-out") {
             OutlinedButton(

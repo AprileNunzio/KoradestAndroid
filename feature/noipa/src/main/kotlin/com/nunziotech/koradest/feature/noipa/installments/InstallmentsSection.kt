@@ -40,26 +40,55 @@ import com.nunziotech.koradest.core.designsystem.theme.Spacing
 import com.nunziotech.koradest.core.domain.calc.InstallmentStage
 import com.nunziotech.koradest.core.domain.calc.InstallmentStatusReport
 import com.nunziotech.koradest.feature.noipa.NoipaEvent
+import com.nunziotech.koradest.feature.noipa.NoipaSection
 import com.nunziotech.koradest.feature.noipa.NoipaUiState
 import com.nunziotech.koradest.feature.noipa.R
 import com.nunziotech.koradest.feature.noipa.ui.creditLabel
+import com.nunziotech.koradest.feature.noipa.ui.emptySection
 import com.nunziotech.koradest.feature.noipa.ui.formatAmount
 import com.nunziotech.koradest.feature.noipa.ui.installmentStageLabel
 import com.nunziotech.koradest.feature.noipa.ui.sentence
 import java.time.LocalDate
 
 internal const val FilterFactor = 100_000
-private const val YearFactor = 10
-private const val InstallmentsTab = 1
 private const val FilterAll = 0
 private const val FilterPending = 1
 private const val FilterPaid = 2
 
-internal fun LazyListScope.installmentsTabContent(
+internal fun installmentsSectionContent(
     state: NoipaUiState,
-    year: Int,
     choice: Int,
     onChoice: (Int) -> Unit,
+    onEvent: (NoipaEvent) -> Unit,
+): LazyListScope.() -> Unit = {
+    val installments = state.derived.installments
+    val years = installments.map { it.period.year }.distinct().sortedDescending()
+    if (years.isEmpty()) {
+        emptySection(NoipaSection.INSTALLMENTS)
+    } else {
+        val chosenYear = choice % FilterFactor
+        val filterMode = (choice / FilterFactor) % 3
+        val year = chosenYear.takeIf { it in years } ?: years.first()
+        item(key = "years") {
+            ChoiceChips(years, year, { it.toString() }) { picked ->
+                onChoice(filterMode * FilterFactor + picked)
+            }
+        }
+        installmentsListContent(
+            state = state,
+            year = year,
+            filterMode = filterMode,
+            onFilterSelected = { mode -> onChoice(mode * FilterFactor + year) },
+            onEvent = onEvent,
+        )
+    }
+}
+
+private fun LazyListScope.installmentsListContent(
+    state: NoipaUiState,
+    year: Int,
+    filterMode: Int,
+    onFilterSelected: (Int) -> Unit,
     onEvent: (NoipaEvent) -> Unit,
 ) {
     val hidden = state.amountsHidden
@@ -69,7 +98,6 @@ internal fun LazyListScope.installmentsTabContent(
     val allBlockedInYear = allReports.filter {
         it.stage == InstallmentStage.CANCELLED_OR_BLOCKED && it.period.year == year
     }.sortedByDescending { it.period }
-    val filterMode = (choice / FilterFactor) % 3
 
     item(key = "installments-overview") {
         InstallmentsOverviewCard(
@@ -92,7 +120,7 @@ internal fun LazyListScope.installmentsTabContent(
                     else -> stringResource(R.string.noipa_installments_filter_all)
                 }
             },
-            onSelected = { mode -> onChoice(mode * FilterFactor + year * YearFactor + InstallmentsTab) },
+            onSelected = onFilterSelected,
         )
     }
     item(key = "installments-hint") { Explanation(stringResource(R.string.noipa_installments_hint)) }

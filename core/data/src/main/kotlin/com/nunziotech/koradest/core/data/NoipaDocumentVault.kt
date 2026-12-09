@@ -5,6 +5,7 @@ import com.nunziotech.koradest.core.domain.repository.AuditRepository
 import com.nunziotech.koradest.core.model.AppError
 import com.nunziotech.koradest.core.model.AuditAction
 import com.nunziotech.koradest.core.model.Outcome
+import com.nunziotech.koradest.core.model.PaymentSelfDeclaration
 import com.nunziotech.koradest.core.model.Payslip
 import com.nunziotech.koradest.core.model.TaxCertificate
 import com.nunziotech.koradest.core.network.NoipaApi
@@ -47,6 +48,15 @@ internal class NoipaDocumentVault(
             associatedData = "payslip_message:${payslip.id}:$messageId",
             subject = "${payslip.id}:$messageId",
             download = { api.payslipMessagePdf(payslip.id, messageId, payslip.referenceMonth.year) },
+        )
+    }
+
+    suspend fun selfDeclarationPdf(declaration: PaymentSelfDeclaration): Outcome<ByteArray> = withContext(Dispatchers.IO) {
+        cachedPdf(
+            file = PayslipFiles.selfDeclaration(secureDirectory, declaration.id),
+            associatedData = "self_declaration:${declaration.id}",
+            subject = "self_declaration:${declaration.id}",
+            download = { api.paymentSelfDeclarationPdf(declaration.id) },
         )
     }
 

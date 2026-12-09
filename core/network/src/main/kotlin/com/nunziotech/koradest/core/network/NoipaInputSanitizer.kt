@@ -4,7 +4,7 @@ internal object NoipaInputSanitizer {
 
     private val TaxCodePattern = Regex("^[A-Z0-9]{16}$")
     private val PeriodKeyPattern = Regex("^\\d{6}$")
-    private val SafeIdPattern = Regex("^[A-Za-z0-9_.:/-]{1,128}$")
+    private val SafeIdPattern = Regex("^[\\x21-\\x7E]{1,512}$")
     private val SafeRefPattern = Regex("^[A-Za-z0-9_./-]{1,64}$")
     private val MultiSpace = Regex("\\s{2,}")
     private val YearRange = 1990..2100

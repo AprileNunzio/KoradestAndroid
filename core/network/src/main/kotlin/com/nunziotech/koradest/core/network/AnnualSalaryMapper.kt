@@ -1,6 +1,7 @@
 package com.nunziotech.koradest.core.network
 
 import com.nunziotech.koradest.core.model.AnnualSalary
+import com.nunziotech.koradest.core.model.AnnualWithholdingEntry
 import com.nunziotech.koradest.core.model.MonthlyGrossPoint
 import com.nunziotech.koradest.core.model.SalaryComponent
 import com.nunziotech.koradest.core.model.SalaryComponentKey
@@ -106,6 +107,57 @@ internal object AnnualSalaryMapper {
                 )
             }
         return (enriched + extra).sortedByDescending { it.year }
+    }
+
+    fun withholdingDistribution(payload: JsonElement): Map<Int, List<AnnualWithholdingEntry>> {
+        val result = LinkedHashMap<Int, List<AnnualWithholdingEntry>>()
+        val rows = when (payload) {
+            is JsonArray -> payload
+            is JsonObject -> payload.array("ripartizioneAnnua", "list", "lista", "ritenute") ?: return emptyMap()
+            else -> return emptyMap()
+        }
+        rows.forEach { element ->
+            val obj = element.asObject ?: return@forEach
+            val year = obj.int("anno", "year", "riferimento", "annoFiscale")
+                ?.takeIf(NoipaInputSanitizer::isValidYear)
+                ?: return@forEach
+            val nested = obj.array("ripartizioneImporti", "chartInfo", "listaRitenute", "ritenute", "dettaglio")
+            val entries = if (nested != null) {
+                nested.mapNotNull { item -> item.asObject?.let(::withholdingEntry) }
+            } else {
+                listOfNotNull(withholdingEntry(obj))
+            }
+            if (entries.isNotEmpty()) {
+                result[year] = (result[year].orEmpty() + entries).distinct()
+            }
+        }
+        return result
+    }
+
+    fun mergeWithholdingDistribution(
+        salaries: List<AnnualSalary>,
+        distribution: Map<Int, List<AnnualWithholdingEntry>>,
+    ): List<AnnualSalary> {
+        if (distribution.isEmpty()) return salaries
+        return salaries.map { salary ->
+            val entries = distribution[salary.year].orEmpty()
+            if (entries.isEmpty()) salary else salary.copy(withholdingDistribution = entries)
+        }
+    }
+
+    private fun withholdingEntry(item: JsonObject): AnnualWithholdingEntry? {
+        val amount = item.cents("importo", "valore", "totale", "ritenuta", "amount") ?: return null
+        if (amount == 0L) return null
+        val code = NoipaInputSanitizer.sanitizeText(
+            item.text("codRitenuta", "codiceRitenuta", "codeWithholding", "codice"),
+            40,
+        )
+        val label = NoipaInputSanitizer.sanitizeText(
+            item.text("descrizione", "withholdingTax", "descrizioneRitenuta", "ritenuta", "voce", "label"),
+            160,
+        ).ifBlank { code }
+        if (label.isBlank()) return null
+        return AnnualWithholdingEntry(code = code, label = label, amountCents = amount)
     }
 
     private fun breakdown(entry: JsonObject): AnnualSalary? {

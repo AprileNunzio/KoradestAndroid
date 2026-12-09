@@ -18,6 +18,10 @@ data class NoipaArchive(
     val payslipYears: List<Int> = emptyList(),
     val contractDetails: List<ContractDetail> = emptyList(),
     val severanceDetails: List<SeveranceDetail> = emptyList(),
+    val selfDeclarations: List<PaymentSelfDeclaration> = emptyList(),
+    val accountSecurity: NoipaAccountSecurity? = null,
+    val supportRequests: List<NoipaSupportRequest> = emptyList(),
+    val news: List<NoipaNewsItem> = emptyList(),
 ) {
     fun merged(
         newRecords: List<NoipaRecord> = emptyList(),
@@ -29,6 +33,10 @@ data class NoipaArchive(
         newPayslipYears: List<Int> = emptyList(),
         newContractDetails: List<ContractDetail> = emptyList(),
         newSeveranceDetails: List<SeveranceDetail> = emptyList(),
+        newSelfDeclarations: List<PaymentSelfDeclaration>? = null,
+        newAccountSecurity: NoipaAccountSecurity? = null,
+        newSupportRequests: List<NoipaSupportRequest>? = null,
+        newNews: List<NoipaNewsItem>? = null,
         at: Instant,
     ): NoipaArchive {
         val salaryYears = newSalaries.map { it.year }.toSet()
@@ -49,6 +57,10 @@ data class NoipaArchive(
             payslipYears = (payslipYears + newPayslipYears).distinct().sortedDescending(),
             contractDetails = contractDetails.filterNot { it.contractId in contractKeys } + newContractDetails,
             severanceDetails = severanceDetails.filterNot { it.tfrId in severanceKeys } + newSeveranceDetails,
+            selfDeclarations = newSelfDeclarations ?: selfDeclarations,
+            accountSecurity = newAccountSecurity ?: accountSecurity,
+            supportRequests = newSupportRequests ?: supportRequests,
+            news = newNews ?: news,
         )
     }
 
@@ -60,5 +72,6 @@ data class NoipaArchive(
         installmentDetails = installmentDetails.filter { (it.periodKey.take(4).toIntOrNull() ?: year) >= year },
         syncedHistoricalYears = syncedHistoricalYears.filter { it >= year }.toSet(),
         payslipYears = payslipYears.filter { it >= year },
+        selfDeclarations = selfDeclarations.filter { it.year >= year },
     )
 }

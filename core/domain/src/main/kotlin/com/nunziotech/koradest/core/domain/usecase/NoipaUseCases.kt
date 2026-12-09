@@ -12,6 +12,7 @@ import com.nunziotech.koradest.core.model.NoipaArchive
 import com.nunziotech.koradest.core.model.NoipaSnapshot
 import com.nunziotech.koradest.core.model.Outcome
 import com.nunziotech.koradest.core.model.PaymentReference
+import com.nunziotech.koradest.core.model.PaymentSelfDeclaration
 import com.nunziotech.koradest.core.model.Payslip
 import com.nunziotech.koradest.core.model.TaxCertificate
 import javax.inject.Inject
@@ -52,6 +53,11 @@ class GetPayslipPdfUseCase @Inject constructor(private val repository: NoipaRepo
 class GetPayslipMessagePdfUseCase @Inject constructor(private val repository: NoipaRepository) {
     suspend operator fun invoke(payslip: Payslip, messageId: String): Outcome<ByteArray> =
         repository.payslipMessagePdf(payslip, messageId)
+}
+
+class GetPaymentSelfDeclarationPdfUseCase @Inject constructor(private val repository: NoipaRepository) {
+    suspend operator fun invoke(declaration: PaymentSelfDeclaration): Outcome<ByteArray> =
+        repository.paymentSelfDeclarationPdf(declaration)
 }
 
 class GetCertificatePdfUseCase @Inject constructor(private val repository: NoipaRepository) {

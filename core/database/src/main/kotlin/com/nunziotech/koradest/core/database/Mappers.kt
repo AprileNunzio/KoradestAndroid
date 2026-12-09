@@ -203,11 +203,19 @@ fun PayslipWithLines.toModel() = Payslip(
 )
 
 private fun encodeMessageIds(ids: List<String>): String =
-    ids.map { it.trim() }.filter { it.isNotEmpty() && !it.contains(MessageIdSeparator) }.distinct()
-        .joinToString(MessageIdSeparator)
+    ids.map { it.trim() }
+        .filter { it.isNotEmpty() }
+        .distinct()
+        .joinToString(MessageIdSeparator) { it.replace("%", "%25").replace(MessageIdSeparator, "%7C") }
 
 private fun decodeMessageIds(encoded: String): List<String> =
-    if (encoded.isBlank()) emptyList() else encoded.split(MessageIdSeparator).filter { it.isNotBlank() }
+    if (encoded.isBlank()) {
+        emptyList()
+    } else {
+        encoded.split(MessageIdSeparator)
+            .filter { it.isNotBlank() }
+            .map { it.replace("%7C", MessageIdSeparator).replace("%25", "%") }
+    }
 
 fun TaxCertificate.toEntity() = TaxCertificateEntity(
     id = id,

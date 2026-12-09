@@ -8,8 +8,9 @@ import okhttp3.HttpUrl.Companion.toHttpUrl
 internal object SchoolPayrollRequests {
 
     const val Origin = "https://noipa.mef.gov.it"
+    const val SchoolRootReferrer = "$Origin/group/mypa/monitoraggio-contratti-scuola"
     private const val Base = "$Origin/MonitoraggioContrattiScuola/"
-    private const val ContractsBaseReferrer = "$Origin/group/mypa/monitoraggio-contratti-scuola"
+    private const val ContractsBaseReferrer = SchoolRootReferrer
     private const val PortletPrefix =
         "$ContractsBaseReferrer?p_p_id=MonitoraggioContrattiScuolaAmministrati_WAR_NoiPAMonitoraggioContrattiScuolaAmministratiportlet" +
             "&p_p_lifecycle=0&p_p_state=normal&p_p_mode=view&p_p_col_id=column-1&p_p_col_pos=1&p_p_col_count=3" +
@@ -121,6 +122,9 @@ internal object SchoolPayrollRequests {
             .addQueryParameter("id", tfrId)
             .addQueryParameter("_", nowMillis.toString())
             .build()
+
+    fun schoolMenu(base: String = Base): HttpUrl =
+        (base + "getMenuAmministrati").toHttpUrl()
 
     private fun contractInstallmentUrl(
         base: String,

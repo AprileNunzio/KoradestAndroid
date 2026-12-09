@@ -47,6 +47,7 @@ data class AnnualSalary(
     val to: LocalDate?,
     val components: List<SalaryComponent>,
     val monthlyTrend: List<MonthlyGrossPoint> = emptyList(),
+    val withholdingDistribution: List<AnnualWithholdingEntry> = emptyList(),
 ) {
     val earnings: List<SalaryComponent>
         get() = components.filter { it.key.isEarning }

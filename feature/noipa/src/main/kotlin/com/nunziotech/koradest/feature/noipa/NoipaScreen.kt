@@ -20,6 +20,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nunziotech.koradest.core.designsystem.component.ConfirmDialog
 import com.nunziotech.koradest.core.designsystem.component.message
 import com.nunziotech.koradest.feature.noipa.contracts.ContractDetailScreen
+import com.nunziotech.koradest.feature.noipa.declarations.SelfDeclarationRoute
 import com.nunziotech.koradest.feature.noipa.seniority.SeniorityRoute
 import com.nunziotech.koradest.feature.noipa.severance.SeveranceDetailScreen
 import com.nunziotech.koradest.feature.noipa.ui.AnalysisScreen
@@ -70,6 +71,7 @@ fun NoipaRoute(
 fun NoipaScreen(state: NoipaUiState, onEvent: (NoipaEvent) -> Unit, modifier: Modifier = Modifier) {
     val payslip = state.selectedPayslip
     val certificate = state.selectedCertificate
+    val selfDeclaration = state.selectedSelfDeclaration
     val payment = remember(state.selectedPayment, state.derived.payments) {
         state.selectedPayment?.let { reference ->
             state.derived.payments.firstOrNull { it.reference == reference }
@@ -118,6 +120,9 @@ fun NoipaScreen(state: NoipaUiState, onEvent: (NoipaEvent) -> Unit, modifier: Mo
                         detail.payableOn?.let(java.time.YearMonth::from) == payslip.referenceMonth
                 }
             }
+            val autoOpenMessageId = state.pendingMessageOpen
+                ?.takeIf { it.first == payslip.id }
+                ?.second
             PayslipDetailRoute(
                 payslip = payslip,
                 previousPayslip = previous,
@@ -129,6 +134,8 @@ fun NoipaScreen(state: NoipaUiState, onEvent: (NoipaEvent) -> Unit, modifier: Mo
                 sameMonthPayslips = sameMonth,
                 linkedPayments = linkedPayments,
                 onSelectPayslip = { id -> onEvent(NoipaEvent.PayslipSelected(id)) },
+                autoOpenMessageId = autoOpenMessageId,
+                onAutoOpenConsumed = { onEvent(NoipaEvent.PendingMessageConsumed) },
             )
         }
         certificate != null -> {
@@ -136,6 +143,14 @@ fun NoipaScreen(state: NoipaUiState, onEvent: (NoipaEvent) -> Unit, modifier: Mo
             CertificateRoute(
                 certificate = certificate,
                 onBack = { onEvent(NoipaEvent.CertificateSelected(null)) },
+                modifier = modifier,
+            )
+        }
+        selfDeclaration != null -> {
+            BackHandler { onEvent(NoipaEvent.SelfDeclarationSelected(null)) }
+            SelfDeclarationRoute(
+                declaration = selfDeclaration,
+                onBack = { onEvent(NoipaEvent.SelfDeclarationSelected(null)) },
                 modifier = modifier,
             )
         }

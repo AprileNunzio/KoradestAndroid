@@ -105,7 +105,6 @@
     <string name="noipa_payslips_hint">Your pay month by month, with the PDF document.</string>
     <string name="noipa_payments">Payments</string>
     <string name="noipa_payments_hint">How much you were paid and when.</string>
-    <string name="noipa_payments_received">Payments</string>
     <string name="noipa_installments">Instalments</string>
     <string name="noipa_installments_hint">Contract instalments as reported by NoiPA.</string>
     <string name="noipa_payments_total">Paid in %1$d</string>
@@ -474,7 +473,10 @@
     <string name="noipa_payslip_official_messages_hint">Official NoiPA communications attached to this payslip.</string>
     <string name="noipa_payslip_open_message_pdf">Open message PDF</string>
     <string name="noipa_payslip_open_message_pdf_indexed">Open message PDF #%1$d</string>
-    <string name="noipa_payslip_has_message_badge">Message attached</string>
+    <plurals name="noipa_payslip_message_count">
+        <item quantity="one">1 message</item>
+        <item quantity="other">%1$d messages</item>
+    </plurals>
     <string name="noipa_payslip_loading_year">Loading payslips for %1$d…</string>
     <string name="noipa_rata_payable_on">Payable date</string>
     <string name="noipa_rata_expense_auth_date">Expense auth. date</string>
@@ -508,4 +510,25 @@
     <string name="noipa_severance_detail_missing">Open with an active NoiPA session to load monthly TFR details.</string>
     <string name="noipa_salary_monthly_trend">Monthly gross trend</string>
     <string name="noipa_salary_monthly_trend_hint">Monthly gross pay reported by NoiPA for this year.</string>
+    <string name="noipa_salary_withholding_distribution">Annual withholding breakdown</string>
+    <string name="noipa_salary_withholding_distribution_hint">Detailed tax and social security withholdings reported by NoiPA.</string>
+    <string name="noipa_self_declarations_title">Payment self-declarations</string>
+    <string name="noipa_self_declaration_open_pdf">Tap to open official PDF</string>
+    <string name="noipa_security_title">NoiPA account security</string>
+    <string name="noipa_security_hint">Verified contacts, OTP status, and recent logins reported by NoiPA.</string>
+    <string name="noipa_security_email_ok">Email verified</string>
+    <string name="noipa_security_email_missing">Email unverified</string>
+    <string name="noipa_security_phone_ok">Phone verified</string>
+    <string name="noipa_security_phone_missing">Phone unverified</string>
+    <string name="noipa_security_otp_ok">OTP enabled</string>
+    <string name="noipa_security_otp_off">OTP disabled</string>
+    <string name="noipa_security_level">Security level</string>
+    <string name="noipa_security_last_login">Last login</string>
+    <string name="noipa_security_recent_accesses">Recent logins</string>
+    <string name="noipa_support_title">Support requests</string>
+    <string name="noipa_support_hint">History of requests submitted to NoiPA support.</string>
+    <string name="noipa_support_date">Request date</string>
+    <string name="noipa_support_area">Area</string>
+    <string name="noipa_news_title">NoiPA announcements</string>
+    <string name="noipa_news_hint">Official notices and updates from the NoiPA portal.</string>
 </resources>

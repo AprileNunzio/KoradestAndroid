@@ -127,8 +127,15 @@ class NoipaViewModel @Inject constructor(
             is NoipaEvent.TabSelected -> mutableState.update { it.copy(tab = event.tab) }
             is NoipaEvent.AnalysisSelected -> mutableState.update { it.copy(analysis = event.analysis) }
             is NoipaEvent.SectionSelected -> mutableState.update { it.copy(section = event.section) }
-            is NoipaEvent.PayslipSelected -> mutableState.update { it.copy(selectedPayslipId = event.id) }
+            is NoipaEvent.PayslipSelected -> mutableState.update {
+                it.copy(selectedPayslipId = event.id, pendingMessageOpen = if (event.id == null) null else it.pendingMessageOpen)
+            }
+            is NoipaEvent.PayslipMessageSelected -> mutableState.update {
+                it.copy(selectedPayslipId = event.payslipId, pendingMessageOpen = event.payslipId to event.messageId)
+            }
+            NoipaEvent.PendingMessageConsumed -> mutableState.update { it.copy(pendingMessageOpen = null) }
             is NoipaEvent.CertificateSelected -> mutableState.update { it.copy(selectedCertificateId = event.id) }
+            is NoipaEvent.SelfDeclarationSelected -> mutableState.update { it.copy(selectedSelfDeclarationId = event.declarationId) }
             is NoipaEvent.PaymentSelected -> selectPayment(event.reference)
             is NoipaEvent.InstallmentSelected -> selectInstallment(event.period)
             is NoipaEvent.ContractSelected -> selectContract(event.contractId)

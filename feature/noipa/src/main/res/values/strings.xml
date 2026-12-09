@@ -105,7 +105,6 @@
     <string name="noipa_payslips_hint">I tuoi stipendi mese per mese, con il documento PDF.</string>
     <string name="noipa_payments">Pagamenti</string>
     <string name="noipa_payments_hint">Quanto ti è stato pagato e quando.</string>
-    <string name="noipa_payments_received">Pagamenti</string>
     <string name="noipa_installments">Rate</string>
     <string name="noipa_installments_hint">Le rate dei contratti, come le riporta NoiPA.</string>
     <string name="noipa_payments_total">Pagato nel %1$d</string>
@@ -474,7 +473,10 @@
     <string name="noipa_payslip_official_messages_hint">Comunicazioni ufficiali allegate da NoiPA a questo cedolino.</string>
     <string name="noipa_payslip_open_message_pdf">Apri messaggio PDF</string>
     <string name="noipa_payslip_open_message_pdf_indexed">Apri messaggio PDF #%1$d</string>
-    <string name="noipa_payslip_has_message_badge">Messaggio allegato</string>
+    <plurals name="noipa_payslip_message_count">
+        <item quantity="one">1 messaggio</item>
+        <item quantity="other">%1$d messaggi</item>
+    </plurals>
     <string name="noipa_payslip_loading_year">Caricamento cedolini %1$d…</string>
     <string name="noipa_rata_payable_on">Data esigibilità</string>
     <string name="noipa_rata_expense_auth_date">Data autoriz. spesa</string>
@@ -508,4 +510,25 @@
     <string name="noipa_severance_detail_missing">Apri con sessione NoiPA attiva per scaricare il dettaglio mensile del TFR.</string>
     <string name="noipa_salary_monthly_trend">Andamento lordo mensile</string>
     <string name="noipa_salary_monthly_trend_hint">Retribuzione lorda mensile rilevata da NoiPA per questo anno.</string>
+    <string name="noipa_salary_withholding_distribution">Distribuzione annua ritenute</string>
+    <string name="noipa_salary_withholding_distribution_hint">Dettaglio delle trattenute fiscali e previdenziali registrate su NoiPA.</string>
+    <string name="noipa_self_declarations_title">Autodichiarazioni pagamenti</string>
+    <string name="noipa_self_declaration_open_pdf">Tocca per aprire il PDF ufficiale</string>
+    <string name="noipa_security_title">Sicurezza account NoiPA</string>
+    <string name="noipa_security_hint">Stato contatti certificati, OTP e ultimi accessi rilevati da NoiPA.</string>
+    <string name="noipa_security_email_ok">Email validata</string>
+    <string name="noipa_security_email_missing">Email da validare</string>
+    <string name="noipa_security_phone_ok">Telefono validato</string>
+    <string name="noipa_security_phone_missing">Telefono da validare</string>
+    <string name="noipa_security_otp_ok">OTP attivo</string>
+    <string name="noipa_security_otp_off">OTP non attivo</string>
+    <string name="noipa_security_level">Livello sicurezza</string>
+    <string name="noipa_security_last_login">Ultimo accesso</string>
+    <string name="noipa_security_recent_accesses">Ultimi accessi</string>
+    <string name="noipa_support_title">Richieste di assistenza</string>
+    <string name="noipa_support_hint">Storico delle segnalazioni inviate all\'assistenza NoiPA.</string>
+    <string name="noipa_support_date">Data richiesta</string>
+    <string name="noipa_support_area">Area</string>
+    <string name="noipa_news_title">Comunicazioni NoiPA</string>
+    <string name="noipa_news_hint">Avvisi e aggiornamenti ufficiali pubblicati dal portale NoiPA.</string>
 </resources>

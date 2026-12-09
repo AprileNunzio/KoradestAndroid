@@ -7,6 +7,7 @@ import com.nunziotech.koradest.core.model.NoipaArchive
 import com.nunziotech.koradest.core.model.NoipaSnapshot
 import com.nunziotech.koradest.core.model.NoipaSyncProgress
 import com.nunziotech.koradest.core.model.PaymentReference
+import com.nunziotech.koradest.core.model.PaymentSelfDeclaration
 import com.nunziotech.koradest.core.model.Payslip
 import com.nunziotech.koradest.core.model.TaxCertificate
 import java.time.LocalDate
@@ -21,7 +22,7 @@ enum class LoginProvider(val url: String) {
     CIE("https://noipa.mef.gov.it/mobilecie"),
 }
 
-enum class NoipaSection { PAYSLIPS, PAYMENTS, SALARY, CERTIFICATES, CONTRACTS, SEVERANCE, PERSONAL }
+enum class NoipaSection { PAYSLIPS, PAYMENTS, INSTALLMENTS, SALARY, CERTIFICATES, CONTRACTS, SEVERANCE, PERSONAL }
 
 enum class NoipaTab { TODAY, PAY, DOCUMENTS, PROFILE }
 
@@ -49,7 +50,9 @@ data class NoipaUiState(
     val signOutPrompt: Boolean = false,
     val loginChooser: Boolean = false,
     val selectedPayslipId: String? = null,
+    val pendingMessageOpen: Pair<String, String>? = null,
     val selectedCertificateId: String? = null,
+    val selectedSelfDeclarationId: String? = null,
     val selectedPayment: PaymentReference? = null,
     val selectedInstallment: YearMonth? = null,
     val selectedContractId: String? = null,
@@ -66,6 +69,9 @@ data class NoipaUiState(
 
     val selectedCertificate: TaxCertificate?
         get() = snapshot.certificates.firstOrNull { it.id == selectedCertificateId }
+
+    val selectedSelfDeclaration: PaymentSelfDeclaration?
+        get() = archive.selfDeclarations.firstOrNull { it.id == selectedSelfDeclarationId }
 
     val hasData: Boolean
         get() = snapshot.profile != null ||
@@ -94,7 +100,10 @@ sealed interface NoipaEvent {
     data class SectionSelected(val section: NoipaSection?) : NoipaEvent
     data class AnalysisSelected(val analysis: NoipaAnalysis?) : NoipaEvent
     data class PayslipSelected(val id: String?) : NoipaEvent
+    data class PayslipMessageSelected(val payslipId: String, val messageId: String) : NoipaEvent
+    data object PendingMessageConsumed : NoipaEvent
     data class CertificateSelected(val id: String?) : NoipaEvent
+    data class SelfDeclarationSelected(val declarationId: String?) : NoipaEvent
     data class PaymentSelected(val reference: PaymentReference?) : NoipaEvent
     data class InstallmentSelected(val period: YearMonth?) : NoipaEvent
     data class ContractSelected(val contractId: String?) : NoipaEvent

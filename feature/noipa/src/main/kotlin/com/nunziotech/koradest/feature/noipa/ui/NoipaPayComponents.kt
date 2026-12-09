@@ -62,7 +62,11 @@ import com.nunziotech.koradest.feature.noipa.R
 private const val ChartMonths = 12
 
 internal fun LazyListScope.payPage(state: NoipaUiState, onEvent: (NoipaEvent) -> Unit) {
-    sectionTiles(listOf(NoipaSection.PAYSLIPS, NoipaSection.PAYMENTS, NoipaSection.SALARY), state, onEvent)
+    sectionTiles(
+        listOf(NoipaSection.PAYSLIPS, NoipaSection.PAYMENTS, NoipaSection.INSTALLMENTS, NoipaSection.SALARY),
+        state,
+        onEvent,
+    )
     if (state.snapshot.payslips.any { it.netCents > 0L }) {
         item(key = "analysis") { AnalysisButton { onEvent(NoipaEvent.AnalysisSelected(NoipaAnalysis.PAY)) } }
         item(key = "stats") { QuickStats(state) }
@@ -186,6 +190,7 @@ private fun SectionTile(section: NoipaSection, count: Int, modifier: Modifier = 
 private fun sectionCount(section: NoipaSection, state: NoipaUiState): Int = when (section) {
     NoipaSection.PAYSLIPS -> state.snapshot.payslips.size
     NoipaSection.PAYMENTS -> state.derived.payments.size
+    NoipaSection.INSTALLMENTS -> state.derived.installmentReports.size
     NoipaSection.SALARY -> state.archive.salaries.size
     NoipaSection.CERTIFICATES -> state.snapshot.certificates.size
     NoipaSection.CONTRACTS -> state.derived.contracts.size

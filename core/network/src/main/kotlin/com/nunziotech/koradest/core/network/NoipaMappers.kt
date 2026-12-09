@@ -65,9 +65,7 @@ internal object NoipaMappers {
         val net = item.cents("importoNetto") ?: 0L
         val issueType = NoipaInputSanitizer.sanitizeText(item.text("tipologiaEmissione"), 120)
         val administration = NoipaInputSanitizer.sanitizeText(item.text("amministrazioneTitolarePagamento"), 160)
-        val messageSummary = NoipaInputSanitizer.sanitizeText(item.text("messaggi"), 300)
-            .takeUnless { it.equals("null", ignoreCase = true) }
-            .orEmpty()
+        val messageSummary = extractMessageSummary(item)
         val messageIds = extractMessageIds(item)
         val key = stableId(
             "payslip",
@@ -96,12 +94,46 @@ internal object NoipaMappers {
         )
     }
 
+    private fun extractMessageSummary(item: JsonObject): String {
+        val raw = item["messaggi"] ?: item["messaggio"] ?: return ""
+        val joined = when (raw) {
+            is JsonPrimitive -> raw.contentOrNull.orEmpty()
+            is JsonArray -> raw.mapNotNull { entry ->
+                when (entry) {
+                    is JsonPrimitive -> entry.contentOrNull
+                    is JsonObject -> entry.text("testo", "messaggio", "descrizione", "titolo")
+                    else -> null
+                }
+            }.joinToString("\n")
+            else -> ""
+        }
+        return NoipaInputSanitizer.sanitizeText(joined, 300)
+            .takeUnless { it.equals("null", ignoreCase = true) || it.equals("false", ignoreCase = true) }
+            .orEmpty()
+    }
+
     private fun extractMessageIds(item: JsonObject): List<String> {
-        val raw = item.array("idMessaggiList") ?: return emptyList()
-        return raw.mapNotNull { element ->
-            (element as? JsonPrimitive)?.contentOrNull?.trim()
-                ?.takeIf { it.isNotEmpty() && NoipaInputSanitizer.isValidRemoteId(it) }
-        }.distinct().take(MaxMessageIds)
+        val raw = item["idMessaggiList"] ?: item["idMessaggi"] ?: item["listaMessaggi"] ?: return emptyList()
+        val candidates = when (raw) {
+            is JsonArray -> raw.mapNotNull { element ->
+                when (element) {
+                    is JsonPrimitive -> element.contentOrNull
+                    is JsonObject -> element.text("idMessaggio", "id", "codice")
+                    else -> null
+                }
+            }
+            is JsonPrimitive -> raw.contentOrNull.orEmpty().split(',')
+            else -> emptyList()
+        }
+        return candidates
+            .map { it.trim() }
+            .filter {
+                it.isNotEmpty() &&
+                    !it.equals("null", ignoreCase = true) &&
+                    NoipaInputSanitizer.isValidRemoteId(it)
+            }
+            .distinct()
+            .take(MaxMessageIds)
     }
 
     fun certificates(items: JsonArray): List<RemoteCertificate> {

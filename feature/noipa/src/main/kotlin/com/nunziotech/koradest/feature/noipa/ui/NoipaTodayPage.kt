@@ -59,6 +59,7 @@ import com.nunziotech.koradest.feature.noipa.NoipaSection
 import com.nunziotech.koradest.feature.noipa.NoipaUiState
 import com.nunziotech.koradest.feature.noipa.R
 import com.nunziotech.koradest.feature.noipa.seniority.SeniorityCard
+import com.nunziotech.koradest.feature.noipa.support.NoipaNewsCard
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -104,7 +105,7 @@ internal fun LazyListScope.todayPage(state: NoipaUiState, onEvent: (NoipaEvent) 
                 subtitle = subtitle,
                 highlight = if (oldest.isArrears) stringResource(R.string.noipa_installment_arrears_tag) else stageText,
                 modifier = Modifier.appear(1),
-                onClick = { onEvent(NoipaEvent.SectionSelected(NoipaSection.PAYMENTS)) },
+                onClick = { onEvent(NoipaEvent.SectionSelected(NoipaSection.INSTALLMENTS)) },
             ) { Icon(Icons.Filled.ChevronRight, contentDescription = null) }
         }
     }
@@ -132,6 +133,11 @@ internal fun LazyListScope.todayPage(state: NoipaUiState, onEvent: (NoipaEvent) 
             MentorHeader(advice.size, Modifier.appear(3)) { onEvent(NoipaEvent.AnalysisSelected(NoipaAnalysis.ADVICE)) }
         }
         item(key = "top-advice") { AdviceCard(advice.first(), state.amountsHidden, Modifier.appear(4)) }
+    }
+    if (state.archive.news.isNotEmpty()) {
+        item(key = "noipa-news") {
+            NoipaNewsCard(items = state.archive.news, modifier = Modifier.appear(5))
+        }
     }
 }
 

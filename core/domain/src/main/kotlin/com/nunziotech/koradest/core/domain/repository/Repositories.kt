@@ -13,6 +13,7 @@ import com.nunziotech.koradest.core.model.NoipaArchive
 import com.nunziotech.koradest.core.model.NoipaSnapshot
 import com.nunziotech.koradest.core.model.Outcome
 import com.nunziotech.koradest.core.model.PaymentReference
+import com.nunziotech.koradest.core.model.PaymentSelfDeclaration
 import com.nunziotech.koradest.core.model.Payslip
 import com.nunziotech.koradest.core.model.SalaryConfig
 import com.nunziotech.koradest.core.model.SchoolProfile
@@ -73,6 +74,8 @@ interface NoipaRepository {
     suspend fun sync(): Outcome<Unit>
     suspend fun payslipPdf(payslip: Payslip): Outcome<ByteArray>
     suspend fun payslipMessagePdf(payslip: Payslip, messageId: String): Outcome<ByteArray> =
+        Outcome.Failure(com.nunziotech.koradest.core.model.AppError.Unavailable)
+    suspend fun paymentSelfDeclarationPdf(declaration: PaymentSelfDeclaration): Outcome<ByteArray> =
         Outcome.Failure(com.nunziotech.koradest.core.model.AppError.Unavailable)
     suspend fun certificatePdf(certificate: TaxCertificate): Outcome<ByteArray>
 }
