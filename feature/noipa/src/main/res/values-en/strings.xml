@@ -508,5 +508,4 @@
     <string name="noipa_severance_detail_missing">Open with an active NoiPA session to load monthly TFR details.</string>
     <string name="noipa_salary_monthly_trend">Monthly gross trend</string>
     <string name="noipa_salary_monthly_trend_hint">Monthly gross pay reported by NoiPA for this year.</string>
-    <string name="noipa_tap_for_detail">Tap for details</string>
 </resources>

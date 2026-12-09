@@ -508,5 +508,4 @@
     <string name="noipa_severance_detail_missing">Apri con sessione NoiPA attiva per scaricare il dettaglio mensile del TFR.</string>
     <string name="noipa_salary_monthly_trend">Andamento lordo mensile</string>
     <string name="noipa_salary_monthly_trend_hint">Retribuzione lorda mensile rilevata da NoiPA per questo anno.</string>
-    <string name="noipa_tap_for_detail">Tocca per i dettagli</string>
 </resources>
