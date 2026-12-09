@@ -226,6 +226,29 @@ private fun Welcome(state: NoipaUiState, onEvent: (NoipaEvent) -> Unit) {
                     LoginButtons { onEvent(NoipaEvent.LoginClicked(it)) }
                 }
             }
+            item(key = "disclaimer") {
+                val uriHandler = androidx.compose.ui.platform.LocalUriHandler.current
+                Column(
+                    modifier = Modifier.fillMaxWidth().padding(top = Spacing.S),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(Spacing.Xxs),
+                ) {
+                    Text(
+                        text = stringResource(R.string.noipa_unofficial_disclaimer),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                    )
+                    androidx.compose.material3.TextButton(
+                        onClick = { runCatching { uriHandler.openUri("https://noipa.mef.gov.it") } },
+                    ) {
+                        Text(
+                            text = stringResource(R.string.noipa_open_official_portal),
+                            style = MaterialTheme.typography.labelMedium,
+                        )
+                    }
+                }
+            }
         }
     }
 }

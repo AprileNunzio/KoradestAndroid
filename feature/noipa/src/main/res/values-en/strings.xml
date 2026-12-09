@@ -378,6 +378,10 @@
     <string name="noipa_startup_syncing">Syncing NoiPA data…</string>
     <string name="noipa_startup_continue_cached">Continue without signing in</string>
     <string name="noipa_startup_cached_hint">Load the data already saved on this device</string>
+    <string name="noipa_startup_skip">Continue without NoiPA</string>
+    <string name="noipa_startup_skip_hint">Use Career, Absences, Budget or restore an encrypted backup now. You can sign in to NoiPA anytime.</string>
+    <string name="noipa_unofficial_disclaimer">Independent, unofficial app: Koradest is not affiliated with, endorsed by, or representing MEF, NoiPA, MIM, or AgID. Official source: noipa.mef.gov.it.</string>
+    <string name="noipa_open_official_portal">Open official NoiPA portal</string>
     <string name="noipa_payslip_compare_prev_month_title">Previous month · %1$s</string>
     <string name="noipa_payslip_compare_last_year_title">Previous year · %1$s</string>
     <string name="noipa_payslip_compare_ref_net">Net %1$s</string>

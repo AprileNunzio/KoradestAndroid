@@ -3,12 +3,18 @@ package com.nunziotech.koradest
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
@@ -27,6 +33,7 @@ import com.nunziotech.koradest.feature.home.HomeShortcut
 import com.nunziotech.koradest.feature.home.hub.HubKind
 import com.nunziotech.koradest.feature.home.hub.HubRoute as HubScreenRoute
 import com.nunziotech.koradest.feature.home.search.GlobalSearchRoute as SearchScreenRoute
+import com.nunziotech.koradest.feature.noipa.NoipaDeepLink
 import com.nunziotech.koradest.feature.noipa.NoipaRoute as NoipaScreenRoute
 import com.nunziotech.koradest.feature.noipa.PendingPaymentsRoute as PendingPaymentsScreenRoute
 import com.nunziotech.koradest.feature.privacy.PrivacyRoute as PrivacyScreenRoute
@@ -49,6 +56,26 @@ import com.nunziotech.koradest.navigation.TopLevelDestination
 import com.nunziotech.koradest.reminders.ReminderViewModel
 import com.nunziotech.koradest.widget.WidgetSyncViewModel
 import kotlinx.collections.immutable.toImmutableList
+
+private val NoipaDeepLinkSaver = Saver<NoipaDeepLink?, String>(
+    save = { link ->
+        when (link) {
+            null -> ""
+            is NoipaDeepLink.CurrentPayslip -> "payslip:${link.payslipId.orEmpty()}"
+            NoipaDeepLink.NextPayment -> "next_payment"
+        }
+    },
+    restore = { raw ->
+        when {
+            raw.isEmpty() -> null
+            raw == "next_payment" -> NoipaDeepLink.NextPayment
+            raw.startsWith("payslip:") -> NoipaDeepLink.CurrentPayslip(
+                raw.removePrefix("payslip:").ifEmpty { null },
+            )
+            else -> null
+        }
+    },
+)
 
 @Composable
 fun KoradestApp(
@@ -74,13 +101,13 @@ fun KoradestApp(
             NavDestination(key = top.name, label = labels[index], icon = top.icon, selectedIcon = top.selectedIcon)
         }.toImmutableList()
     }
-    var pendingNoipaDeepLink by androidx.compose.runtime.remember {
-        androidx.compose.runtime.mutableStateOf<com.nunziotech.koradest.feature.noipa.NoipaDeepLink?>(null)
+    var pendingNoipaDeepLink by rememberSaveable(stateSaver = NoipaDeepLinkSaver) {
+        mutableStateOf<NoipaDeepLink?>(null)
     }
     val openShortcut: (HomeShortcut) -> Unit = { shortcut ->
         when (shortcut) {
             HomeShortcut.CURRENT_PAYSLIP -> {
-                pendingNoipaDeepLink = com.nunziotech.koradest.feature.noipa.NoipaDeepLink.CurrentPayslip()
+                pendingNoipaDeepLink = NoipaDeepLink.CurrentPayslip()
                 navController.navigateTopLevel(TopLevelDestination.NOIPA)
             }
             HomeShortcut.NEXT_PAYMENT -> {
@@ -89,10 +116,12 @@ fun KoradestApp(
             else -> navController.open(shortcut)
         }
     }
-    androidx.compose.runtime.LaunchedEffect(initialShortcut) {
+    val latestOpenShortcut by rememberUpdatedState(openShortcut)
+    val latestOnShortcutConsumed by rememberUpdatedState(onShortcutConsumed)
+    LaunchedEffect(initialShortcut) {
         if (initialShortcut != null) {
-            openShortcut(initialShortcut)
-            onShortcutConsumed()
+            latestOpenShortcut(initialShortcut)
+            latestOnShortcutConsumed()
         }
     }
     androidx.compose.runtime.CompositionLocalProvider(
@@ -113,50 +142,61 @@ fun KoradestApp(
                 } else {
                     Modifier.weight(1f)
                 }
-            NavHost(
-                navController = navController,
-                startDestination = HomeRoute,
-                modifier = navModifier,
-            ) {
-                composable<HomeRoute> {
-                    HomeScreenRoute(onOpen = openShortcut)
+                val navigateBack: () -> Unit = { navController.navigateBackSafely() }
+                NavHost(
+                    navController = navController,
+                    startDestination = HomeRoute,
+                    modifier = navModifier,
+                ) {
+                    composable<HomeRoute> {
+                        HomeScreenRoute(onOpen = openShortcut)
+                    }
+                    composable<FamilyHubRoute> {
+                        HubScreenRoute(kind = HubKind.FAMILY, onOpen = openShortcut, onBack = navigateBack)
+                    }
+                    composable<SearchRoute> {
+                        SearchScreenRoute(onOpen = openShortcut, onBack = navigateBack)
+                    }
+                    composable<AutoFillRoute> { AutoFillScreenRoute(onBack = navigateBack) }
+                    composable<JourneyRoute> { JourneyScreenRoute(onBack = navigateBack) }
+                    composable<CareerRoute> {
+                        CareerScreenRoute(
+                            absences = { AbsencesScreenRoute(embedded = true) },
+                            onOpenProfile = { navController.navigate(ProfileRoute) { launchSingleTop = true } },
+                        )
+                    }
+                    composable<BudgetRoute> { BudgetScreenRoute() }
+                    composable<NoipaRoute> {
+                        NoipaScreenRoute(
+                            deepLink = pendingNoipaDeepLink,
+                            onDeepLinkConsumed = { pendingNoipaDeepLink = null },
+                        )
+                    }
+                    composable<PendingPaymentsRoute> {
+                        PendingPaymentsScreenRoute(onBack = navigateBack)
+                    }
+                    composable<ProfileRoute> { ProfileScreenRoute(onBack = navigateBack) }
+                    composable<FamilyRoute> { FamilyScreenRoute(onBack = navigateBack) }
+                    composable<PrivacyRoute> {
+                        PrivacyScreenRoute(
+                            biometricAvailable = biometricAvailable,
+                            onErased = onErased,
+                            appVersion = BuildConfig.VERSION_NAME,
+                        )
+                    }
                 }
-                composable<FamilyHubRoute> {
-                    HubScreenRoute(kind = HubKind.FAMILY, onOpen = openShortcut, onBack = { navController.popBackStack() })
-                }
-                composable<SearchRoute> {
-                    SearchScreenRoute(onOpen = openShortcut, onBack = { navController.popBackStack() })
-                }
-                composable<AutoFillRoute> { AutoFillScreenRoute(onBack = { navController.popBackStack() }) }
-                composable<JourneyRoute> { JourneyScreenRoute(onBack = { navController.popBackStack() }) }
-                composable<CareerRoute> {
-                    CareerScreenRoute(
-                        absences = { AbsencesScreenRoute(embedded = true) },
-                        onOpenProfile = { navController.navigate(ProfileRoute) { launchSingleTop = true } },
-                    )
-                }
-                composable<BudgetRoute> { BudgetScreenRoute() }
-                composable<NoipaRoute> {
-                    NoipaScreenRoute(
-                        deepLink = pendingNoipaDeepLink,
-                        onDeepLinkConsumed = { pendingNoipaDeepLink = null },
-                    )
-                }
-                composable<PendingPaymentsRoute> {
-                    PendingPaymentsScreenRoute(onBack = { navController.popBackStack() })
-                }
-                composable<ProfileRoute> { ProfileScreenRoute(onBack = { navController.popBackStack() }) }
-                composable<FamilyRoute> { FamilyScreenRoute(onBack = { navController.popBackStack() }) }
-                composable<PrivacyRoute> {
-                    PrivacyScreenRoute(
-                        biometricAvailable = biometricAvailable,
-                        onErased = onErased,
-                        appVersion = BuildConfig.VERSION_NAME,
-                    )
-                }
-            }
             }
         }
+    }
+}
+
+private fun NavHostController.navigateBackSafely() {
+    val entry = currentBackStackEntry ?: return
+    if (!entry.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) return
+    if (previousBackStackEntry != null) {
+        popBackStack()
+    } else if (!entry.destination.hasRoute(HomeRoute::class)) {
+        navigateTopLevel(TopLevelDestination.HOME)
     }
 }
 

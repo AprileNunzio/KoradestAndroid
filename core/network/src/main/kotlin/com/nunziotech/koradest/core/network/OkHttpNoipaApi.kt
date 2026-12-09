@@ -26,10 +26,10 @@ import com.nunziotech.koradest.core.model.TaxCertificate
 import com.nunziotech.koradest.core.model.getOrNull
 import java.io.IOException
 import java.time.Clock
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
-import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
@@ -268,11 +268,22 @@ class OkHttpNoipaApi(
             .post(ByteArray(0).toRequestBody(JsonMediaType))
             .build()
         return execute(request) { response ->
-            val bytes = response.readBounded(MaxPdfBytes)
+            val contentType = response.header("Content-Type").orEmpty()
+            val bytes = response.readBounded(MaxPdfBytes) ?: return@execute Outcome.Failure(AppError.Parsing)
+            if (contentType.contains("html", ignoreCase = true)) {
+                return@execute Outcome.Failure(AppError.Unauthorized)
+            }
+            if (bytes.size < MinPdfBytes || bytes.looksLikeHtmlPrefix()) {
+                return@execute Outcome.Failure(AppError.Parsing)
+            }
+            val offset = bytes.indexOfMagic(PdfMagic, PdfMagicSearchWindow)
             when {
-                bytes == null || bytes.size < MinPdfBytes -> Outcome.Failure(AppError.Parsing)
-                !bytes.startsWith(PdfMagic) -> Outcome.Failure(AppError.Parsing)
-                else -> Outcome.Success(bytes)
+                offset < 0 -> Outcome.Failure(AppError.Parsing)
+                offset == 0 -> Outcome.Success(bytes)
+                else -> {
+                    val normalized = bytes.copyOfRange(offset, bytes.size)
+                    if (normalized.size < MinPdfBytes) Outcome.Failure(AppError.Parsing) else Outcome.Success(normalized)
+                }
             }
         }
     }
@@ -331,7 +342,9 @@ class OkHttpNoipaApi(
         return when (envelope?.text("esito")) {
             "true" -> try {
                 parse(envelope["extraParams"] ?: JsonNull)?.let { Outcome.Success(it) } ?: Outcome.Failure(AppError.Parsing)
-            } catch (_: ArithmeticException) {
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: RuntimeException) {
                 Outcome.Failure(AppError.Parsing)
             }
             "false" -> Outcome.Failure(AppError.Unavailable)
@@ -348,9 +361,9 @@ class OkHttpNoipaApi(
         return try {
             val element = Json.parseToJsonElement(text)
             parse(element)?.let { Outcome.Success(it) } ?: Outcome.Failure(AppError.Parsing)
-        } catch (_: SerializationException) {
-            Outcome.Failure(AppError.Parsing)
-        } catch (_: IllegalArgumentException) {
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: RuntimeException) {
             Outcome.Failure(AppError.Parsing)
         }
     }
@@ -374,8 +387,30 @@ class OkHttpNoipaApi(
             Outcome.Failure(AppError.Network)
         }
 
-    private fun ByteArray.startsWith(prefix: ByteArray): Boolean =
-        size >= prefix.size && prefix.indices.all { this[it] == prefix[it] }
+    private fun ByteArray.indexOfMagic(magic: ByteArray, maxWindow: Int): Int {
+        val limit = minOf(size, maxWindow) - magic.size
+        if (limit < 0) return -1
+        for (offset in 0..limit) {
+            var matched = true
+            for (i in magic.indices) {
+                if (this[offset + i] != magic[i]) {
+                    matched = false
+                    break
+                }
+            }
+            if (matched) return offset
+        }
+        return -1
+    }
+
+    private fun ByteArray.looksLikeHtmlPrefix(): Boolean {
+        val prefixLength = minOf(size, HtmlPrefixCheckBytes)
+        val head = String(this, 0, prefixLength, Charsets.UTF_8)
+            .removePrefix("\uFEFF")
+            .trimStart()
+            .lowercase()
+        return head.startsWith("<!doctype html") || head.startsWith("<html")
+    }
 
     companion object {
         const val DefaultBaseUrl = "https://noipa.mef.gov.it/spa/services/"
@@ -385,6 +420,8 @@ class OkHttpNoipaApi(
         private const val MaxJsonBytes = 5L * 1024 * 1024
         private const val MaxPdfBytes = 20L * 1024 * 1024
         private const val MinPdfBytes = 64
+        private const val PdfMagicSearchWindow = 1024
+        private const val HtmlPrefixCheckBytes = 256
         private val PdfMagic = "%PDF-".toByteArray(Charsets.US_ASCII)
         private val JsonMediaType = "application/json".toMediaType()
         private const val TrendRequest = """{"anno":""}"""

@@ -18,7 +18,8 @@ class DailyPaymentCheckScheduler @Inject constructor(
 
     fun scheduleNext() {
         val jobScheduler = scheduler ?: return
-        if (jobScheduler.getPendingJob(JobId) != null) return
+        val pending = runCatching { jobScheduler.getPendingJob(JobId) }.getOrNull()
+        if (pending != null) return
         val component = ComponentName(context, DailyPaymentCheckJobService::class.java)
         try {
             val info = JobInfo.Builder(JobId, component)
@@ -48,7 +49,7 @@ class DailyPaymentCheckScheduler @Inject constructor(
     }
 
     fun cancel() {
-        scheduler?.cancel(JobId)
+        runCatching { scheduler?.cancel(JobId) }
     }
 
     private companion object {

@@ -136,5 +136,32 @@ class KoradestWidgetProvider : AppWidgetProvider() {
             }
             context.sendBroadcast(intent)
         }
+
+        fun clearAllNow(context: Context) {
+            runCatching {
+                val manager = AppWidgetManager.getInstance(context)
+                val ids = manager.getAppWidgetIds(ComponentName(context, KoradestWidgetProvider::class.java))
+                if (ids.isEmpty()) return
+                val launchIntent = Intent(context, MainActivity::class.java).apply {
+                    flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+                }
+                val openPending = PendingIntent.getActivity(
+                    context,
+                    0,
+                    launchIntent,
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+                )
+                for (appWidgetId in ids) {
+                    val views = RemoteViews(context.packageName, R.layout.widget_koradest).apply {
+                        setTextViewText(R.id.widget_credit, context.getString(R.string.widget_credit_placeholder))
+                        setTextViewText(R.id.widget_budget, context.getString(R.string.widget_budget_placeholder))
+                        setTextViewText(R.id.widget_service, context.getString(R.string.widget_tap_open))
+                        setTextViewText(R.id.widget_privacy_toggle, context.getString(R.string.widget_privacy_hide))
+                        setOnClickPendingIntent(R.id.widget_root, openPending)
+                    }
+                    manager.updateAppWidget(appWidgetId, views)
+                }
+            }
+        }
     }
 }

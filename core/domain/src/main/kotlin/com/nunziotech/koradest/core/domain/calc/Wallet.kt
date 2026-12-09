@@ -72,9 +72,10 @@ object Wallet {
             val transfers = plan.transfers
                 .filter { !it.date.isBefore(account.openingDate) && !it.date.isAfter(today) }
                 .sumOf { transfer ->
-                    when (account.id) {
-                        transfer.toAccountId -> transfer.amountCents
-                        transfer.fromAccountId -> -transfer.amountCents
+                    when {
+                        transfer.fromAccountId == transfer.toAccountId -> 0L
+                        account.id == transfer.toAccountId -> transfer.amountCents
+                        account.id == transfer.fromAccountId -> -transfer.amountCents
                         else -> 0L
                     }
                 }

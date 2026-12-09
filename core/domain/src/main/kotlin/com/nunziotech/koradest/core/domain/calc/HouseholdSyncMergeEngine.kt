@@ -145,18 +145,25 @@ object HouseholdSyncMergeEngine {
         val nextTombstones = tombstones.toMutableMap()
         when (resolution) {
             ConflictResolution.KEEP_LOCAL -> {
+                nextAttrs.remove(conflict.remoteEntry.id)
                 nextTombstones[conflict.remoteEntry.id] = nowEpochMs
+                val localAttr = nextAttrs[conflict.localEntry.id] ?: conflict.localAttribution
+                nextAttrs[conflict.localEntry.id] = localAttr.copy(updatedAtEpochMs = maxOf(localAttr.updatedAtEpochMs, nowEpochMs))
             }
             ConflictResolution.KEEP_REMOTE -> {
                 nextEntries.remove(conflict.localEntry.id)
                 nextAttrs.remove(conflict.localEntry.id)
                 nextTombstones[conflict.localEntry.id] = nowEpochMs
                 nextEntries[conflict.remoteEntry.id] = conflict.remoteEntry
-                nextAttrs[conflict.remoteEntry.id] = conflict.remoteAttribution
+                nextAttrs[conflict.remoteEntry.id] = conflict.remoteAttribution.copy(
+                    updatedAtEpochMs = maxOf(conflict.remoteAttribution.updatedAtEpochMs, nowEpochMs),
+                )
             }
             ConflictResolution.KEEP_BOTH -> {
                 nextEntries[conflict.remoteEntry.id] = conflict.remoteEntry
-                nextAttrs[conflict.remoteEntry.id] = conflict.remoteAttribution
+                nextAttrs[conflict.remoteEntry.id] = conflict.remoteAttribution.copy(
+                    updatedAtEpochMs = maxOf(conflict.remoteAttribution.updatedAtEpochMs, nowEpochMs),
+                )
             }
         }
         return Triple(nextEntries.values.sortedByDescending { it.date }, nextAttrs, nextTombstones)

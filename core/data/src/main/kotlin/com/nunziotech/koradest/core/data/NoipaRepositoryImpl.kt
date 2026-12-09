@@ -37,6 +37,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withTimeoutOrNull
 
 @Singleton
@@ -55,6 +56,7 @@ internal class NoipaRepositoryImpl @Inject constructor(
 ) : NoipaRepository {
 
     private val syncProgress = MutableStateFlow(NoipaSyncProgress())
+    private val syncMutex = kotlinx.coroutines.sync.Mutex()
     private val paymentSyncHelper = NoipaPaymentSyncHelper(api)
     private val stageSyncHelper = NoipaStageSyncHelper(
         api = api,
@@ -127,7 +129,11 @@ internal class NoipaRepositoryImpl @Inject constructor(
         return cleared
     }
 
-    override suspend fun sync(): Outcome<Unit> {
+    override suspend fun sync(): Outcome<Unit> = syncMutex.withLock {
+        performSync()
+    }
+
+    private suspend fun performSync(): Outcome<Unit> {
         val today = LocalDate.now(clock)
         val currentYear = today.year
         val existingArchive = archive.read()

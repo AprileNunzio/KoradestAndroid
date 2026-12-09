@@ -77,15 +77,14 @@ class BudgetViewModel @Inject constructor(
     private val mutableState = MutableStateFlow(BudgetUiState(today = today, month = YearMonth.from(today)))
     val state: StateFlow<BudgetUiState> = mutableState.asStateFlow()
     @Volatile private var data: FamilyBudgetData? = null
-    @Volatile private var discoveryAutoStarted = false
+    private val discoveryAutoStarted = java.util.concurrent.atomic.AtomicBoolean(false)
 
     init {
         viewModelScope.launch(computation) {
             observeBudget().collect { latest ->
                 data = latest
                 mutableState.update { project(it, latest) }
-                if (!discoveryAutoStarted && latest.plan.household.trustedPeers.isNotEmpty()) {
-                    discoveryAutoStarted = true
+                if (latest.plan.household.trustedPeers.isNotEmpty() && discoveryAutoStarted.compareAndSet(false, true)) {
                     householdCoordinator.startDiscoveryIfNeeded(mutableState.value)
                 }
             }

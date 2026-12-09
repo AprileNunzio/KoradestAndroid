@@ -151,14 +151,7 @@ class ResolveSyncConflictUseCase @Inject constructor(
         val conflict = plan.household.pendingConflicts.firstOrNull { it.id == conflictId }
             ?: return Outcome.Failure(AppError.Validation("conflict_missing"))
         val currentEntries = budget.observeEntries().first()
-        val (_, nextAttrs, nextTombstones) = HouseholdSyncMergeEngine.resolveConflict(
-            conflict = conflict,
-            resolution = resolution,
-            entries = currentEntries,
-            attributions = plan.household.entryAttributions,
-            tombstones = plan.household.tombstones,
-            nowEpochMs = clock.millis(),
-        )
+        val now = clock.millis()
         when (resolution) {
             ConflictResolution.KEEP_LOCAL -> Unit
             ConflictResolution.KEEP_REMOTE -> {
@@ -173,6 +166,14 @@ class ResolveSyncConflictUseCase @Inject constructor(
             }
         }
         return plans.update { latest ->
+            val (_, nextAttrs, nextTombstones) = HouseholdSyncMergeEngine.resolveConflict(
+                conflict = conflict,
+                resolution = resolution,
+                entries = currentEntries,
+                attributions = latest.household.entryAttributions,
+                tombstones = latest.household.tombstones,
+                nowEpochMs = now,
+            )
             latest.copy(
                 household = latest.household.copy(
                     entryAttributions = nextAttrs,

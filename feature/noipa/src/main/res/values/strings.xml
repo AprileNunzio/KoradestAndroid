@@ -378,6 +378,10 @@
     <string name="noipa_startup_syncing">Sincronizzazione dei dati NoiPA in corso…</string>
     <string name="noipa_startup_continue_cached">Continua senza effettuare il login</string>
     <string name="noipa_startup_cached_hint">Carica i dati già salvati in memoria su questo dispositivo</string>
+    <string name="noipa_startup_skip">Continua senza NoiPA</string>
+    <string name="noipa_startup_skip_hint">Usa subito Carriera, Assenze, Bilancio o Ripristina un backup. Potrai accedere a NoiPA quando vuoi.</string>
+    <string name="noipa_unofficial_disclaimer">App indipendente e non ufficiale: Koradest non è affiliata, approvata né rappresenta il MEF, NoiPA, il MIM o AgID. Fonte ufficiale: noipa.mef.gov.it.</string>
+    <string name="noipa_open_official_portal">Apri il portale ufficiale NoiPA</string>
     <string name="noipa_payslip_compare_prev_month_title">Mese precedente · %1$s</string>
     <string name="noipa_payslip_compare_last_year_title">Anno precedente · %1$s</string>
     <string name="noipa_payslip_compare_ref_net">Netto %1$s</string>

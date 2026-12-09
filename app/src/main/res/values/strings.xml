@@ -11,6 +11,8 @@
     <string name="lock_screen_title">Koradest è bloccata</string>
     <string name="lock_screen_message">Usa biometria o credenziali del dispositivo per continuare.</string>
     <string name="lock_screen_unlock">Sblocca</string>
+    <string name="lock_auth_cancelled">Autenticazione annullata. Tocca Sblocca per riprovare.</string>
+    <string name="lock_auth_failed">Autenticazione non riuscita. Tocca Sblocca per riprovare.</string>
     <string name="boot_expansion">Kernel Operativo e Architettura Dinamica per l\'Espansione e lo Sviluppo Tecnologico</string>
     <string name="boot_author">Applicazione creata da Nunzio Aprile</string>
     <string name="boot_company">NunzioTech</string>

@@ -61,7 +61,7 @@ class KoradestWidgetUpdater @Inject constructor(
     fun clear() {
         lastSnapshot = null
         runCatching { context.deleteSharedPreferences(KoradestWidgetProvider.LegacyPrefsName) }
-        KoradestWidgetProvider.refreshAll(context)
+        KoradestWidgetProvider.clearAllNow(context)
     }
 
     private fun formatCredit(dashboard: Dashboard, hideAmounts: Boolean): String {

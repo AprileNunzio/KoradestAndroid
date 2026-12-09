@@ -281,7 +281,9 @@ internal class NoipaPaymentSyncHelper(
                 }
             }
         } finally {
-            flush()
+            kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
+                flush()
+            }
         }
         return flushFailure ?: Outcome.Success(anyStored)
     }

@@ -80,7 +80,7 @@ data class NoipaArchive(
         records = records.filterNot { it.kind == NoipaRecordKind.WITHHOLDINGS && (it.title.toIntOrNull() ?: year) < year },
         salaries = salaries.filter { it.year >= year },
         school = school.filter { it.year >= year },
-        payments = payments.filter { it.reference.installment.take(4).toInt() >= year },
+        payments = payments.filter { (it.reference.installment.take(4).toIntOrNull() ?: year) >= year },
         installmentDetails = installmentDetails.filter { (it.periodKey.take(4).toIntOrNull() ?: year) >= year },
         syncedHistoricalYears = syncedHistoricalYears.filter { it >= year }.toSet(),
         payslipYears = payslipYears.filter { it >= year },

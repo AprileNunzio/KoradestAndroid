@@ -132,10 +132,13 @@ data class BudgetUiState(
         get() {
             val query = searchQuery.trim().lowercase()
             val ownerId = plan.household.localOwner?.id.orEmpty()
+            val activeMemberFilter = memberFilter?.takeIf { id ->
+                plan.household.members.any { it.id == id }
+            }
             return ledger.filter { item ->
                 val matchesType = filter == null || item.entry.type == filter
                 val attrMember = plan.household.entryAttributions[item.entry.id]?.memberId.orEmpty().ifBlank { ownerId }
-                val matchesMember = memberFilter == null || attrMember == memberFilter
+                val matchesMember = activeMemberFilter == null || attrMember == activeMemberFilter
                 if (query.isNotEmpty()) {
                     matchesType && matchesMember && (
                         item.entry.description.lowercase().contains(query) ||

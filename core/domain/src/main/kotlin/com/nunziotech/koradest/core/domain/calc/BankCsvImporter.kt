@@ -42,7 +42,7 @@ object BankCsvImporter {
         val lines = csv.lines().map { it.trim() }.filter { it.isNotEmpty() }
         if (lines.size < 2) return emptyList()
         val delimiter = detectDelimiter(lines.first())
-        val existingKeys = existing.map { dedupKey(it.date, it.amountCents, it.description) }.toMutableSet()
+        val existingKeys = existing.map { dedupKey(it.date, it.signedAmountCents, it.description) }.toMutableSet()
         val results = mutableListOf<BudgetEntry>()
 
         for (rawLine in lines) {
@@ -68,7 +68,7 @@ object BankCsvImporter {
                 .take(120)
 
             val amount = abs(signedCents)
-            val key = dedupKey(date, amount, description)
+            val key = dedupKey(date, signedCents, description)
             if (!existingKeys.add(key)) continue
 
             val category = classify(description, signedCents > 0L)
@@ -180,6 +180,10 @@ object BankCsvImporter {
         return sign * (euros * 100L + decPart)
     }
 
-    private fun dedupKey(date: LocalDate, amountCents: Long, description: String): String =
-        "$date|$amountCents|${description.trim().lowercase().take(24)}"
+    private val Whitespace = Regex("\\s+")
+
+    private fun dedupKey(date: LocalDate, signedAmountCents: Long, description: String): String {
+        val normalized = description.trim().lowercase().replace(Whitespace, " ")
+        return "$date|$signedAmountCents|$normalized"
+    }
 }

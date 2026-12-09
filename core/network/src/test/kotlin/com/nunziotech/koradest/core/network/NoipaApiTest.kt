@@ -370,4 +370,45 @@ class NoipaApiTest {
         assertEquals("MIM", taxonomy.administrations.single().code)
         assertEquals("Ministero Istruzione", taxonomy.administrations.single().label)
     }
+
+    @Test
+    fun pdfWithLeadingBomIsNormalizedAndHtmlLoginRedirectIsUnauthorized() = runBlocking {
+        signIn()
+        val rawPdf = "%PDF-1.7\n".toByteArray() + ByteArray(200) { 3 }
+        val bomPrefixed = byteArrayOf(0xEF.toByte(), 0xBB.toByte(), 0xBF.toByte()) + rawPdf
+        server.enqueue(payslipList("remote-bom"))
+        val id = (api.payslips() as Outcome.Success).value.single().id
+        server.takeRequest()
+
+        server.enqueue(payslipList("remote-bom"))
+        server.enqueue(MockResponse().setHeader("Content-Type", "application/pdf").setBody(okio.Buffer().write(bomPrefixed)))
+        assertEquals(rawPdf.toList(), (api.payslipPdf(id) as Outcome.Success).value.toList())
+        server.takeRequest()
+        server.takeRequest()
+
+        server.enqueue(payslipList("remote-bom"))
+        server.enqueue(
+            MockResponse()
+                .setHeader("Content-Type", "text/html; charset=utf-8")
+                .setBody("<!DOCTYPE html><html><body>Login %PDF-1.7</body></html>"),
+        )
+        assertEquals(Outcome.Failure(AppError.Unauthorized), api.payslipPdf(id))
+    }
+
+    @Test
+    fun schoolSessionHandlesConcurrentAbsorbAndRenewalSafely() = runBlocking {
+        val session = SchoolSession("JSESSIONID=init")
+        val jobs = List(16) { index ->
+            kotlinx.coroutines.launch(kotlinx.coroutines.Dispatchers.Default) {
+                repeat(50) { step ->
+                    session.absorb(listOf("C$index=val$step; Path=/"))
+                    session.consumeRenewal()
+                    assertTrue(session.header.contains("JSESSIONID=init"))
+                }
+            }
+        }
+        jobs.forEach { it.join() }
+        assertTrue(session.header.contains("C0="))
+        assertTrue(session.header.contains("C15="))
+    }
 }

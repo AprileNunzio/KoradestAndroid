@@ -110,7 +110,7 @@ class StartupLoginViewModel @Inject constructor(
             StartupLoginEvent.LoginCancelled -> mutableState.update { it.copy(pane = NoipaPane.HUB, busy = false) }
             is StartupLoginEvent.ConsentAnswered -> answerConsent(event.granted)
             StartupLoginEvent.ContinueWithoutLogin -> {
-                if (mutableState.value.hasCachedData) {
+                if (!mutableState.value.syncing) {
                     mutableState.update { it.copy(readyToProceed = true) }
                 }
             }

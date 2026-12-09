@@ -189,7 +189,7 @@ internal fun StartupLoginScreen(
                     }
                 }
 
-                if (state.hasCachedData && !state.syncing) {
+                if (!state.syncing) {
                     Spacer(Modifier.height(Spacing.S))
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,
@@ -199,15 +199,42 @@ internal fun StartupLoginScreen(
                             onClick = { onEvent(StartupLoginEvent.ContinueWithoutLogin) },
                         ) {
                             Text(
-                                text = stringResource(R.string.noipa_startup_continue_cached),
-                                style = MaterialTheme.typography.labelMedium,
+                                text = stringResource(
+                                    if (state.hasCachedData) R.string.noipa_startup_continue_cached else R.string.noipa_startup_skip,
+                                ),
+                                style = MaterialTheme.typography.labelLarge,
                             )
                         }
                         Text(
-                            text = stringResource(R.string.noipa_startup_cached_hint),
+                            text = stringResource(
+                                if (state.hasCachedData) R.string.noipa_startup_cached_hint else R.string.noipa_startup_skip_hint,
+                            ),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             textAlign = TextAlign.Center,
+                        )
+                    }
+                }
+
+                Spacer(Modifier.height(Spacing.Xs))
+                val uriHandler = androidx.compose.ui.platform.LocalUriHandler.current
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(Spacing.Xxs),
+                ) {
+                    Text(
+                        text = stringResource(R.string.noipa_unofficial_disclaimer),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                    )
+                    TextButton(
+                        onClick = { runCatching { uriHandler.openUri("https://noipa.mef.gov.it") } },
+                    ) {
+                        Text(
+                            text = stringResource(R.string.noipa_open_official_portal),
+                            style = MaterialTheme.typography.labelMedium,
                         )
                     }
                 }

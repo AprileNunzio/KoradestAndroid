@@ -81,16 +81,19 @@ object Tax730Calculator {
             .sumOf { it.amountCents }
 
         val mortgageInterest = plan.loans
-            .filter { it.kind == LoanKind.MORTGAGE }
+            .filter { it.kind == LoanKind.MORTGAGE && it.residualCents > 0L }
             .sumOf { loan ->
-                val scheduled = Debts.schedule(loan).installments
+                val loanPlan = Debts.schedule(loan)
+                val scheduled = loanPlan.installments
                     .filter { it.date.year == taxYear }
                     .sumOf { it.interestCents }
-                if (scheduled > 0L) {
-                    scheduled
-                } else {
-                    val annualRate = loan.rateBps.toDouble() / 10_000.0
-                    (loan.residualCents * annualRate).toLong().coerceAtLeast(0L)
+                when {
+                    scheduled > 0L -> scheduled
+                    loanPlan.endsOn != null && taxYear > loanPlan.endsOn.year -> 0L
+                    else -> {
+                        val annualRate = loan.rateBps.toDouble() / 10_000.0
+                        (loan.residualCents * annualRate).toLong().coerceAtLeast(0L)
+                    }
                 }
             }
             .coerceAtMost(MortgageInterestCapCents)

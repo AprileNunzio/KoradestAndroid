@@ -33,7 +33,7 @@
     <string name="legal_privacy_title">Informativa privacy</string>
     <string name="legal_privacy_subtitle">Artt. 13 e 14 del Regolamento (UE) 2016/679</string>
     <string name="legal_privacy_h0">Chi è il titolare</string>
-    <string name="legal_privacy_b0">Koradest è sviluppata da Nunzio Aprile (NunzioTech). I dati che inserisci o scarichi restano sul tuo dispositivo: lo sviluppatore non li riceve, non li vede e non può recuperarli. Per l\'uso che fai dell\'app per scopi personali e familiari vale anche l\'esclusione dell\'art. 2, paragrafo 2, lettera c del GDPR. Pubblichiamo comunque questa informativa per piena trasparenza.</string>
+    <string name="legal_privacy_b0">Koradest è sviluppata da Nunzio Aprile (NunzioTech). Contatti dello sviluppatore disponibili nella scheda Google Play e su github.com/AprileNunzio/KoradestAndroid. I dati che inserisci o scarichi restano sul tuo dispositivo: lo sviluppatore non li riceve, non li vede e non può recuperarli. Per l\'uso che fai dell\'app per scopi personali e familiari vale anche l\'esclusione dell\'art. 2, paragrafo 2, lettera c del GDPR. Pubblichiamo comunque questa informativa per piena trasparenza.</string>
     <string name="legal_privacy_h1">Responsabile della protezione dei dati</string>
     <string name="legal_privacy_b1">Non è stato nominato un responsabile della protezione dei dati: lo sviluppatore non tratta su larga scala i dati degli utenti perché non li riceve (art. 37 GDPR).</string>
     <string name="legal_privacy_h2">Quali dati</string>
@@ -45,7 +45,7 @@
     <string name="legal_privacy_h5">È obbligatorio fornirli?</string>
     <string name="legal_privacy_b5">No. Ogni dato è facoltativo. Senza un dato o un consenso non funziona solo la parte dell\'app che lo richiede.</string>
     <string name="legal_privacy_h6">Destinatari</string>
-    <string name="legal_privacy_b6">Lo sviluppatore non comunica i dati a nessuno. L\'app si collega solo ai siti ufficiali NoiPA del Ministero dell\'Economia e delle Finanze; durante l\'accesso la pagina interna raggiunge anche il gestore SPID o il servizio CIE che scegli. Questi soggetti sono titolari autonomi con proprie informative. Se stampi o condividi un documento, i dati passano al servizio del dispositivo o all\'app che scegli tu.</string>
+    <string name="legal_privacy_b6">Lo sviluppatore non comunica i dati a nessuno e non dispone di server propri. L\'app si collega ai siti ufficiali NoiPA del Ministero dell\'Economia e delle Finanze (noipa.mef.gov.it); durante l\'accesso la pagina interna raggiunge anche il gestore SPID o il servizio CIE che scegli. Questi soggetti sono titolari autonomi con proprie informative. Solo se attivi volontariamente la sincronizzazione P2P del bilancio familiare, i movimenti condivisi vengono scambiati in forma cifrata (AES-256-GCM) esclusivamente sulla rete Wi-Fi locale con il dispositivo associato tramite codice QR. Se stampi o condividi un documento, i dati passano al servizio del dispositivo o all\'app che scegli tu.</string>
     <string name="legal_privacy_h7">Trasferimenti fuori dall\'Unione europea</string>
     <string name="legal_privacy_b7">L\'app non trasferisce dati fuori dallo Spazio economico europeo. Eventuali servizi che scegli tu per stampa o condivisione seguono le loro regole.</string>
     <string name="legal_privacy_h8">Per quanto tempo</string>
@@ -53,7 +53,7 @@
     <string name="legal_privacy_h9">Decisioni automatizzate</string>
     <string name="legal_privacy_b9">Non ci sono decisioni automatizzate né profilazione ai sensi dell\'art. 22. Calcoli, punteggi e consigli sono indicazioni informative elaborate sul telefono.</string>
     <string name="legal_privacy_h10">Modifiche</string>
-    <string name="legal_privacy_b10">Versione 2 del 29 novembre 2026. Se l\'informativa cambia in modo rilevante, la nuova versione sarà mostrata nell\'app.</string>
+    <string name="legal_privacy_b10">Versione 3 del 9 dicembre 2026. Se l\'informativa cambia in modo rilevante, la nuova versione sarà mostrata nell\'app.</string>
     <string name="legal_rights_title">I tuoi diritti</string>
     <string name="legal_rights_subtitle">Come esercitarli, passo per passo</string>
     <string name="legal_rights_h0">Accesso e portabilità (artt. 15 e 20)</string>
@@ -67,13 +67,13 @@
     <string name="legal_rights_h4">Revoca del consenso (art. 7)</string>
     <string name="legal_rights_b4">In Privacy e consensi, in ogni momento. La revoca sui dati sanitari li elimina; quella su NoiPA chiude la sessione. Non rende illecito quanto fatto prima.</string>
     <string name="legal_rights_h5">Risposta alle richieste</string>
-    <string name="legal_rights_b5">Le richieste allo sviluppatore ricevono risposta entro un mese, prorogabile nei casi previsti dall\'art. 12. Lo sviluppatore non possiede i dati presenti sul tuo telefono.</string>
+    <string name="legal_rights_b5">Puoi contattare lo sviluppatore tramite la scheda Google Play o github.com/AprileNunzio/KoradestAndroid. Le richieste ricevono risposta entro un mese, prorogabile nei casi previsti dall\'art. 12. Lo sviluppatore non possiede i dati presenti sul tuo telefono.</string>
     <string name="legal_rights_h6">Reclamo e ricorso (artt. 77 e 79)</string>
     <string name="legal_rights_b6">Puoi presentare reclamo al Garante per la protezione dei dati personali, Piazza Venezia 11, 00187 Roma, www.garanteprivacy.it, oppure rivolgerti al giudice. Se vivi in un altro Paese dell\'Unione puoi rivolgerti alla tua autorità.</string>
     <string name="legal_terms_title">Termini d\'uso</string>
     <string name="legal_terms_subtitle">Condizioni e limiti dell\'app</string>
     <string name="legal_terms_h0">Applicazione indipendente</string>
-    <string name="legal_terms_b0">Koradest non è un\'applicazione ufficiale. Non è prodotta, approvata o collegata al Ministero dell\'Economia e delle Finanze, a NoiPA, al Ministero dell\'Istruzione e del Merito, ad AgID o ai gestori SPID. Nomi e marchi appartengono ai rispettivi titolari.</string>
+    <string name="legal_terms_b0">Koradest non è un\'applicazione ufficiale. Non è prodotta, approvata o collegata al Ministero dell\'Economia e delle Finanze, a NoiPA, al Ministero dell\'Istruzione e del Merito, ad AgID o ai gestori SPID. Fonte ufficiale dei dati NoiPA: https://noipa.mef.gov.it. Nomi e marchi appartengono ai rispettivi titolari.</string>
     <string name="legal_terms_h1">Natura delle informazioni</string>
     <string name="legal_terms_b1">Calcoli di servizio, punteggi, comporto, bilancio, previsioni e consigli sono indicativi. Fanno fede i documenti ufficiali, i bandi, i contratti collettivi e le comunicazioni della tua amministrazione. L\'app non fornisce consulenza legale, fiscale, finanziaria o medica.</string>
     <string name="legal_terms_h2">Il tuo accesso</string>
@@ -91,11 +91,11 @@
     <string name="legal_security_h1">Accesso e schermo</string>
     <string name="legal_security_b1">Blocco con biometria o credenziali del dispositivo, attivo in modo predefinito. Schermate e anteprime di sistema sono bloccate.</string>
     <string name="legal_security_h2">Rete</string>
-    <string name="legal_security_b2">Solo connessioni cifrate, certificati verificati e fissati per i principali siti NoiPA. Nessuna statistica, pubblicità o tracciamento.</string>
+    <string name="legal_security_b2">Solo connessioni cifrate TLS, con certificati verificati e fissati per i principali siti NoiPA. L\'eventuale sincronizzazione P2P del bilancio familiare avviene solo su rete Wi-Fi privata locale con cifratura AES-256-GCM e chiave associata via QR. Nessuna statistica, pubblicità o tracciamento.</string>
     <string name="legal_security_h3">Cosa dipende da te</string>
     <string name="legal_security_b3">Tieni aggiornati telefono e app, imposta un blocco schermo ed evita dispositivi modificati. I documenti che condividi escono dalla protezione dell\'app.</string>
     <string name="legal_security_h4">Segnalare un problema</string>
-    <string name="legal_security_b4">Se trovi una vulnerabilità, segnalala allo sviluppatore senza divulgarla, così può essere corretta.</string>
+    <string name="legal_security_b4">Se trovi una vulnerabilità, segnalala in modo privato tramite GitHub Security Advisories su github.com/AprileNunzio/KoradestAndroid o i contatti sviluppatore Google Play senza divulgarla, così può essere corretta.</string>
     <string name="legal_cookies_title">Cookie e accesso NoiPA</string>
     <string name="legal_cookies_subtitle">Solo strumenti tecnici</string>
     <string name="legal_cookies_h0">Pagina di accesso interna</string>
@@ -115,7 +115,7 @@
     <string name="legal_data_h3">NoiPA</string>
     <string name="legal_data_b3">Cosa: cedolini, certificazioni uniche, pagamenti, contratti, dati di accredito, sessione. Perché: consultarli e analizzarli. Base: consenso, art. 6.1.a. Alcune voci possono rivelare informazioni delicate, come trattenute sindacali o assenze: restano solo sul telefono. Durata: fino a cancellazione o scadenza scelta.</string>
     <string name="legal_data_h4">Bilancio familiare</string>
-    <string name="legal_data_b4">Cosa: entrate, spese, note, conti, ultime cifre delle carte, mutui, prestiti, affitto. Perché: gestire il bilancio. Base: art. 6.1.b. Durata: movimenti fino a cancellazione o scadenza scelta, il resto finché non lo elimini. Non inserire numeri completi di carta o codici.</string>
+    <string name="legal_data_b4">Cosa: entrate, spese, note, conti, ultime cifre delle carte, mutui, prestiti, affitto, salvadanai e dispositivi familiari associati via QR. Perché: gestire il bilancio e l\'eventuale sincronizzazione P2P cifrata su Wi-Fi locale. Base: art. 6.1.b. Durata: movimenti fino a cancellazione o scadenza scelta, il resto finché non lo elimini. Non inserire numeri completi di carta o codici.</string>
     <string name="legal_data_h5">Impostazioni e registro</string>
-    <string name="legal_data_b5">Cosa: preferenze, consensi con data e versione, registro delle operazioni sui dati. Perché: far funzionare l\'app e documentare le scelte. Base: artt. 6.1.b e 7. Durata: fino alla cancellazione totale. Se attivi i promemoria, il telefono conserva solo data e tipo dell\'avviso, senza importi né descrizioni.</string>
+    <string name="legal_data_b5">Cosa: preferenze, consensi con data e versione, registro delle operazioni sui dati e stato sintetico delle rate per gli avvisi. Perché: far funzionare l\'app, documentare le scelte e inviare promemoria senza importi in schermata di blocco. Base: artt. 6.1.b e 7. Durata: fino alla cancellazione totale.</string>
 </resources>

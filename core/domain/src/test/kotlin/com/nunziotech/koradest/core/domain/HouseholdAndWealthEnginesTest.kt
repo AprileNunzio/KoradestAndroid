@@ -146,4 +146,38 @@ class HouseholdAndWealthEnginesTest {
         assertEquals(30_000L, summary.monthlyGoalsNeededCents)
         assertEquals(25, summary.goalProjections.first { it.goal.id == "g1" }.progressPercent)
     }
+
+    @Test
+    fun proportionalSplitUsesObservedIncomeRegardlessOfEntryOrderAndFallsBackToEqualWhenAllZero() {
+        val m1 = HouseholdMember("m1", "A", 0, 0L, isLocalOwner = true)
+        val m2 = HouseholdMember("m2", "B", 1, 0L, isLocalOwner = false)
+        // Expense appears BEFORE incomes (as happens in newest-first ledger)
+        val entries = listOf(
+            BudgetEntry("e1", LocalDate.of(2026, 12, 25), "Affitto", 100_000L, BudgetCategory.RENT_MORTGAGE, false, "", null),
+            BudgetEntry("i1", LocalDate.of(2026, 12, 23), "Stipendio A", 300_000L, BudgetCategory.SALARY, true, "", null),
+            BudgetEntry("i2", LocalDate.of(2026, 12, 23), "Stipendio B", 100_000L, BudgetCategory.SALARY, true, "", null),
+        )
+        val household = HouseholdConfig(
+            mode = HouseholdMode.SPLIT_EXPENSES,
+            members = listOf(m1, m2),
+            entryAttributions = mapOf(
+                "i1" to EntryAttribution(memberId = "m1"),
+                "i2" to EntryAttribution(memberId = "m2"),
+                "e1" to EntryAttribution(memberId = "m1", paidByMemberId = "m1", splitRule = SplitRule.PROPORTIONAL_INCOME),
+            ),
+        )
+        val report = CoupleSettlementEngine.calculate(entries, household)
+        val aSummary = report.members.first { it.member.id == "m1" }
+        val bSummary = report.members.first { it.member.id == "m2" }
+        assertEquals(75_000L, aSummary.owedSharedCents)
+        assertEquals(25_000L, bSummary.owedSharedCents)
+
+        // When all incomes are zero, falls back cleanly to 50/50
+        val zeroEntries = listOf(
+            BudgetEntry("e1", LocalDate.of(2026, 12, 25), "Affitto", 100_000L, BudgetCategory.RENT_MORTGAGE, false, "", null),
+        )
+        val zeroReport = CoupleSettlementEngine.calculate(zeroEntries, household)
+        assertEquals(50_000L, zeroReport.members.first { it.member.id == "m1" }.owedSharedCents)
+        assertEquals(50_000L, zeroReport.members.first { it.member.id == "m2" }.owedSharedCents)
+    }
 }

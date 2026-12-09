@@ -1,7 +1,7 @@
 package com.nunziotech.koradest
 
+import android.app.NotificationManager
 import android.os.Bundle
-import android.os.Process
 import android.view.WindowManager
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -19,13 +19,17 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nunziotech.koradest.boot.BootScreen
 import com.nunziotech.koradest.core.designsystem.component.LoadingState
 import com.nunziotech.koradest.core.designsystem.theme.KoradestTheme
+import com.nunziotech.koradest.core.domain.repository.HouseholdSyncRepository
+import com.nunziotech.koradest.feature.home.HomeShortcut
 import com.nunziotech.koradest.feature.privacy.OnboardingRoute
 import com.nunziotech.koradest.lock.DeviceAuthenticator
 import com.nunziotech.koradest.lock.LockScreen
+import com.nunziotech.koradest.notifications.DailyPaymentCheckScheduler
 import com.nunziotech.koradest.reminders.ReminderScheduler
 import com.nunziotech.koradest.widget.KoradestWidgetUpdater
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
+import kotlin.system.exitProcess
 
 @AndroidEntryPoint
 class MainActivity : FragmentActivity() {
@@ -39,9 +43,13 @@ class MainActivity : FragmentActivity() {
     lateinit var reminders: ReminderScheduler
 
     @Inject
-    lateinit var widgetUpdater: KoradestWidgetUpdater
+    lateinit var dailyCheckScheduler: DailyPaymentCheckScheduler
 
-    private var pendingShortcut by mutableStateOf<com.nunziotech.koradest.feature.home.HomeShortcut?>(null)
+    @Inject
+    lateinit var householdSync: HouseholdSyncRepository
+
+    @Inject
+    lateinit var widgetUpdater: KoradestWidgetUpdater
 
     override fun onCreate(savedInstanceState: Bundle?) {
         window.setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE)
@@ -53,6 +61,8 @@ class MainActivity : FragmentActivity() {
             val gate by viewModel.gate.collectAsStateWithLifecycle()
             val biometricAvailable by viewModel.biometricAvailable.collectAsStateWithLifecycle()
             val syncProgress by viewModel.syncProgress.collectAsStateWithLifecycle()
+            val pendingShortcut by viewModel.pendingShortcut.collectAsStateWithLifecycle()
+            val authFailure by viewModel.authFailure.collectAsStateWithLifecycle()
             KoradestTheme(preferences = theme) {
                 Surface(modifier = Modifier.fillMaxSize()) {
                     var booted by rememberSaveable { mutableStateOf(false) }
@@ -63,7 +73,10 @@ class MainActivity : FragmentActivity() {
                             when (gate) {
                                 GateState.Loading -> LoadingState()
                                 GateState.Onboarding -> OnboardingRoute(onFinished = viewModel::onOnboardingFinished)
-                                GateState.Locked -> LockScreen(onAuthenticate = ::authenticate)
+                                GateState.Locked -> LockScreen(
+                                    onAuthenticate = ::authenticate,
+                                    authFailure = authFailure,
+                                )
                                 GateState.Login -> com.nunziotech.koradest.feature.noipa.login.StartupLoginRoute(
                                     onProceed = viewModel::onLoginProceed,
                                 )
@@ -72,7 +85,7 @@ class MainActivity : FragmentActivity() {
                                     syncProgress = syncProgress,
                                     onErased = ::terminate,
                                     initialShortcut = pendingShortcut,
-                                    onShortcutConsumed = { pendingShortcut = null },
+                                    onShortcutConsumed = viewModel::onShortcutConsumed,
                                 )
                             }
                         }
@@ -89,7 +102,7 @@ class MainActivity : FragmentActivity() {
 
     private fun consumeShortcut(intent: android.content.Intent?) {
         val raw = intent?.getStringExtra(ExtraShortcut) ?: return
-        pendingShortcut = com.nunziotech.koradest.feature.home.HomeShortcut.entries.firstOrNull { it.name == raw }
+        HomeShortcut.entries.firstOrNull { it.name == raw }?.let(viewModel::onShortcutReceived)
         intent.removeExtra(ExtraShortcut)
     }
 
@@ -104,14 +117,22 @@ class MainActivity : FragmentActivity() {
     }
 
     private fun authenticate() {
-        authenticator.authenticate(this, onSuccess = viewModel::onUnlocked, onFailure = {})
+        viewModel.onAuthenticationStarted()
+        authenticator.authenticate(
+            activity = this,
+            onSuccess = viewModel::onUnlocked,
+            onFailure = viewModel::onAuthenticationFailed,
+        )
     }
 
     private fun terminate() {
         reminders.cancelAll()
+        dailyCheckScheduler.cancel()
+        runCatching { householdSync.stopBackgroundDiscovery() }
+        runCatching { getSystemService(NotificationManager::class.java)?.cancelAll() }
         widgetUpdater.clear()
         finishAndRemoveTask()
-        Process.killProcess(Process.myPid())
+        window.decorView.post { exitProcess(0) }
     }
 
     companion object {

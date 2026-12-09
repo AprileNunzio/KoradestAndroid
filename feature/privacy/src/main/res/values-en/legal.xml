@@ -33,7 +33,7 @@
     <string name="legal_privacy_title">Privacy notice</string>
     <string name="legal_privacy_subtitle">Arts. 13 and 14 of Regulation (EU) 2016/679</string>
     <string name="legal_privacy_h0">Who is the controller</string>
-    <string name="legal_privacy_b0">Koradest is developed by Nunzio Aprile (NunzioTech). The data you enter or download stays on your device: the developer does not receive it, cannot see it and cannot recover it. Your own personal and household use also falls under the exemption in Article 2(2), point c, GDPR. We publish this notice anyway for full transparency.</string>
+    <string name="legal_privacy_b0">Koradest is developed by Nunzio Aprile (NunzioTech). Developer contact details are available on the Google Play listing and at github.com/AprileNunzio/KoradestAndroid. The data you enter or download stays on your device: the developer does not receive it, cannot see it and cannot recover it. Your own personal and household use also falls under the exemption in Article 2(2), point c, GDPR. We publish this notice anyway for full transparency.</string>
     <string name="legal_privacy_h1">Data protection officer</string>
     <string name="legal_privacy_b1">No data protection officer has been appointed: the developer does not process user data on a large scale because it never receives it (Article 37 GDPR).</string>
     <string name="legal_privacy_h2">Which data</string>
@@ -45,7 +45,7 @@
     <string name="legal_privacy_h5">Is providing data mandatory?</string>
     <string name="legal_privacy_b5">No. All data is optional. Without a piece of data or a consent only the feature that needs it stops working.</string>
     <string name="legal_privacy_h6">Recipients</string>
-    <string name="legal_privacy_b6">The developer discloses data to nobody. The app connects only to the official NoiPA websites of the Italian Ministry of Economy and Finance; during sign-in the internal page also reaches the SPID provider or CIE service you choose. They are independent controllers with their own notices. If you print or share a document, data goes to the device service or app you choose.</string>
+    <string name="legal_privacy_b6">The developer discloses data to nobody and operates no backend servers. The app connects to the official NoiPA websites of the Italian Ministry of Economy and Finance (noipa.mef.gov.it); during sign-in the internal page also reaches the SPID provider or CIE service you choose. They are independent controllers with their own notices. Only if you voluntarily enable P2P family budget sync, shared budget items are exchanged encrypted (AES-256-GCM) solely over your local Wi-Fi network with the QR-paired device. If you print or share a document, data goes to the device service or app you choose.</string>
     <string name="legal_privacy_h7">Transfers outside the European Union</string>
     <string name="legal_privacy_b7">The app transfers no data outside the European Economic Area. Services you choose for printing or sharing follow their own rules.</string>
     <string name="legal_privacy_h8">Retention</string>
@@ -53,7 +53,7 @@
     <string name="legal_privacy_h9">Automated decisions</string>
     <string name="legal_privacy_b9">There is no automated decision-making or profiling under Article 22. Calculations, scores and tips are informative and computed on the phone.</string>
     <string name="legal_privacy_h10">Changes</string>
-    <string name="legal_privacy_b10">Version 2 of 29 November 2026. Material changes to this notice will be shown in the app.</string>
+    <string name="legal_privacy_b10">Version 3 of 9 December 2026. Material changes to this notice will be shown in the app.</string>
     <string name="legal_rights_title">Your rights</string>
     <string name="legal_rights_subtitle">How to exercise them, step by step</string>
     <string name="legal_rights_h0">Access and portability (Arts. 15 and 20)</string>
@@ -67,13 +67,13 @@
     <string name="legal_rights_h4">Withdrawing consent (Art. 7)</string>
     <string name="legal_rights_b4">In Privacy and consents, at any time. Withdrawing health consent deletes that data; withdrawing NoiPA consent ends the session. It does not affect earlier processing.</string>
     <string name="legal_rights_h5">Answering requests</string>
-    <string name="legal_rights_b5">Requests to the developer are answered within one month, extendable where Article 12 allows. The developer does not hold the data on your phone.</string>
+    <string name="legal_rights_b5">You can contact the developer through the Google Play listing or github.com/AprileNunzio/KoradestAndroid. Requests are answered within one month, extendable where Article 12 allows. The developer does not hold the data on your phone.</string>
     <string name="legal_rights_h6">Complaint and remedy (Arts. 77 and 79)</string>
     <string name="legal_rights_b6">You may lodge a complaint with the Italian data protection authority (Garante), Piazza Venezia 11, 00187 Rome, www.garanteprivacy.it, or go to court. If you live in another EU country you may contact your own authority.</string>
     <string name="legal_terms_title">Terms of use</string>
     <string name="legal_terms_subtitle">Conditions and limits of the app</string>
     <string name="legal_terms_h0">Independent application</string>
-    <string name="legal_terms_b0">Koradest is not an official application. It is not made, approved by or linked to the Italian Ministry of Economy and Finance, NoiPA, the Ministry of Education, AgID or SPID providers. Names and trademarks belong to their owners.</string>
+    <string name="legal_terms_b0">Koradest is not an official application. It is not made, approved by or linked to the Italian Ministry of Economy and Finance, NoiPA, the Ministry of Education, AgID or SPID providers. Official NoiPA data source: https://noipa.mef.gov.it. Names and trademarks belong to their owners.</string>
     <string name="legal_terms_h1">Nature of the information</string>
     <string name="legal_terms_b1">Service calculations, scores, sick leave, budget, forecasts and tips are indicative. Official documents, calls for applications, collective agreements and your administration prevail. The app gives no legal, tax, financial or medical advice.</string>
     <string name="legal_terms_h2">Your sign-in</string>
@@ -91,11 +91,11 @@
     <string name="legal_security_h1">Access and screen</string>
     <string name="legal_security_b1">Lock with biometrics or device credentials, on by default. Screenshots and system previews are blocked.</string>
     <string name="legal_security_h2">Network</string>
-    <string name="legal_security_b2">Encrypted connections only, with certificate checks and pinning for the main NoiPA sites. No analytics, advertising or tracking.</string>
+    <string name="legal_security_b2">Encrypted TLS connections only, with certificate checks and pinning for the main NoiPA sites. Optional P2P family budget sync runs exclusively over your private local Wi-Fi with AES-256-GCM encryption and QR-exchanged keys. No analytics, advertising or tracking.</string>
     <string name="legal_security_h3">What depends on you</string>
     <string name="legal_security_b3">Keep phone and app up to date, set a screen lock and avoid modified devices. Documents you share leave the app protection.</string>
     <string name="legal_security_h4">Reporting a problem</string>
-    <string name="legal_security_b4">If you find a vulnerability, report it to the developer without disclosing it, so it can be fixed.</string>
+    <string name="legal_security_b4">If you find a vulnerability, report it privately via GitHub Security Advisories at github.com/AprileNunzio/KoradestAndroid or the Google Play developer contact without disclosing it publicly, so it can be fixed.</string>
     <string name="legal_cookies_title">Cookies and NoiPA sign-in</string>
     <string name="legal_cookies_subtitle">Technical tools only</string>
     <string name="legal_cookies_h0">Internal sign-in page</string>
@@ -115,7 +115,7 @@
     <string name="legal_data_h3">NoiPA</string>
     <string name="legal_data_b3">What: payslips, tax certificates, payments, contracts, credit details, session. Why: to view and analyse them. Basis: consent, Art. 6.1.a. Some lines may reveal sensitive information such as union dues or absences: they stay on the phone. Duration: until deletion or chosen expiry.</string>
     <string name="legal_data_h4">Family budget</string>
-    <string name="legal_data_b4">What: income, expenses, notes, accounts, last card digits, mortgages, loans, rent. Why: to run your budget. Basis: Art. 6.1.b. Duration: movements until deletion or chosen expiry, the rest until you delete it. Never enter full card numbers or codes.</string>
+    <string name="legal_data_b4">What: income, expenses, notes, accounts, last card digits, mortgages, loans, rent, savings goals and QR-paired household devices. Why: to run your budget and optional encrypted local Wi-Fi P2P sync. Basis: Art. 6.1.b. Duration: movements until deletion or chosen expiry, the rest until you delete it. Never enter full card numbers or codes.</string>
     <string name="legal_data_h5">Settings and log</string>
-    <string name="legal_data_b5">What: preferences, consents with date and version, log of data operations. Why: to run the app and record choices. Basis: Arts. 6.1.b and 7. Duration: until full deletion. If you turn reminders on, the phone keeps only the date and type of each alert, with no amounts or descriptions.</string>
+    <string name="legal_data_b5">What: preferences, consents with date and version, log of data operations and compact installment status digest for alerts. Why: to run the app, record choices and send privacy-safe reminders without amounts on the lock screen. Basis: Arts. 6.1.b and 7. Duration: until full deletion.</string>
 </resources>

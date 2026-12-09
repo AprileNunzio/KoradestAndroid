@@ -43,8 +43,8 @@ data class PlannedItem(
     val monthlyCents: Long
         get() = when {
             frequency == Frequency.ONCE -> 0L
-            frequency.weeks > 0L -> amountCents * WeeksPerYear / (frequency.weeks * MonthsPerYear)
-            else -> amountCents / frequency.months
+            frequency.weeks > 0L -> kotlin.math.round((amountCents.toDouble() * WeeksPerYear) / (frequency.weeks * MonthsPerYear)).toLong()
+            else -> kotlin.math.round(amountCents.toDouble() / frequency.months).toLong()
         }
 
     companion object {

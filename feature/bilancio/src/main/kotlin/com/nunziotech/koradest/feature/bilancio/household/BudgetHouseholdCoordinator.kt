@@ -83,7 +83,20 @@ class BudgetHouseholdCoordinator @Inject constructor(
                 }
             }
             is BudgetEvent.DeleteHouseholdMember -> runAction(BudgetNotice.DELETED) {
-                updateHousehold { cfg -> cfg.copy(members = cfg.members.filterNot { it.id == event.memberId }) }
+                updateHousehold { cfg ->
+                    val remaining = cfg.members.filterNot { it.id == event.memberId }
+                    val fallbackOwnerId = (remaining.firstOrNull { it.isLocalOwner } ?: remaining.firstOrNull())?.id.orEmpty()
+                    val cleanedAttributions = cfg.entryAttributions.mapValues { (_, attr) ->
+                        val nextMember = if (attr.memberId == event.memberId) fallbackOwnerId else attr.memberId
+                        val nextPayer = if (attr.paidByMemberId == event.memberId) fallbackOwnerId else attr.paidByMemberId
+                        if (nextMember == attr.memberId && nextPayer == attr.paidByMemberId) {
+                            attr
+                        } else {
+                            attr.copy(memberId = nextMember, paidByMemberId = nextPayer)
+                        }
+                    }
+                    cfg.copy(members = remaining, entryAttributions = cleanedAttributions)
+                }
             }
             is BudgetEvent.SaveSavingsGoal -> runAction(BudgetNotice.SAVED) { saveGoal(event.goal) }
             is BudgetEvent.ContributeSavingsGoal -> runAction(BudgetNotice.SAVED) {

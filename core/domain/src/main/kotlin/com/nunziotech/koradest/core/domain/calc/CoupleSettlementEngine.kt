@@ -58,12 +58,16 @@ object CoupleSettlementEngine {
         var totalShared = 0L
 
         for (entry in entries) {
+            if (entry.type != MovementType.INCOME) continue
             val attr = household.entryAttributions[entry.id] ?: EntryAttribution(memberId = defaultOwnerId)
             val actorId = attr.memberId.takeIf { it in incomeByMember } ?: defaultOwnerId
-            if (entry.type == MovementType.INCOME) {
-                incomeByMember[actorId] = (incomeByMember[actorId] ?: 0L) + entry.amountCents
-                continue
-            }
+            incomeByMember[actorId] = (incomeByMember[actorId] ?: 0L) + entry.amountCents
+        }
+
+        for (entry in entries) {
+            if (entry.type == MovementType.INCOME) continue
+            val attr = household.entryAttributions[entry.id] ?: EntryAttribution(memberId = defaultOwnerId)
+            val actorId = attr.memberId.takeIf { it in incomeByMember } ?: defaultOwnerId
             val payerId = attr.paidByMemberId.takeIf { it in paidSharedByMember } ?: actorId
             if (household.mode == HouseholdMode.SHARED_POOL) {
                 paidSharedByMember[payerId] = (paidSharedByMember[payerId] ?: 0L) + entry.amountCents
@@ -91,18 +95,23 @@ object CoupleSettlementEngine {
                 }
                 SplitRule.PROPORTIONAL_INCOME -> {
                     paidSharedByMember[payerId] = (paidSharedByMember[payerId] ?: 0L) + entry.amountCents
-                    val weights = members.map { member ->
+                    val rawWeights = members.map { member ->
                         val declared = member.monthlyIncomeCents
                         val observed = incomeByMember[member.id] ?: 0L
-                        (if (declared > 0L) declared else observed).coerceAtLeast(1L)
+                        (if (declared > 0L) declared else observed).coerceAtLeast(0L)
                     }
-                    val totalWeight = weights.sum().coerceAtLeast(1L)
+                    val totalRaw = rawWeights.sum()
+                    val weights = if (totalRaw > 0L) rawWeights else List(members.size) { 1L }
+                    val totalWeight = if (totalRaw > 0L) totalRaw else members.size.toLong()
                     var allocated = 0L
                     members.forEachIndexed { idx, m ->
                         val share = if (idx == members.lastIndex) {
                             entry.amountCents - allocated
                         } else {
-                            (entry.amountCents * weights[idx]) / totalWeight
+                            java.math.BigDecimal.valueOf(entry.amountCents)
+                                .multiply(java.math.BigDecimal.valueOf(weights[idx]))
+                                .divide(java.math.BigDecimal.valueOf(totalWeight), 0, java.math.RoundingMode.DOWN)
+                                .toLong()
                         }
                         allocated += share
                         owedSharedByMember[m.id] = (owedSharedByMember[m.id] ?: 0L) + share
@@ -112,7 +121,10 @@ object CoupleSettlementEngine {
                 SplitRule.CUSTOM_PERCENT -> {
                     paidSharedByMember[payerId] = (paidSharedByMember[payerId] ?: 0L) + entry.amountCents
                     val bps = attr.ownerShareBps.toLong().coerceIn(0L, FullBasisPoints)
-                    val primaryShare = (entry.amountCents * bps) / FullBasisPoints
+                    val primaryShare = java.math.BigDecimal.valueOf(entry.amountCents)
+                        .multiply(java.math.BigDecimal.valueOf(bps))
+                        .divide(java.math.BigDecimal.valueOf(FullBasisPoints), 0, java.math.RoundingMode.DOWN)
+                        .toLong()
                     val rest = entry.amountCents - primaryShare
                     val others = members.filterNot { it.id == payerId }
                     owedSharedByMember[payerId] = (owedSharedByMember[payerId] ?: 0L) + primaryShare
