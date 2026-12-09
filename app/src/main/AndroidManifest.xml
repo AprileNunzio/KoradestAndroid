@@ -59,6 +59,10 @@
             </intent-filter>
         </receiver>
 
+        <receiver
+            android:name=".notifications.DailyPaymentCheckReceiver"
+            android:exported="false" />
+
         <service
             android:name=".privacy.PrivacyTileService"
             android:exported="true"

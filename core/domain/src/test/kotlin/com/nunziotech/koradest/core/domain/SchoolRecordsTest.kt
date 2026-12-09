@@ -192,4 +192,87 @@ class SchoolRecordsTest {
         org.junit.Assert.assertFalse(dec.isArrears)
         org.junit.Assert.assertFalse(dec.schoolAccepted)
     }
+
+    @Test
+    fun historicalSettledPaymentsNeverInflatePendingTotal() {
+        val today = LocalDate.of(2026, 12, 9)
+        val rows = buildList {
+            for (year in 2022..2025) {
+                for (month in 1..10) {
+                    val mm = "%02d".format(month)
+                    add(
+                        SchoolPayrollRow(
+                            SchoolPayrollSection.INSTALLMENTS,
+                            listOf("ROSSI ANNA", "$mm - $year", "AUTORIZZATO PAGAMENTO", "1.100,00"),
+                            emptyList(),
+                            year,
+                        ),
+                    )
+                    add(
+                        SchoolPayrollRow(
+                            SchoolPayrollSection.PAYMENTS,
+                            listOf("ROSSI ANNA", "1", "$mm/$year", "$mm/$year", "10 - EMISSIONE ORDINARIA", "EMESSO", "1.100,00"),
+                            listOf("1", "${year}$mm", "10"),
+                            year,
+                        ),
+                    )
+                }
+            }
+            add(
+                SchoolPayrollRow(
+                    SchoolPayrollSection.INSTALLMENTS,
+                    listOf("ROSSI ANNA", "10 - 2026", "IN ATTESA DI FONDI", "1.250,00"),
+                    emptyList(),
+                    2026,
+                ),
+            )
+        }
+        val reports = SchoolRecords.evaluateInstallments(rows, emptyList(), emptyList(), today)
+        val pending = reports.filter { it.isPending }
+        assertEquals(1, pending.size)
+        assertEquals(YearMonth.of(2026, 10), pending.first().period)
+        assertEquals(125_000L, pending.sumOf { it.totalAmountCents })
+        val old2023 = reports.first { it.period == YearMonth.of(2023, 5) }
+        assertTrue(old2023.isPaid)
+        assertEquals(
+            com.nunziotech.koradest.core.domain.calc.InstallmentVerification.SETTLED_HISTORICAL,
+            old2023.verification,
+        )
+    }
+
+    @Test
+    fun installmentDetailEnrichesSchoolAuthDateAndEstimatedNet() {
+        val today = LocalDate.of(2026, 12, 9)
+        val rows = listOf(
+            SchoolPayrollRow(
+                SchoolPayrollSection.INSTALLMENTS,
+                listOf("ROSSI ANNA", "11 - 2026", "ELABORATO"),
+                emptyList(),
+                2026,
+            ),
+        )
+        val detail = com.nunziotech.koradest.core.model.InstallmentDetail(
+            periodKey = "202611",
+            processingStatus = "AUTORIZZATO SCUOLA",
+            schoolAuthDate = LocalDate.of(2026, 11, 28),
+            grossCents = 120_000L,
+            employeeSocialCents = 11_500L,
+            taxWithholdingCents = 10_000L,
+        )
+        val report = SchoolRecords.evaluateInstallments(
+            rows = rows,
+            paymentDetails = emptyList(),
+            payslips = emptyList(),
+            today = today,
+            installmentDetails = listOf(detail),
+        ).single()
+        assertEquals(com.nunziotech.koradest.core.domain.calc.InstallmentStage.SCHOOL_AUTHORIZED, report.stage)
+        assertEquals(LocalDate.of(2026, 11, 28), report.schoolAuthDate)
+        assertEquals(98_500L, report.totalAmountCents)
+        assertTrue(report.schoolAccepted)
+        assertEquals(
+            com.nunziotech.koradest.core.domain.calc.InstallmentVerification.VERIFIED_INSTALLMENT_DETAIL,
+            report.verification,
+        )
+    }
 }

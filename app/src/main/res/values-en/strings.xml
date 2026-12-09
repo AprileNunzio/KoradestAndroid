@@ -59,4 +59,19 @@
     <string name="shortcut_career_long">School career and absences</string>
     <string name="shortcut_search_short">Search</string>
     <string name="shortcut_search_long">Koradest global search</string>
+    <string name="notif_channel_updates">NoiPA installment and payment updates</string>
+    <string name="notif_channel_updates_description">Alerts for installment approvals, new credit dates and daily checks</string>
+    <string name="notif_payment_date_title">NoiPA credit date confirmed</string>
+    <string name="notif_payment_date_text">A new payment date has been set. Open Koradest for details.</string>
+    <string name="notif_payment_stage_title">NoiPA installment status updated</string>
+    <string name="notif_payment_stage_text">One or more installments moved forward (approval or payment authorization).</string>
+    <string name="notif_pending_check_title">Check pending installments</string>
+    <string name="notif_pending_check_text">You have pending school installments: refresh NoiPA to check funds and dates.</string>
+    <string name="notif_onboarding_title">Enable smart notifications</string>
+    <string name="notif_onboarding_body">Stay updated on your school payments without opening the app every day:</string>
+    <string name="notif_onboarding_point_payments">Instant alerts for installment approvals, funds and new NoiPA credit dates</string>
+    <string name="notif_onboarding_point_deadlines">Reminders for contract end dates, NASpI window and Vault documents</string>
+    <string name="notif_onboarding_point_privacy">Privacy first: no amounts or sensitive data shown on the lock screen</string>
+    <string name="notif_onboarding_enable">Enable notifications</string>
+    <string name="notif_onboarding_later">Later</string>
 </resources>

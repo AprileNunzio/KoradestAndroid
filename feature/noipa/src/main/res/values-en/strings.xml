@@ -461,4 +461,12 @@
     <string name="noipa_rata_voci_retribuite">Paid items</string>
     <string name="noipa_rata_ritenute">Withholdings</string>
     <string name="noipa_rata_riduzioni">Reductions</string>
+    <string name="noipa_pending_verified">Pending installment statuses updated from NoiPA.</string>
+    <string name="noipa_installments_verify_action">Verify pending installments</string>
+    <string name="noipa_installments_verifying">Verifying…</string>
+    <string name="noipa_installment_school_auth_short">School auth. %1$s</string>
+    <plurals name="noipa_installments_unpriced_count">
+        <item quantity="one">+1 calculating</item>
+        <item quantity="other">+%1$d calculating</item>
+    </plurals>
 </resources>

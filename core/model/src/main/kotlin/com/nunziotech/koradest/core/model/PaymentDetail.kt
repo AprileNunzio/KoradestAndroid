@@ -54,9 +54,13 @@ data class PaymentDetail(
     val contracts: List<List<String>> = emptyList(),
     val reductions: List<List<String>> = emptyList(),
     val revision: Int = 0,
+    val summaryOnly: Boolean = false,
 ) {
     val isOutdated: Boolean
         get() = revision < Revision
+
+    val isSettled: Boolean
+        get() = collectedOn != null || cancelled
 
     companion object {
         const val Revision = 2

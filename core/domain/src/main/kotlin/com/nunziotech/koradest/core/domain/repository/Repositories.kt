@@ -63,6 +63,7 @@ interface NoipaRepository {
     fun observeSyncProgress(): Flow<com.nunziotech.koradest.core.model.NoipaSyncProgress> = kotlinx.coroutines.flow.emptyFlow()
     suspend fun paymentDetail(reference: PaymentReference): Outcome<Unit>
     suspend fun installmentDetail(periodKey: String, detailRef: List<String>): Outcome<Unit> = Outcome.Success(Unit)
+    suspend fun verifyPendingInstallments(): Outcome<Int> = Outcome.Success(0)
     fun observeSession(): Flow<SessionState>
     suspend fun captureSession(): Outcome<Unit>
     suspend fun signOut(): Outcome<Unit>

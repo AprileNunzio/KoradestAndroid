@@ -27,7 +27,7 @@ enum class NoipaTab { TODAY, PAY, DOCUMENTS, PROFILE }
 
 enum class NoipaAnalysis { ADVICE, PAY, PAYMENTS, SALARY, CONTRACTS, SENIORITY }
 
-enum class NoipaNotice { SYNCED, SALARY_APPLIED }
+enum class NoipaNotice { SYNCED, SALARY_APPLIED, PENDING_VERIFIED }
 
 data class NoipaUiState(
     val today: LocalDate = LocalDate.ofEpochDay(0),
@@ -52,6 +52,7 @@ data class NoipaUiState(
     val selectedPayment: PaymentReference? = null,
     val selectedInstallment: YearMonth? = null,
     val detailLoading: Boolean = false,
+    val verifyingPending: Boolean = false,
     val amountsHidden: Boolean = false,
     val failure: AppError? = null,
     val notice: NoipaNotice? = null,
@@ -80,6 +81,7 @@ sealed interface NoipaEvent {
     data object LoginCancelled : NoipaEvent
     data object LoginChooserDismissed : NoipaEvent
     data object RefreshClicked : NoipaEvent
+    data object VerifyPendingClicked : NoipaEvent
     data object SignOutClicked : NoipaEvent
     data object SignOutConfirmed : NoipaEvent
     data object SignOutDismissed : NoipaEvent

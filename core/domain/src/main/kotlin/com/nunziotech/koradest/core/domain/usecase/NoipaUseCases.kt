@@ -79,6 +79,15 @@ class LoadInstallmentDetailUseCase @Inject constructor(
         else Outcome.Failure(AppError.ConsentMissing)
 }
 
+class VerifyPendingInstallmentsUseCase @Inject constructor(
+    private val repository: NoipaRepository,
+    private val consents: ConsentRepository,
+) {
+    suspend operator fun invoke(): Outcome<Int> =
+        if (consents.isGranted(ConsentType.PAYROLL_SYNC)) repository.verifyPendingInstallments()
+        else Outcome.Failure(AppError.ConsentMissing)
+}
+
 class SyncPayslipToBudgetUseCase @Inject constructor(private val budget: BudgetRepository) {
     suspend operator fun invoke(payslip: Payslip, description: String): Outcome<Unit> =
         budget.saveEntry(

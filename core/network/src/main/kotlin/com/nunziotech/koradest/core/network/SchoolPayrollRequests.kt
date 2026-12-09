@@ -12,7 +12,7 @@ internal object SchoolPayrollRequests {
     private const val ContractsReferrer = "$Origin/group/mypa/monitoraggio-contratti-scuola"
     private const val PaymentsReferrer = "$Origin/group/mypa/consultazione-rata-amministrati"
     private val TaxCodePattern = Regex("^[A-Z0-9]{16}$")
-    private val YearRange = 2000..2100
+    private val YearRange = 1990..2100
 
     fun isValidTaxCode(value: String): Boolean = TaxCodePattern.matches(value)
 

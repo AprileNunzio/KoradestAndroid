@@ -14,6 +14,7 @@ data class NoipaArchive(
     val syncedAt: Instant? = null,
     val payments: List<PaymentDetail> = emptyList(),
     val installmentDetails: List<InstallmentDetail> = emptyList(),
+    val syncedHistoricalYears: Set<Int> = emptySet(),
 ) {
     fun merged(
         newRecords: List<NoipaRecord> = emptyList(),
@@ -21,6 +22,7 @@ data class NoipaArchive(
         newSchool: List<SchoolPayrollRow> = emptyList(),
         newPayments: List<PaymentDetail> = emptyList(),
         newInstallmentDetails: List<InstallmentDetail> = emptyList(),
+        newSyncedHistoricalYears: Set<Int> = emptySet(),
         at: Instant,
     ): NoipaArchive {
         val salaryYears = newSalaries.map { it.year }.toSet()
@@ -35,6 +37,7 @@ data class NoipaArchive(
             syncedAt = at,
             payments = payments.filterNot { it.reference in paymentKeys } + newPayments,
             installmentDetails = installmentDetails.filterNot { it.periodKey in installmentKeys } + newInstallmentDetails,
+            syncedHistoricalYears = syncedHistoricalYears + newSyncedHistoricalYears,
         )
     }
 
@@ -44,5 +47,6 @@ data class NoipaArchive(
         school = school.filter { it.year >= year },
         payments = payments.filter { it.reference.installment.take(4).toInt() >= year },
         installmentDetails = installmentDetails.filter { (it.periodKey.take(4).toIntOrNull() ?: year) >= year },
+        syncedHistoricalYears = syncedHistoricalYears.filter { it >= year }.toSet(),
     )
 }

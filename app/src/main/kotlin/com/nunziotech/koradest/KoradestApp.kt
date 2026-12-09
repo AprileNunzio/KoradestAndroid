@@ -60,6 +60,7 @@ fun KoradestApp(
 ) {
     hiltViewModel<ReminderViewModel>()
     hiltViewModel<WidgetSyncViewModel>()
+    com.nunziotech.koradest.notifications.NotificationOnboardingHost()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val current = backStackEntry?.destination
     val selected = TopLevelDestination.entries.firstOrNull { top ->

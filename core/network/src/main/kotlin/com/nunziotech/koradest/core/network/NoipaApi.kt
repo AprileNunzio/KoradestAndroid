@@ -18,6 +18,8 @@ interface NoipaApi {
     suspend fun salaryHistory(): Outcome<List<AnnualSalary>>
     suspend fun schoolHistory(years: List<Int>): Outcome<List<SchoolPayrollRow>>
     suspend fun paymentDetails(references: List<PaymentReference>): Outcome<List<PaymentDetail>>
+    suspend fun paymentOrderSummaries(references: List<PaymentReference>): Outcome<List<PaymentDetail>> =
+        paymentDetails(references)
     suspend fun installmentDetail(
         periodKey: String,
         detailRef: List<String>,

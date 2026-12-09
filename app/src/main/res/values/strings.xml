@@ -60,4 +60,19 @@
     <string name="shortcut_career_long">Carriera e assenze scuola</string>
     <string name="shortcut_search_short">Cerca</string>
     <string name="shortcut_search_long">Ricerca globale Koradest</string>
+    <string name="notif_channel_updates">Aggiornamenti rate e pagamenti NoiPA</string>
+    <string name="notif_channel_updates_description">Avvisi su approvazione rate, nuove date di accredito e controlli giornalieri</string>
+    <string name="notif_payment_date_title">Data di accredito NoiPA confermata</string>
+    <string name="notif_payment_date_text">È stata fissata una nuova data di esigibilità. Apri Koradest per i dettagli.</string>
+    <string name="notif_payment_stage_title">Aggiornamento stato rata NoiPA</string>
+    <string name="notif_payment_stage_text">Una o più rate hanno avanzato di stato (approvazione o autorizzazione pagamento).</string>
+    <string name="notif_pending_check_title">Controlla le rate in sospeso</string>
+    <string name="notif_pending_check_text">Hai rate scolastiche ancora in attesa: aggiorna NoiPA per verificare fondi e date.</string>
+    <string name="notif_onboarding_title">Attiva le notifiche intelligenti</string>
+    <string name="notif_onboarding_body">Resta sempre aggiornato sui tuoi pagamenti scolastici senza aprire l\'app ogni giorno:</string>
+    <string name="notif_onboarding_point_payments">Avvisi immediati su approvazione rate, fondi e nuove date di accredito NoiPA</string>
+    <string name="notif_onboarding_point_deadlines">Promemoria per scadenze contratti, finestra NASpI e documenti in Cassaforte</string>
+    <string name="notif_onboarding_point_privacy">Privacy garantita: nessun importo o dato sensibile mostrato in schermata di blocco</string>
+    <string name="notif_onboarding_enable">Attiva notifiche</string>
+    <string name="notif_onboarding_later">Più tardi</string>
 </resources>

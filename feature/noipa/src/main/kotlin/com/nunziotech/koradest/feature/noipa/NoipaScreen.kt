@@ -196,6 +196,7 @@ private fun Feedback(state: NoipaUiState, snackbar: SnackbarHostState, onEvent: 
             when (it) {
                 NoipaNotice.SYNCED -> R.string.noipa_synced
                 NoipaNotice.SALARY_APPLIED -> R.string.noipa_salary_applied
+                NoipaNotice.PENDING_VERIFIED -> R.string.noipa_pending_verified
             },
         )
     }

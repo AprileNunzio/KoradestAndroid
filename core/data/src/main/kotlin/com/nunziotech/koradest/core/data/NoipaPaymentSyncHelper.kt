@@ -1,0 +1,189 @@
+package com.nunziotech.koradest.core.data
+
+import com.nunziotech.koradest.core.domain.calc.SchoolRecords
+import com.nunziotech.koradest.core.model.AppError
+import com.nunziotech.koradest.core.model.InstallmentDetail
+import com.nunziotech.koradest.core.model.NoipaArchive
+import com.nunziotech.koradest.core.model.Outcome
+import com.nunziotech.koradest.core.model.PaymentDetail
+import com.nunziotech.koradest.core.model.Payslip
+import com.nunziotech.koradest.core.model.SchoolPayrollRow
+import com.nunziotech.koradest.core.network.NoipaApi
+import java.time.LocalDate
+import java.time.YearMonth
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
+import kotlinx.coroutines.withTimeoutOrNull
+
+internal data class PendingVerificationBatch(
+    val payments: List<PaymentDetail>,
+    val installmentDetails: List<InstallmentDetail>,
+) {
+    val updatedCount: Int get() = payments.size + installmentDetails.size
+}
+
+internal class NoipaPaymentSyncHelper(
+    private val api: NoipaApi,
+) {
+
+    suspend fun fetchRecentOrderSummaries(
+        rows: List<SchoolPayrollRow>,
+        existing: List<PaymentDetail>,
+        today: LocalDate,
+    ): Outcome<List<PaymentDetail>> {
+        val oldest = YearMonth.from(today).minusMonths(DetailMonths)
+        val existingByRef = existing.associateBy { it.reference }
+        val settled = existing
+            .filter { detail -> !detail.isOutdated && detail.isSettled }
+            .map { it.reference }
+            .toSet()
+        val wanted = SchoolRecords.payments(rows)
+            .filter { it.paidIn >= oldest }
+            .mapNotNull { it.reference }
+            .distinct()
+            .filterNot { it in settled }
+            .take(DetailBatch)
+        if (wanted.isEmpty()) return Outcome.Success(emptyList())
+        return when (val outcome = api.paymentOrderSummaries(wanted)) {
+            is Outcome.Failure -> outcome
+            is Outcome.Success -> Outcome.Success(
+                outcome.value.map { incoming -> mergeSummaryWithExisting(incoming, existingByRef[incoming.reference]) },
+            )
+        }
+    }
+
+    suspend fun fetchPendingInstallmentDetails(
+        rows: List<SchoolPayrollRow>,
+        payments: List<PaymentDetail>,
+        payslips: List<Payslip>,
+        existingDetails: List<InstallmentDetail>,
+        today: LocalDate,
+        forceRefresh: Boolean = false,
+    ): Outcome<List<InstallmentDetail>> {
+        val existingKeys = existingDetails.map { it.periodKey }.toSet()
+        val pending = SchoolRecords.evaluateInstallments(
+            rows = rows,
+            paymentDetails = payments,
+            payslips = payslips,
+            today = today,
+            installmentDetails = existingDetails,
+        ).filter { it.isPending }
+            .sortedByDescending { it.period }
+            .filter { report -> forceRefresh || SchoolRecords.periodKey(report.period) !in existingKeys }
+            .take(PendingDetailBatch)
+        if (pending.isEmpty()) return Outcome.Success(emptyList())
+        val semaphore = Semaphore(InstallmentConcurrency)
+        val results = coroutineScope {
+            pending.map { report ->
+                val periodKey = SchoolRecords.periodKey(report.period)
+                val detailRef = report.entries.firstOrNull { it.detailRef.isNotEmpty() }?.detailRef.orEmpty()
+                async {
+                    semaphore.withPermit {
+                        withTimeoutOrNull(SingleInstallmentTimeoutMillis) {
+                            api.installmentDetail(periodKey, detailRef)
+                        } ?: Outcome.Failure(AppError.Network)
+                    }
+                }
+            }.awaitAll()
+        }
+        val unauthorized = results.filterIsInstance<Outcome.Failure>().firstOrNull { it.error == AppError.Unauthorized }
+        if (unauthorized != null) return unauthorized
+        return Outcome.Success(results.filterIsInstance<Outcome.Success<InstallmentDetail?>>().mapNotNull { it.value })
+    }
+
+    suspend fun verifyPending(
+        archive: NoipaArchive,
+        payslips: List<Payslip>,
+        today: LocalDate,
+    ): Outcome<PendingVerificationBatch> {
+        val existingByRef = archive.payments.associateBy { it.reference }
+        val settled = archive.payments
+            .filter { !it.isOutdated && it.isSettled }
+            .map { it.reference }
+            .toSet()
+        val pendingReports = SchoolRecords.evaluateInstallments(
+            rows = archive.school,
+            paymentDetails = archive.payments,
+            payslips = payslips,
+            today = today,
+            installmentDetails = archive.installmentDetails,
+        ).filter { it.isPending }
+        val pendingRefs = pendingReports.flatMap { report ->
+            report.linkedPayments.mapNotNull { it.reference } + report.entries.mapNotNull { it.reference }
+        }
+        val oldest = YearMonth.from(today).minusMonths(DetailMonths)
+        val recentRefs = SchoolRecords.payments(archive.school)
+            .filter { it.paidIn >= oldest }
+            .mapNotNull { it.reference }
+        val wantedRefs = (pendingRefs + recentRefs)
+            .distinct()
+            .filterNot { it in settled }
+            .take(DetailBatch)
+
+        val refreshedPayments = if (wantedRefs.isEmpty()) {
+            emptyList()
+        } else {
+            when (val orderOutcome = api.paymentOrderSummaries(wantedRefs)) {
+                is Outcome.Failure -> {
+                    if (orderOutcome.error == AppError.Unauthorized) return orderOutcome
+                    emptyList()
+                }
+                is Outcome.Success -> orderOutcome.value.map { incoming ->
+                    mergeSummaryWithExisting(incoming, existingByRef[incoming.reference])
+                }
+            }
+        }
+        val mergedPayments = if (refreshedPayments.isEmpty()) {
+            archive.payments
+        } else {
+            val updatedRefs = refreshedPayments.map { it.reference }.toSet()
+            archive.payments.filterNot { it.reference in updatedRefs } + refreshedPayments
+        }
+        val refreshedInstallments = when (
+            val detailOutcome = fetchPendingInstallmentDetails(
+                rows = archive.school,
+                payments = mergedPayments,
+                payslips = payslips,
+                existingDetails = archive.installmentDetails,
+                today = today,
+                forceRefresh = true,
+            )
+        ) {
+            is Outcome.Failure -> {
+                if (detailOutcome.error == AppError.Unauthorized) return detailOutcome
+                emptyList()
+            }
+            is Outcome.Success -> detailOutcome.value
+        }
+        return Outcome.Success(PendingVerificationBatch(refreshedPayments, refreshedInstallments))
+    }
+
+    private fun mergeSummaryWithExisting(
+        incoming: PaymentDetail,
+        existing: PaymentDetail?,
+    ): PaymentDetail {
+        if (existing == null || existing.summaryOnly || !incoming.summaryOnly) return incoming
+        return incoming.copy(
+            method = existing.method.ifBlank { incoming.method },
+            bank = existing.bank.ifBlank { incoming.bank },
+            branch = existing.branch.ifBlank { incoming.branch },
+            accountLastFour = existing.accountLastFour.ifBlank { incoming.accountLastFour },
+            ibanPrefix = existing.ibanPrefix.ifBlank { incoming.ibanPrefix },
+            abiCab = existing.abiCab.ifBlank { incoming.abiCab },
+            contracts = existing.contracts.ifEmpty { incoming.contracts },
+            reductions = existing.reductions.ifEmpty { incoming.reductions },
+            summaryOnly = false,
+        )
+    }
+
+    private companion object {
+        const val DetailMonths = 24L
+        const val DetailBatch = 40
+        const val PendingDetailBatch = 6
+        const val InstallmentConcurrency = 3
+        const val SingleInstallmentTimeoutMillis = 15_000L
+    }
+}

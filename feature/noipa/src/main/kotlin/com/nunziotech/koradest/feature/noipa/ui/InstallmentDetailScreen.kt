@@ -66,6 +66,8 @@ internal fun InstallmentDetailScreen(
     val primary = linked.firstOrNull()
     val primaryDetail = primary?.reference?.let { details[it] }
         ?: entries.firstNotNullOfOrNull { it.reference?.let(details::get) }
+    val periodKey = SchoolRecords.periodKey(period)
+    val installmentDetail = state.archive.installmentDetails.firstOrNull { it.periodKey == periodKey }
     val report = SchoolRecords.evaluateInstallment(
         period = period,
         entries = entries,
@@ -74,9 +76,8 @@ internal fun InstallmentDetailScreen(
         payslips = state.snapshot.payslips,
         allContracts = SchoolRecords.contracts(state.archive.school),
         today = state.today,
+        installmentDetail = installmentDetail,
     )
-    val periodKey = "%04d%02d".format(period.year, period.monthValue)
-    val installmentDetail = state.archive.installmentDetails.firstOrNull { it.periodKey == periodKey }
     val totalCents = report.totalAmountCents
         .takeIf { it > 0L }
         ?: installmentDetail?.estimatedNetCents

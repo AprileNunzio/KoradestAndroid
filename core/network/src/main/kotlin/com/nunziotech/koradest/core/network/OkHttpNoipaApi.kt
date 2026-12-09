@@ -142,126 +142,26 @@ class OkHttpNoipaApi(
         }
     }
 
-    override suspend fun paymentDetails(references: List<PaymentReference>): Outcome<List<PaymentDetail>> {
-        if (references.isEmpty()) return Outcome.Success(emptyList())
-        val cookies = sessions.cookieHeader() ?: return Outcome.Failure(AppError.Unauthorized)
-        val session = SchoolSession(cookies)
-        prime(references.first(), session)
-        val details = ArrayList<PaymentDetail>()
-        var failure: Outcome.Failure? = null
-        var missed = 0
-        for (reference in references) {
-            if (missed >= MaxMisses) break
-            var order = paymentOrder(reference, session)
-            if (session.consumeRenewal() && order.getOrNull()?.isOrder() != true) {
-                order = paymentOrder(reference, session)
-            }
-            if (order is Outcome.Failure) {
-                failure = order
-                missed++
-                continue
-            }
-            missed = 0
-            val referrer = SchoolPayrollRequests.referrer(SchoolPayrollSection.PAYMENTS)
-            val method = schoolCall(
-                SchoolPayrollRequests.paymentMethod(reference, schoolBaseUrl),
-                referrer,
-                session,
-            ) { it }
-            val contracts = schoolCall(
-                SchoolPayrollRequests.paymentContracts(reference, clock.millis(), schoolBaseUrl),
-                referrer,
-                session,
-            ) { SchoolPayrollParser.table(it) }
-            val reductions = schoolCall(
-                SchoolPayrollRequests.paymentReductions(reference, clock.millis(), schoolBaseUrl),
-                referrer,
-                session,
-            ) { SchoolPayrollParser.table(it) }
-            order.getOrNull()?.let { body ->
-                PaymentDetailMapper.map(
-                    reference,
-                    body,
-                    method.getOrNull(),
-                    contracts.getOrNull().orEmpty(),
-                    reductions.getOrNull().orEmpty(),
-                )
-            }?.let(details::add)
-        }
-        val failed = failure
-        return if (details.isEmpty() && failed != null) failed else Outcome.Success(details)
-    }
+    private val paymentFetcher = SchoolPaymentFetcher(
+        sessions = sessions,
+        schoolBaseUrl = schoolBaseUrl,
+        clock = clock,
+        resolveTaxCode = ::resolveTaxCode,
+        fetchRows = ::schoolRows,
+        callSchool = { url, referrer, session -> schoolCall(url, referrer, session) { it } },
+    )
+
+    override suspend fun paymentDetails(references: List<PaymentReference>): Outcome<List<PaymentDetail>> =
+        paymentFetcher.paymentDetails(references)
+
+    override suspend fun paymentOrderSummaries(references: List<PaymentReference>): Outcome<List<PaymentDetail>> =
+        paymentFetcher.paymentOrderSummaries(references)
 
     override suspend fun installmentDetail(
         periodKey: String,
         detailRef: List<String>,
-    ): Outcome<com.nunziotech.koradest.core.model.InstallmentDetail?> {
-        val year = periodKey.take(YearDigits).toIntOrNull()
-            ?.takeIf(SchoolPayrollRequests::isValidYear)
-            ?: return Outcome.Failure(AppError.Validation("period"))
-        val cookies = sessions.cookieHeader() ?: return Outcome.Failure(AppError.Unauthorized)
-        val session = SchoolSession(cookies)
-        resolveTaxCode().getOrNull()?.let { taxCode ->
-            val first = schoolRows(SchoolPayrollSection.INSTALLMENTS, year, taxCode, session)
-            if (session.consumeRenewal() && first.getOrNull().isNullOrEmpty()) {
-                schoolRows(SchoolPayrollSection.INSTALLMENTS, year, taxCode, session)
-            }
-        }
-        val referrer = SchoolPayrollRequests.referrer(SchoolPayrollSection.INSTALLMENTS)
-        var header = schoolCall(
-            SchoolPayrollRequests.installmentDetail(periodKey, detailRef, clock.millis(), schoolBaseUrl),
-            referrer,
-            session,
-        ) { it }
-        if (session.consumeRenewal() && header is Outcome.Failure) {
-            header = schoolCall(
-                SchoolPayrollRequests.installmentDetail(periodKey, detailRef, clock.millis(), schoolBaseUrl),
-                referrer,
-                session,
-            ) { it }
-        }
-        val earnings = schoolCall(
-            SchoolPayrollRequests.installmentEarnings(periodKey, detailRef, clock.millis(), schoolBaseUrl),
-            referrer,
-            session,
-        ) { SchoolPayrollParser.table(it) }
-        val withholdings = schoolCall(
-            SchoolPayrollRequests.installmentWithholdings(periodKey, detailRef, clock.millis(), schoolBaseUrl),
-            referrer,
-            session,
-        ) { SchoolPayrollParser.table(it) }
-        val reductions = schoolCall(
-            SchoolPayrollRequests.installmentReductions(periodKey, detailRef, clock.millis(), schoolBaseUrl),
-            referrer,
-            session,
-        ) { SchoolPayrollParser.table(it) }
-        val mapped = InstallmentDetailMapper.map(
-            periodKey = periodKey,
-            header = header.getOrNull(),
-            earnings = earnings.getOrNull().orEmpty(),
-            withholdings = withholdings.getOrNull().orEmpty(),
-            reductions = reductions.getOrNull().orEmpty(),
-        )
-        return Outcome.Success(mapped)
-    }
-
-    private suspend fun prime(reference: PaymentReference, session: SchoolSession) {
-        val taxCode = resolveTaxCode().getOrNull() ?: return
-        val year = reference.installment.take(YearDigits).toInt()
-        val first = schoolRows(SchoolPayrollSection.PAYMENTS, year, taxCode, session)
-        if (session.consumeRenewal() && first.getOrNull().isNullOrEmpty()) {
-            schoolRows(SchoolPayrollSection.PAYMENTS, year, taxCode, session)
-        }
-    }
-
-    private suspend fun paymentOrder(reference: PaymentReference, session: SchoolSession): Outcome<JsonElement> =
-        schoolCall(
-            SchoolPayrollRequests.paymentOrder(reference, schoolBaseUrl),
-            SchoolPayrollRequests.referrer(SchoolPayrollSection.PAYMENTS),
-            session,
-        ) { it }
-
-    private fun JsonElement.isOrder(): Boolean = (this as? JsonObject)?.containsKey("impNetto") == true
+    ): Outcome<com.nunziotech.koradest.core.model.InstallmentDetail?> =
+        paymentFetcher.installmentDetail(periodKey, detailRef)
 
     private suspend fun <T> schoolCall(
         url: HttpUrl,
@@ -423,11 +323,9 @@ class OkHttpNoipaApi(
     companion object {
         const val DefaultBaseUrl = "https://noipa.mef.gov.it/spa/services/"
         private const val SpaReferrer = "https://noipa.mef.gov.it/spa/"
-        private val SupportedYears = 2000..2100
+        private val SupportedYears = 1990..2100
         const val DefaultSchoolBaseUrl = "https://noipa.mef.gov.it/MonitoraggioContrattiScuola/"
         private const val ListAttempts = 4
-        private const val MaxMisses = 2
-        private const val YearDigits = 4
         private val JsonStarts = setOf('{', '[')
         private const val PayslipCount = 500
         private const val MaxJsonBytes = 5L * 1024 * 1024

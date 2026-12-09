@@ -45,6 +45,14 @@ enum class InstallmentStage {
     CANCELLED_OR_BLOCKED,
 }
 
+enum class InstallmentVerification {
+    VERIFIED_ORDER,
+    VERIFIED_INSTALLMENT_DETAIL,
+    VERIFIED_PAYSLIP,
+    SETTLED_HISTORICAL,
+    UNVERIFIED,
+}
+
 data class InstallmentStatusReport(
     val period: YearMonth,
     val totalAmountCents: Long,
@@ -59,6 +67,8 @@ data class InstallmentStatusReport(
     val entries: List<SchoolInstallment>,
     val linkedPayments: List<SchoolPayment>,
     val linkedContracts: List<SchoolContract>,
+    val schoolAuthDate: LocalDate? = null,
+    val verification: InstallmentVerification = InstallmentVerification.UNVERIFIED,
 ) {
     val isPaid: Boolean get() = stage == InstallmentStage.PAID
     val isPending: Boolean get() = stage != InstallmentStage.PAID && stage != InstallmentStage.CANCELLED_OR_BLOCKED
@@ -89,6 +99,8 @@ object SchoolRecords {
     private val SchoolCodePattern = Regex("^[A-Z]{4}[A-Z0-9]{6}$")
     private val HoursPattern = Regex("^\\d{1,2}:\\d{2}$")
     private val SeveranceModel = Regex("^TFR\\d*$")
+    private const val HistoricalSettlementMonths = 2L
+    private const val HistoricalInstallmentMonths = 6L
 
     private val CancelledKeywords = listOf("stornat", "annullat", "respint", "sospes", "bloccat", "rifiutat")
     private val PaidKeywords = listOf("pagat", "riscoss", "accreditat", "estint")
@@ -157,16 +169,20 @@ object SchoolRecords {
     fun contractsForPeriod(period: YearMonth, contracts: List<SchoolContract>): List<SchoolContract> =
         contracts.filter { !it.start.isAfter(period.atEndOfMonth()) && !it.end.isBefore(period.atDay(1)) }
 
+    fun periodKey(period: YearMonth): String = "%04d%02d".format(period.year, period.monthValue)
+
     fun evaluateInstallments(
         rows: List<SchoolPayrollRow>,
         paymentDetails: List<PaymentDetail>,
         payslips: List<com.nunziotech.koradest.core.model.Payslip>,
         today: LocalDate,
+        installmentDetails: List<com.nunziotech.koradest.core.model.InstallmentDetail> = emptyList(),
     ): List<InstallmentStatusReport> {
         val allInstallments = installments(rows)
         val allPayments = payments(rows)
         val allContracts = contracts(rows)
         val detailsByRef = paymentDetails.associateBy { it.reference }
+        val installmentDetailsByKey = installmentDetails.associateBy { it.periodKey }
         val grouped = allInstallments.groupBy { it.period }
         return grouped.entries.map { (period, entries) ->
             evaluateInstallment(
@@ -177,6 +193,7 @@ object SchoolRecords {
                 payslips = payslips,
                 allContracts = allContracts,
                 today = today,
+                installmentDetail = installmentDetailsByKey[periodKey(period)],
             )
         }.sortedByDescending { it.period }
     }
@@ -189,6 +206,7 @@ object SchoolRecords {
         payslips: List<com.nunziotech.koradest.core.model.Payslip>,
         allContracts: List<SchoolContract>,
         today: LocalDate,
+        installmentDetail: com.nunziotech.koradest.core.model.InstallmentDetail? = null,
     ): InstallmentStatusReport {
         val linkedPayments = paymentsForInstallment(period, allPayments)
         val linkedContracts = contractsForPeriod(period, allContracts)
@@ -201,41 +219,71 @@ object SchoolRecords {
         }
         val payableOn = primaryDetail?.payableOn ?: matchingPayslip?.payableOn
         val collectedOn = primaryDetail?.collectedOn
+        val schoolAuthDate = installmentDetail?.schoolAuthDate
         val rawStatus = listOfNotNull(
+            installmentDetail?.processingStatus?.takeIf { it.isNotBlank() },
             entries.firstOrNull { it.status.isNotBlank() }?.status,
             primaryPayment?.status?.takeIf { it.isNotBlank() },
             linkedContracts.firstOrNull { it.status.isNotBlank() }?.status,
         ).firstOrNull().orEmpty()
 
         val combinedText = (
-            entries.flatMap { listOf(it.status) + it.details } +
+            listOfNotNull(installmentDetail?.processingStatus?.takeIf { it.isNotBlank() }) +
+                entries.flatMap { listOf(it.status) + it.details } +
                 linkedPayments.flatMap { listOf(it.status, it.description) }
             ).joinToString(" ").lowercase()
 
+        val currentMonth = YearMonth.from(today)
+        val historicalCutoff = currentMonth.minusMonths(HistoricalSettlementMonths)
+        val historicalInstallmentCutoff = currentMonth.minusMonths(HistoricalInstallmentMonths)
         val isCancelled = linkedDetails.any { it.cancelled || it.reversalDate.isNotBlank() } ||
             CancelledKeywords.any { it in combinedText }
-        val stage = when {
-            isCancelled -> InstallmentStage.CANCELLED_OR_BLOCKED
-            collectedOn != null -> InstallmentStage.PAID
+        val hasWaitingFunds = WaitingFundsKeywords.any { it in combinedText }
+        val hasPaymentAuthKeyword = PaymentAuthKeywords.any { it in combinedText }
+        val hasHistoricalSettledPayment = !hasWaitingFunds &&
+            (payableOn == null || !payableOn.isAfter(today)) &&
+            (
+                (primaryPayment != null && !primaryPayment.paidIn.isAfter(historicalCutoff)) ||
+                    (hasPaymentAuthKeyword && !period.isAfter(historicalInstallmentCutoff))
+                )
+        val hasPastPayslip = matchingPayslip != null &&
+            matchingPayslip.referenceMonth.isBefore(currentMonth) &&
+            (payableOn == null || !payableOn.isAfter(today))
+
+        val (stage, verification) = when {
+            isCancelled -> InstallmentStage.CANCELLED_OR_BLOCKED to
+                if (primaryDetail != null) InstallmentVerification.VERIFIED_ORDER else InstallmentVerification.UNVERIFIED
+            collectedOn != null -> InstallmentStage.PAID to InstallmentVerification.VERIFIED_ORDER
             payableOn != null && !payableOn.isAfter(today) && (primaryPayment != null || matchingPayslip != null) ->
-                InstallmentStage.PAID
-            PaidKeywords.any { it in combinedText } -> InstallmentStage.PAID
-            WaitingFundsKeywords.any { it in combinedText } -> InstallmentStage.WAITING_FUNDS
-            primaryPayment != null || PaymentAuthKeywords.any { it in combinedText } ->
-                InstallmentStage.PAYMENT_AUTHORIZED
-            SchoolAuthKeywords.any { it in combinedText } -> InstallmentStage.SCHOOL_AUTHORIZED
-            else -> InstallmentStage.ELABORATING
+                InstallmentStage.PAID to
+                    if (primaryDetail != null) InstallmentVerification.VERIFIED_ORDER else InstallmentVerification.VERIFIED_PAYSLIP
+            PaidKeywords.any { it in combinedText } -> InstallmentStage.PAID to
+                if (installmentDetail != null) InstallmentVerification.VERIFIED_INSTALLMENT_DETAIL else InstallmentVerification.UNVERIFIED
+            hasPastPayslip -> InstallmentStage.PAID to InstallmentVerification.VERIFIED_PAYSLIP
+            hasHistoricalSettledPayment -> InstallmentStage.PAID to InstallmentVerification.SETTLED_HISTORICAL
+            hasWaitingFunds -> InstallmentStage.WAITING_FUNDS to
+                if (installmentDetail != null) InstallmentVerification.VERIFIED_INSTALLMENT_DETAIL else InstallmentVerification.UNVERIFIED
+            primaryPayment != null || hasPaymentAuthKeyword ->
+                InstallmentStage.PAYMENT_AUTHORIZED to
+                    if (primaryDetail != null) InstallmentVerification.VERIFIED_ORDER else InstallmentVerification.UNVERIFIED
+            schoolAuthDate != null || SchoolAuthKeywords.any { it in combinedText } ->
+                InstallmentStage.SCHOOL_AUTHORIZED to
+                    if (installmentDetail != null) InstallmentVerification.VERIFIED_INSTALLMENT_DETAIL else InstallmentVerification.UNVERIFIED
+            else -> InstallmentStage.ELABORATING to
+                if (installmentDetail != null) InstallmentVerification.VERIFIED_INSTALLMENT_DETAIL else InstallmentVerification.UNVERIFIED
         }
 
         val entrySum = entries.sumOf { it.amountCents }
+        val estimatedNet = installmentDetail?.estimatedNetCents
         val totalCents = when {
-            entrySum > 0L -> entrySum
             primaryDetail?.netCents != null && primaryDetail.netCents > 0L -> primaryDetail.netCents
-            else -> linkedPayments.sumOf { it.amountCents }
+            estimatedNet != null && estimatedNet > 0L -> estimatedNet
+            entrySum > 0L -> entrySum
+            linkedPayments.sumOf { it.amountCents } > 0L -> linkedPayments.sumOf { it.amountCents }
+            else -> installmentDetail?.grossCents?.takeIf { it > 0L } ?: 0L
         }
-        val currentMonth = YearMonth.from(today)
         val isPending = stage != InstallmentStage.PAID && stage != InstallmentStage.CANCELLED_OR_BLOCKED
-        val schoolAccepted = stage in setOf(
+        val schoolAccepted = schoolAuthDate != null || stage in setOf(
             InstallmentStage.SCHOOL_AUTHORIZED,
             InstallmentStage.WAITING_FUNDS,
             InstallmentStage.PAYMENT_AUTHORIZED,
@@ -265,6 +313,8 @@ object SchoolRecords {
             entries = entries,
             linkedPayments = linkedPayments,
             linkedContracts = linkedContracts,
+            schoolAuthDate = schoolAuthDate,
+            verification = verification,
         )
     }
 

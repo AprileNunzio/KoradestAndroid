@@ -3,7 +3,6 @@ package com.nunziotech.koradest.core.data
 import com.nunziotech.koradest.core.database.dao.NoipaDao
 import com.nunziotech.koradest.core.database.toEntity
 import com.nunziotech.koradest.core.database.toModel
-import com.nunziotech.koradest.core.domain.calc.SchoolRecords
 import com.nunziotech.koradest.core.domain.repository.AuditRepository
 import com.nunziotech.koradest.core.domain.repository.NoipaRepository
 import com.nunziotech.koradest.core.domain.repository.SessionState
@@ -14,10 +13,8 @@ import com.nunziotech.koradest.core.model.NoipaSnapshot
 import com.nunziotech.koradest.core.model.NoipaSyncProgress
 import com.nunziotech.koradest.core.model.NoipaSyncStage
 import com.nunziotech.koradest.core.model.Outcome
-import com.nunziotech.koradest.core.model.PaymentDetail
 import com.nunziotech.koradest.core.model.PaymentReference
 import com.nunziotech.koradest.core.model.Payslip
-import com.nunziotech.koradest.core.model.SchoolPayrollRow
 import com.nunziotech.koradest.core.model.TaxCertificate
 import com.nunziotech.koradest.core.model.getOrNull
 import com.nunziotech.koradest.core.network.NoipaApi
@@ -28,7 +25,6 @@ import com.nunziotech.koradest.core.security.StreamingFileCipher
 import java.io.File
 import java.time.Clock
 import java.time.LocalDate
-import java.time.YearMonth
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.Dispatchers
@@ -39,6 +35,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
@@ -57,6 +54,7 @@ internal class NoipaRepositoryImpl @Inject constructor(
 ) : NoipaRepository {
 
     private val syncProgress = MutableStateFlow(NoipaSyncProgress())
+    private val paymentSyncHelper = NoipaPaymentSyncHelper(api)
 
     override fun observeSnapshot(): Flow<NoipaSnapshot> = combine(
         dao.observeProfile(),
@@ -104,14 +102,15 @@ internal class NoipaRepositoryImpl @Inject constructor(
     }
 
     override suspend fun sync(): Outcome<Unit> {
-        val currentYear = LocalDate.now(clock).year
-        val hasExistingHistory = archive.read().school.isNotEmpty()
-        val recentYears = (currentYear downTo currentYear - RecentYears).toList()
-        val olderYears = if (hasExistingHistory) {
-            emptyList()
-        } else {
-            ((currentYear - RecentYears - 1) downTo (currentYear - SchoolHistoryYears)).toList()
-        }
+        val today = LocalDate.now(clock)
+        val currentYear = today.year
+        val existingArchive = archive.read()
+        val recentCutoff = currentYear - RecentYears
+        val recentYears = (currentYear downTo recentCutoff).toList()
+        val alreadySyncedHistorical = existingArchive.syncedHistoricalYears +
+            existingArchive.school.map { it.year }.filter { it < recentCutoff }
+        val olderYears = ((recentCutoff - 1) downTo (currentYear - SchoolHistoryYears))
+            .filterNot { it in alreadySyncedHistorical }
         val totalSteps = if (olderYears.isEmpty()) 4 else NoipaSyncProgress.TotalSyncSteps
         val outcomes = mutableListOf<Outcome<*>>()
         var anyStored = false
@@ -156,14 +155,43 @@ internal class NoipaRepositoryImpl @Inject constructor(
                 anyStored = true
             }
 
-            // Stage 3: Payment details for newest unsettled payments (exact credit dates)
             emitProgress(NoipaSyncStage.PAYMENT_DETAILS, 2, totalSteps)
-            val paymentsOutcome = bounded(DetailMillis) { paymentHistory(recentSchool) }
+            val currentArchive = archive.read()
+            val syncRows = if (recentSchool.isNotEmpty()) recentSchool else currentArchive.school
+            val paymentsOutcome = bounded(DetailMillis) {
+                paymentSyncHelper.fetchRecentOrderSummaries(syncRows, currentArchive.payments, today)
+            }
             outcomes += paymentsOutcome
+            if (isUnauthorized(paymentsOutcome)) {
+                signOut()
+                return Outcome.Failure(AppError.Unauthorized)
+            }
             val paymentDetails = paymentsOutcome.getOrNull().orEmpty()
             if (paymentDetails.isNotEmpty()) {
                 val stored = guardedStorage {
                     archive.update { it.merged(newPayments = paymentDetails, at = clock.instant()) }
+                }
+                if (stored is Outcome.Failure) return stored
+                anyStored = true
+            }
+            val updatedArchive = archive.read()
+            val pendingInstallmentOutcome = bounded(DetailMillis) {
+                paymentSyncHelper.fetchPendingInstallmentDetails(
+                    rows = updatedArchive.school,
+                    payments = updatedArchive.payments,
+                    payslips = initialPayslipsOutcome.getOrNull().orEmpty(),
+                    existingDetails = updatedArchive.installmentDetails,
+                    today = today,
+                )
+            }
+            if (isUnauthorized(pendingInstallmentOutcome)) {
+                signOut()
+                return Outcome.Failure(AppError.Unauthorized)
+            }
+            val pendingDetails = pendingInstallmentOutcome.getOrNull().orEmpty()
+            if (pendingDetails.isNotEmpty()) {
+                val stored = guardedStorage {
+                    archive.update { it.merged(newInstallmentDetails = pendingDetails, at = clock.instant()) }
                 }
                 if (stored is Outcome.Failure) return stored
                 anyStored = true
@@ -216,22 +244,34 @@ internal class NoipaRepositoryImpl @Inject constructor(
             }
             if (outcomes.any { it is Outcome.Success }) anyStored = true
 
-            // Stage 5: Older school years loaded in progressive 2-year batches (newest to oldest)
             if (olderYears.isNotEmpty()) {
                 emitProgress(NoipaSyncStage.ARCHIVE_HISTORY, 4, totalSteps)
-                for (chunk in olderYears.chunked(HistoryChunkSize)) {
-                    val chunkOutcome = bounded(StepMillis) { api.schoolHistory(chunk) }
-                    if (isUnauthorized(chunkOutcome)) {
+                var consecutiveEmpty = 0
+                for (year in olderYears) {
+                    val yearOutcome = bounded(StepMillis) { api.schoolHistory(listOf(year)) }
+                    if (isUnauthorized(yearOutcome)) {
                         signOut()
                         return Outcome.Failure(AppError.Unauthorized)
                     }
-                    val rows = chunkOutcome.getOrNull().orEmpty()
-                    if (rows.isNotEmpty()) {
+                    if (yearOutcome is Outcome.Success) {
+                        val rows = yearOutcome.value
                         val stored = guardedStorage {
-                            archive.update { it.merged(newSchool = rows, at = clock.instant()) }
+                            archive.update {
+                                it.merged(
+                                    newSchool = rows,
+                                    newSyncedHistoricalYears = setOf(year),
+                                    at = clock.instant(),
+                                )
+                            }
                         }
                         if (stored is Outcome.Failure) return stored
-                        anyStored = true
+                        if (rows.isNotEmpty()) {
+                            anyStored = true
+                            consecutiveEmpty = 0
+                        } else {
+                            consecutiveEmpty++
+                            if (consecutiveEmpty >= MaxConsecutiveEmptyYears) break
+                        }
                     }
                 }
             }
@@ -315,20 +355,36 @@ internal class NoipaRepositoryImpl @Inject constructor(
             }
         }
 
-    private suspend fun paymentHistory(rows: List<SchoolPayrollRow>): Outcome<List<PaymentDetail>> {
+    override suspend fun verifyPendingInstallments(): Outcome<Int> {
         val today = LocalDate.now(clock)
-        val oldest = YearMonth.from(today).minusMonths(DetailMonths)
-        val settled = archive.read().payments
-            .filter { detail -> !detail.isOutdated && detail.collectedOn != null }
-            .map { it.reference }
-            .toSet()
-        val wanted = SchoolRecords.payments(rows)
-            .filter { it.paidIn >= oldest }
-            .mapNotNull { it.reference }
-            .distinct()
-            .filterNot { it in settled }
-            .take(DetailBatch)
-        return api.paymentDetails(wanted)
+        val currentArchive = archive.read()
+        val payslips = dao.observePayslips().first().map { it.toModel() }
+        val outcome = bounded(DetailMillis) {
+            paymentSyncHelper.verifyPending(currentArchive, payslips, today)
+        }
+        return when (outcome) {
+            is Outcome.Failure -> {
+                if (outcome.error == AppError.Unauthorized) signOut()
+                outcome
+            }
+            is Outcome.Success -> {
+                val batch = outcome.value
+                if (batch.updatedCount > 0) {
+                    val stored = guardedStorage {
+                        archive.update {
+                            it.merged(
+                                newPayments = batch.payments,
+                                newInstallmentDetails = batch.installmentDetails,
+                                at = clock.instant(),
+                            )
+                        }
+                    }
+                    if (stored is Outcome.Failure) return stored
+                    audit.record(AuditAction.PAYROLL_SYNC, Subject)
+                }
+                Outcome.Success(batch.updatedCount)
+            }
+        }
     }
 
     private suspend fun <T> bounded(limitMillis: Long, request: suspend () -> Outcome<T>): Outcome<T> =
@@ -399,10 +455,8 @@ internal class NoipaRepositoryImpl @Inject constructor(
         const val Subject = "noipa"
         const val TickMillis = 15_000L
         const val HistoryAttempts = 3
-        const val SchoolHistoryYears = 11
-        const val HistoryChunkSize = 2
-        const val DetailMonths = 12L
-        const val DetailBatch = 8
+        const val SchoolHistoryYears = 30
+        const val MaxConsecutiveEmptyYears = 4
         const val RecentYears = 1
         const val StepMillis = 45_000L
         const val DetailMillis = 40_000L

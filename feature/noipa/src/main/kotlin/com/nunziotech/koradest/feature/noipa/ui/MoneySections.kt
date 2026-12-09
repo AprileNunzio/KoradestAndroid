@@ -12,7 +12,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ReceiptLong
 import androidx.compose.material.icons.filled.AddCard
 import androidx.compose.material.icons.filled.ChevronRight
-import androidx.compose.material.icons.filled.EventRepeat
 import androidx.compose.material.icons.filled.Lightbulb
 import androidx.compose.material.icons.filled.Payments
 import androidx.compose.material.icons.filled.PictureAsPdf
@@ -53,6 +52,8 @@ import com.nunziotech.koradest.feature.noipa.NoipaEvent
 import com.nunziotech.koradest.feature.noipa.NoipaSection
 import com.nunziotech.koradest.feature.noipa.NoipaUiState
 import com.nunziotech.koradest.feature.noipa.R
+import com.nunziotech.koradest.feature.noipa.installments.FilterFactor
+import com.nunziotech.koradest.feature.noipa.installments.installmentsTabContent
 import com.nunziotech.koradest.feature.noipa.salary.label
 import java.time.LocalDate
 
@@ -196,129 +197,17 @@ internal fun paymentsContent(
                     }
                 }
             } else {
-                val allReports = SchoolRecords.evaluateInstallments(
-                    rows = state.archive.school,
-                    paymentDetails = state.archive.payments,
-                    payslips = state.snapshot.payslips,
-                    today = state.today,
+                installmentsTabContent(
+                    state = state,
+                    year = year,
+                    choice = choice,
+                    onChoice = onChoice,
+                    onEvent = onEvent,
                 )
-                val allPending = allReports.filter { it.isPending }.sortedBy { it.period }
-                val allPaidInYear = allReports.filter { it.isPaid && it.period.year == year }.sortedByDescending { it.period }
-                val allBlockedInYear = allReports.filter {
-                    it.stage == com.nunziotech.koradest.core.domain.calc.InstallmentStage.CANCELLED_OR_BLOCKED &&
-                        it.period.year == year
-                }.sortedByDescending { it.period }
-                val filterMode = (choice / FilterFactor) % 3
-                item(key = "installments-overview") {
-                    SurfaceCard {
-                        Column(
-                            modifier = Modifier.padding(Spacing.S),
-                            verticalArrangement = Arrangement.spacedBy(Spacing.Xxs),
-                        ) {
-                            Text(
-                                text = stringResource(R.string.noipa_installments_overview_title),
-                                style = MaterialTheme.typography.titleMedium,
-                            )
-                            val pendingTotal = allPending.sumOf { it.totalAmountCents }
-                            val pendingValue = if (allPending.isEmpty()) {
-                                stringResource(R.string.noipa_installments_none_pending)
-                            } else if (pendingTotal > 0L) {
-                                "${allPending.size} · ${formatAmount(pendingTotal, hidden)}"
-                            } else {
-                                pluralStringResource(R.plurals.noipa_pending_installments_count, allPending.size, allPending.size)
-                            }
-                            LabelValue(stringResource(R.string.noipa_installments_to_pay_label), pendingValue)
-                            val paidTotal = allPaidInYear.sumOf { it.totalAmountCents }
-                            LabelValue(
-                                stringResource(R.string.noipa_installments_paid_year_label, year),
-                                "${allPaidInYear.size} · ${formatAmount(paidTotal, hidden)}",
-                            )
-                            val oldestArrears = allPending.firstOrNull { it.isArrears }
-                            if (oldestArrears != null) {
-                                Explanation(
-                                    stringResource(
-                                        R.string.noipa_installments_arrears_notice,
-                                        monthTitle(oldestArrears.period),
-                                        stringResource(installmentStageLabel(oldestArrears.stage)),
-                                    ),
-                                )
-                            }
-                        }
-                    }
-                }
-                item(key = "installments-filter") {
-                    ChoiceChips(
-                        options = listOf(FilterAll, FilterPending, FilterPaid),
-                        selected = filterMode,
-                        label = { mode ->
-                            when (mode) {
-                                FilterPending -> stringResource(R.string.noipa_installments_filter_pending, allPending.size)
-                                FilterPaid -> stringResource(R.string.noipa_installments_filter_paid, allPaidInYear.size)
-                                else -> stringResource(R.string.noipa_installments_filter_all)
-                            }
-                        },
-                        onSelected = { mode -> onChoice(mode * FilterFactor + year * YearFactor + InstallmentsTab) },
-                    )
-                }
-                item(key = "installments-hint") { Explanation(stringResource(R.string.noipa_installments_hint)) }
-
-                if (filterMode != FilterPaid && allPending.isNotEmpty()) {
-                    item(key = "group-pending") {
-                        GroupTitle(
-                            text = stringResource(R.string.noipa_installments_group_pending),
-                            trailing = allPending.sumOf { it.totalAmountCents }
-                                .takeIf { it > 0L }?.let { formatAmount(it, hidden) },
-                        )
-                    }
-                    items(allPending, key = { "pending-${it.period}" }) { report ->
-                        InstallmentReportRow(
-                            report = report,
-                            today = state.today,
-                            hidden = hidden,
-                            onClick = { onEvent(NoipaEvent.InstallmentSelected(report.period)) },
-                        )
-                    }
-                }
-
-                if (filterMode != FilterPending && allPaidInYear.isNotEmpty()) {
-                    item(key = "group-paid") {
-                        GroupTitle(
-                            text = stringResource(R.string.noipa_installments_group_paid, year),
-                            trailing = formatAmount(allPaidInYear.sumOf { it.totalAmountCents }, hidden),
-                        )
-                    }
-                    items(allPaidInYear, key = { "paid-${it.period}" }) { report ->
-                        InstallmentReportRow(
-                            report = report,
-                            today = state.today,
-                            hidden = hidden,
-                            onClick = { onEvent(NoipaEvent.InstallmentSelected(report.period)) },
-                        )
-                    }
-                }
-
-                if (filterMode == FilterAll && allBlockedInYear.isNotEmpty()) {
-                    item(key = "group-blocked") {
-                        GroupTitle(text = stringResource(R.string.noipa_installments_group_blocked))
-                    }
-                    items(allBlockedInYear, key = { "blocked-${it.period}" }) { report ->
-                        InstallmentReportRow(
-                            report = report,
-                            today = state.today,
-                            hidden = hidden,
-                            onClick = { onEvent(NoipaEvent.InstallmentSelected(report.period)) },
-                        )
-                    }
-                }
             }
         }
     }
 }
-
-private const val FilterFactor = 100_000
-private const val FilterAll = 0
-private const val FilterPending = 1
-private const val FilterPaid = 2
 
 internal fun installmentStageLabel(stage: com.nunziotech.koradest.core.domain.calc.InstallmentStage): Int = when (stage) {
     com.nunziotech.koradest.core.domain.calc.InstallmentStage.ELABORATING -> R.string.noipa_stage_elaborating
@@ -327,65 +216,6 @@ internal fun installmentStageLabel(stage: com.nunziotech.koradest.core.domain.ca
     com.nunziotech.koradest.core.domain.calc.InstallmentStage.PAYMENT_AUTHORIZED -> R.string.noipa_stage_payment_auth
     com.nunziotech.koradest.core.domain.calc.InstallmentStage.PAID -> R.string.noipa_stage_paid
     com.nunziotech.koradest.core.domain.calc.InstallmentStage.CANCELLED_OR_BLOCKED -> R.string.noipa_stage_blocked
-}
-
-@Composable
-private fun InstallmentReportRow(
-    report: com.nunziotech.koradest.core.domain.calc.InstallmentStatusReport,
-    today: LocalDate,
-    hidden: Boolean,
-    onClick: () -> Unit,
-) {
-    val stageText = stringResource(installmentStageLabel(report.stage))
-    val date = report.collectedOn ?: report.payableOn
-    val highlight = when {
-        report.isPaid && date != null -> creditLabel(date, today)
-        report.isArrears -> "${stringResource(R.string.noipa_installment_arrears_tag)} · $stageText"
-        date != null -> "$stageText · ${creditLabel(date, today)}"
-        else -> stageText
-    }
-    val subtitleParts = buildList {
-        if (report.rawStatus.isNotBlank() && !report.rawStatus.equals(stageText, ignoreCase = true)) {
-            add(report.rawStatus)
-        }
-        if (report.fundsAvailable == false) {
-            add(stringResource(R.string.noipa_installment_funds_missing_short))
-        } else if (report.schoolAccepted && !report.isPaid && report.fundsAvailable == null) {
-            add(stringResource(R.string.noipa_installment_school_ok_short))
-        }
-        report.linkedPayments.firstOrNull()?.let { payment ->
-            add(sentence(payment.description))
-        } ?: report.linkedContracts.firstOrNull()?.let { contract ->
-            if (contract.kind.isNotBlank()) add(contract.kind)
-        }
-    }.distinct()
-    val subtitle = subtitleParts.joinToString(" · ").ifBlank { stringResource(R.string.noipa_installment_tap) }
-    val amountText = if (report.totalAmountCents > 0L) {
-        formatAmount(report.totalAmountCents, hidden)
-    } else {
-        stringResource(R.string.noipa_installment_amount_pending)
-    }
-    ListRow(
-        icon = Icons.Filled.EventRepeat,
-        accent = when {
-            report.isPaid -> Accent.PRIMARY
-            report.isArrears || report.stage == com.nunziotech.koradest.core.domain.calc.InstallmentStage.WAITING_FUNDS ->
-                Accent.TERTIARY
-            else -> Accent.SECONDARY
-        },
-        title = monthTitle(report.period),
-        subtitle = subtitle,
-        highlight = highlight,
-        onClick = onClick,
-    ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(Spacing.Xxs),
-        ) {
-            Text(text = amountText, style = MaterialTheme.typography.titleMedium)
-            Icon(Icons.Filled.ChevronRight, contentDescription = null)
-        }
-    }
 }
 
 internal fun certificatesContent(state: NoipaUiState, onEvent: (NoipaEvent) -> Unit): LazyListScope.() -> Unit = {

@@ -60,6 +60,7 @@ class NoipaViewModel @Inject constructor(
     private val applySalary: ApplyAnnualSalaryToBudgetUseCase,
     private val loadPaymentDetail: LoadPaymentDetailUseCase,
     private val loadInstallmentDetail: com.nunziotech.koradest.core.domain.usecase.LoadInstallmentDetailUseCase,
+    private val verifyPendingInstallments: com.nunziotech.koradest.core.domain.usecase.VerifyPendingInstallmentsUseCase,
     private val externalSignIn: ExternalSignInGuard,
     clock: Clock,
 ) : ViewModel() {
@@ -105,6 +106,7 @@ class NoipaViewModel @Inject constructor(
             NoipaEvent.LoginCancelled -> mutableState.update { it.copy(pane = NoipaPane.HUB) }
             NoipaEvent.LoginChooserDismissed -> mutableState.update { it.copy(loginChooser = false) }
             NoipaEvent.RefreshClicked -> refresh()
+            NoipaEvent.VerifyPendingClicked -> verifyPending()
             NoipaEvent.SignOutClicked -> mutableState.update { it.copy(signOutPrompt = true) }
             NoipaEvent.SignOutConfirmed -> performSignOut()
             NoipaEvent.SignOutDismissed -> mutableState.update { it.copy(signOutPrompt = false) }
@@ -149,7 +151,7 @@ class NoipaViewModel @Inject constructor(
     private fun refreshInstallmentDetail(period: YearMonth, detailRef: List<String>) {
         val current = mutableState.value
         if (current.session !is SessionState.Active) return
-        val periodKey = "%04d%02d".format(period.year, period.monthValue)
+        val periodKey = SchoolRecords.periodKey(period)
         viewModelScope.launch {
             loadInstallmentDetail(periodKey, detailRef)
         }
@@ -161,7 +163,7 @@ class NoipaViewModel @Inject constructor(
         val stored = current.archive.payments.associateBy { it.reference }
         val needed = references.filter { ref ->
             val detail = stored[ref]
-            detail == null || detail.isOutdated || detail.collectedOn == null
+            detail == null || detail.isOutdated || detail.summaryOnly || !detail.isSettled
         }
         if (needed.isEmpty()) return
         mutableState.update { it.copy(detailLoading = true) }
@@ -172,6 +174,34 @@ class NoipaViewModel @Inject constructor(
                 if (outcome is Outcome.Failure && error == null) error = outcome.error
             }
             mutableState.update { it.copy(detailLoading = false, failure = error ?: it.failure) }
+        }
+    }
+
+    private fun verifyPending() {
+        val current = mutableState.value
+        if (current.verifyingPending || current.busy) return
+        if (current.session !is SessionState.Active) {
+            mutableState.update { it.copy(loginChooser = true) }
+            return
+        }
+        if (!current.consentGranted) {
+            mutableState.update { it.copy(consentPrompt = PendingAction.SYNC) }
+            return
+        }
+        mutableState.update { it.copy(verifyingPending = true) }
+        viewModelScope.launch {
+            when (val outcome = verifyPendingInstallments()) {
+                is Outcome.Success -> mutableState.update {
+                    it.copy(verifyingPending = false, notice = NoipaNotice.PENDING_VERIFIED)
+                }
+                is Outcome.Failure -> mutableState.update {
+                    it.copy(
+                        verifyingPending = false,
+                        failure = outcome.error,
+                        loginChooser = outcome.error == AppError.Unauthorized,
+                    )
+                }
+            }
         }
     }
 

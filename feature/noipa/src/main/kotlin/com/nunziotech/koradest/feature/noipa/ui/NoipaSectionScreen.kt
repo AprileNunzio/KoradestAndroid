@@ -98,6 +98,7 @@ internal fun NoipaSectionScreen(
             paymentDetails = state.archive.payments,
             payslips = state.snapshot.payslips,
             today = state.today,
+            installmentDetails = state.archive.installmentDetails,
         ).any { it.isPending }
     var choice by rememberSaveable(section) { mutableIntStateOf(if (hasPendingInstallments) 1 else 0) }
     val content: LazyListScope.() -> Unit = when (section) {

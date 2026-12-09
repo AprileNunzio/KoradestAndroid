@@ -90,6 +90,7 @@ internal fun LazyListScope.todayPage(state: NoipaUiState, onEvent: (NoipaEvent) 
         paymentDetails = state.archive.payments,
         payslips = state.snapshot.payslips,
         today = state.today,
+        installmentDetails = state.archive.installmentDetails,
     ).filter { it.isPending }.sortedBy { it.period }
     if (pendingReports.isNotEmpty()) {
         item(key = "pending-installments") {
