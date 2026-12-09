@@ -141,7 +141,7 @@ sha256sum -c Koradest-*.apk.sha256
 | **Rete** | **OkHttp** con TLS 1.2/1.3, redirect automatici disabilitati e **Certificate Pinning** su `noipa.mef.gov.it` e `accessnoipa.mef.gov.it` con pin di backup. WebView di login isolata (`file://` e `content://` disabilitati, errori SSL bloccati). |
 | **Accesso & Schermo** | Blocco biometrico di Classe 3 (o credenziali del dispositivo) attivo di default con timeout configurabile, `FLAG_SECURE` globale contro screenshot, **Widget cifrato con Tink AEAD** e modalità privacy persistente (Widget + Quick Settings Tile). |
 | **Backup & Ripristino** | Formato `.kdx` v4 cifrato con frase segreta utente (**PBKDF2-HMAC-SHA512**, 600.000 iterazioni + **AES-256-GCM**) completo di Cassaforte e PDF NoiPA. Specifica in [`docs/export-format.md`](docs/export-format.md). |
-| **Permessi Android** | Solo `INTERNET`, `POST_NOTIFICATIONS` (opzionale) e `RECEIVE_BOOT_COMPLETED` (ripristino promemoria locali). Build riproducibili (`dependenciesInfo` disabilitato). |
+| **Permessi Android** | Solo `INTERNET`, `ACCESS_NETWORK_STATE` (vincolo rete `JobScheduler`), `POST_NOTIFICATIONS` (opzionale) e `RECEIVE_BOOT_COMPLETED` (ripristino promemoria locali). Build riproducibili (`dependenciesInfo` disabilitato). |
 
 Per segnalare una vulnerabilità consulta la nostra [Security Policy](SECURITY.md).
 

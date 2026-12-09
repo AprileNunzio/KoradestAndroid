@@ -13,24 +13,42 @@ import javax.inject.Singleton
 class DailyPaymentCheckScheduler @Inject constructor(
     @ApplicationContext private val context: Context,
 ) {
-    private val scheduler: JobScheduler
+    private val scheduler: JobScheduler?
         get() = context.getSystemService(JobScheduler::class.java)
 
     fun scheduleNext() {
-        if (scheduler.getPendingJob(JobId) != null) return
+        val jobScheduler = scheduler ?: return
+        if (jobScheduler.getPendingJob(JobId) != null) return
         val component = ComponentName(context, DailyPaymentCheckJobService::class.java)
-        val info = JobInfo.Builder(JobId, component)
-            .setPeriodic(IntervalMillis, FlexMillis)
-            .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY)
-            .setRequiresBatteryNotLow(true)
-            .setPersisted(true)
-            .setBackoffCriteria(InitialBackoffMillis, JobInfo.BACKOFF_POLICY_EXPONENTIAL)
-            .build()
-        scheduler.schedule(info)
+        try {
+            val info = JobInfo.Builder(JobId, component)
+                .setPeriodic(IntervalMillis, FlexMillis)
+                .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY)
+                .setRequiresBatteryNotLow(true)
+                .setPersisted(true)
+                .setBackoffCriteria(InitialBackoffMillis, JobInfo.BACKOFF_POLICY_EXPONENTIAL)
+                .build()
+            jobScheduler.schedule(info)
+        } catch (_: SecurityException) {
+            runCatching {
+                val fallback = JobInfo.Builder(JobId, component)
+                    .setPeriodic(IntervalMillis, FlexMillis)
+                    .setRequiresBatteryNotLow(true)
+                    .build()
+                jobScheduler.schedule(fallback)
+            }
+        } catch (_: IllegalArgumentException) {
+            runCatching {
+                val fallback = JobInfo.Builder(JobId, component)
+                    .setPeriodic(IntervalMillis, FlexMillis)
+                    .build()
+                jobScheduler.schedule(fallback)
+            }
+        }
     }
 
     fun cancel() {
-        scheduler.cancel(JobId)
+        scheduler?.cancel(JobId)
     }
 
     private companion object {
