@@ -38,6 +38,10 @@ class KoradestWidgetProvider : AppWidgetProvider() {
                     val manager = AppWidgetManager.getInstance(context)
                     val ids = manager.getAppWidgetIds(ComponentName(context, KoradestWidgetProvider::class.java))
                     renderWidgets(context, manager, ids)
+                } catch (e: kotlinx.coroutines.CancellationException) {
+                    throw e
+                } catch (_: Exception) {
+                    // Never crash broadcast receiver on storage/widget failure
                 } finally {
                     pending.finish()
                 }
@@ -52,6 +56,10 @@ class KoradestWidgetProvider : AppWidgetProvider() {
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
             try {
                 renderWidgets(context, appWidgetManager, appWidgetIds)
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                // Never crash widget update broadcast
             } finally {
                 pending.finish()
             }

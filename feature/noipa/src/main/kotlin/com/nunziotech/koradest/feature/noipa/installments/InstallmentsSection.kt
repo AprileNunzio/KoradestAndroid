@@ -246,7 +246,7 @@ private fun InstallmentsOverviewCard(
 }
 
 @Composable
-private fun InstallmentReportRow(
+internal fun InstallmentReportRow(
     report: InstallmentStatusReport,
     today: LocalDate,
     hidden: Boolean,

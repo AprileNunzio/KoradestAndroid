@@ -328,4 +328,23 @@ class NoipaViewModelTest {
         )
         assertTrue(model.state.value.isPermanentStaff)
     }
+
+    @Test
+    fun selectingAndClearingUpcomingPaymentUpdatesState() = runTest {
+        val model = viewModel()
+        val upcoming = com.nunziotech.koradest.core.model.UpcomingPayment(
+            installment = "202612",
+            period = java.time.YearMonth.of(2026, 12),
+            netCents = 150_000L,
+            irpefCents = 30_000L,
+            payableOn = LocalDate.of(2026, 12, 23),
+            orderNumber = "ORD-1",
+            sidiCode = "RMIS001",
+            status = "AUTORIZZATO",
+        )
+        model.onEvent(NoipaEvent.UpcomingPaymentSelected(upcoming))
+        assertEquals(upcoming, model.state.value.selectedUpcomingPayment)
+        model.onEvent(NoipaEvent.UpcomingPaymentSelected(null))
+        assertNull(model.state.value.selectedUpcomingPayment)
+    }
 }

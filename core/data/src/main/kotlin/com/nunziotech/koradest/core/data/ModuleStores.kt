@@ -32,7 +32,9 @@ import dagger.hilt.components.SingletonComponent
 import java.time.Clock
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
@@ -49,7 +51,7 @@ internal class SecureProfileStore @Inject constructor(
 
     override fun observe(): Flow<PersonalProfile?> = preferences.observeString(Key).map { raw ->
         raw?.let { decode<PersonalProfile>(it) }
-    }.flowOn(Dispatchers.Default)
+    }.distinctUntilChanged().flowOn(Dispatchers.Default)
 
     override suspend fun write(profile: PersonalProfile): Outcome<Unit> = guardedStorage {
         preferences.putString(Key, StoreJson.encodeToString(PersonalProfile.serializer(), profile))
@@ -69,7 +71,7 @@ internal class SecureFamilyStore @Inject constructor(
 
     override fun observe(): Flow<FamilyLedger?> = preferences.observeString(Key).map { raw ->
         raw?.let { decode<FamilyLedger>(it) }
-    }.flowOn(Dispatchers.Default)
+    }.distinctUntilChanged().flowOn(Dispatchers.Default)
 
     override suspend fun write(ledger: FamilyLedger): Outcome<Unit> = guardedStorage {
         preferences.putString(Key, StoreJson.encodeToString(FamilyLedger.serializer(), ledger))
@@ -89,7 +91,7 @@ internal class SecureScoringStore @Inject constructor(
 
     override fun observe(): Flow<ScoringProfile?> = preferences.observeString(Key).map { raw ->
         raw?.let { decode<ScoringProfile>(it) }
-    }.flowOn(Dispatchers.Default)
+    }.distinctUntilChanged().flowOn(Dispatchers.Default)
 
     override suspend fun write(profile: ScoringProfile): Outcome<Unit> = guardedStorage {
         preferences.putString(Key, StoreJson.encodeToString(ScoringProfile.serializer(), profile))
@@ -173,5 +175,9 @@ internal object ModuleApisModule {
     @Singleton
     @com.nunziotech.koradest.core.domain.ApplicationScope
     fun applicationScope(): kotlinx.coroutines.CoroutineScope =
-        kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + Dispatchers.Default)
+        kotlinx.coroutines.CoroutineScope(
+            kotlinx.coroutines.SupervisorJob() +
+                Dispatchers.Default +
+                CoroutineExceptionHandler { _, _ -> },
+        )
 }

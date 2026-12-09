@@ -550,4 +550,17 @@
     <string name="noipa_support_filter_empty">Nessuna richiesta corrisponde ai filtri selezionati.</string>
     <string name="noipa_support_taxonomy_ready">Nessuna richiesta in archivio: categorie e amministrazioni NoiPA pronte.</string>
     <string name="noipa_support_type">Tipologia</string>
+    <string name="noipa_pending_payments_title">Prossimi pagamenti</string>
+    <string name="noipa_pending_payments_summary_title">Ancora da accreditare</string>
+    <string name="noipa_pending_payments_hint">Mostra solo le rate e i pagamenti non ancora accreditati. Tocca una voce per aprirne il dettaglio.</string>
+    <string name="noipa_pending_group_payments">Pagamenti in arrivo</string>
+    <string name="noipa_pending_group_installments">Rate non ancora accreditate</string>
+    <string name="noipa_pending_payments_empty_title">Nessun pagamento in sospeso</string>
+    <string name="noipa_pending_payments_empty_message">Tutte le rate e i pagamenti pubblicati da NoiPA risultano già accreditati. Tocca Aggiorna per verificare nuove emissioni.</string>
+    <string name="noipa_pending_next_credit_on">Prossimo accredito: %1$s</string>
+    <string name="noipa_pending_today">Accredito previsto oggi</string>
+    <plurals name="noipa_pending_items_count">
+        <item quantity="one">1 voce da accreditare</item>
+        <item quantity="other">%1$d voci da accreditare</item>
+    </plurals>
 </resources>

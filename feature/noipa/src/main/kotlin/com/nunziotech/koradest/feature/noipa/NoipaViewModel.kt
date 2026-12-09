@@ -137,6 +137,7 @@ class NoipaViewModel @Inject constructor(
             is NoipaEvent.CertificateSelected -> mutableState.update { it.copy(selectedCertificateId = event.id) }
             is NoipaEvent.SelfDeclarationSelected -> mutableState.update { it.copy(selectedSelfDeclarationId = event.declarationId) }
             is NoipaEvent.PaymentSelected -> selectPayment(event.reference)
+            is NoipaEvent.UpcomingPaymentSelected -> mutableState.update { it.copy(selectedUpcomingPayment = event.payment) }
             is NoipaEvent.InstallmentSelected -> selectInstallment(event.period)
             is NoipaEvent.ContractSelected -> selectContract(event.contractId)
             is NoipaEvent.SeveranceSelected -> selectSeverance(event.tfrId)

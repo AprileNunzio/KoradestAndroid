@@ -57,7 +57,7 @@ data class AppSettings(
     val biometricLockEnabled: Boolean = true,
     val lockTimeoutSeconds: Int = 30,
     val retention: RetentionPolicy = RetentionPolicy.Disabled,
-    val reminders: Boolean = false,
+    val reminders: Boolean = true,
     val hideAmounts: Boolean = false,
     val onboardingChecklistDismissed: Boolean = false,
     val homeWelcomeDismissed: Boolean = false,

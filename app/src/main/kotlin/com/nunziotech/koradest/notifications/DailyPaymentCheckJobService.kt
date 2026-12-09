@@ -37,6 +37,8 @@ class DailyPaymentCheckJobService : JobService() {
             } catch (e: CancellationException) {
                 reschedule = true
                 throw e
+            } catch (_: Exception) {
+                reschedule = true
             } finally {
                 runningJob.set(null)
                 jobFinished(params, reschedule)

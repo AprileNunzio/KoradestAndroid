@@ -235,7 +235,7 @@ fun NoipaScreen(state: NoipaUiState, onEvent: (NoipaEvent) -> Unit, modifier: Mo
 }
 
 @Composable
-private fun Feedback(state: NoipaUiState, snackbar: SnackbarHostState, onEvent: (NoipaEvent) -> Unit) {
+internal fun Feedback(state: NoipaUiState, snackbar: SnackbarHostState, onEvent: (NoipaEvent) -> Unit) {
     val failure = state.failure?.message()
     val notice = state.notice?.let {
         stringResource(
@@ -254,7 +254,7 @@ private fun Feedback(state: NoipaUiState, snackbar: SnackbarHostState, onEvent: 
 }
 
 @Composable
-private fun Dialogs(state: NoipaUiState, onEvent: (NoipaEvent) -> Unit) {
+internal fun Dialogs(state: NoipaUiState, onEvent: (NoipaEvent) -> Unit) {
     if (state.loginChooser) {
         LoginChooserSheet(
             onSelected = { onEvent(NoipaEvent.LoginClicked(it)) },

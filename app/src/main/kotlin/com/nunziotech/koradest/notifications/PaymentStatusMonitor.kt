@@ -15,6 +15,7 @@ import com.nunziotech.koradest.core.domain.calc.InstallmentStage
 import com.nunziotech.koradest.core.domain.calc.SchoolRecords
 import com.nunziotech.koradest.core.domain.repository.NoipaRepository
 import com.nunziotech.koradest.core.domain.repository.SessionState
+import com.nunziotech.koradest.core.domain.repository.SettingsRepository
 import com.nunziotech.koradest.core.security.SecurePreferences
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.time.Clock
@@ -27,12 +28,14 @@ import kotlinx.coroutines.flow.first
 class PaymentStatusMonitor @Inject constructor(
     @ApplicationContext private val context: Context,
     private val noipa: NoipaRepository,
+    private val settings: SettingsRepository,
     private val preferences: SecurePreferences,
     private val clock: Clock,
 ) {
 
     suspend fun evaluateAndNotify(allowRemoteVerify: Boolean) {
         if (!hasNotificationPermission(context)) return
+        if (!settings.observe().first().reminders) return
         val session = noipa.observeSession().first()
         if (allowRemoteVerify && session is SessionState.Active) {
             noipa.verifyPendingInstallments()
@@ -110,32 +113,34 @@ class PaymentStatusMonitor @Inject constructor(
     }
 
     private fun postNotification(id: Int, titleRes: Int, textRes: Int) {
-        val manager = context.getSystemService(NotificationManager::class.java)
-        manager.createNotificationChannel(
-            NotificationChannel(
-                ChannelPaymentUpdates,
-                context.getString(R.string.notif_channel_updates),
-                NotificationManager.IMPORTANCE_DEFAULT,
-            ).apply {
-                description = context.getString(R.string.notif_channel_updates_description)
-            },
-        )
-        val open = PendingIntent.getActivity(
-            context,
-            id,
-            Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-        )
-        val notification = Notification.Builder(context, ChannelPaymentUpdates)
-            .setSmallIcon(R.drawable.ic_launcher_monochrome)
-            .setContentTitle(context.getString(titleRes))
-            .setContentText(context.getString(textRes))
-            .setCategory(Notification.CATEGORY_STATUS)
-            .setVisibility(Notification.VISIBILITY_PRIVATE)
-            .setContentIntent(open)
-            .setAutoCancel(true)
-            .build()
-        manager.notify(id, notification)
+        val manager = context.getSystemService(NotificationManager::class.java) ?: return
+        runCatching {
+            manager.createNotificationChannel(
+                NotificationChannel(
+                    ChannelPaymentUpdates,
+                    context.getString(R.string.notif_channel_updates),
+                    NotificationManager.IMPORTANCE_DEFAULT,
+                ).apply {
+                    description = context.getString(R.string.notif_channel_updates_description)
+                },
+            )
+            val open = PendingIntent.getActivity(
+                context,
+                id,
+                Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+            )
+            val notification = Notification.Builder(context, ChannelPaymentUpdates)
+                .setSmallIcon(R.drawable.ic_launcher_monochrome)
+                .setContentTitle(context.getString(titleRes))
+                .setContentText(context.getString(textRes))
+                .setCategory(Notification.CATEGORY_STATUS)
+                .setVisibility(Notification.VISIBILITY_PRIVATE)
+                .setContentIntent(open)
+                .setAutoCancel(true)
+                .build()
+            manager.notify(id, notification)
+        }
     }
 
     private fun encodeDigest(map: Map<String, String>): String =

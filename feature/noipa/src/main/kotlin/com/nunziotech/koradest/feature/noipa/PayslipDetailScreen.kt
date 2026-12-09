@@ -9,7 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PictureAsPdf
 import androidx.compose.material.icons.filled.Savings
@@ -286,13 +286,13 @@ private fun PayslipDetailContent(
         }
         if (payslip.earnings.isNotEmpty()) {
             item(key = "earnings-header") { SectionHeader(stringResource(R.string.noipa_earnings)) }
-            items(payslip.earnings, key = { "e-${it.code}-${it.description}" }) { line ->
+            itemsIndexed(payslip.earnings, key = { index, line -> "e-$index-${line.code}-${line.description}" }) { _, line ->
                 LineRow(line, MovementType.INCOME, amountsHidden) { explained = line to MovementType.INCOME }
             }
         }
         if (payslip.deductions.isNotEmpty()) {
             item(key = "deductions-header") { SectionHeader(stringResource(R.string.noipa_deductions)) }
-            items(payslip.deductions, key = { "d-${it.code}-${it.description}" }) { line ->
+            itemsIndexed(payslip.deductions, key = { index, line -> "d-$index-${line.code}-${line.description}" }) { _, line ->
                 LineRow(line, MovementType.EXPENSE, amountsHidden) { explained = line to MovementType.EXPENSE }
             }
         }

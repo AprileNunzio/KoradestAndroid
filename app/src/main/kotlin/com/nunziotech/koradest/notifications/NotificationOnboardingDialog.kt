@@ -18,6 +18,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -30,9 +31,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import com.nunziotech.koradest.R
 import com.nunziotech.koradest.core.designsystem.theme.Spacing
+import com.nunziotech.koradest.core.domain.usecase.UpdateSettingsUseCase
 import com.nunziotech.koradest.core.security.SecurePreferences
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -42,6 +45,7 @@ import kotlinx.coroutines.launch
 class NotificationOnboardingViewModel @Inject constructor(
     private val preferences: SecurePreferences,
     private val dailyScheduler: DailyPaymentCheckScheduler,
+    private val updateSettings: UpdateSettingsUseCase,
 ) : ViewModel() {
 
     private val mutableVisible = MutableStateFlow(false)
@@ -49,9 +53,15 @@ class NotificationOnboardingViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
-            val shown = preferences.getString(KeyOnboardingShown) == ValueTrue
-            if (!shown) {
-                mutableVisible.value = true
+            try {
+                val shown = preferences.getString(KeyOnboardingShown) == ValueTrue
+                if (!shown) {
+                    mutableVisible.value = true
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                mutableVisible.value = false
             }
         }
     }
@@ -59,9 +69,16 @@ class NotificationOnboardingViewModel @Inject constructor(
     fun onCompleted(enabled: Boolean) {
         mutableVisible.value = false
         viewModelScope.launch {
-            preferences.putString(KeyOnboardingShown, ValueTrue)
-            if (enabled) {
-                dailyScheduler.scheduleNext()
+            try {
+                preferences.putString(KeyOnboardingShown, ValueTrue)
+                if (enabled) {
+                    updateSettings { it.copy(reminders = true) }
+                    dailyScheduler.scheduleNext()
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                // Keep preference/scheduling errors from crashing the app
             }
         }
     }
@@ -80,6 +97,12 @@ fun NotificationOnboardingHost(
     if (!visible) return
     val context = LocalContext.current
     val alreadyGranted = PaymentStatusMonitor.hasNotificationPermission(context)
+    if (alreadyGranted) {
+        LaunchedEffect(Unit) {
+            viewModel.onCompleted(enabled = true)
+        }
+        return
+    }
     val permissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission(),
     ) { granted ->

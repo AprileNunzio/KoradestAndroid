@@ -22,12 +22,16 @@ class ReminderScheduler @Inject constructor(
         reminders.take(Reminders.Maximum).forEachIndexed { slot, reminder ->
             val at = reminder.at.atZone(clock.zone).toInstant().toEpochMilli()
             val intent = intent(slot).putExtra(ReminderReceiver.ExtraKind, reminder.kind.name)
-            alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pending(slot, intent))
+            runCatching {
+                alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pending(slot, intent))
+            }
         }
     }
 
     fun cancelAll() {
-        repeat(Reminders.Maximum) { slot -> alarms.cancel(pending(slot, intent(slot))) }
+        repeat(Reminders.Maximum) { slot ->
+            runCatching { alarms.cancel(pending(slot, intent(slot))) }
+        }
     }
 
     private fun intent(slot: Int): Intent = Intent(context, ReminderReceiver::class.java)

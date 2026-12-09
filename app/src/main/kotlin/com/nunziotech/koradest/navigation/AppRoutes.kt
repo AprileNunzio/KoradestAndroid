@@ -35,6 +35,9 @@ data object BudgetRoute
 data object NoipaRoute
 
 @Serializable
+data object PendingPaymentsRoute
+
+@Serializable
 data object ProfileRoute
 
 @Serializable

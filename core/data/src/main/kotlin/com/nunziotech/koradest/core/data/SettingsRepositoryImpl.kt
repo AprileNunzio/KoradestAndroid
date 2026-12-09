@@ -10,6 +10,7 @@ import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 
 @Singleton
 internal class SecureSettingsRepository @Inject constructor(
@@ -49,7 +50,7 @@ internal class SecureSettingsRepository @Inject constructor(
                 careerSummaryGuideDismissed = values[11] as Boolean,
                 easyReading = values[12] as Boolean,
             )
-        }
+        }.distinctUntilChanged()
     }
 
     override suspend fun update(transform: (AppSettings) -> AppSettings): Outcome<Unit> = guardedStorage {
@@ -73,19 +74,24 @@ internal class SecureSettingsRepository @Inject constructor(
             easyReading = preferences.getBoolean(EasyReading, defaults.easyReading),
         )
         val next = transform(current)
-        preferences.putString(Theme, next.theme.name)
-        preferences.putBoolean(Dynamic, next.dynamicColor)
-        preferences.putBoolean(HighContrast, next.highContrast)
-        preferences.putBoolean(Lock, next.biometricLockEnabled)
-        preferences.putLong(LockTimeout, next.lockTimeoutSeconds.toLong())
-        preferences.putLong(Retention, (next.retention.years ?: 0).toLong())
-        preferences.putBoolean(Reminders, next.reminders)
-        preferences.putBoolean(HideAmounts, next.hideAmounts)
-        preferences.putBoolean(ChecklistDismissed, next.onboardingChecklistDismissed)
-        preferences.putBoolean(HomeWelcomeDismissed, next.homeWelcomeDismissed)
-        preferences.putBoolean(HasChildrenDeclared, next.hasChildrenDeclared)
-        preferences.putBoolean(CareerSummaryGuideDismissed, next.careerSummaryGuideDismissed)
-        preferences.putBoolean(EasyReading, next.easyReading)
+        if (next == current) return@guardedStorage
+        preferences.putStrings(
+            mapOf(
+                Theme to next.theme.name,
+                Dynamic to next.dynamicColor.toString(),
+                HighContrast to next.highContrast.toString(),
+                Lock to next.biometricLockEnabled.toString(),
+                LockTimeout to next.lockTimeoutSeconds.toString(),
+                Retention to (next.retention.years ?: 0).toString(),
+                Reminders to next.reminders.toString(),
+                HideAmounts to next.hideAmounts.toString(),
+                ChecklistDismissed to next.onboardingChecklistDismissed.toString(),
+                HomeWelcomeDismissed to next.homeWelcomeDismissed.toString(),
+                HasChildrenDeclared to next.hasChildrenDeclared.toString(),
+                CareerSummaryGuideDismissed to next.careerSummaryGuideDismissed.toString(),
+                EasyReading to next.easyReading.toString(),
+            ),
+        )
     }
 
     private companion object {

@@ -10,6 +10,7 @@ import com.nunziotech.koradest.core.model.PaymentReference
 import com.nunziotech.koradest.core.model.PaymentSelfDeclaration
 import com.nunziotech.koradest.core.model.Payslip
 import com.nunziotech.koradest.core.model.TaxCertificate
+import com.nunziotech.koradest.core.model.UpcomingPayment
 import java.time.LocalDate
 import java.time.YearMonth
 
@@ -54,6 +55,7 @@ data class NoipaUiState(
     val selectedCertificateId: String? = null,
     val selectedSelfDeclarationId: String? = null,
     val selectedPayment: PaymentReference? = null,
+    val selectedUpcomingPayment: UpcomingPayment? = null,
     val selectedInstallment: YearMonth? = null,
     val selectedContractId: String? = null,
     val selectedSeveranceId: String? = null,
@@ -105,6 +107,7 @@ sealed interface NoipaEvent {
     data class CertificateSelected(val id: String?) : NoipaEvent
     data class SelfDeclarationSelected(val declarationId: String?) : NoipaEvent
     data class PaymentSelected(val reference: PaymentReference?) : NoipaEvent
+    data class UpcomingPaymentSelected(val payment: UpcomingPayment?) : NoipaEvent
     data class InstallmentSelected(val period: YearMonth?) : NoipaEvent
     data class ContractSelected(val contractId: String?) : NoipaEvent
     data class SeveranceSelected(val tfrId: String?) : NoipaEvent

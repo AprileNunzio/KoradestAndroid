@@ -11,7 +11,9 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -84,5 +86,20 @@ class SecurePreferencesTest {
         assertEquals("2", preferences.getString("b"))
         preferences.clear()
         assertNull(preferences.getString("b"))
+    }
+
+    @Test
+    fun writingUnrelatedKeyDoesNotReEmitObserver() = runBlocking {
+        preferences.putString("observed", "initial")
+        val emissions = mutableListOf<String?>()
+        val collector = launch(Dispatchers.Default) {
+            preferences.observeString("observed").collect { emissions.add(it) }
+        }
+        delay(100)
+        preferences.putStrings(mapOf("other1" to "x", "other2" to "y"))
+        preferences.putString("other3", "z")
+        delay(150)
+        collector.cancel()
+        assertEquals(listOf("initial"), emissions)
     }
 }

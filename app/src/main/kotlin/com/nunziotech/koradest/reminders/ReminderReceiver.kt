@@ -30,33 +30,35 @@ class ReminderReceiver : BroadcastReceiver() {
             if (isPaymentChannel) R.string.reminder_channel_description else R.string.reminder_channel_deadlines_description,
         )
         val manager = context.getSystemService(NotificationManager::class.java)
-        manager.createNotificationChannel(
-            NotificationChannel(channelId, channelName, NotificationManager.IMPORTANCE_DEFAULT)
-                .apply { description = channelDesc },
-        )
-        val open = PendingIntent.getActivity(
-            context,
-            kind.ordinal,
-            Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
-            PendingIntent.FLAG_IMMUTABLE,
-        )
-        val (titleRes, textRes) = when (kind) {
-            ReminderKind.CREDIT -> R.string.reminder_credit_title to R.string.reminder_credit_text
-            ReminderKind.PAYMENT_DUE -> R.string.reminder_due_title to R.string.reminder_due_text
-            ReminderKind.CONTRACT_END -> R.string.reminder_contract_title to R.string.reminder_contract_text
-            ReminderKind.NASPI_DEADLINE -> R.string.reminder_naspi_title to R.string.reminder_naspi_text
-            ReminderKind.DOCUMENT_EXPIRY -> R.string.reminder_document_title to R.string.reminder_document_text
+        runCatching {
+            manager.createNotificationChannel(
+                NotificationChannel(channelId, channelName, NotificationManager.IMPORTANCE_DEFAULT)
+                    .apply { description = channelDesc },
+            )
+            val open = PendingIntent.getActivity(
+                context,
+                kind.ordinal,
+                Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
+                PendingIntent.FLAG_IMMUTABLE,
+            )
+            val (titleRes, textRes) = when (kind) {
+                ReminderKind.CREDIT -> R.string.reminder_credit_title to R.string.reminder_credit_text
+                ReminderKind.PAYMENT_DUE -> R.string.reminder_due_title to R.string.reminder_due_text
+                ReminderKind.CONTRACT_END -> R.string.reminder_contract_title to R.string.reminder_contract_text
+                ReminderKind.NASPI_DEADLINE -> R.string.reminder_naspi_title to R.string.reminder_naspi_text
+                ReminderKind.DOCUMENT_EXPIRY -> R.string.reminder_document_title to R.string.reminder_document_text
+            }
+            val notification = Notification.Builder(context, channelId)
+                .setSmallIcon(R.drawable.ic_launcher_monochrome)
+                .setContentTitle(context.getString(titleRes))
+                .setContentText(context.getString(textRes))
+                .setCategory(Notification.CATEGORY_REMINDER)
+                .setVisibility(Notification.VISIBILITY_PRIVATE)
+                .setContentIntent(open)
+                .setAutoCancel(true)
+                .build()
+            manager.notify(kind.ordinal + 1, notification)
         }
-        val notification = Notification.Builder(context, channelId)
-            .setSmallIcon(R.drawable.ic_launcher_monochrome)
-            .setContentTitle(context.getString(titleRes))
-            .setContentText(context.getString(textRes))
-            .setCategory(Notification.CATEGORY_REMINDER)
-            .setVisibility(Notification.VISIBILITY_PRIVATE)
-            .setContentIntent(open)
-            .setAutoCancel(true)
-            .build()
-        manager.notify(kind.ordinal + 1, notification)
     }
 
     companion object {

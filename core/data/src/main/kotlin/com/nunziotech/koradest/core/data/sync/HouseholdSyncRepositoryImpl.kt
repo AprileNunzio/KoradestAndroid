@@ -172,18 +172,24 @@ internal class HouseholdSyncRepositoryImpl @Inject constructor(
 
     override fun startBackgroundDiscovery() {
         applicationScope.launch(ioDispatcher) {
-            val plan = planRepository.observe().first()
-            val localId = ensureLocalDeviceId(plan.household.localOwner?.name.orEmpty())
-            val server = ensureServerRunning(localId)
-            val existingScanner = scannerRef.get()
-            if (existingScanner != null) return@launch
-            val scanner = NsdPeerScanner(context, localId) { resolved ->
-                handleDiscoveredPeers(resolved)
-            }
-            if (scannerRef.compareAndSet(null, scanner)) {
-                scanner.startAdvertising(server.localPort)
-                scanner.startDiscovery()
-                mutableState.update { it.copy(scanning = true) }
+            try {
+                val plan = planRepository.observe().first()
+                val localId = ensureLocalDeviceId(plan.household.localOwner?.name.orEmpty())
+                val server = ensureServerRunning(localId)
+                val existingScanner = scannerRef.get()
+                if (existingScanner != null) return@launch
+                val scanner = NsdPeerScanner(context, localId) { resolved ->
+                    handleDiscoveredPeers(resolved)
+                }
+                if (scannerRef.compareAndSet(null, scanner)) {
+                    scanner.startAdvertising(server.localPort)
+                    scanner.startDiscovery()
+                    mutableState.update { it.copy(scanning = true) }
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                mutableState.update { it.copy(scanning = false) }
             }
         }
     }
@@ -199,27 +205,33 @@ internal class HouseholdSyncRepositoryImpl @Inject constructor(
         resolvedPeersById.clear()
         resolved.forEach { resolvedPeersById[it.peerId] = it }
         applicationScope.launch(ioDispatcher) {
-            val trustedById = planRepository.observe().first().household.trustedPeers.associateBy { it.peerId }
-            val uiPeers = resolved.map { item ->
-                val trusted = trustedById[item.peerId]
-                DiscoveredLanPeer(
-                    peerId = item.peerId,
-                    name = trusted?.name ?: item.peerId,
-                    host = item.host,
-                    port = item.port,
-                    isTrusted = trusted != null,
-                )
-            }
-            mutableState.update { it.copy(discoveredPeers = uiPeers) }
-            val now = clock.millis()
-            for (item in resolved) {
-                val trusted = trustedById[item.peerId] ?: continue
-                if (!trusted.autoSyncEnabled) continue
-                val last = lastAutoSyncByPeer[item.peerId] ?: 0L
-                if (now - last >= AutoSyncCooldownMillis) {
-                    lastAutoSyncByPeer[item.peerId] = now
-                    syncWithPeer(item.peerId)
+            try {
+                val trustedById = planRepository.observe().first().household.trustedPeers.associateBy { it.peerId }
+                val uiPeers = resolved.map { item ->
+                    val trusted = trustedById[item.peerId]
+                    DiscoveredLanPeer(
+                        peerId = item.peerId,
+                        name = trusted?.name ?: item.peerId,
+                        host = item.host,
+                        port = item.port,
+                        isTrusted = trusted != null,
+                    )
                 }
+                mutableState.update { it.copy(discoveredPeers = uiPeers) }
+                val now = clock.millis()
+                for (item in resolved) {
+                    val trusted = trustedById[item.peerId] ?: continue
+                    if (!trusted.autoSyncEnabled) continue
+                    val last = lastAutoSyncByPeer[item.peerId] ?: 0L
+                    if (now - last >= AutoSyncCooldownMillis) {
+                        lastAutoSyncByPeer[item.peerId] = now
+                        syncWithPeer(item.peerId)
+                    }
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                // Keep peer discovery failures from crashing background sync
             }
         }
     }
@@ -229,7 +241,9 @@ internal class HouseholdSyncRepositoryImpl @Inject constructor(
         val server = LanSyncTransport.openServer()
         if (!serverSocketRef.compareAndSet(null, server)) {
             runCatching { server.close() }
-            return serverSocketRef.get()!!
+            return serverSocketRef.get()?.takeIf { !it.isClosed } ?: LanSyncTransport.openServer().also {
+                serverSocketRef.set(it)
+            }
         }
         val job = applicationScope.launch(ioDispatcher) {
             while (!server.isClosed) {

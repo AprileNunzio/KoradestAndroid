@@ -315,4 +315,63 @@ class SchoolRecordsTest {
         org.junit.Assert.assertFalse(report.isPaid)
         assertTrue(report.isPending)
     }
+
+    @Test
+    fun schoolPaymentIsUncreditedExcludesCollectedPastAndCancelled() {
+        val today = LocalDate.of(2026, 12, 9)
+        val ref = com.nunziotech.koradest.core.model.PaymentReference("1", "202612", "10")
+        val decPayment = com.nunziotech.koradest.core.domain.calc.SchoolPayment(
+            paidIn = YearMonth.of(2026, 12),
+            competence = YearMonth.of(2026, 12),
+            description = "ORDINARIA",
+            status = "EMESSO",
+            amountCents = 150_000L,
+            reference = ref,
+        )
+        fun detail(
+            payableOn: LocalDate?,
+            collectedOn: LocalDate? = null,
+            cancelled: Boolean = false,
+            reversalDate: String = "",
+        ) = PaymentDetail(
+            reference = ref,
+            netCents = 150_000L,
+            irpefCents = null,
+            payableOn = payableOn,
+            collectedOn = collectedOn,
+            orderNumber = "",
+            officeCode = "",
+            method = "",
+            bank = "",
+            branch = "",
+            accountLastFour = "",
+            receipt = "",
+            cancelled = cancelled,
+            reversalDate = reversalDate,
+        )
+
+        // Future payable date (even if NoiPA pre-filled future collectedOn) -> uncredited
+        assertTrue(decPayment.isUncredited(today, detail(LocalDate.of(2026, 12, 23), LocalDate.of(2026, 12, 23))))
+        // Payable today and not yet collected -> uncredited
+        assertTrue(decPayment.isUncredited(today, detail(today, null)))
+        // Already collected today -> credited
+        org.junit.Assert.assertFalse(decPayment.isUncredited(today, detail(today, today)))
+        // Past payable date -> credited
+        org.junit.Assert.assertFalse(decPayment.isUncredited(today, detail(LocalDate.of(2026, 11, 23), null)))
+        // Cancelled or reversed -> excluded
+        org.junit.Assert.assertFalse(decPayment.isUncredited(today, detail(LocalDate.of(2026, 12, 23), cancelled = true)))
+        org.junit.Assert.assertFalse(decPayment.isUncredited(today, detail(LocalDate.of(2026, 12, 23), reversalDate = "05/12/2026")))
+        // No detail: current month EMESSO without fallback -> excluded, with future fallback -> uncredited
+        org.junit.Assert.assertFalse(decPayment.isUncredited(today, null))
+        assertTrue(decPayment.isUncredited(today, null, fallbackPayableOn = LocalDate.of(2026, 12, 23)))
+        // Future month without detail -> uncredited
+        val janPayment = decPayment.copy(paidIn = YearMonth.of(2027, 1))
+        assertTrue(janPayment.isUncredited(today, null))
+        // Waiting status in current month without detail -> uncredited
+        val waitingPayment = decPayment.copy(status = "IN ATTESA DI FONDI")
+        assertTrue(waitingPayment.isUncredited(today, null))
+        // Paid or cancelled status without detail -> excluded
+        org.junit.Assert.assertFalse(janPayment.copy(status = "PAGATO").isUncredited(today, null))
+        org.junit.Assert.assertFalse(janPayment.copy(status = "STORNATO").isUncredited(today, null))
+    }
 }

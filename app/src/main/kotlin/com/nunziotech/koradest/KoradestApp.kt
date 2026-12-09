@@ -28,6 +28,7 @@ import com.nunziotech.koradest.feature.home.hub.HubKind
 import com.nunziotech.koradest.feature.home.hub.HubRoute as HubScreenRoute
 import com.nunziotech.koradest.feature.home.search.GlobalSearchRoute as SearchScreenRoute
 import com.nunziotech.koradest.feature.noipa.NoipaRoute as NoipaScreenRoute
+import com.nunziotech.koradest.feature.noipa.PendingPaymentsRoute as PendingPaymentsScreenRoute
 import com.nunziotech.koradest.feature.privacy.PrivacyRoute as PrivacyScreenRoute
 import com.nunziotech.koradest.feature.servizi.career.CareerRoute as CareerScreenRoute
 import com.nunziotech.koradest.feature.home.autofill.AutoFillRoute as AutoFillScreenRoute
@@ -40,6 +41,7 @@ import com.nunziotech.koradest.navigation.FamilyHubRoute
 import com.nunziotech.koradest.navigation.FamilyRoute
 import com.nunziotech.koradest.navigation.HomeRoute
 import com.nunziotech.koradest.navigation.NoipaRoute
+import com.nunziotech.koradest.navigation.PendingPaymentsRoute
 import com.nunziotech.koradest.navigation.PrivacyRoute
 import com.nunziotech.koradest.navigation.ProfileRoute
 import com.nunziotech.koradest.navigation.SearchRoute
@@ -82,8 +84,7 @@ fun KoradestApp(
                 navController.navigateTopLevel(TopLevelDestination.NOIPA)
             }
             HomeShortcut.NEXT_PAYMENT -> {
-                pendingNoipaDeepLink = com.nunziotech.koradest.feature.noipa.NoipaDeepLink.NextPayment
-                navController.navigateTopLevel(TopLevelDestination.NOIPA)
+                navController.navigate(PendingPaymentsRoute) { launchSingleTop = true }
             }
             else -> navController.open(shortcut)
         }
@@ -141,6 +142,9 @@ fun KoradestApp(
                         onDeepLinkConsumed = { pendingNoipaDeepLink = null },
                     )
                 }
+                composable<PendingPaymentsRoute> {
+                    PendingPaymentsScreenRoute(onBack = { navController.popBackStack() })
+                }
                 composable<ProfileRoute> { ProfileScreenRoute(onBack = { navController.popBackStack() }) }
                 composable<FamilyRoute> { FamilyScreenRoute(onBack = { navController.popBackStack() }) }
                 composable<PrivacyRoute> {
@@ -162,8 +166,9 @@ private fun NavHostController.open(shortcut: HomeShortcut) {
         HomeShortcut.JOURNEY -> navigate(JourneyRoute) { launchSingleTop = true }
         HomeShortcut.CAREER -> navigateTopLevel(TopLevelDestination.CAREER)
         HomeShortcut.BUDGET -> navigateTopLevel(TopLevelDestination.BUDGET)
-        HomeShortcut.NOIPA, HomeShortcut.CURRENT_PAYSLIP, HomeShortcut.NEXT_PAYMENT ->
+        HomeShortcut.NOIPA, HomeShortcut.CURRENT_PAYSLIP ->
             navigateTopLevel(TopLevelDestination.NOIPA)
+        HomeShortcut.NEXT_PAYMENT -> navigate(PendingPaymentsRoute) { launchSingleTop = true }
         HomeShortcut.PROFILE -> navigate(ProfileRoute) { launchSingleTop = true }
         HomeShortcut.FAMILY -> navigate(FamilyRoute) { launchSingleTop = true }
         HomeShortcut.FAMILY_HUB -> navigate(FamilyHubRoute) { launchSingleTop = true }

@@ -35,6 +35,23 @@ data class SchoolPayment(
         val due = detail?.payableOn
         return if (due != null) !due.isBefore(today) else paidIn > YearMonth.from(today)
     }
+
+    fun isUncredited(
+        today: LocalDate,
+        detail: PaymentDetail?,
+        fallbackPayableOn: LocalDate? = null,
+    ): Boolean {
+        if (detail != null && (detail.cancelled || detail.reversalDate.isNotBlank())) return false
+        val statusLower = status.lowercase()
+        if (SchoolRecords.isCancelledStatus(statusLower)) return false
+        if (detail?.effectiveCollectedOn(today) != null) return false
+        val due = detail?.payableOn ?: detail?.collectedOn ?: fallbackPayableOn
+        if (due != null) return !due.isBefore(today)
+        if (SchoolRecords.isPaidStatus(statusLower)) return false
+        val currentMonth = YearMonth.from(today)
+        if (paidIn > currentMonth) return true
+        return !paidIn.isBefore(currentMonth) && SchoolRecords.isWaitingStatus(statusLower)
+    }
 }
 
 enum class InstallmentStage {
@@ -109,6 +126,13 @@ object SchoolRecords {
     private val PaymentAuthKeywords = listOf("autorizzato pagamento", "in pagamento", "emess", "liquidabil", "da liquidare", "liquidat")
     private val WaitingFundsKeywords = listOf("attesa fondi", "attesa di fondi", "risorse", "fondi", "capitol", "non disponibil", "copertura")
     private val SchoolAuthKeywords = listOf("autorizzato scuola", "autorizzata scuola", "autorizzato ds", "autorizzato dsga", "accettat", "convalidat", "visto", "approvat")
+
+    fun isCancelledStatus(statusLower: String): Boolean = CancelledKeywords.any { it in statusLower }
+
+    fun isPaidStatus(statusLower: String): Boolean = PaidKeywords.any { it in statusLower }
+
+    fun isWaitingStatus(statusLower: String): Boolean =
+        WaitingFundsKeywords.any { it in statusLower } || "in attesa" in statusLower || "elaborat" in statusLower
 
     fun contracts(rows: List<SchoolPayrollRow>): List<SchoolContract> =
         rows.filter { it.section == SchoolPayrollSection.CONTRACTS }.mapNotNull { row ->

@@ -18,23 +18,49 @@ class KoradestWidgetUpdater @Inject constructor(
     @ApplicationContext private val context: Context,
     private val securePreferences: SecurePreferences,
 ) {
+    private data class WidgetSnapshot(
+        val creditVisible: String,
+        val creditHidden: String,
+        val budgetVisible: String,
+        val budgetHidden: String,
+        val serviceText: String,
+    )
+
+    @Volatile
+    private var lastSnapshot: WidgetSnapshot? = null
+
+    @Volatile
+    private var legacyCleared: Boolean = false
+
     suspend fun update(dashboard: Dashboard) {
-        val creditVisible = formatCredit(dashboard, hideAmounts = false)
-        val creditHidden = formatCredit(dashboard, hideAmounts = true)
-        val budgetVisible = formatBudget(dashboard, hideAmounts = false)
-        val budgetHidden = formatBudget(dashboard, hideAmounts = true)
-        val serviceText = formatService(dashboard)
-        context.deleteSharedPreferences(KoradestWidgetProvider.LegacyPrefsName)
-        securePreferences.putString(KoradestWidgetProvider.KeyCreditVisible, creditVisible)
-        securePreferences.putString(KoradestWidgetProvider.KeyCreditHidden, creditHidden)
-        securePreferences.putString(KoradestWidgetProvider.KeyBudgetVisible, budgetVisible)
-        securePreferences.putString(KoradestWidgetProvider.KeyBudgetHidden, budgetHidden)
-        securePreferences.putString(KoradestWidgetProvider.KeyService, serviceText)
+        val snapshot = WidgetSnapshot(
+            creditVisible = formatCredit(dashboard, hideAmounts = false),
+            creditHidden = formatCredit(dashboard, hideAmounts = true),
+            budgetVisible = formatBudget(dashboard, hideAmounts = false),
+            budgetHidden = formatBudget(dashboard, hideAmounts = true),
+            serviceText = formatService(dashboard),
+        )
+        if (snapshot == lastSnapshot) return
+        if (!legacyCleared) {
+            runCatching { context.deleteSharedPreferences(KoradestWidgetProvider.LegacyPrefsName) }
+            legacyCleared = true
+        }
+        securePreferences.putStrings(
+            mapOf(
+                KoradestWidgetProvider.KeyCreditVisible to snapshot.creditVisible,
+                KoradestWidgetProvider.KeyCreditHidden to snapshot.creditHidden,
+                KoradestWidgetProvider.KeyBudgetVisible to snapshot.budgetVisible,
+                KoradestWidgetProvider.KeyBudgetHidden to snapshot.budgetHidden,
+                KoradestWidgetProvider.KeyService to snapshot.serviceText,
+            ),
+        )
+        lastSnapshot = snapshot
         KoradestWidgetProvider.refreshAll(context)
     }
 
     fun clear() {
-        context.deleteSharedPreferences(KoradestWidgetProvider.LegacyPrefsName)
+        lastSnapshot = null
+        runCatching { context.deleteSharedPreferences(KoradestWidgetProvider.LegacyPrefsName) }
         KoradestWidgetProvider.refreshAll(context)
     }
 

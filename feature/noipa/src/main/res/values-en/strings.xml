@@ -550,4 +550,17 @@
     <string name="noipa_support_filter_empty">No support requests match the selected filters.</string>
     <string name="noipa_support_taxonomy_ready">No archived requests yet: NoiPA support categories and administrations loaded.</string>
     <string name="noipa_support_type">Type</string>
+    <string name="noipa_pending_payments_title">Upcoming payments</string>
+    <string name="noipa_pending_payments_summary_title">Still to be credited</string>
+    <string name="noipa_pending_payments_hint">Shows only installments and payments not yet credited. Tap an item to open its details.</string>
+    <string name="noipa_pending_group_payments">Incoming payments</string>
+    <string name="noipa_pending_group_installments">Installments not yet credited</string>
+    <string name="noipa_pending_payments_empty_title">No pending payments</string>
+    <string name="noipa_pending_payments_empty_message">All installments and payments published by NoiPA have already been credited. Tap Update to check for new issues.</string>
+    <string name="noipa_pending_next_credit_on">Next credit: %1$s</string>
+    <string name="noipa_pending_today">Credit expected today</string>
+    <plurals name="noipa_pending_items_count">
+        <item quantity="one">1 item to be credited</item>
+        <item quantity="other">%1$d items to be credited</item>
+    </plurals>
 </resources>

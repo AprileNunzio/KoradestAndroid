@@ -6,6 +6,7 @@ import android.content.Intent
 import com.nunziotech.koradest.core.domain.ApplicationScope
 import com.nunziotech.koradest.core.domain.IoDispatcher
 import com.nunziotech.koradest.core.domain.usecase.ObserveRemindersUseCase
+import com.nunziotech.koradest.core.domain.usecase.ObserveSettingsUseCase
 import com.nunziotech.koradest.notifications.DailyPaymentCheckScheduler
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
@@ -20,6 +21,9 @@ class BootReminderReceiver : BroadcastReceiver() {
 
     @Inject
     lateinit var observeReminders: ObserveRemindersUseCase
+
+    @Inject
+    lateinit var observeSettings: ObserveSettingsUseCase
 
     @Inject
     lateinit var scheduler: ReminderScheduler
@@ -41,9 +45,10 @@ class BootReminderReceiver : BroadcastReceiver() {
         val pending = goAsync()
         applicationScope.launch(ioDispatcher) {
             try {
+                val enabled = observeSettings().first().reminders
                 val reminders = observeReminders().first()
                 scheduler.replace(reminders)
-                dailyCheckScheduler.scheduleNext()
+                if (enabled) dailyCheckScheduler.scheduleNext() else dailyCheckScheduler.cancel()
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
