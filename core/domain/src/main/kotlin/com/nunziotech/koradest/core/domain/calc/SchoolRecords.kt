@@ -18,6 +18,7 @@ data class SchoolContract(
     val weeklyHours: String,
     val status: String,
     val rawCells: List<String> = emptyList(),
+    val detailId: String = "",
 ) {
     fun isActive(today: LocalDate): Boolean = !today.isBefore(start) && !today.isAfter(end)
 }
@@ -88,6 +89,7 @@ data class SeveranceFile(
     val end: LocalDate,
     val model: String,
     val details: List<String>,
+    val detailId: String = "",
 )
 
 object SchoolRecords {
@@ -109,7 +111,8 @@ object SchoolRecords {
     private val SchoolAuthKeywords = listOf("autorizzato scuola", "autorizzata scuola", "autorizzato ds", "autorizzato dsga", "accettat", "convalidat", "visto", "approvat")
 
     fun contracts(rows: List<SchoolPayrollRow>): List<SchoolContract> =
-        cellsOf(rows, SchoolPayrollSection.CONTRACTS).mapNotNull { cells ->
+        rows.filter { it.section == SchoolPayrollSection.CONTRACTS }.mapNotNull { row ->
+            val cells = row.cells.map(String::trim).filter(String::isNotEmpty)
             val dates = cells.mapNotNull(::date)
             if (dates.size < 2) return@mapNotNull null
             val firstDate = cells.indexOfFirst { date(it) != null }
@@ -123,6 +126,7 @@ object SchoolRecords {
                 weeklyHours = trailing.firstOrNull { HoursPattern.matches(it) }.orEmpty(),
                 status = trailing.firstOrNull { !HoursPattern.matches(it) && !SchoolCodePattern.matches(it) }.orEmpty(),
                 rawCells = cells,
+                detailId = row.detailRef.firstOrNull().orEmpty(),
             )
         }.distinct().sortedByDescending { it.start }
 
@@ -217,9 +221,12 @@ object SchoolRecords {
         val matchingPayslip = payslips.firstOrNull { p ->
             p.referenceMonth == period || linkedPayments.any { it.paidIn == p.referenceMonth && it.amountCents == p.netCents }
         }
-        val payableOn = primaryDetail?.payableOn ?: primaryDetail?.collectedOn ?: matchingPayslip?.payableOn
+        val payableOn = primaryDetail?.payableOn
+            ?: primaryDetail?.collectedOn
+            ?: installmentDetail?.payableOn
+            ?: matchingPayslip?.payableOn
         val collectedOn = primaryDetail?.effectiveCollectedOn(today)
-        val schoolAuthDate = installmentDetail?.schoolAuthDate
+        val schoolAuthDate = installmentDetail?.schoolAuthDate ?: installmentDetail?.expenseAuthDate
         val rawStatus = listOfNotNull(
             installmentDetail?.processingStatus?.takeIf { it.isNotBlank() },
             entries.firstOrNull { it.status.isNotBlank() }?.status,
@@ -319,7 +326,8 @@ object SchoolRecords {
     }
 
     fun severance(rows: List<SchoolPayrollRow>): List<SeveranceFile> =
-        cellsOf(rows, SchoolPayrollSection.SEVERANCE).mapNotNull { cells ->
+        rows.filter { it.section == SchoolPayrollSection.SEVERANCE }.mapNotNull { row ->
+            val cells = row.cells.map(String::trim).filter(String::isNotEmpty)
             val dates = cells.mapNotNull(::date)
             if (dates.size < 2) return@mapNotNull null
             val trailing = cells.drop(cells.indexOfLast { date(it) != null } + 1)
@@ -328,6 +336,7 @@ object SchoolRecords {
                 end = dates[1],
                 model = trailing.firstOrNull { SeveranceModel.matches(it) }.orEmpty(),
                 details = trailing.filterNot { SeveranceModel.matches(it) || it.all(Char::isDigit) },
+                detailId = row.detailRef.firstOrNull().orEmpty(),
             )
         }.distinct().sortedByDescending { it.start }
 

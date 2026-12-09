@@ -99,10 +99,14 @@ class NoipaViewModelTest {
         val observeArchive = mockk<ObserveNoipaArchiveUseCase>()
         every { observeArchive() } returns flowOf(NoipaArchive())
         val installmentDetail = mockk<com.nunziotech.koradest.core.domain.usecase.LoadInstallmentDetailUseCase>(relaxed = true)
+        val contractDetail = mockk<com.nunziotech.koradest.core.domain.usecase.LoadContractDetailUseCase>(relaxed = true)
+        val severanceDetail = mockk<com.nunziotech.koradest.core.domain.usecase.LoadSeveranceDetailUseCase>(relaxed = true)
+        val payslipsForYear = mockk<com.nunziotech.koradest.core.domain.usecase.LoadPayslipsForYearUseCase>(relaxed = true)
         val verifyPending = mockk<com.nunziotech.koradest.core.domain.usecase.VerifyPendingInstallmentsUseCase>(relaxed = true)
         return NoipaViewModel(
             observeNoipa, observeArchive, observeSyncProgress, observeSession, observeConsents, observeSettings,
             scoring, updateSettings, capture, sync, signOut, setConsent, applySalary, paymentDetail, installmentDetail,
+            contractDetail, severanceDetail, payslipsForYear,
             verifyPending, ExternalSignInGuard(clock), clock, UnconfinedTestDispatcher(),
         )
     }
@@ -277,10 +281,14 @@ class NoipaViewModelTest {
         )
         session.value = SessionState.Active(Instant.parse("2026-11-25T11:00:00Z"))
         val installmentDetail = mockk<com.nunziotech.koradest.core.domain.usecase.LoadInstallmentDetailUseCase>(relaxed = true)
+        val contractDetail = mockk<com.nunziotech.koradest.core.domain.usecase.LoadContractDetailUseCase>(relaxed = true)
+        val severanceDetail = mockk<com.nunziotech.koradest.core.domain.usecase.LoadSeveranceDetailUseCase>(relaxed = true)
+        val payslipsForYear = mockk<com.nunziotech.koradest.core.domain.usecase.LoadPayslipsForYearUseCase>(relaxed = true)
         val verifyPending = mockk<com.nunziotech.koradest.core.domain.usecase.VerifyPendingInstallmentsUseCase>(relaxed = true)
         val model = NoipaViewModel(
             observeNoipa, observeArchive, observeSyncProgress, observeSession, observeConsents, observeSettings,
             scoring, updateSettings, capture, sync, signOut, setConsent, applySalary, paymentDetail, installmentDetail,
+            contractDetail, severanceDetail, payslipsForYear,
             verifyPending, ExternalSignInGuard(clock), clock, UnconfinedTestDispatcher(),
         )
         model.onEvent(NoipaEvent.InstallmentSelected(java.time.YearMonth.of(2026, 11)))

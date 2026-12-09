@@ -214,4 +214,63 @@ class NoipaServiceClassifierTest {
         )
         assertEquals(AtaProfile.SCHOOL_COLLABORATOR, fromProfile?.role)
     }
+
+    @Test
+    fun resolvesPerContractProfileFromSidiContractDetails() {
+        val archive = NoipaArchive(
+            contractDetails = listOf(
+                com.nunziotech.koradest.core.model.ContractDetail(
+                    contractId = "101",
+                    contractCode = "C101",
+                    sidiServiceCode = "KB01",
+                    startDate = LocalDate.of(2024, 9, 1),
+                    endDate = LocalDate.of(2025, 6, 30),
+                ),
+                com.nunziotech.koradest.core.model.ContractDetail(
+                    contractId = "102",
+                    contractCode = "C102",
+                    sidiServiceCode = "KA01",
+                    startDate = LocalDate.of(2025, 9, 1),
+                    endDate = LocalDate.of(2026, 6, 30),
+                ),
+                com.nunziotech.koradest.core.model.ContractDetail(
+                    contractId = "103",
+                    contractCode = "C103",
+                    sidiServiceCode = "A028",
+                    supportFlag = "S",
+                    ordinaryChairHours = "18:00",
+                    startDate = LocalDate.of(2023, 9, 1),
+                    endDate = LocalDate.of(2024, 6, 30),
+                ),
+            ),
+        )
+        val first = NoipaServiceClassifier.classifyContractOrNull(
+            start = LocalDate.of(2024, 9, 1),
+            end = LocalDate.of(2025, 6, 30),
+            schoolCode = "RMIC800001",
+            contractKind = "Supplenza breve",
+            archive = archive,
+            detailId = "101",
+        )
+        val second = NoipaServiceClassifier.classifyContractOrNull(
+            start = LocalDate.of(2025, 9, 1),
+            end = LocalDate.of(2026, 6, 30),
+            schoolCode = "RMIC800002",
+            contractKind = "Supplenza breve",
+            archive = archive,
+            detailId = "102",
+        )
+        val third = NoipaServiceClassifier.classifyContractOrNull(
+            start = LocalDate.of(2023, 9, 1),
+            end = LocalDate.of(2024, 6, 30),
+            schoolCode = "RMIC800003",
+            contractKind = "Supplenza annuale",
+            archive = archive,
+            detailId = "103",
+        )
+        assertEquals(AtaProfile.ADMINISTRATIVE_ASSISTANT, first?.role)
+        assertEquals(AtaProfile.SCHOOL_COLLABORATOR, second?.role)
+        assertEquals(ServiceKind.OTHER_SCHOOL, third?.kind)
+        assertEquals("A028", third?.teachingClassCode)
+    }
 }

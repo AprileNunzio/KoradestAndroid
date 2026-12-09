@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.nunziotech.koradest.core.domain.calc.PayslipAnalyzer
 import com.nunziotech.koradest.core.domain.calc.PayslipPdfAnalysis
+import com.nunziotech.koradest.core.domain.usecase.GetPayslipMessagePdfUseCase
 import com.nunziotech.koradest.core.domain.usecase.GetPayslipPdfUseCase
 import com.nunziotech.koradest.core.domain.usecase.SyncPayslipToBudgetUseCase
 import com.nunziotech.koradest.core.model.AppError
@@ -26,6 +27,7 @@ internal data class PayslipDetailState(
     val pdf: PdfDocumentView? = null,
     val pdfAnalysis: PayslipPdfAnalysis? = null,
     val pdfLoading: Boolean = false,
+    val loadingMessageId: String? = null,
     val addedToBudget: Boolean = false,
     val failure: AppError? = null,
 )
@@ -33,6 +35,7 @@ internal data class PayslipDetailState(
 @HiltViewModel
 internal class PayslipDetailViewModel @Inject constructor(
     private val getPdf: GetPayslipPdfUseCase,
+    private val getMessagePdf: GetPayslipMessagePdfUseCase,
     private val toBudget: SyncPayslipToBudgetUseCase,
     @ApplicationContext private val context: Context,
 ) : ViewModel() {
@@ -41,7 +44,7 @@ internal class PayslipDetailViewModel @Inject constructor(
     val state: StateFlow<PayslipDetailState> = mutableState.asStateFlow()
 
     fun loadPdf(payslip: Payslip) {
-        if (mutableState.value.pdfLoading || mutableState.value.pdf != null) return
+        if (mutableState.value.pdfLoading || mutableState.value.loadingMessageId != null || mutableState.value.pdf != null) return
         mutableState.update { it.copy(pdfLoading = true) }
         viewModelScope.launch {
             when (val outcome = getPdf(payslip)) {
@@ -57,6 +60,27 @@ internal class PayslipDetailViewModel @Inject constructor(
                     }
                 }
                 is Outcome.Failure -> mutableState.update { it.copy(pdfLoading = false, failure = outcome.error) }
+            }
+        }
+    }
+
+    fun loadMessagePdf(payslip: Payslip, messageId: String) {
+        if (mutableState.value.pdfLoading || mutableState.value.loadingMessageId != null || mutableState.value.pdf != null) return
+        mutableState.update { it.copy(loadingMessageId = messageId) }
+        viewModelScope.launch {
+            when (val outcome = getMessagePdf(payslip, messageId)) {
+                is Outcome.Success -> {
+                    val pages = PdfPages.open(context, outcome.value)
+                    val safeTag = messageId.filter { it.isLetterOrDigit() || it == '-' || it == '_' }.take(24)
+                    val document = pages?.let {
+                        PdfDocumentView(it, outcome.value, "messaggio-${payslip.referenceMonth}-$safeTag.pdf")
+                    }
+                    mutableState.update {
+                        if (pages == null) it.copy(loadingMessageId = null, failure = AppError.Parsing)
+                        else it.copy(loadingMessageId = null, pdf = document)
+                    }
+                }
+                is Outcome.Failure -> mutableState.update { it.copy(loadingMessageId = null, failure = outcome.error) }
             }
         }
     }

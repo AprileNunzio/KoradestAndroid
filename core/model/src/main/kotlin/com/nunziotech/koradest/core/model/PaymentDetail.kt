@@ -51,6 +51,12 @@ data class PaymentDetail(
     val cancelled: Boolean = false,
     val ibanPrefix: String = "",
     val abiCab: String = "",
+    val latestMethod: String = "",
+    val latestBank: String = "",
+    val latestBranch: String = "",
+    val latestAccountLastFour: String = "",
+    val latestIbanPrefix: String = "",
+    val latestAbiCab: String = "",
     val contracts: List<List<String>> = emptyList(),
     val reductions: List<List<String>> = emptyList(),
     val revision: Int = 0,
@@ -69,6 +75,6 @@ data class PaymentDetail(
         cancelled || effectiveCollectedOn(today) != null
 
     companion object {
-        const val Revision = 2
+        const val Revision = 3
     }
 }

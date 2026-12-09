@@ -61,6 +61,9 @@ class NoipaViewModel @Inject constructor(
     private val applySalary: ApplyAnnualSalaryToBudgetUseCase,
     private val loadPaymentDetail: LoadPaymentDetailUseCase,
     private val loadInstallmentDetail: com.nunziotech.koradest.core.domain.usecase.LoadInstallmentDetailUseCase,
+    private val loadContractDetail: com.nunziotech.koradest.core.domain.usecase.LoadContractDetailUseCase,
+    private val loadSeveranceDetail: com.nunziotech.koradest.core.domain.usecase.LoadSeveranceDetailUseCase,
+    private val loadPayslipsForYear: com.nunziotech.koradest.core.domain.usecase.LoadPayslipsForYearUseCase,
     private val verifyPendingInstallments: com.nunziotech.koradest.core.domain.usecase.VerifyPendingInstallmentsUseCase,
     private val externalSignIn: ExternalSignInGuard,
     clock: Clock,
@@ -128,6 +131,9 @@ class NoipaViewModel @Inject constructor(
             is NoipaEvent.CertificateSelected -> mutableState.update { it.copy(selectedCertificateId = event.id) }
             is NoipaEvent.PaymentSelected -> selectPayment(event.reference)
             is NoipaEvent.InstallmentSelected -> selectInstallment(event.period)
+            is NoipaEvent.ContractSelected -> selectContract(event.contractId)
+            is NoipaEvent.SeveranceSelected -> selectSeverance(event.tfrId)
+            is NoipaEvent.PayslipYearSelected -> loadPayslipYear(event.year)
             is NoipaEvent.SalaryApplied -> useForBudget(event.salary)
             NoipaEvent.AmountsToggled -> toggleAmounts()
             NoipaEvent.FeedbackShown -> mutableState.update { it.copy(failure = null, notice = null) }
@@ -164,6 +170,44 @@ class NoipaViewModel @Inject constructor(
         val periodKey = SchoolRecords.periodKey(period)
         viewModelScope.launch {
             loadInstallmentDetail(periodKey, detailRef)
+        }
+    }
+
+    private fun selectContract(contractId: String?) {
+        mutableState.update { it.copy(selectedContractId = contractId) }
+        val current = mutableState.value
+        if (contractId.isNullOrBlank() || current.session !is SessionState.Active || current.detailLoading) return
+        if (current.derived.contractDetailsById.containsKey(contractId)) return
+        mutableState.update { it.copy(detailLoading = true) }
+        viewModelScope.launch {
+            val outcome = loadContractDetail(contractId)
+            val error = (outcome as? Outcome.Failure)?.error
+            mutableState.update { it.copy(detailLoading = false, failure = error ?: it.failure) }
+        }
+    }
+
+    private fun selectSeverance(tfrId: String?) {
+        mutableState.update { it.copy(selectedSeveranceId = tfrId) }
+        val current = mutableState.value
+        if (tfrId.isNullOrBlank() || current.session !is SessionState.Active || current.detailLoading) return
+        if (current.derived.severanceDetailsById.containsKey(tfrId)) return
+        mutableState.update { it.copy(detailLoading = true) }
+        viewModelScope.launch {
+            val outcome = loadSeveranceDetail(tfrId)
+            val error = (outcome as? Outcome.Failure)?.error
+            mutableState.update { it.copy(detailLoading = false, failure = error ?: it.failure) }
+        }
+    }
+
+    private fun loadPayslipYear(year: Int) {
+        val current = mutableState.value
+        if (current.session !is SessionState.Active || current.payslipYearLoading == year) return
+        if (current.snapshot.payslips.any { it.referenceMonth.year == year }) return
+        mutableState.update { it.copy(payslipYearLoading = year) }
+        viewModelScope.launch {
+            val outcome = loadPayslipsForYear(year)
+            val error = (outcome as? Outcome.Failure)?.error
+            mutableState.update { it.copy(payslipYearLoading = null, failure = error ?: it.failure) }
         }
     }
 

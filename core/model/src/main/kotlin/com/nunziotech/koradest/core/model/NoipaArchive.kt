@@ -15,6 +15,9 @@ data class NoipaArchive(
     val payments: List<PaymentDetail> = emptyList(),
     val installmentDetails: List<InstallmentDetail> = emptyList(),
     val syncedHistoricalYears: Set<Int> = emptySet(),
+    val payslipYears: List<Int> = emptyList(),
+    val contractDetails: List<ContractDetail> = emptyList(),
+    val severanceDetails: List<SeveranceDetail> = emptyList(),
 ) {
     fun merged(
         newRecords: List<NoipaRecord> = emptyList(),
@@ -23,6 +26,9 @@ data class NoipaArchive(
         newPayments: List<PaymentDetail> = emptyList(),
         newInstallmentDetails: List<InstallmentDetail> = emptyList(),
         newSyncedHistoricalYears: Set<Int> = emptySet(),
+        newPayslipYears: List<Int> = emptyList(),
+        newContractDetails: List<ContractDetail> = emptyList(),
+        newSeveranceDetails: List<SeveranceDetail> = emptyList(),
         at: Instant,
     ): NoipaArchive {
         val salaryYears = newSalaries.map { it.year }.toSet()
@@ -30,6 +36,8 @@ data class NoipaArchive(
         val recordKinds = newRecords.map { it.kind }.toSet()
         val paymentKeys = newPayments.map { it.reference }.toSet()
         val installmentKeys = newInstallmentDetails.map { it.periodKey }.toSet()
+        val contractKeys = newContractDetails.map { it.contractId }.toSet()
+        val severanceKeys = newSeveranceDetails.map { it.tfrId }.toSet()
         return NoipaArchive(
             records = records.filterNot { it.kind in recordKinds } + newRecords,
             salaries = (salaries.filterNot { it.year in salaryYears } + newSalaries).sortedByDescending { it.year },
@@ -38,6 +46,9 @@ data class NoipaArchive(
             payments = payments.filterNot { it.reference in paymentKeys } + newPayments,
             installmentDetails = installmentDetails.filterNot { it.periodKey in installmentKeys } + newInstallmentDetails,
             syncedHistoricalYears = syncedHistoricalYears + newSyncedHistoricalYears,
+            payslipYears = (payslipYears + newPayslipYears).distinct().sortedDescending(),
+            contractDetails = contractDetails.filterNot { it.contractId in contractKeys } + newContractDetails,
+            severanceDetails = severanceDetails.filterNot { it.tfrId in severanceKeys } + newSeveranceDetails,
         )
     }
 
@@ -48,5 +59,6 @@ data class NoipaArchive(
         payments = payments.filter { it.reference.installment.take(4).toInt() >= year },
         installmentDetails = installmentDetails.filter { (it.periodKey.take(4).toIntOrNull() ?: year) >= year },
         syncedHistoricalYears = syncedHistoricalYears.filter { it >= year }.toSet(),
+        payslipYears = payslipYears.filter { it >= year },
     )
 }

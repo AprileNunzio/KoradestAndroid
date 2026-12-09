@@ -25,7 +25,7 @@ class MigrationTest {
         checkNotNull(file.parentFile).mkdirs()
         createVersionOne(file)
         val database = Room.databaseBuilder(context, KoradestDatabase::class.java, file.name)
-            .addMigrations(AbsenceDetailsMigration)
+            .addMigrations(AbsenceDetailsMigration, PayslipMessagesMigration)
             .allowMainThreadQueries()
             .build()
         val absences = database.absenceDao().observeAll().first().map { it.toModel() }.associateBy { it.id }

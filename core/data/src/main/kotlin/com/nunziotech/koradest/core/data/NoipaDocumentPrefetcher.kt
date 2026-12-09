@@ -42,6 +42,14 @@ internal class NoipaDocumentPrefetcher(
             override val associatedData: String = "payslip:${payslip.id}"
         }
 
+        data class PayslipMessageDoc(
+            val payslip: Payslip,
+            val messageId: String,
+            override val file: File,
+        ) : Target {
+            override val associatedData: String = "payslip_message:${payslip.id}:$messageId"
+        }
+
         data class CertificateDoc(
             val certificate: TaxCertificate,
             override val file: File,
@@ -85,16 +93,26 @@ internal class NoipaDocumentPrefetcher(
             .sortedByDescending { it.referenceMonth }
             .map { Target.PayslipDoc(it, PayslipFiles.file(secureDirectory, it.id)) }
             .filterNot { it.file.exists() }
+        val sortedMessages = payslips
+            .sortedByDescending { it.referenceMonth }
+            .flatMap { payslip ->
+                payslip.messageIds.map { messageId ->
+                    Target.PayslipMessageDoc(payslip, messageId, PayslipFiles.message(secureDirectory, payslip.id, messageId))
+                }
+            }
+            .filterNot { it.file.exists() }
         val sortedCertificates = certificates
             .sortedByDescending { it.taxYear }
             .map { Target.CertificateDoc(it, PayslipFiles.certificate(secureDirectory, it.id)) }
             .filterNot { it.file.exists() }
 
         val topPayslips = sortedPayslips.take(PriorityPayslips)
+        val topMessages = sortedMessages.take(PriorityMessages)
         val topCertificates = sortedCertificates.take(PriorityCertificates)
         val restPayslips = sortedPayslips.drop(PriorityPayslips)
+        val restMessages = sortedMessages.drop(PriorityMessages)
         val restCertificates = sortedCertificates.drop(PriorityCertificates)
-        return topPayslips + topCertificates + restPayslips + restCertificates
+        return topPayslips + topMessages + topCertificates + restPayslips + restMessages + restCertificates
     }
 
     private suspend fun prefetchQueue(queue: List<Target>) {
@@ -126,7 +144,12 @@ internal class NoipaDocumentPrefetcher(
         if (target.file.exists()) return Outcome.Success(Unit)
         val downloaded = withTimeoutOrNull(PerDocumentTimeoutMillis) {
             when (target) {
-                is Target.PayslipDoc -> api.payslipPdf(target.payslip.id)
+                is Target.PayslipDoc -> api.payslipPdfForYear(target.payslip.id, target.payslip.referenceMonth.year)
+                is Target.PayslipMessageDoc -> api.payslipMessagePdf(
+                    target.payslip.id,
+                    target.messageId,
+                    target.payslip.referenceMonth.year,
+                )
                 is Target.CertificateDoc -> api.certificatePdf(target.certificate.id)
             }
         } ?: return Outcome.Failure(AppError.Network)
@@ -143,6 +166,7 @@ internal class NoipaDocumentPrefetcher(
 
     companion object {
         const val PriorityPayslips = 3
+        const val PriorityMessages = 3
         const val PriorityCertificates = 2
         const val Concurrency = 2
         const val ChunkSize = 4

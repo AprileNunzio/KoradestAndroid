@@ -212,58 +212,105 @@ class SchoolPayrollApiTest {
     }
 
     @Test
-    fun installmentDetailParsesHeaderFieldsAndTables() = runBlocking {
+    fun installmentDetailParsesRealMefDataTablesHeaderAndAdjustments() = runBlocking {
         sessions.save("JSESSIONID=abc")
         server.dispatcher = object : Dispatcher() {
             override fun dispatch(request: RecordedRequest): MockResponse {
                 val path = request.path.orEmpty()
                 return when {
                     path.startsWith("/spa/services/") -> profile("RSSMRA80A01H501U")
-                    path.contains("getDettaglioRata") -> json(
-                        """{
-                            "codContratto":"Z0000001",
-                            "periodoDa":"01/03/2026",
-                            "periodoA":"31/03/2026",
-                            "statoLavorazione":"Autorizzato Scuola",
-                            "dataAutorizScuola":"10/04/2026",
-                            "capitoloBilancio":"1000/1",
-                            "importoLordo":"1.500,00",
-                            "ritenutePrevLav":"150,00",
-                            "ritenutePrevDat":"400,00",
-                            "ritenuteIrap":"100,00",
-                            "ritenuteFiscali":"200,00",
-                            "conguaglio":"0,00"
-                        }""",
+                    path.contains("dettagliorata/getDettaglioRata") -> json(
+                        """{"data":[["Z0000001","01/03/2026","31/03/2026","Autorizzato Scuola","23/04/2026","1.500,00","150,00","400,00","100,00","200,00","15,00","<div class='SPT_dettaglioButton' href='#' onclick=\"showDettaglioRata('C99','202603')\"></div>"]]}""",
                     )
-                    path.contains("getVociRetribuite") -> json(
-                        """{"data":[["STIPENDIO","1.200,00"],["TREDICESIMA IMPONIBILE","100,00"],["COMPENSO ACCESSORIO","200,00"]]}""",
+                    path.contains("monitoraggiocontratti/intestazioneRataContratto") -> json(
+                        """{"codiceSpesa":"1000/1","dataAutorizzazione":"10/04/2026","dataAutorizzazioneSpesa":"12/04/2026"}""",
                     )
-                    path.contains("getRitenute") -> json(
-                        """{"data":[["INPDAP","50,00"],["OPERA DI PREVIDENZA","40,00"],["FONDO CREDITO","60,00"]]}""",
+                    path.contains("monitoraggiocontratti/dettaglioRata") -> json(
+                        """{"data":[["c0","c1","STIPENDIO","c3","c4","c5","1.200,00"],["c0","c1","TREDICESIMA","c3","c4","c5","100,00"]]}""",
                     )
-                    path.contains("getRiduzioni") -> json(
-                        """{"data":[["Assenza per malattia (esempio)","30,00"],["Assenza visita medica (esempio)","10,00"]]}""",
+                    path.contains("monitoraggiocontratti/dettaglioRitenute") -> json(
+                        """{"data":[["c0","INPDAP","c2","c3","c4","c5","50,00"],["c0","FONDO CREDITO","c2","c3","c4","c5","60,00"]]}""",
+                    )
+                    path.contains("monitoraggiocontratti/dettaglioRiduzioni") -> json(
+                        """{"data":[["c0","c1","MALATTIA","c3","c4","1","30","c7","c8","30,00"]]}""",
+                    )
+                    path.contains("monitoraggiocontratti/conguagli") -> json(
+                        """{"data":[["c0","Conguaglio fiscale","15,00"]]}""",
                     )
                     else -> json("""{"data":[]}""")
                 }
             }
         }
-        val detail = (api.installmentDetail("202603", listOf("123", "Z0000001")) as Outcome.Success).value!!
+        val detail = (api.installmentDetail("202603", listOf("RSSMRA80A01H501U", "202603", "C99")) as Outcome.Success).value!!
         assertEquals("Z0000001", detail.contractCode)
         assertEquals(LocalDate.of(2026, 3, 1), detail.periodStart)
         assertEquals(LocalDate.of(2026, 3, 31), detail.periodEnd)
         assertEquals("Autorizzato Scuola", detail.processingStatus)
+        assertEquals(LocalDate.of(2026, 4, 23), detail.payableOn)
         assertEquals(LocalDate.of(2026, 4, 10), detail.schoolAuthDate)
-        assertEquals("1000/1", detail.budgetChapter)
+        assertEquals(LocalDate.of(2026, 4, 12), detail.expenseAuthDate)
+        assertEquals("1000/1", detail.spendingCode)
         assertEquals(150_000L, detail.grossCents)
         assertEquals(15_000L, detail.employeeSocialCents)
         assertEquals(40_000L, detail.employerSocialCents)
         assertEquals(10_000L, detail.irapCents)
         assertEquals(20_000L, detail.taxWithholdingCents)
-        assertEquals(0L, detail.adjustmentCents)
-        assertEquals(115_000L, detail.estimatedNetCents)
-        assertEquals(3, detail.earnings.size)
-        assertEquals(3, detail.withholdings.size)
-        assertEquals(2, detail.reductions.size)
+        assertEquals(1_500L, detail.adjustmentCents)
+        assertEquals(116_500L, detail.estimatedNetCents)
+        assertEquals(2, detail.earnings.size)
+        assertEquals(2, detail.withholdings.size)
+        assertEquals(1, detail.reductions.size)
+        assertEquals("Malattia (1/30)", detail.reductions.single().description)
+        assertEquals(1, detail.adjustments.size)
+        assertEquals("Conguaglio fiscale", detail.adjustments.single().description)
+    }
+
+    @Test
+    fun contractAndSeveranceDetailsAreParsedAndMalformedIdsRejected() = runBlocking {
+        sessions.save("JSESSIONID=abc")
+        assertEquals(Outcome.Failure(AppError.Validation("contractId")), api.contractDetail("../bad"))
+        assertEquals(Outcome.Failure(AppError.Validation("tfrId")), api.severanceDetail("1&x=2"))
+
+        server.dispatcher = object : Dispatcher() {
+            override fun dispatch(request: RecordedRequest): MockResponse {
+                val path = request.path.orEmpty()
+                return when {
+                    path.contains("dettaglioContratto2") -> json(
+                        """{"codiceContratto":"K100","descrizioneTipoContratto":"Supplenza Breve","codiceServizioSidi":"S01",
+                        "statoLavorazione":"Attivo","dataDecorrenza":"01/09/2025","dataScadenza":"30/06/2026",
+                        "dataContratto":"02/09/2025","numeroProtocollo":"PROT-1","oreEffettive":"18:00"}""",
+                    )
+                    path.contains("datiEconomici") -> json(
+                        """{"data":[["202509","01/09/2025","30/09/2025","1.500,00"]]}""",
+                    )
+                    path.contains("listaVSG") -> json(
+                        """{"data":[["MALATTIA","c1","c2","c3","10/10/2025","12/10/2025"]]}""",
+                    )
+                    path.contains("tabellaDettaglioTFR") -> json(
+                        """{"data":[["01/09/2025","30/09/2025","18:00","30","1.400,00","180,00","0,00","116,66"]]}""",
+                    )
+                    else -> json("""{"data":[]}""")
+                }
+            }
+        }
+        val contract = (api.contractDetail("98765") as Outcome.Success).value!!
+        assertEquals("K100", contract.contractCode)
+        assertEquals("Supplenza Breve", contract.contractType)
+        assertEquals(1, contract.installments.size)
+        assertEquals(1, contract.vsgEntries.size)
+        assertEquals("Malattia", contract.vsgEntries.single().description)
+
+        val severance = (api.severanceDetail("54321") as Outcome.Success).value!!
+        assertEquals(1, severance.lines.size)
+        assertEquals("01/09/2025 - 30/09/2025", severance.lines.single().period)
+        assertEquals("116,66", severance.lines.single().thirteenthQuota)
+    }
+
+    @Test
+    fun unquotedOnclickArgumentsAreExtractedSafely() {
+        val refs = SchoolPayrollParser.references(
+            """<div class='SPT_dettaglioButton' href='#' onclick="showDettaglioContratto(987654, '202603')"></div>""",
+        )
+        assertEquals(listOf("987654", "202603"), refs)
     }
 }

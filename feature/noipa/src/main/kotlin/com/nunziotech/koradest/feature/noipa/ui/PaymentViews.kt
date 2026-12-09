@@ -126,11 +126,12 @@ internal fun PaymentDetailScreen(
         snackbarHostState = snackbar,
         actions = { NoipaAmountsToggle(hidden) { onEvent(NoipaEvent.AmountsToggled) } },
     ) { padding ->
-        LazyColumn(
-            modifier = Modifier.padding(padding).fillMaxSize(),
-            contentPadding = PaddingValues(Spacing.M),
-            verticalArrangement = Arrangement.spacedBy(Spacing.S),
-        ) {
+        ResponsiveDetailContainer(modifier = Modifier.padding(padding)) {
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(Spacing.M),
+                verticalArrangement = Arrangement.spacedBy(Spacing.S),
+            ) {
             item(key = "amount") {
                 SummaryCard(
                     label = sentence(payment.description),
@@ -236,6 +237,7 @@ internal fun PaymentDetailScreen(
                 }
             }
         }
+        }
     }
 }
 
@@ -253,6 +255,22 @@ internal fun PaymentBankCard(detail: PaymentDetail) {
                 ?.let { stringResource(R.string.noipa_account_ending, it) }.orEmpty(),
         ),
     )
+    val latestDiffers = (detail.latestAccountLastFour.isNotBlank() && detail.latestAccountLastFour != detail.accountLastFour) ||
+        (detail.latestBank.isNotBlank() && detail.latestBank != detail.bank)
+    if (latestDiffers) {
+        DetailCard(
+            title = stringResource(R.string.noipa_latest_credit_to),
+            rows = listOf(
+                R.string.noipa_method to detail.latestMethod,
+                R.string.noipa_bank to detail.latestBank,
+                R.string.noipa_branch to detail.latestBranch,
+                R.string.noipa_iban_prefix to detail.latestIbanPrefix,
+                R.string.noipa_abi_cab to detail.latestAbiCab,
+                R.string.noipa_account to detail.latestAccountLastFour.takeIf { it.isNotBlank() }
+                    ?.let { stringResource(R.string.noipa_account_ending, it) }.orEmpty(),
+            ),
+        )
+    }
 }
 
 @Composable

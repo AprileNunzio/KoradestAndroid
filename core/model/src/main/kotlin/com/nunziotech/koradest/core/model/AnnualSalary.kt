@@ -33,6 +33,12 @@ data class SalaryComponent(
 )
 
 @Serializable
+data class MonthlyGrossPoint(
+    val month: String,
+    val grossCents: Long,
+)
+
+@Serializable
 data class AnnualSalary(
     val year: Int,
     val grossCents: Long,
@@ -40,6 +46,7 @@ data class AnnualSalary(
     val from: LocalDate?,
     val to: LocalDate?,
     val components: List<SalaryComponent>,
+    val monthlyTrend: List<MonthlyGrossPoint> = emptyList(),
 ) {
     val earnings: List<SalaryComponent>
         get() = components.filter { it.key.isEarning }

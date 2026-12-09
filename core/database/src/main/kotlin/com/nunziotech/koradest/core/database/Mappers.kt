@@ -35,6 +35,7 @@ import java.time.YearMonth
 
 private const val EarningKind = "EARNING"
 private const val DeductionKind = "DEDUCTION"
+private const val MessageIdSeparator = "|"
 
 fun YearMonth.toKey(): Int = year * 100 + monthValue
 
@@ -165,6 +166,8 @@ fun Payslip.toEntity() = PayslipWithLines(
         producedEpochDay = producedOn?.toEpochDay(),
         payableEpochDay = payableOn?.toEpochDay(),
         pdfStored = pdfStored,
+        messageSummary = messageSummary,
+        messageIdsEncoded = encodeMessageIds(messageIds),
     ),
     lines = earnings.mapIndexed { index, line -> line.toEntity(id, EarningKind, index) } +
         deductions.mapIndexed { index, line -> line.toEntity(id, DeductionKind, index) },
@@ -195,7 +198,16 @@ fun PayslipWithLines.toModel() = Payslip(
     earnings = lines.filter { it.kind == EarningKind }.sortedBy { it.position }.map { it.toModel() },
     deductions = lines.filter { it.kind == DeductionKind }.sortedBy { it.position }.map { it.toModel() },
     pdfStored = payslip.pdfStored,
+    messageSummary = payslip.messageSummary,
+    messageIds = decodeMessageIds(payslip.messageIdsEncoded),
 )
+
+private fun encodeMessageIds(ids: List<String>): String =
+    ids.map { it.trim() }.filter { it.isNotEmpty() && !it.contains(MessageIdSeparator) }.distinct()
+        .joinToString(MessageIdSeparator)
+
+private fun decodeMessageIds(encoded: String): List<String> =
+    if (encoded.isBlank()) emptyList() else encoded.split(MessageIdSeparator).filter { it.isNotBlank() }
 
 fun TaxCertificate.toEntity() = TaxCertificateEntity(
     id = id,

@@ -1,5 +1,6 @@
 package com.nunziotech.koradest.feature.noipa.ui
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -10,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Logout
+import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.ContactMail
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Lightbulb
@@ -84,16 +86,27 @@ internal fun contractsContent(state: NoipaUiState, onEvent: (NoipaEvent) -> Unit
         item(key = "analysis") { AnalysisButton { onEvent(NoipaEvent.AnalysisSelected(NoipaAnalysis.CONTRACTS)) } }
         contracts.groupBy { schoolYear(it.start) }.forEach { (year, entries) ->
             item(key = "year-$year") { GroupTitle(stringResource(R.string.noipa_school_year, year)) }
-            items(entries.size, key = { "contract-$year-$it" }) { index -> ContractCard(entries[index], state.today) }
+            items(entries.size, key = { "contract-$year-$it" }) { index ->
+                val contract = entries[index]
+                ContractCard(
+                    contract = contract,
+                    today = state.today,
+                    onClick = contract.detailId.takeIf { it.isNotBlank() }?.let { id ->
+                        { onEvent(NoipaEvent.ContractSelected(id)) }
+                    },
+                )
+            }
         }
     }
 }
 
 @Composable
-private fun ContractCard(contract: SchoolContract, today: LocalDate) {
+private fun ContractCard(contract: SchoolContract, today: LocalDate, onClick: (() -> Unit)? = null) {
     val active = contract.isActive(today)
     val days = ChronoUnit.DAYS.between(contract.start, contract.end) + 1
-    SurfaceCard {
+    SurfaceCard(
+        modifier = if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier,
+    ) {
         Column(modifier = Modifier.padding(Spacing.S), verticalArrangement = Arrangement.spacedBy(Spacing.Xxs)) {
             Row(
                 horizontalArrangement = Arrangement.spacedBy(Spacing.S),
@@ -111,6 +124,7 @@ private fun ContractCard(contract: SchoolContract, today: LocalDate) {
                     )
                 }
                 if (active) Pill(stringResource(R.string.noipa_active_now), Accent.PRIMARY)
+                if (onClick != null) Icon(Icons.Filled.ChevronRight, contentDescription = null)
             }
             if (active) {
                 val elapsed = ChronoUnit.DAYS.between(contract.start, today) + 1
@@ -139,7 +153,7 @@ private fun ContractCard(contract: SchoolContract, today: LocalDate) {
     }
 }
 
-internal fun severanceContent(state: NoipaUiState): LazyListScope.() -> Unit = {
+internal fun severanceContent(state: NoipaUiState, onEvent: (NoipaEvent) -> Unit): LazyListScope.() -> Unit = {
     val files = state.derived.severance
     if (files.isEmpty()) {
         emptySection(NoipaSection.SEVERANCE)
@@ -153,13 +167,23 @@ internal fun severanceContent(state: NoipaUiState): LazyListScope.() -> Unit = {
                 more = stringResource(R.string.noipa_help_tfr_more),
             )
         }
-        items(files.size, key = { "severance-$it" }) { index -> SeveranceCard(files[index]) }
+        items(files.size, key = { "severance-$it" }) { index ->
+            val file = files[index]
+            SeveranceCard(
+                file = file,
+                onClick = file.detailId.takeIf { it.isNotBlank() }?.let { id ->
+                    { onEvent(NoipaEvent.SeveranceSelected(id)) }
+                },
+            )
+        }
     }
 }
 
 @Composable
-private fun SeveranceCard(file: SeveranceFile) {
-    SurfaceCard {
+private fun SeveranceCard(file: SeveranceFile, onClick: (() -> Unit)? = null) {
+    SurfaceCard(
+        modifier = if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier,
+    ) {
         Column(modifier = Modifier.padding(Spacing.S), verticalArrangement = Arrangement.spacedBy(Spacing.Xxs)) {
             Row(
                 horizontalArrangement = Arrangement.spacedBy(Spacing.S),
@@ -173,6 +197,7 @@ private fun SeveranceCard(file: SeveranceFile) {
                     )
                     if (file.model.isNotBlank()) Text(file.model, style = MaterialTheme.typography.bodyMedium)
                 }
+                if (onClick != null) Icon(Icons.Filled.ChevronRight, contentDescription = null)
             }
             file.details.forEach { Text(it, style = MaterialTheme.typography.bodyMedium) }
         }

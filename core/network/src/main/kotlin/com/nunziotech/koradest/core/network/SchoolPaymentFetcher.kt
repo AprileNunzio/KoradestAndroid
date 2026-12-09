@@ -1,12 +1,14 @@
 package com.nunziotech.koradest.core.network
 
 import com.nunziotech.koradest.core.model.AppError
+import com.nunziotech.koradest.core.model.ContractDetail
 import com.nunziotech.koradest.core.model.InstallmentDetail
 import com.nunziotech.koradest.core.model.Outcome
 import com.nunziotech.koradest.core.model.PaymentDetail
 import com.nunziotech.koradest.core.model.PaymentReference
 import com.nunziotech.koradest.core.model.SchoolPayrollRow
 import com.nunziotech.koradest.core.model.SchoolPayrollSection
+import com.nunziotech.koradest.core.model.SeveranceDetail
 import com.nunziotech.koradest.core.model.getOrNull
 import java.time.Clock
 import kotlinx.coroutines.async
@@ -48,8 +50,11 @@ internal class SchoolPaymentFetcher(
             }
             missed = 0
             val referrer = SchoolPayrollRequests.referrer(SchoolPayrollSection.PAYMENTS)
-            val (method, contracts, reductions) = coroutineScope {
-                val methodJob = async {
+            val extras = coroutineScope {
+                val payslipMethodJob = async {
+                    callSchool(SchoolPayrollRequests.paymentMethodForPayslip(reference, schoolBaseUrl), referrer, session)
+                }
+                val latestMethodJob = async {
                     callSchool(SchoolPayrollRequests.paymentMethod(reference, schoolBaseUrl), referrer, session)
                 }
                 val contractsJob = async {
@@ -66,14 +71,22 @@ internal class SchoolPaymentFetcher(
                         session,
                     )
                 }
-                Triple(
-                    methodJob.await().getOrNull(),
-                    contractsJob.await().getOrNull()?.let(SchoolPayrollParser::table).orEmpty(),
-                    reductionsJob.await().getOrNull()?.let(SchoolPayrollParser::table).orEmpty(),
+                PaymentExtras(
+                    payslipMethod = payslipMethodJob.await().getOrNull(),
+                    latestMethod = latestMethodJob.await().getOrNull(),
+                    contracts = contractsJob.await().getOrNull()?.let(SchoolPayrollParser::table).orEmpty(),
+                    reductions = reductionsJob.await().getOrNull()?.let(SchoolPayrollParser::table).orEmpty(),
                 )
             }
             order.getOrNull()?.let { body ->
-                PaymentDetailMapper.map(reference, body, method, contracts, reductions)
+                PaymentDetailMapper.map(
+                    reference = reference,
+                    order = body,
+                    method = extras.latestMethod,
+                    contracts = extras.contracts,
+                    reductions = extras.reductions,
+                    payslipMethod = extras.payslipMethod,
+                )
             }?.let(details::add)
         }
         val failed = failure
@@ -130,67 +143,145 @@ internal class SchoolPaymentFetcher(
         periodKey: String,
         detailRef: List<String>,
     ): Outcome<InstallmentDetail?> {
-        val year = periodKey.take(YearDigits).toIntOrNull()
-            ?.takeIf(SchoolPayrollRequests::isValidYear)
-            ?: return Outcome.Failure(AppError.Validation("period"))
+        if (!NoipaInputSanitizer.isValidPeriodKey(periodKey)) {
+            return Outcome.Failure(AppError.Validation("period"))
+        }
+        val year = periodKey.take(YearDigits).toInt()
         val cookies = sessions.cookieHeader() ?: return Outcome.Failure(AppError.Unauthorized)
         val session = SchoolSession(cookies)
-        resolveTaxCode().getOrNull()?.let { taxCode ->
+        val taxCode = resolveTaxCode().getOrNull().orEmpty()
+        if (taxCode.isNotEmpty()) {
             val first = fetchRows(SchoolPayrollSection.INSTALLMENTS, year, taxCode, session)
             if (session.consumeRenewal() && first.getOrNull().isNullOrEmpty()) {
                 fetchRows(SchoolPayrollSection.INSTALLMENTS, year, taxCode, session)
             }
         }
+        val contractId = resolveContractId(periodKey, detailRef)
+        val queryTaxCode = taxCode.ifBlank { detailRef.firstOrNull { NoipaInputSanitizer.isValidTaxCode(it) }.orEmpty() }
         val referrer = SchoolPayrollRequests.referrer(SchoolPayrollSection.INSTALLMENTS)
-        var header = callSchool(
-            SchoolPayrollRequests.installmentDetail(periodKey, detailRef, clock.millis(), schoolBaseUrl),
-            referrer,
-            session,
-        )
-        if (session.consumeRenewal() && header is Outcome.Failure) {
-            header = callSchool(
-                SchoolPayrollRequests.installmentDetail(periodKey, detailRef, clock.millis(), schoolBaseUrl),
-                referrer,
-                session,
-            )
+        val detailUrl = SchoolPayrollRequests.installmentDetail(periodKey, queryTaxCode, contractId, clock.millis(), schoolBaseUrl)
+        var detailBody = callSchool(detailUrl, referrer, session)
+        if (session.consumeRenewal() && detailBody is Outcome.Failure) {
+            detailBody = callSchool(detailUrl, referrer, session)
         }
-        if (header is Outcome.Failure && header.error == AppError.Unauthorized) return header
-        val (earnings, withholdings, reductions) = coroutineScope {
-            val earningsJob = async {
-                callSchool(
-                    SchoolPayrollRequests.installmentEarnings(periodKey, detailRef, clock.millis(), schoolBaseUrl),
-                    referrer,
-                    session,
+        if (detailBody is Outcome.Failure && detailBody.error == AppError.Unauthorized) return detailBody
+
+        val subCalls = if (contractId.isNotBlank()) {
+            coroutineScope {
+                val headerJob = async {
+                    callSchool(SchoolPayrollRequests.installmentHeader(periodKey, contractId, schoolBaseUrl), referrer, session)
+                }
+                val earningsJob = async {
+                    callSchool(
+                        SchoolPayrollRequests.installmentEarnings(periodKey, contractId, clock.millis(), schoolBaseUrl),
+                        referrer,
+                        session,
+                    )
+                }
+                val withholdingsJob = async {
+                    callSchool(
+                        SchoolPayrollRequests.installmentWithholdings(periodKey, contractId, clock.millis(), schoolBaseUrl),
+                        referrer,
+                        session,
+                    )
+                }
+                val reductionsJob = async {
+                    callSchool(
+                        SchoolPayrollRequests.installmentReductions(periodKey, contractId, clock.millis(), schoolBaseUrl),
+                        referrer,
+                        session,
+                    )
+                }
+                val adjustmentsJob = async {
+                    callSchool(
+                        SchoolPayrollRequests.installmentAdjustments(periodKey, contractId, clock.millis(), schoolBaseUrl),
+                        referrer,
+                        session,
+                    )
+                }
+                InstallmentSubResults(
+                    header = headerJob.await().getOrNull(),
+                    earnings = earningsJob.await().getOrNull()?.let(SchoolPayrollParser::rawRows).orEmpty(),
+                    withholdings = withholdingsJob.await().getOrNull()?.let(SchoolPayrollParser::rawRows).orEmpty(),
+                    reductions = reductionsJob.await().getOrNull()?.let(SchoolPayrollParser::rawRows).orEmpty(),
+                    adjustments = adjustmentsJob.await().getOrNull()?.let(SchoolPayrollParser::rawRows).orEmpty(),
                 )
             }
-            val withholdingsJob = async {
-                callSchool(
-                    SchoolPayrollRequests.installmentWithholdings(periodKey, detailRef, clock.millis(), schoolBaseUrl),
-                    referrer,
-                    session,
-                )
-            }
-            val reductionsJob = async {
-                callSchool(
-                    SchoolPayrollRequests.installmentReductions(periodKey, detailRef, clock.millis(), schoolBaseUrl),
-                    referrer,
-                    session,
-                )
-            }
-            Triple(
-                earningsJob.await().getOrNull()?.let(SchoolPayrollParser::table).orEmpty(),
-                withholdingsJob.await().getOrNull()?.let(SchoolPayrollParser::table).orEmpty(),
-                reductionsJob.await().getOrNull()?.let(SchoolPayrollParser::table).orEmpty(),
-            )
+        } else {
+            InstallmentSubResults()
         }
+
         val mapped = InstallmentDetailMapper.map(
             periodKey = periodKey,
-            header = header.getOrNull(),
-            earnings = earnings,
-            withholdings = withholdings,
-            reductions = reductions,
+            contractId = contractId,
+            detailPayload = detailBody.getOrNull(),
+            headerPayload = subCalls.header,
+            earningsRows = subCalls.earnings,
+            withholdingsRows = subCalls.withholdings,
+            reductionsRows = subCalls.reductions,
+            adjustmentsRows = subCalls.adjustments,
         )
         return Outcome.Success(mapped)
+    }
+
+    suspend fun contractDetail(contractId: String): Outcome<ContractDetail?> {
+        if (!NoipaInputSanitizer.isValidRefToken(contractId)) {
+            return Outcome.Failure(AppError.Validation("contractId"))
+        }
+        val cookies = sessions.cookieHeader() ?: return Outcome.Failure(AppError.Unauthorized)
+        val session = SchoolSession(cookies)
+        val referrer = SchoolPayrollRequests.referrer(SchoolPayrollSection.CONTRACTS)
+        val detailUrl = SchoolPayrollRequests.contractDetail(contractId, schoolBaseUrl)
+        var body = callSchool(detailUrl, referrer, session)
+        if (session.consumeRenewal() && body is Outcome.Failure) {
+            body = callSchool(detailUrl, referrer, session)
+        }
+        if (body is Outcome.Failure && body.error == AppError.Unauthorized) return body
+        val (installmentRows, vsgRows) = coroutineScope {
+            val installmentsJob = async {
+                callSchool(SchoolPayrollRequests.contractInstallments(contractId, clock.millis(), schoolBaseUrl), referrer, session)
+            }
+            val vsgJob = async {
+                callSchool(SchoolPayrollRequests.contractVsg(contractId, clock.millis(), schoolBaseUrl), referrer, session)
+            }
+            installmentsJob.await().getOrNull()?.let(SchoolPayrollParser::rawRows).orEmpty() to
+                vsgJob.await().getOrNull()?.let(SchoolPayrollParser::rawRows).orEmpty()
+        }
+        return Outcome.Success(
+            ContractAndSeveranceMapper.mapContract(
+                contractId = contractId,
+                body = body.getOrNull(),
+                installmentRows = installmentRows,
+                vsgRows = vsgRows,
+            ),
+        )
+    }
+
+    suspend fun severanceDetail(tfrId: String): Outcome<SeveranceDetail?> {
+        if (!NoipaInputSanitizer.isValidRefToken(tfrId)) {
+            return Outcome.Failure(AppError.Validation("tfrId"))
+        }
+        val cookies = sessions.cookieHeader() ?: return Outcome.Failure(AppError.Unauthorized)
+        val session = SchoolSession(cookies)
+        val referrer = SchoolPayrollRequests.referrer(SchoolPayrollSection.SEVERANCE)
+        val url = SchoolPayrollRequests.severanceDetail(tfrId, clock.millis(), schoolBaseUrl)
+        var body = callSchool(url, referrer, session)
+        if (session.consumeRenewal() && body is Outcome.Failure) {
+            body = callSchool(url, referrer, session)
+        }
+        if (body is Outcome.Failure && body.error == AppError.Unauthorized) return body
+        val rows = body.getOrNull()?.let(SchoolPayrollParser::rawRows).orEmpty()
+        return Outcome.Success(ContractAndSeveranceMapper.mapSeverance(tfrId, rows))
+    }
+
+    private fun resolveContractId(periodKey: String, detailRef: List<String>): String {
+        val clean = detailRef.map(String::trim).filter { it.isNotEmpty() && NoipaInputSanitizer.isValidRefToken(it) }
+        return when {
+            clean.size >= 3 -> clean[2]
+            clean.size == 2 -> if (clean[1] != periodKey) clean[1] else clean[0]
+            clean.size == 1 -> clean[0].takeUnless { it == periodKey || NoipaInputSanitizer.isValidTaxCode(it) }.orEmpty()
+            else -> ""
+        }
     }
 
     private suspend fun primeYear(
@@ -221,6 +312,21 @@ internal class SchoolPaymentFetcher(
     }
 
     private fun JsonElement.isOrder(): Boolean = (this as? JsonObject)?.containsKey("impNetto") == true
+
+    private data class PaymentExtras(
+        val payslipMethod: JsonElement?,
+        val latestMethod: JsonElement?,
+        val contracts: List<List<String>>,
+        val reductions: List<List<String>>,
+    )
+
+    private data class InstallmentSubResults(
+        val header: JsonElement? = null,
+        val earnings: List<List<String>> = emptyList(),
+        val withholdings: List<List<String>> = emptyList(),
+        val reductions: List<List<String>> = emptyList(),
+        val adjustments: List<List<String>> = emptyList(),
+    )
 
     private companion object {
         const val MaxMisses = 2

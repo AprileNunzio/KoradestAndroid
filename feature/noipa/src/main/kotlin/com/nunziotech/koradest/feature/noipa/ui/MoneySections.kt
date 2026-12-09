@@ -13,6 +13,7 @@ import androidx.compose.material.icons.automirrored.filled.ReceiptLong
 import androidx.compose.material.icons.filled.AddCard
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Lightbulb
+import androidx.compose.material.icons.filled.MarkEmailUnread
 import androidx.compose.material.icons.filled.Payments
 import androidx.compose.material.icons.filled.PictureAsPdf
 import androidx.compose.material3.Button
@@ -62,14 +63,32 @@ internal fun payslipsContent(
     onChoice: (Int) -> Unit,
     onEvent: (NoipaEvent) -> Unit,
 ): LazyListScope.() -> Unit = {
-    val years = state.snapshot.payslips.map { it.referenceMonth.year }.distinct().sortedDescending()
+    val years = (state.snapshot.payslips.map { it.referenceMonth.year } + state.archive.payslipYears)
+        .distinct().sortedDescending()
     if (years.isEmpty()) {
         emptySection(NoipaSection.PAYSLIPS)
     } else {
         val year = choice.takeIf { it in years } ?: years.first()
         val selected = state.snapshot.payslips.filter { it.referenceMonth.year == year }
         item(key = "analysis") { AnalysisButton { onEvent(NoipaEvent.AnalysisSelected(NoipaAnalysis.PAY)) } }
-        item(key = "years") { ChoiceChips(years, year, { it.toString() }, onChoice) }
+        item(key = "years") {
+            ChoiceChips(years, year, { it.toString() }) { picked ->
+                onChoice(picked)
+                onEvent(NoipaEvent.PayslipYearSelected(picked))
+            }
+        }
+        if (state.payslipYearLoading == year) {
+            item(key = "year-loading") {
+                Column(verticalArrangement = Arrangement.spacedBy(Spacing.Xxs)) {
+                    Text(
+                        text = stringResource(R.string.noipa_payslip_loading_year, year),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                }
+            }
+        }
         item(key = "total") {
             SummaryCard(
                 label = stringResource(R.string.noipa_year_net, year),
@@ -90,12 +109,14 @@ internal fun payslipsContent(
 
 @Composable
 private fun PayslipItem(payslip: Payslip, credit: LocalDate?, today: LocalDate, onClick: () -> Unit) {
+    val messageBadge = if (payslip.hasOfficialMessages) stringResource(R.string.noipa_payslip_has_message_badge) else null
+    val subtitle = listOfNotNull(payslip.issueType.takeIf { it.isNotBlank() }, messageBadge).joinToString(" · ")
     ListRow(
         icon = Icons.AutoMirrored.Filled.ReceiptLong,
         accent = Accent.PRIMARY,
         title = monthTitle(payslip.referenceMonth),
         leading = { MonthBadge(payslip.referenceMonth, Gradients.Emerald) },
-        subtitle = payslip.issueType,
+        subtitle = subtitle,
         highlight = credit?.let { creditLabel(it, today) },
         onClick = onClick,
     ) {
@@ -105,7 +126,16 @@ private fun PayslipItem(payslip: Payslip, credit: LocalDate?, today: LocalDate, 
                 else stringResource(R.string.noipa_amount_in_pdf),
                 style = MaterialTheme.typography.titleMedium,
             )
-            Icon(Icons.Filled.PictureAsPdf, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.Xxs), verticalAlignment = Alignment.CenterVertically) {
+                if (payslip.hasOfficialMessages) {
+                    Icon(
+                        imageVector = Icons.Filled.MarkEmailUnread,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.tertiary,
+                    )
+                }
+                Icon(Icons.Filled.PictureAsPdf, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+            }
         }
     }
 }
@@ -267,6 +297,19 @@ internal fun salaryContent(
         if (salary.withholdings.isNotEmpty()) {
             item(key = "withholdings") {
                 ComponentCard(R.string.noipa_salary_withholdings, R.string.noipa_withholdings_hint, salary.withholdings, false)
+            }
+        }
+        if (salary.monthlyTrend.isNotEmpty()) {
+            item(key = "monthly-trend") {
+                SurfaceCard {
+                    Column(modifier = Modifier.padding(Spacing.S), verticalArrangement = Arrangement.spacedBy(Spacing.Xs)) {
+                        Text(stringResource(R.string.noipa_salary_monthly_trend), style = MaterialTheme.typography.titleMedium)
+                        Explanation(stringResource(R.string.noipa_salary_monthly_trend_hint))
+                        salary.monthlyTrend.forEach { point ->
+                            LabelValue(point.month, MoneyFormatter.format(point.grossCents))
+                        }
+                    }
+                }
             }
         }
         item(key = "apply") {

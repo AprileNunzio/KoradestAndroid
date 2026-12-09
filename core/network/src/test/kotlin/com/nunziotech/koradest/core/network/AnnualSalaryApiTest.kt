@@ -63,6 +63,11 @@ class AnnualSalaryApiTest {
                 {"ripartizioneLorda":"Ritenute Fiscali","valore":"4000.00"}]}]""",
             ),
         )
+        server.enqueue(
+            ok(
+                """[{"riferimento":"2026","chartInfo":[{"riferimento":"Gennaio","retribuzioneLorda":"2100.00"}]}]""",
+            ),
+        )
         val (current, previous) = (api.salaryHistory() as Outcome.Success).value
         assertEquals(2026, current.year)
         assertEquals(2_450_050L, current.grossCents)
@@ -70,11 +75,14 @@ class AnnualSalaryApiTest {
         assertEquals(LocalDate.of(2026, 1, 1), current.from)
         assertEquals(LocalDate.of(2026, 11, 30), current.to)
         assertEquals(2_000_050L, current.components.first { it.key == SalaryComponentKey.QUALIFICATION }.amountCents)
+        assertEquals(1, current.monthlyTrend.size)
+        assertEquals(210_000L, current.monthlyTrend.single().grossCents)
         assertTrue(current.withholdings.none { it.key.isEarning })
         assertEquals(2025, previous.year)
         assertEquals(1_600_000L, previous.netCents)
         assertEquals("POST", server.takeRequest().method)
         assertEquals("GET", server.takeRequest().method)
+        assertEquals("POST", server.takeRequest().method)
     }
 
     @Test

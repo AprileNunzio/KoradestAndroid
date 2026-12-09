@@ -63,12 +63,17 @@ interface NoipaRepository {
     fun observeSyncProgress(): Flow<com.nunziotech.koradest.core.model.NoipaSyncProgress> = kotlinx.coroutines.flow.emptyFlow()
     suspend fun paymentDetail(reference: PaymentReference): Outcome<Unit>
     suspend fun installmentDetail(periodKey: String, detailRef: List<String>): Outcome<Unit> = Outcome.Success(Unit)
+    suspend fun contractDetail(contractId: String): Outcome<Unit> = Outcome.Success(Unit)
+    suspend fun severanceDetail(tfrId: String): Outcome<Unit> = Outcome.Success(Unit)
+    suspend fun loadPayslipsForYear(year: Int): Outcome<Unit> = Outcome.Success(Unit)
     suspend fun verifyPendingInstallments(): Outcome<Int> = Outcome.Success(0)
     fun observeSession(): Flow<SessionState>
     suspend fun captureSession(): Outcome<Unit>
     suspend fun signOut(): Outcome<Unit>
     suspend fun sync(): Outcome<Unit>
     suspend fun payslipPdf(payslip: Payslip): Outcome<ByteArray>
+    suspend fun payslipMessagePdf(payslip: Payslip, messageId: String): Outcome<ByteArray> =
+        Outcome.Failure(com.nunziotech.koradest.core.model.AppError.Unavailable)
     suspend fun certificatePdf(certificate: TaxCertificate): Outcome<ByteArray>
 }
 

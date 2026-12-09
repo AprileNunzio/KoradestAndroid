@@ -19,7 +19,9 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nunziotech.koradest.core.designsystem.component.ConfirmDialog
 import com.nunziotech.koradest.core.designsystem.component.message
+import com.nunziotech.koradest.feature.noipa.contracts.ContractDetailScreen
 import com.nunziotech.koradest.feature.noipa.seniority.SeniorityRoute
+import com.nunziotech.koradest.feature.noipa.severance.SeveranceDetailScreen
 import com.nunziotech.koradest.feature.noipa.ui.AnalysisScreen
 import com.nunziotech.koradest.feature.noipa.ui.InstallmentDetailScreen
 import com.nunziotech.koradest.feature.noipa.ui.LoginChooserSheet
@@ -74,6 +76,12 @@ fun NoipaScreen(state: NoipaUiState, onEvent: (NoipaEvent) -> Unit, modifier: Mo
         }
     }
     val selectedInstallment = state.selectedInstallment
+    val selectedContract = remember(state.selectedContractId, state.derived.contracts) {
+        state.selectedContractId?.let { id -> state.derived.contracts.firstOrNull { it.detailId == id } }
+    }
+    val selectedSeverance = remember(state.selectedSeveranceId, state.derived.severance) {
+        state.selectedSeveranceId?.let { id -> state.derived.severance.firstOrNull { it.detailId == id } }
+    }
     val snackbar = remember { SnackbarHostState() }
     val saved = rememberSaveableStateHolder()
     when {
@@ -147,6 +155,30 @@ fun NoipaScreen(state: NoipaUiState, onEvent: (NoipaEvent) -> Unit, modifier: Mo
             Feedback(state, snackbar, onEvent)
             InstallmentDetailScreen(
                 period = selectedInstallment,
+                state = state,
+                snackbar = snackbar,
+                onEvent = onEvent,
+                modifier = modifier,
+            )
+        }
+        selectedContract != null -> {
+            BackHandler { onEvent(NoipaEvent.ContractSelected(null)) }
+            Feedback(state, snackbar, onEvent)
+            ContractDetailScreen(
+                contract = selectedContract,
+                detail = state.derived.contractDetailsById[selectedContract.detailId],
+                state = state,
+                snackbar = snackbar,
+                onEvent = onEvent,
+                modifier = modifier,
+            )
+        }
+        selectedSeverance != null -> {
+            BackHandler { onEvent(NoipaEvent.SeveranceSelected(null)) }
+            Feedback(state, snackbar, onEvent)
+            SeveranceDetailScreen(
+                file = selectedSeverance,
+                detail = state.derived.severanceDetailsById[selectedSeverance.detailId],
                 state = state,
                 snackbar = snackbar,
                 onEvent = onEvent,

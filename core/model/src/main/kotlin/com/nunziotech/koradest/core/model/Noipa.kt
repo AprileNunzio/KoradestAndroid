@@ -29,9 +29,14 @@ data class Payslip(
     val earnings: List<PayslipLine>,
     val deductions: List<PayslipLine>,
     val pdfStored: Boolean,
+    val messageSummary: String = "",
+    val messageIds: List<String> = emptyList(),
 ) {
     val hasBreakdown: Boolean
         get() = earnings.isNotEmpty() || deductions.isNotEmpty() || deductionsCents != 0L || grossCents != netCents
+
+    val hasOfficialMessages: Boolean
+        get() = messageIds.isNotEmpty() || messageSummary.isNotBlank()
 }
 
 @Serializable

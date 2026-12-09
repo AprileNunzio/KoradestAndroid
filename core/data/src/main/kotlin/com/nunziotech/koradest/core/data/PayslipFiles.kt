@@ -5,9 +5,13 @@ import java.security.MessageDigest
 
 internal object PayslipFiles {
     private const val Directory = "payslips"
+    private const val MessagesDirectory = "payslip_messages"
     private const val CertificateDirectory = "certificates"
 
     fun file(secureDirectory: File, payslipId: String): File = File(secureDirectory, "$Directory/${key(payslipId)}.enc")
+
+    fun message(secureDirectory: File, payslipId: String, messageId: String): File =
+        File(secureDirectory, "$MessagesDirectory/${key("$payslipId:$messageId")}.enc")
 
     fun certificate(secureDirectory: File, certificateId: String): File =
         File(secureDirectory, "$CertificateDirectory/${key(certificateId)}.enc")

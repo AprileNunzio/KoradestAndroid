@@ -11,3 +11,10 @@ internal object AbsenceDetailsMigration : Migration(1, 2) {
         db.execSQL("UPDATE absence SET excludedFromService = 1 WHERE category = 'UNPAID_LEAVE'")
     }
 }
+
+internal object PayslipMessagesMigration : Migration(2, 3) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE payslip ADD COLUMN `messageSummary` TEXT NOT NULL DEFAULT ''")
+        db.execSQL("ALTER TABLE payslip ADD COLUMN `messageIdsEncoded` TEXT NOT NULL DEFAULT ''")
+    }
+}

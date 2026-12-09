@@ -52,6 +52,9 @@ data class NoipaUiState(
     val selectedCertificateId: String? = null,
     val selectedPayment: PaymentReference? = null,
     val selectedInstallment: YearMonth? = null,
+    val selectedContractId: String? = null,
+    val selectedSeveranceId: String? = null,
+    val payslipYearLoading: Int? = null,
     val detailLoading: Boolean = false,
     val verifyingPending: Boolean = false,
     val amountsHidden: Boolean = false,
@@ -94,6 +97,9 @@ sealed interface NoipaEvent {
     data class CertificateSelected(val id: String?) : NoipaEvent
     data class PaymentSelected(val reference: PaymentReference?) : NoipaEvent
     data class InstallmentSelected(val period: YearMonth?) : NoipaEvent
+    data class ContractSelected(val contractId: String?) : NoipaEvent
+    data class SeveranceSelected(val tfrId: String?) : NoipaEvent
+    data class PayslipYearSelected(val year: Int) : NoipaEvent
     data class SalaryApplied(val salary: AnnualSalary) : NoipaEvent
     data object AmountsToggled : NoipaEvent
     data object FeedbackShown : NoipaEvent

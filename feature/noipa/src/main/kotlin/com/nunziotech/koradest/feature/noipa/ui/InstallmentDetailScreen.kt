@@ -116,11 +116,12 @@ internal fun InstallmentDetailScreen(
         snackbarHostState = snackbar,
         actions = { NoipaAmountsToggle(hidden) { onEvent(NoipaEvent.AmountsToggled) } },
     ) { padding ->
-        LazyColumn(
-            modifier = Modifier.padding(padding).fillMaxSize(),
-            contentPadding = PaddingValues(Spacing.M),
-            verticalArrangement = Arrangement.spacedBy(Spacing.S),
-        ) {
+        ResponsiveDetailContainer(modifier = Modifier.padding(padding)) {
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(Spacing.M),
+                verticalArrangement = Arrangement.spacedBy(Spacing.S),
+            ) {
             item(key = "summary") {
                 SummaryCard(
                     label = stringResource(R.string.noipa_installment_competence, monthTitle(period)),
@@ -159,7 +160,10 @@ internal fun InstallmentDetailScreen(
                             R.string.noipa_rata_period_from to installmentDetail.periodStart?.let(::shortDate).orEmpty(),
                             R.string.noipa_rata_period_to to installmentDetail.periodEnd?.let(::shortDate).orEmpty(),
                             R.string.noipa_rata_processing_status to installmentDetail.processingStatus,
+                            R.string.noipa_rata_payable_on to installmentDetail.payableOn?.let(::shortDate).orEmpty(),
                             R.string.noipa_rata_school_auth_date to installmentDetail.schoolAuthDate?.let(::shortDate).orEmpty(),
+                            R.string.noipa_rata_expense_auth_date to installmentDetail.expenseAuthDate?.let(::shortDate).orEmpty(),
+                            R.string.noipa_rata_spending_code to installmentDetail.spendingCode,
                             R.string.noipa_rata_budget_chapter to installmentDetail.budgetChapter,
                             R.string.noipa_rata_gross to installmentDetail.grossCents?.let { formatAmount(it, hidden) }.orEmpty(),
                             R.string.noipa_rata_prev_employee to installmentDetail.employeeSocialCents?.let { formatAmount(it, hidden) }.orEmpty(),
@@ -200,6 +204,17 @@ internal fun InstallmentDetailScreen(
                         InstallmentLinesCard(
                             title = stringResource(R.string.noipa_rata_riduzioni),
                             lines = nonZeroReductions,
+                            hidden = hidden,
+                        )
+                    }
+                }
+                val nonZeroAdjustments = installmentDetail.adjustments.filter { it.amountCents != 0L }
+                    .ifEmpty { installmentDetail.adjustments }
+                if (nonZeroAdjustments.isNotEmpty()) {
+                    item(key = "rata-adjustments") {
+                        InstallmentLinesCard(
+                            title = stringResource(R.string.noipa_rata_conguagli),
+                            lines = nonZeroAdjustments,
                             hidden = hidden,
                         )
                     }
@@ -350,6 +365,7 @@ internal fun InstallmentDetailScreen(
                     ) { Text(stringResource(R.string.noipa_update)) }
                 }
             }
+        }
         }
     }
 }

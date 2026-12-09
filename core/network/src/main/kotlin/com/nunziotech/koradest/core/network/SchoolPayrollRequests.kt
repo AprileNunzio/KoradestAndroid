@@ -9,18 +9,25 @@ internal object SchoolPayrollRequests {
 
     const val Origin = "https://noipa.mef.gov.it"
     private const val Base = "$Origin/MonitoraggioContrattiScuola/"
-    private const val ContractsReferrer = "$Origin/group/mypa/monitoraggio-contratti-scuola"
+    private const val ContractsBaseReferrer = "$Origin/group/mypa/monitoraggio-contratti-scuola"
+    private const val PortletPrefix =
+        "$ContractsBaseReferrer?p_p_id=MonitoraggioContrattiScuolaAmministrati_WAR_NoiPAMonitoraggioContrattiScuolaAmministratiportlet" +
+            "&p_p_lifecycle=0&p_p_state=normal&p_p_mode=view&p_p_col_id=column-1&p_p_col_pos=1&p_p_col_count=3" +
+            "&_MonitoraggioContrattiScuolaAmministrati_WAR_NoiPAMonitoraggioContrattiScuolaAmministratiportlet_jspPage="
+    private const val ContractsReferrer = "${PortletPrefix}%2Fjsp%2FMonitoraggioContratti.jsp"
+    private const val InstallmentReferrer = "${PortletPrefix}%2Fjsp%2FDettaglioRata.jsp"
+    private const val SeveranceReferrer = "${PortletPrefix}%2Fjsp%2FMonitoraggioTFR.jsp"
     private const val PaymentsReferrer = "$Origin/group/mypa/consultazione-rata-amministrati"
-    private val TaxCodePattern = Regex("^[A-Z0-9]{16}$")
-    private val YearRange = 1990..2100
 
-    fun isValidTaxCode(value: String): Boolean = TaxCodePattern.matches(value)
+    fun isValidTaxCode(value: String): Boolean = NoipaInputSanitizer.isValidTaxCode(value)
 
-    fun isValidYear(year: Int): Boolean = year in YearRange
+    fun isValidYear(year: Int): Boolean = NoipaInputSanitizer.isValidYear(year)
 
     fun referrer(section: SchoolPayrollSection): String = when (section) {
-        SchoolPayrollSection.CONTRACTS, SchoolPayrollSection.SEVERANCE -> ContractsReferrer
-        SchoolPayrollSection.INSTALLMENTS, SchoolPayrollSection.PAYMENTS -> PaymentsReferrer
+        SchoolPayrollSection.CONTRACTS -> ContractsReferrer
+        SchoolPayrollSection.SEVERANCE -> SeveranceReferrer
+        SchoolPayrollSection.INSTALLMENTS -> InstallmentReferrer
+        SchoolPayrollSection.PAYMENTS -> PaymentsReferrer
     }
 
     fun url(section: SchoolPayrollSection, year: Int, taxCode: String, nowMillis: Long, base: String = Base): HttpUrl {
@@ -32,6 +39,9 @@ internal object SchoolPayrollRequests {
 
     fun paymentOrder(reference: PaymentReference, base: String = Base): HttpUrl =
         paymentUrl(base, "getDettaglioOrdiniDiPagamentoDatiOrdine", reference, "prgEmissione")
+
+    fun paymentMethodForPayslip(reference: PaymentReference, base: String = Base): HttpUrl =
+        paymentUrl(base, "getDettaglioModalitaPagamentoCedolino", reference, "progressivoEmissione")
 
     fun paymentMethod(reference: PaymentReference, base: String = Base): HttpUrl =
         paymentUrl(base, "getDettaglioModalitaPagamentoUltime", reference, "progressivoEmissione")
@@ -47,31 +57,82 @@ internal object SchoolPayrollRequests {
             .addQueryParameter("_", nowMillis.toString())
             .build()
 
-    fun installmentDetail(periodKey: String, detailRef: List<String>, nowMillis: Long, base: String = Base): HttpUrl =
-        installmentUrl(base, "getDettaglioRata", periodKey, detailRef, nowMillis)
+    fun installmentDetail(
+        periodKey: String,
+        taxCode: String,
+        contractId: String,
+        nowMillis: Long,
+        base: String = Base,
+    ): HttpUrl = (base + "dettagliorata/getDettaglioRata").toHttpUrl().newBuilder()
+        .addQueryParameter("codiceScuola", "")
+        .addQueryParameter("cognome", "")
+        .addQueryParameter("nome", "")
+        .addQueryParameter("iscrizione", "")
+        .addQueryParameter("ufficio", "")
+        .addQueryParameter("provincia", "")
+        .addQueryParameter("ruolo", "1")
+        .addQueryParameter("mese", "")
+        .addQueryParameter("anno", "")
+        .addQueryParameter("statoRata", "")
+        .addQueryParameter("codiceFiscale", taxCode)
+        .addQueryParameter("rata", periodKey)
+        .addQueryParameter("idContratto", contractId)
+        .addQueryParameter("cf", taxCode)
+        .addQueryParameter("_", nowMillis.toString())
+        .build()
 
-    fun installmentEarnings(periodKey: String, detailRef: List<String>, nowMillis: Long, base: String = Base): HttpUrl =
-        installmentUrl(base, "getVociRetribuite", periodKey, detailRef, nowMillis)
+    fun installmentHeader(periodKey: String, contractId: String, base: String = Base): HttpUrl =
+        (base + "monitoraggiocontratti/intestazioneRataContratto").toHttpUrl().newBuilder()
+            .addQueryParameter("id", contractId)
+            .addQueryParameter("rata", periodKey)
+            .build()
 
-    fun installmentWithholdings(periodKey: String, detailRef: List<String>, nowMillis: Long, base: String = Base): HttpUrl =
-        installmentUrl(base, "getRitenute", periodKey, detailRef, nowMillis)
+    fun installmentEarnings(periodKey: String, contractId: String, nowMillis: Long, base: String = Base): HttpUrl =
+        contractInstallmentUrl(base, "dettaglioRata", periodKey, contractId, nowMillis)
 
-    fun installmentReductions(periodKey: String, detailRef: List<String>, nowMillis: Long, base: String = Base): HttpUrl =
-        installmentUrl(base, "getRiduzioni", periodKey, detailRef, nowMillis)
+    fun installmentWithholdings(periodKey: String, contractId: String, nowMillis: Long, base: String = Base): HttpUrl =
+        contractInstallmentUrl(base, "dettaglioRitenute", periodKey, contractId, nowMillis)
 
-    private fun installmentUrl(
+    fun installmentReductions(periodKey: String, contractId: String, nowMillis: Long, base: String = Base): HttpUrl =
+        contractInstallmentUrl(base, "dettaglioRiduzioni", periodKey, contractId, nowMillis)
+
+    fun installmentAdjustments(periodKey: String, contractId: String, nowMillis: Long, base: String = Base): HttpUrl =
+        contractInstallmentUrl(base, "conguagli", periodKey, contractId, nowMillis)
+
+    fun contractDetail(contractId: String, base: String = Base): HttpUrl =
+        (base + "monitoraggiocontratti/dettaglioContratto2").toHttpUrl().newBuilder()
+            .addQueryParameter("id", contractId)
+            .build()
+
+    fun contractInstallments(contractId: String, nowMillis: Long, base: String = Base): HttpUrl =
+        (base + "monitoraggiocontratti/datiEconomici").toHttpUrl().newBuilder()
+            .addQueryParameter("id", contractId)
+            .addQueryParameter("_", nowMillis.toString())
+            .build()
+
+    fun contractVsg(contractId: String, nowMillis: Long, base: String = Base): HttpUrl =
+        (base + "monitoraggiocontratti/listaVSG").toHttpUrl().newBuilder()
+            .addQueryParameter("id", contractId)
+            .addQueryParameter("_", nowMillis.toString())
+            .build()
+
+    fun severanceDetail(tfrId: String, nowMillis: Long, base: String = Base): HttpUrl =
+        (base + "monitoraggioTFR/tabellaDettaglioTFR").toHttpUrl().newBuilder()
+            .addQueryParameter("id", tfrId)
+            .addQueryParameter("_", nowMillis.toString())
+            .build()
+
+    private fun contractInstallmentUrl(
         base: String,
         name: String,
         periodKey: String,
-        detailRef: List<String>,
+        contractId: String,
         nowMillis: Long,
-    ): HttpUrl = (base + "dettagliorata/" + name).toHttpUrl().newBuilder().apply {
-        addQueryParameter("rata", periodKey)
-        detailRef.getOrNull(0)?.takeIf { it.isNotBlank() }?.let { addQueryParameter("iscrizione", it) }
-        detailRef.getOrNull(1)?.takeIf { it.isNotBlank() }?.let { addQueryParameter("codContratto", it) }
-        detailRef.getOrNull(2)?.takeIf { it.isNotBlank() }?.let { addQueryParameter("prgRata", it) }
-        addQueryParameter("_", nowMillis.toString())
-    }.build()
+    ): HttpUrl = (base + "monitoraggiocontratti/" + name).toHttpUrl().newBuilder()
+        .addQueryParameter("id", contractId)
+        .addQueryParameter("rata", periodKey)
+        .addQueryParameter("_", nowMillis.toString())
+        .build()
 
     private fun paymentUrl(base: String, name: String, reference: PaymentReference, emissionKey: String): HttpUrl =
         (base + "consultazioneordinidipagamento/" + name).toHttpUrl().newBuilder()

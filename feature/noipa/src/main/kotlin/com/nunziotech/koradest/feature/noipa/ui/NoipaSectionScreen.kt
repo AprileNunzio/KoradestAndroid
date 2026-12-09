@@ -100,7 +100,7 @@ internal fun NoipaSectionScreen(
         NoipaSection.SALARY -> salaryContent(state, choice, { choice = it }, onEvent)
         NoipaSection.CERTIFICATES -> certificatesContent(state, onEvent)
         NoipaSection.CONTRACTS -> contractsContent(state, onEvent)
-        NoipaSection.SEVERANCE -> severanceContent(state)
+        NoipaSection.SEVERANCE -> severanceContent(state, onEvent)
         NoipaSection.PERSONAL -> personalContent(state, onEvent)
     }
     ScreenScaffold(
@@ -108,21 +108,23 @@ internal fun NoipaSectionScreen(
         onBack = { onEvent(NoipaEvent.SectionSelected(null)) },
         snackbarHostState = snackbar,
     ) { padding ->
-        LazyColumn(
-            modifier = Modifier.padding(padding).fillMaxSize(),
-            contentPadding = PaddingValues(Spacing.M),
-            verticalArrangement = Arrangement.spacedBy(Spacing.S),
-        ) {
-            item(key = "banner") { SectionBanner(style) }
-            if (loadingThisSection) {
-                item(key = "section-loading") {
-                    com.nunziotech.koradest.core.designsystem.rich.SectionLoadingCard(
-                        title = stringResource(R.string.noipa_section_loading_title),
-                        detail = stringResource(R.string.noipa_section_loading_detail, stringResource(style.title)),
-                    )
+        ResponsiveDetailContainer(modifier = Modifier.padding(padding)) {
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(Spacing.M),
+                verticalArrangement = Arrangement.spacedBy(Spacing.S),
+            ) {
+                item(key = "banner") { SectionBanner(style) }
+                if (loadingThisSection) {
+                    item(key = "section-loading") {
+                        com.nunziotech.koradest.core.designsystem.rich.SectionLoadingCard(
+                            title = stringResource(R.string.noipa_section_loading_title),
+                            detail = stringResource(R.string.noipa_section_loading_detail, stringResource(style.title)),
+                        )
+                    }
                 }
+                content()
             }
-            content()
         }
     }
 }

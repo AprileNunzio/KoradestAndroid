@@ -205,4 +205,62 @@ class NoipaApiTest {
         repeat(4) { server.enqueue(ok("[]")) }
         assertEquals(Outcome.Failure(AppError.Unavailable), api.payslipPdf(id))
     }
+
+    @Test
+    fun payslipMessagesAreParsedAndMessagePdfIsDownloadedWithValidation() = runBlocking {
+        signIn()
+        val pdf = "%PDF-1.7\n".toByteArray() + ByteArray(200) { 2 }
+        val payload = ok(
+            """[{"id":"remote-m1","index":"cedolino.2026","importoNetto":"1600.00","mensilitaRiferimento":"Novembre 2026",
+            "dataProduzione":"202611","tipologiaEmissione":"Stipendi","amministrazioneTitolarePagamento":"MIM",
+            "messaggi":"Comunicazione   conguaglio","idMessaggiList":["msg-42","../bad","msg-99"]}]""",
+        )
+        server.enqueue(payload)
+        val payslip = (api.payslips() as Outcome.Success).value.single()
+        assertEquals("Comunicazione conguaglio", payslip.messageSummary)
+        assertEquals(listOf("msg-42", "msg-99"), payslip.messageIds)
+        server.takeRequest()
+
+        assertEquals(Outcome.Failure(AppError.Validation("messageId")), api.payslipMessagePdf(payslip.id, "../evil"))
+        assertEquals(0, server.requestCount - 1)
+
+        server.enqueue(payload)
+        server.enqueue(MockResponse().setBody(okio.Buffer().write(pdf)))
+        val downloaded = api.payslipMessagePdf(payslip.id, "msg-42", 2026) as Outcome.Success
+        assertEquals(pdf.toList(), downloaded.value.toList())
+        server.takeRequest()
+        val req = server.takeRequest()
+        assertEquals("POST", req.method)
+        assertEquals("/spa/services/downloadPDFMessaggioCedolino?idCedolino=remote-m1&idMessaggio=msg-42", req.path)
+    }
+
+    @Test
+    fun payslipYearsAndSearchByYearAndSessionAliveWork() = runBlocking {
+        signIn()
+        server.enqueue(ok("""["2026","2025",2024,"invalid"]"""))
+        assertEquals(Outcome.Success(listOf(2026, 2025, 2024)), api.payslipYears())
+        assertEquals("/spa/services/getCedolinoSelectAnno", server.takeRequest().path)
+
+        assertEquals(Outcome.Failure(AppError.Validation("year")), api.payslipsByYear(1800))
+
+        server.enqueue(
+            ok(
+                """{"totalItems":1,"list":[{"id":"hist-1","index":"cedolino.2024","importoNetto":"1400.00",
+                "mensilitaRiferimento":"Giugno 2024","dataProduzione":"202406","tipologiaEmissione":"Stipendi",
+                "amministrazioneTitolarePagamento":"MIM","messaggi":"","idMessaggiList":[]}]}""",
+            ),
+        )
+        val byYear = (api.payslipsByYear(2024) as Outcome.Success).value
+        assertEquals(1, byYear.size)
+        assertEquals(YearMonth.of(2024, 6), byYear.single().referenceMonth)
+        val searchReq = server.takeRequest()
+        assertEquals("/spa/services/searchCedoliniByFilters", searchReq.path)
+        assertTrue(searchReq.body.readUtf8().contains("\"anno\":2024"))
+
+        server.enqueue(ok("true"))
+        assertEquals(Outcome.Success(true), api.isSessionAlive())
+        server.takeRequest()
+        server.enqueue(MockResponse().setResponseCode(401))
+        assertEquals(Outcome.Success(false), api.isSessionAlive())
+    }
 }

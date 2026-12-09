@@ -7,11 +7,13 @@ import com.nunziotech.koradest.core.domain.calc.SchoolInstallment
 import com.nunziotech.koradest.core.domain.calc.SchoolPayment
 import com.nunziotech.koradest.core.domain.calc.SchoolRecords
 import com.nunziotech.koradest.core.domain.calc.SeveranceFile
+import com.nunziotech.koradest.core.model.ContractDetail
 import com.nunziotech.koradest.core.model.InstallmentDetail
 import com.nunziotech.koradest.core.model.NoipaArchive
 import com.nunziotech.koradest.core.model.NoipaSnapshot
 import com.nunziotech.koradest.core.model.PaymentDetail
 import com.nunziotech.koradest.core.model.PaymentReference
+import com.nunziotech.koradest.core.model.SeveranceDetail
 import java.time.LocalDate
 import java.time.YearMonth
 import kotlinx.collections.immutable.ImmutableList
@@ -31,6 +33,8 @@ data class NoipaDerivedData(
     val pendingInstallments: ImmutableList<InstallmentStatusReport> = persistentListOf(),
     val paymentDetailsByRef: ImmutableMap<PaymentReference, PaymentDetail> = persistentMapOf(),
     val installmentDetailsByKey: ImmutableMap<String, InstallmentDetail> = persistentMapOf(),
+    val contractDetailsById: ImmutableMap<String, ContractDetail> = persistentMapOf(),
+    val severanceDetailsById: ImmutableMap<String, SeveranceDetail> = persistentMapOf(),
     val creditDates: ImmutableMap<Pair<YearMonth, Long>, LocalDate> = persistentMapOf(),
     val activeContract: SchoolContract? = null,
     val nextUpcomingPayment: SchoolPayment? = null,
@@ -50,6 +54,8 @@ data class NoipaDerivedData(
             val severance = SchoolRecords.severance(archive.school)
             val paymentDetailsByRef = archive.payments.associateBy { it.reference }
             val installmentDetailsByKey = archive.installmentDetails.associateBy { it.periodKey }
+            val contractDetailsById = archive.contractDetails.associateBy { it.contractId }
+            val severanceDetailsById = archive.severanceDetails.associateBy { it.tfrId }
             val creditDates = SchoolRecords.creditDates(payments, archive.payments)
             val reports = installments.groupBy { it.period }.entries.map { (period, entries) ->
                 SchoolRecords.evaluateInstallment(
@@ -77,6 +83,8 @@ data class NoipaDerivedData(
                 pendingInstallments = pending.toImmutableList(),
                 paymentDetailsByRef = paymentDetailsByRef.toImmutableMap(),
                 installmentDetailsByKey = installmentDetailsByKey.toImmutableMap(),
+                contractDetailsById = contractDetailsById.toImmutableMap(),
+                severanceDetailsById = severanceDetailsById.toImmutableMap(),
                 creditDates = creditDates.toImmutableMap(),
                 activeContract = activeContract,
                 nextUpcomingPayment = nextUpcomingPayment,

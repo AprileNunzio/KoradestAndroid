@@ -52,7 +52,7 @@ private const val ResultLimit = 6
 class CareerViewModel @Inject constructor(
     private val api: ScoringApi,
     absences: AbsenceRepository,
-    noipa: NoipaRepository,
+    private val noipa: NoipaRepository,
     currentService: CurrentServiceSource,
     observeSettings: ObserveSettingsUseCase,
     private val updateSettings: UpdateSettingsUseCase,
@@ -222,6 +222,7 @@ class CareerViewModel @Inject constructor(
             }
             is CareerEvent.ImportToggled -> mutableState.update { it.copy(importOpen = event.open) }
             CareerEvent.ImportConfirmed -> import()
+            CareerEvent.ReclassifyUnclassified -> reclassifyUnclassified()
             is CareerEvent.PolisPdfChosen -> parsePolisPdf(event.uri)
             CareerEvent.PolisConfirmed -> confirmPolisImport()
             CareerEvent.PolisDismissed -> mutableState.update { it.copy(polisPreview = null) }
@@ -313,43 +314,34 @@ class CareerViewModel @Inject constructor(
         val contracts = mutableState.value.importable
         val latestArchive = archive
         viewModelScope.launch(computation) {
-            val periods = contracts.map { contract ->
-                val school: School? = catalog.byCode(contract.schoolCode)
-                val hours = contract.weeklyHours.substringBefore(':').toIntOrNull()
-                    ?.takeIf { it in 1..ServicePeriod.FullTimeHours } ?: ServicePeriod.FullTimeHours
-                val classified = NoipaServiceClassifier.classifyContractOrNull(
-                    start = contract.start,
-                    end = contract.end,
-                    schoolCode = contract.schoolCode,
-                    contractKind = contract.kind,
-                    archive = latestArchive,
-                    rawCells = contract.rawCells,
-                    profileQualification = profileQualification,
-                    payslips = latestPayslips,
-                )
-                ServicePeriod(
-                    id = "noipa:${contract.start}:${contract.end}",
-                    kind = classified?.kind ?: com.nunziotech.koradest.module.scoring.ServiceKind.UNCLASSIFIED,
-                    role = classified?.role,
-                    sector = if (school?.management == Management.PRIVATE_EQUALIZED) {
-                        SchoolSector.NON_STATE
-                    } else {
-                        SchoolSector.STATE
-                    },
-                    start = contract.start,
-                    end = contract.end,
-                    schoolCode = school?.code.orEmpty(),
-                    schoolName = school?.name ?: contract.schoolCode,
-                    contract = NoipaServiceClassifier.contractType(contract.kind, contract.end),
-                    weeklyHours = hours,
-                    notes = contract.kind.take(200),
-                    teachingClassCode = classified?.teachingClassCode.orEmpty(),
-                )
-            }
+            val enrichedArchive = com.nunziotech.koradest.feature.servizi.career.services.CareerNoipaImportHelper
+                .enrichArchiveForContracts(contracts, latestArchive, noipa)
+            val periods = com.nunziotech.koradest.feature.servizi.career.services.CareerNoipaImportHelper
+                .buildImportedPeriods(contracts, enrichedArchive, profileQualification, latestPayslips, catalog)
             when (val outcome = api.addServices(periods)) {
                 is Outcome.Success -> mutableState.update { it.copy(importOpen = false, imported = outcome.value) }
                 is Outcome.Failure -> mutableState.update { it.copy(importOpen = false, failure = outcome.error) }
             }
+        }
+    }
+
+    private fun reclassifyUnclassified() {
+        val currentServices = mutableState.value.scoring.services
+        val latestArchive = archive
+        viewModelScope.launch(computation) {
+            val updated = com.nunziotech.koradest.feature.servizi.career.services.CareerNoipaImportHelper
+                .reclassifyUnclassified(currentServices, latestArchive, profileQualification, latestPayslips, noipa)
+            var count = 0
+            for (period in updated) {
+                when (val outcome = api.upsertService(period)) {
+                    is Outcome.Success -> count++
+                    is Outcome.Failure -> {
+                        mutableState.update { it.copy(failure = outcome.error) }
+                        return@launch
+                    }
+                }
+            }
+            if (count > 0) mutableState.update { it.copy(imported = count) }
         }
     }
 
