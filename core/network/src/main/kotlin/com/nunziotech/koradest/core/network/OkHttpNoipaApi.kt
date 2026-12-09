@@ -5,11 +5,15 @@ import com.nunziotech.koradest.core.model.AppError
 import com.nunziotech.koradest.core.model.ContractDetail
 import com.nunziotech.koradest.core.model.InstallmentDetail
 import com.nunziotech.koradest.core.model.NoipaAccountSecurity
+import com.nunziotech.koradest.core.model.NoipaCollectingContract
+import com.nunziotech.koradest.core.model.NoipaDelegationItem
 import com.nunziotech.koradest.core.model.NoipaFieldKey
+import com.nunziotech.koradest.core.model.NoipaFiscalYearInfo
 import com.nunziotech.koradest.core.model.NoipaNewsItem
 import com.nunziotech.koradest.core.model.NoipaProfile
 import com.nunziotech.koradest.core.model.NoipaRecord
 import com.nunziotech.koradest.core.model.NoipaSupportRequest
+import com.nunziotech.koradest.core.model.NoipaSupportTaxonomy
 import com.nunziotech.koradest.core.model.Outcome
 import com.nunziotech.koradest.core.model.PaymentDetail
 import com.nunziotech.koradest.core.model.PaymentReference
@@ -194,7 +198,16 @@ class OkHttpNoipaApi(
 
     override suspend fun supportRequests(): Outcome<List<NoipaSupportRequest>> = extrasFetcher.supportRequests()
 
+    override suspend fun supportTaxonomy(): Outcome<NoipaSupportTaxonomy> = extrasFetcher.supportTaxonomy()
+
     override suspend fun noipaNews(): Outcome<List<NoipaNewsItem>> = extrasFetcher.noipaNews()
+
+    override suspend fun fiscalYearInfo(): Outcome<NoipaFiscalYearInfo?> = extrasFetcher.fiscalYearInfo()
+
+    override suspend fun collectingContracts(): Outcome<List<NoipaCollectingContract>> =
+        extrasFetcher.collectingContracts()
+
+    override suspend fun delegations(): Outcome<List<NoipaDelegationItem>> = extrasFetcher.delegations()
 
     override suspend fun payslipPdf(payslipId: String): Outcome<ByteArray> = documentFetcher.payslipPdf(payslipId)
 

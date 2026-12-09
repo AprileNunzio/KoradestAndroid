@@ -76,7 +76,11 @@ internal class NoipaStageSyncHelper(
                                 newSelfDeclarations = batch.selfDeclarations,
                                 newAccountSecurity = batch.accountSecurity,
                                 newSupportRequests = batch.supportRequests,
+                                newSupportTaxonomy = batch.supportTaxonomy,
                                 newNews = batch.news,
+                                newFiscalYearInfo = batch.fiscalYearInfo,
+                                newDelegations = batch.delegations,
+                                newCollectingContracts = batch.collectingContracts,
                                 at = clock.instant(),
                             )
                         }

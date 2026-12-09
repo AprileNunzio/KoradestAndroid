@@ -122,7 +122,24 @@ internal object NoipaExtrasMapper {
                 stripHtml(obj.text("descrizione", "description", "messaggio", "testo", "note")),
                 240,
             )
-            if (protocol.isBlank() && topic.isBlank() && summary.isBlank()) return@mapIndexedNotNull null
+            val typeCode = NoipaInputSanitizer.sanitizeText(
+                obj.text("tipologia", "tipoRichiesta", "type", "idTipologia", "codiceTipologia"),
+                80,
+            )
+            val adminCode = NoipaInputSanitizer.sanitizeText(
+                obj.text("codeAdministration", "codiceAmministrazione", "amministrazione", "adminDesc"),
+                120,
+            )
+            val insuranceCompany = NoipaInputSanitizer.sanitizeText(obj.text("insuranceName"), 120)
+            val insuranceContract = NoipaInputSanitizer.sanitizeText(
+                obj.text("insuranceContractCode", "insuranceCodeContractFs"),
+                64,
+            )
+            val insuranceAmount = obj.cents("insuranceTotalAmount") ?: 0L
+            val ibanMasked = NoipaTaxonomyAndDelegationMapper.maskIban(obj.text("iban", "codiceIban"))
+            if (protocol.isBlank() && topic.isBlank() && summary.isBlank() && insuranceCompany.isBlank()) {
+                return@mapIndexedNotNull null
+            }
             NoipaSupportRequest(
                 id = id,
                 protocol = protocol,
@@ -131,6 +148,12 @@ internal object NoipaExtrasMapper {
                 topic = topic,
                 status = status,
                 summary = summary,
+                typeCode = typeCode,
+                administrationCode = adminCode,
+                insuranceCompany = insuranceCompany,
+                insuranceContractCode = insuranceContract,
+                insuranceAmountCents = insuranceAmount,
+                ibanMasked = ibanMasked,
             )
         }.distinctBy { it.id }
     }

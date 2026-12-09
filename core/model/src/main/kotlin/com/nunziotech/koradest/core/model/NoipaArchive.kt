@@ -22,6 +22,10 @@ data class NoipaArchive(
     val accountSecurity: NoipaAccountSecurity? = null,
     val supportRequests: List<NoipaSupportRequest> = emptyList(),
     val news: List<NoipaNewsItem> = emptyList(),
+    val fiscalYearInfo: NoipaFiscalYearInfo? = null,
+    val delegations: List<NoipaDelegationItem> = emptyList(),
+    val collectingContracts: List<NoipaCollectingContract> = emptyList(),
+    val supportTaxonomy: NoipaSupportTaxonomy = NoipaSupportTaxonomy(),
 ) {
     fun merged(
         newRecords: List<NoipaRecord> = emptyList(),
@@ -37,6 +41,10 @@ data class NoipaArchive(
         newAccountSecurity: NoipaAccountSecurity? = null,
         newSupportRequests: List<NoipaSupportRequest>? = null,
         newNews: List<NoipaNewsItem>? = null,
+        newFiscalYearInfo: NoipaFiscalYearInfo? = null,
+        newDelegations: List<NoipaDelegationItem>? = null,
+        newCollectingContracts: List<NoipaCollectingContract>? = null,
+        newSupportTaxonomy: NoipaSupportTaxonomy? = null,
         at: Instant,
     ): NoipaArchive {
         val salaryYears = newSalaries.map { it.year }.toSet()
@@ -61,6 +69,10 @@ data class NoipaArchive(
             accountSecurity = newAccountSecurity ?: accountSecurity,
             supportRequests = newSupportRequests ?: supportRequests,
             news = newNews ?: news,
+            fiscalYearInfo = newFiscalYearInfo ?: fiscalYearInfo,
+            delegations = newDelegations ?: delegations,
+            collectingContracts = newCollectingContracts ?: collectingContracts,
+            supportTaxonomy = newSupportTaxonomy ?: supportTaxonomy,
         )
     }
 
@@ -73,5 +85,6 @@ data class NoipaArchive(
         syncedHistoricalYears = syncedHistoricalYears.filter { it >= year }.toSet(),
         payslipYears = payslipYears.filter { it >= year },
         selfDeclarations = selfDeclarations.filter { it.year >= year },
+        delegations = delegations.filter { it.year == 0 || it.year >= year },
     )
 }

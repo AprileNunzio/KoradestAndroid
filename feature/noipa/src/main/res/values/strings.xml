@@ -531,4 +531,23 @@
     <string name="noipa_support_area">Area</string>
     <string name="noipa_news_title">Comunicazioni NoiPA</string>
     <string name="noipa_news_hint">Avvisi e aggiornamenti ufficiali pubblicati dal portale NoiPA.</string>
+    <string name="noipa_fiscal_year_title">Anno fiscale NoiPA</string>
+    <string name="noipa_fiscal_year_current">Anno fiscale di riferimento attivo: %1$d</string>
+    <string name="noipa_delegations_title">Deleghe e trattenute attive</string>
+    <string name="noipa_delegations_hint">Sindacati, assicurazioni, prestiti e deleghe rilevate su NoiPA.</string>
+    <string name="noipa_delegation_amount">Importo</string>
+    <string name="noipa_delegation_code">Codice ritenuta</string>
+    <string name="noipa_delegation_provider">Ente / Compagnia</string>
+    <string name="noipa_delegation_validity">Validità</string>
+    <string name="noipa_collecting_title">Modalità di riscossione per contratto</string>
+    <string name="noipa_collecting_hint">Coordinate bancarie mascherate e modalità di accredito registrate per rapporto di lavoro.</string>
+    <string name="noipa_collecting_mode">Modalità accredito</string>
+    <string name="noipa_collecting_bank">Istituto bancario</string>
+    <string name="noipa_collecting_iban">IBAN</string>
+    <string name="noipa_support_filter_all">Tutte</string>
+    <string name="noipa_support_filter_type">Filtra per tipologia</string>
+    <string name="noipa_support_filter_admin">Filtra per amministrazione</string>
+    <string name="noipa_support_filter_empty">Nessuna richiesta corrisponde ai filtri selezionati.</string>
+    <string name="noipa_support_taxonomy_ready">Nessuna richiesta in archivio: categorie e amministrazioni NoiPA pronte.</string>
+    <string name="noipa_support_type">Tipologia</string>
 </resources>

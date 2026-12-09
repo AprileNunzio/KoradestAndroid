@@ -3,11 +3,17 @@ package com.nunziotech.koradest.core.network
 import com.nunziotech.koradest.core.model.AnnualWithholdingEntry
 import com.nunziotech.koradest.core.model.AppError
 import com.nunziotech.koradest.core.model.NoipaAccountSecurity
+import com.nunziotech.koradest.core.model.NoipaCollectingContract
+import com.nunziotech.koradest.core.model.NoipaDelegationItem
+import com.nunziotech.koradest.core.model.NoipaFiscalYearInfo
 import com.nunziotech.koradest.core.model.NoipaNewsItem
 import com.nunziotech.koradest.core.model.NoipaSupportRequest
+import com.nunziotech.koradest.core.model.NoipaSupportTaxonomy
 import com.nunziotech.koradest.core.model.Outcome
 import com.nunziotech.koradest.core.model.PaymentSelfDeclaration
 import com.nunziotech.koradest.core.model.getOrNull
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.serialization.json.JsonElement
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrl
@@ -94,6 +100,71 @@ internal class NoipaExtrasFetcher(
         return when (resolved) {
             is Outcome.Failure -> resolved
             is Outcome.Success -> Outcome.Success(NoipaExtrasMapper.supportRequests(resolved.value))
+        }
+    }
+
+    suspend fun supportTaxonomy(): Outcome<NoipaSupportTaxonomy> = coroutineScope {
+        val typesJob = async { getOrPostSpa("getSelectTipologiaSegnalazione") }
+        val adminsJob = async { getOrPostSpa("getAllAmministrazioneAssistenza") }
+        val typesOutcome = typesJob.await()
+        val adminsOutcome = adminsJob.await()
+        val unauthorized = listOf(typesOutcome, adminsOutcome)
+            .filterIsInstance<Outcome.Failure>()
+            .firstOrNull { it.error == AppError.Unauthorized }
+        if (unauthorized != null) return@coroutineScope unauthorized
+        val types = typesOutcome.getOrNull()?.let(NoipaTaxonomyAndDelegationMapper::requestTypes).orEmpty()
+        val admins = adminsOutcome.getOrNull()?.let(NoipaTaxonomyAndDelegationMapper::administrations).orEmpty()
+        Outcome.Success(NoipaSupportTaxonomy(requestTypes = types, administrations = admins))
+    }
+
+    suspend fun fiscalYearInfo(): Outcome<NoipaFiscalYearInfo?> {
+        val resolved = getOrPostSpa("getAnnoFiscale")
+        return when (resolved) {
+            is Outcome.Failure -> resolved
+            is Outcome.Success -> Outcome.Success(NoipaTaxonomyAndDelegationMapper.fiscalYearInfo(resolved.value))
+        }
+    }
+
+    suspend fun collectingContracts(): Outcome<List<NoipaCollectingContract>> = coroutineScope {
+        val employmentJob = async { getSpa("getAllRapportoLavoro") }
+        val userJob = async { getSpa("getDatiUtente") }
+        val employment = employmentJob.await()
+        val user = userJob.await()
+        val unauthorized = listOf(employment, user)
+            .filterIsInstance<Outcome.Failure>()
+            .firstOrNull { it.error == AppError.Unauthorized }
+        if (unauthorized != null) return@coroutineScope unauthorized
+        Outcome.Success(
+            NoipaTaxonomyAndDelegationMapper.collectingContracts(
+                employmentPayload = employment.getOrNull(),
+                userPayload = user.getOrNull(),
+            ),
+        )
+    }
+
+    suspend fun delegations(): Outcome<List<NoipaDelegationItem>> = coroutineScope {
+        val withholdingsJob = async { getOrPostSpa("distribuzione-annua-ritenute") }
+        val requestsJob = async { getSpa("getRichieste") }
+        val withholdings = withholdingsJob.await()
+        val requests = requestsJob.await()
+        val unauthorized = listOf(withholdings, requests)
+            .filterIsInstance<Outcome.Failure>()
+            .firstOrNull { it.error == AppError.Unauthorized }
+        if (unauthorized != null) return@coroutineScope unauthorized
+        Outcome.Success(
+            NoipaTaxonomyAndDelegationMapper.delegations(
+                withholdingPayload = withholdings.getOrNull(),
+                requestsPayload = requests.getOrNull(),
+            ),
+        )
+    }
+
+    private suspend fun getOrPostSpa(path: String): Outcome<JsonElement> {
+        val primary = getSpa(path)
+        return if (primary is Outcome.Failure && primary.error is AppError.Server) {
+            postSpa(path, "", emptyList())
+        } else {
+            primary
         }
     }
 

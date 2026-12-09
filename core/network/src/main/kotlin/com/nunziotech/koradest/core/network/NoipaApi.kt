@@ -5,10 +5,14 @@ import com.nunziotech.koradest.core.model.AppError
 import com.nunziotech.koradest.core.model.ContractDetail
 import com.nunziotech.koradest.core.model.InstallmentDetail
 import com.nunziotech.koradest.core.model.NoipaAccountSecurity
+import com.nunziotech.koradest.core.model.NoipaCollectingContract
+import com.nunziotech.koradest.core.model.NoipaDelegationItem
+import com.nunziotech.koradest.core.model.NoipaFiscalYearInfo
 import com.nunziotech.koradest.core.model.NoipaNewsItem
 import com.nunziotech.koradest.core.model.NoipaProfile
 import com.nunziotech.koradest.core.model.NoipaRecord
 import com.nunziotech.koradest.core.model.NoipaSupportRequest
+import com.nunziotech.koradest.core.model.NoipaSupportTaxonomy
 import com.nunziotech.koradest.core.model.Outcome
 import com.nunziotech.koradest.core.model.PaymentDetail
 import com.nunziotech.koradest.core.model.PaymentReference
@@ -43,7 +47,11 @@ interface NoipaApi {
         Outcome.Failure(AppError.Unavailable)
     suspend fun accountSecurity(): Outcome<NoipaAccountSecurity?> = Outcome.Success(null)
     suspend fun supportRequests(): Outcome<List<NoipaSupportRequest>> = Outcome.Success(emptyList())
+    suspend fun supportTaxonomy(): Outcome<NoipaSupportTaxonomy> = Outcome.Success(NoipaSupportTaxonomy())
     suspend fun noipaNews(): Outcome<List<NoipaNewsItem>> = Outcome.Success(emptyList())
+    suspend fun fiscalYearInfo(): Outcome<NoipaFiscalYearInfo?> = Outcome.Success(null)
+    suspend fun collectingContracts(): Outcome<List<NoipaCollectingContract>> = Outcome.Success(emptyList())
+    suspend fun delegations(): Outcome<List<NoipaDelegationItem>> = Outcome.Success(emptyList())
     suspend fun payslipPdf(payslipId: String): Outcome<ByteArray>
     suspend fun payslipPdfForYear(payslipId: String, year: Int): Outcome<ByteArray> = payslipPdf(payslipId)
     suspend fun payslipMessagePdf(

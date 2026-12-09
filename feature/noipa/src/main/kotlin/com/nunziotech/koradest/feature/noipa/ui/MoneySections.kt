@@ -54,6 +54,8 @@ import com.nunziotech.koradest.feature.noipa.NoipaEvent
 import com.nunziotech.koradest.feature.noipa.NoipaSection
 import com.nunziotech.koradest.feature.noipa.NoipaUiState
 import com.nunziotech.koradest.feature.noipa.R
+import com.nunziotech.koradest.feature.noipa.delegations.DelegationsCard
+import com.nunziotech.koradest.feature.noipa.delegations.FiscalYearBadgeCard
 import com.nunziotech.koradest.feature.noipa.salary.label
 import java.time.LocalDate
 
@@ -302,65 +304,78 @@ internal fun salaryContent(
     onEvent: (NoipaEvent) -> Unit,
 ): LazyListScope.() -> Unit = {
     val salaries = state.archive.salaries
-    if (salaries.isEmpty()) {
+    val fiscalYear = state.archive.fiscalYearInfo
+    val delegations = state.archive.delegations
+    if (salaries.isEmpty() && fiscalYear == null && delegations.isEmpty()) {
         emptySection(NoipaSection.SALARY)
     } else {
-        val salary = salaries.firstOrNull { it.year == choice } ?: salaries.first()
-        item(key = "years") { ChoiceChips(salaries.map { it.year }, salary.year, { it.toString() }, onChoice) }
-        item(key = "chart") { SalaryOverview(salary) }
-        item(key = "analysis") { AnalysisButton { onEvent(NoipaEvent.AnalysisSelected(NoipaAnalysis.SALARY)) } }
-        if (salary.earnings.isNotEmpty()) {
-            item(key = "earnings") {
-                ComponentCard(R.string.noipa_salary_earnings, R.string.noipa_earnings_hint, salary.earnings, true)
-            }
+        if (fiscalYear != null) {
+            item(key = "fiscal-year") { FiscalYearBadgeCard(fiscalYear) }
         }
-        if (salary.withholdings.isNotEmpty()) {
-            item(key = "withholdings") {
-                ComponentCard(R.string.noipa_salary_withholdings, R.string.noipa_withholdings_hint, salary.withholdings, false)
+        if (salaries.isNotEmpty()) {
+            val salary = salaries.firstOrNull { it.year == choice } ?: salaries.first()
+            item(key = "years") { ChoiceChips(salaries.map { it.year }, salary.year, { it.toString() }, onChoice) }
+            item(key = "chart") { SalaryOverview(salary) }
+            item(key = "analysis") { AnalysisButton { onEvent(NoipaEvent.AnalysisSelected(NoipaAnalysis.SALARY)) } }
+            if (salary.earnings.isNotEmpty()) {
+                item(key = "earnings") {
+                    ComponentCard(R.string.noipa_salary_earnings, R.string.noipa_earnings_hint, salary.earnings, true)
+                }
             }
-        }
-        if (salary.withholdingDistribution.isNotEmpty()) {
-            item(key = "withholding-distribution") {
-                SurfaceCard {
-                    Column(modifier = Modifier.padding(Spacing.S), verticalArrangement = Arrangement.spacedBy(Spacing.Xs)) {
-                        Text(
-                            stringResource(R.string.noipa_salary_withholding_distribution),
-                            style = MaterialTheme.typography.titleMedium,
-                        )
-                        Explanation(stringResource(R.string.noipa_salary_withholding_distribution_hint))
-                        salary.withholdingDistribution.forEach { entry ->
-                            val title = if (entry.code.isNotBlank() && entry.code != entry.label) {
-                                "${entry.code} · ${entry.label}"
-                            } else {
-                                entry.label
+            if (salary.withholdings.isNotEmpty()) {
+                item(key = "withholdings") {
+                    ComponentCard(R.string.noipa_salary_withholdings, R.string.noipa_withholdings_hint, salary.withholdings, false)
+                }
+            }
+            if (salary.withholdingDistribution.isNotEmpty()) {
+                item(key = "withholding-distribution") {
+                    SurfaceCard {
+                        Column(modifier = Modifier.padding(Spacing.S), verticalArrangement = Arrangement.spacedBy(Spacing.Xs)) {
+                            Text(
+                                stringResource(R.string.noipa_salary_withholding_distribution),
+                                style = MaterialTheme.typography.titleMedium,
+                            )
+                            Explanation(stringResource(R.string.noipa_salary_withholding_distribution_hint))
+                            salary.withholdingDistribution.forEach { entry ->
+                                val title = if (entry.code.isNotBlank() && entry.code != entry.label) {
+                                    "${entry.code} · ${entry.label}"
+                                } else {
+                                    entry.label
+                                }
+                                LabelValue(title, MoneyFormatter.format(entry.amountCents))
                             }
-                            LabelValue(title, MoneyFormatter.format(entry.amountCents))
                         }
                     }
                 }
             }
-        }
-        if (salary.monthlyTrend.isNotEmpty()) {
-            item(key = "monthly-trend") {
-                SurfaceCard {
-                    Column(modifier = Modifier.padding(Spacing.S), verticalArrangement = Arrangement.spacedBy(Spacing.Xs)) {
-                        Text(stringResource(R.string.noipa_salary_monthly_trend), style = MaterialTheme.typography.titleMedium)
-                        Explanation(stringResource(R.string.noipa_salary_monthly_trend_hint))
-                        salary.monthlyTrend.forEach { point ->
-                            LabelValue(point.month, MoneyFormatter.format(point.grossCents))
+            if (salary.monthlyTrend.isNotEmpty()) {
+                item(key = "monthly-trend") {
+                    SurfaceCard {
+                        Column(modifier = Modifier.padding(Spacing.S), verticalArrangement = Arrangement.spacedBy(Spacing.Xs)) {
+                            Text(stringResource(R.string.noipa_salary_monthly_trend), style = MaterialTheme.typography.titleMedium)
+                            Explanation(stringResource(R.string.noipa_salary_monthly_trend_hint))
+                            salary.monthlyTrend.forEach { point ->
+                                LabelValue(point.month, MoneyFormatter.format(point.grossCents))
+                            }
                         }
                     }
                 }
             }
-        }
-        item(key = "apply") {
-            Button(
-                onClick = { onEvent(NoipaEvent.SalaryApplied(salary)) },
-                modifier = Modifier.fillMaxWidth().heightIn(min = Dimensions.MinTouchTarget),
-            ) {
-                Icon(Icons.Filled.AddCard, contentDescription = null, modifier = Modifier.padding(end = Spacing.Xs))
-                Text(stringResource(R.string.noipa_salary_apply_budget))
+            val yearDelegations = delegations.filter { it.year == 0 || it.year == salary.year }.ifEmpty { delegations }
+            if (yearDelegations.isNotEmpty()) {
+                item(key = "salary-delegations") { DelegationsCard(yearDelegations, state.amountsHidden) }
             }
+            item(key = "apply") {
+                Button(
+                    onClick = { onEvent(NoipaEvent.SalaryApplied(salary)) },
+                    modifier = Modifier.fillMaxWidth().heightIn(min = Dimensions.MinTouchTarget),
+                ) {
+                    Icon(Icons.Filled.AddCard, contentDescription = null, modifier = Modifier.padding(end = Spacing.Xs))
+                    Text(stringResource(R.string.noipa_salary_apply_budget))
+                }
+            }
+        } else if (delegations.isNotEmpty()) {
+            item(key = "salary-delegations") { DelegationsCard(delegations, state.amountsHidden) }
         }
     }
 }

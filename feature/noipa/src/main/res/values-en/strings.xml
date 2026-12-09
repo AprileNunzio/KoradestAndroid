@@ -531,4 +531,23 @@
     <string name="noipa_support_area">Area</string>
     <string name="noipa_news_title">NoiPA announcements</string>
     <string name="noipa_news_hint">Official notices and updates from the NoiPA portal.</string>
+    <string name="noipa_fiscal_year_title">NoiPA fiscal year</string>
+    <string name="noipa_fiscal_year_current">Active reference fiscal year: %1$d</string>
+    <string name="noipa_delegations_title">Active delegations and deductions</string>
+    <string name="noipa_delegations_hint">Unions, insurance policies, loans, and active delegations reported by NoiPA.</string>
+    <string name="noipa_delegation_amount">Amount</string>
+    <string name="noipa_delegation_code">Withholding code</string>
+    <string name="noipa_delegation_provider">Provider / Insurer</string>
+    <string name="noipa_delegation_validity">Validity</string>
+    <string name="noipa_collecting_title">Payment method by contract</string>
+    <string name="noipa_collecting_hint">Masked bank details and collection modes registered per employment contract.</string>
+    <string name="noipa_collecting_mode">Collection mode</string>
+    <string name="noipa_collecting_bank">Bank</string>
+    <string name="noipa_collecting_iban">IBAN</string>
+    <string name="noipa_support_filter_all">All</string>
+    <string name="noipa_support_filter_type">Filter by type</string>
+    <string name="noipa_support_filter_admin">Filter by administration</string>
+    <string name="noipa_support_filter_empty">No support requests match the selected filters.</string>
+    <string name="noipa_support_taxonomy_ready">No archived requests yet: NoiPA support categories and administrations loaded.</string>
+    <string name="noipa_support_type">Type</string>
 </resources>

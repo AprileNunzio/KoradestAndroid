@@ -46,6 +46,12 @@ data class NoipaSupportRequest(
     val topic: String = "",
     val status: String = "",
     val summary: String = "",
+    val typeCode: String = "",
+    val administrationCode: String = "",
+    val insuranceCompany: String = "",
+    val insuranceContractCode: String = "",
+    val insuranceAmountCents: Long = 0L,
+    val ibanMasked: String = "",
 )
 
 @Serializable
@@ -54,4 +60,50 @@ data class NoipaNewsItem(
     val title: String,
     val date: String = "",
     val summary: String = "",
+)
+
+@Serializable
+data class NoipaFiscalYearInfo(
+    val fiscalYear: Int,
+    val availableYears: List<Int> = emptyList(),
+)
+
+@Serializable
+data class NoipaDelegationItem(
+    val id: String,
+    val year: Int = 0,
+    val code: String = "",
+    val category: String = "",
+    val provider: String = "",
+    val contractCode: String = "",
+    val status: String = "",
+    val startDate: String = "",
+    val endDate: String = "",
+    val amountCents: Long = 0L,
+)
+
+@Serializable
+data class NoipaCollectingContract(
+    val id: String,
+    val administration: String = "",
+    val qualification: String = "",
+    val contractDescription: String = "",
+    val paymentMode: String = "",
+    val bankName: String = "",
+    val ibanMasked: String = "",
+    val startDate: String = "",
+    val endDate: String = "",
+    val status: String = "",
+)
+
+@Serializable
+data class NoipaTaxonomyOption(
+    val code: String,
+    val label: String,
+)
+
+@Serializable
+data class NoipaSupportTaxonomy(
+    val requestTypes: List<NoipaTaxonomyOption> = emptyList(),
+    val administrations: List<NoipaTaxonomyOption> = emptyList(),
 )

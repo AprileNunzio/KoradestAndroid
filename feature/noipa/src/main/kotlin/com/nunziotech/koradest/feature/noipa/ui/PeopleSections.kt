@@ -58,6 +58,8 @@ import com.nunziotech.koradest.feature.noipa.NoipaEvent
 import com.nunziotech.koradest.feature.noipa.NoipaSection
 import com.nunziotech.koradest.feature.noipa.NoipaUiState
 import com.nunziotech.koradest.feature.noipa.R
+import com.nunziotech.koradest.feature.noipa.delegations.CollectingContractsCard
+import com.nunziotech.koradest.feature.noipa.delegations.DelegationsCard
 import com.nunziotech.koradest.feature.noipa.label
 import com.nunziotech.koradest.feature.noipa.security.AccountSecurityCard
 import com.nunziotech.koradest.feature.noipa.support.SupportRequestsCard
@@ -229,15 +231,35 @@ internal fun personalContent(state: NoipaUiState, onEvent: (NoipaEvent) -> Unit)
             )
         }
     }
-    if (records.isEmpty() && state.archive.accountSecurity == null && state.archive.supportRequests.isEmpty()) {
+    val hasSupportData = state.archive.supportRequests.isNotEmpty() ||
+        state.archive.supportTaxonomy.requestTypes.isNotEmpty() ||
+        state.archive.supportTaxonomy.administrations.isNotEmpty()
+    if (records.isEmpty() &&
+        state.archive.accountSecurity == null &&
+        !hasSupportData &&
+        state.archive.collectingContracts.isEmpty() &&
+        state.archive.delegations.isEmpty()
+    ) {
         emptySection(NoipaSection.PERSONAL)
     }
     items(records.size, key = { "record-$it" }) { index -> RecordCard(records[index]) }
+    if (state.archive.collectingContracts.isNotEmpty()) {
+        item(key = "collecting-contracts") { CollectingContractsCard(state.archive.collectingContracts) }
+    }
+    if (state.archive.delegations.isNotEmpty()) {
+        item(key = "profile-delegations") { DelegationsCard(state.archive.delegations, state.amountsHidden) }
+    }
     state.archive.accountSecurity?.let { security ->
         item(key = "account-security") { AccountSecurityCard(security) }
     }
-    if (state.archive.supportRequests.isNotEmpty()) {
-        item(key = "support-requests") { SupportRequestsCard(state.archive.supportRequests) }
+    if (hasSupportData) {
+        item(key = "support-requests") {
+            SupportRequestsCard(
+                requests = state.archive.supportRequests,
+                taxonomy = state.archive.supportTaxonomy,
+                hidden = state.amountsHidden,
+            )
+        }
     }
     if (state.session is SessionState.Active) {
         item(key = "sign-out") {
