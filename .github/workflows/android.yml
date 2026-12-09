@@ -95,7 +95,7 @@ jobs:
           KORADEST_KEY_ALIAS: ${{ secrets.KORADEST_KEY_ALIAS }}
           KORADEST_KEY_PASSWORD: ${{ secrets.KORADEST_KEY_PASSWORD }}
         run: >
-          ./gradlew :app:assembleRelease --no-daemon --stacktrace
+          ./gradlew :app:assembleRelease :app:bundleRelease --no-daemon --stacktrace
           -PversionName="$VERSION_NAME" -PversionCode="$VERSION_CODE"
 
       - name: Verify APK signature
@@ -104,6 +104,9 @@ jobs:
           apksigner="$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -n 1)apksigner"
           "$apksigner" verify --verbose --print-certs "$apk"
           cp "$apk" "Koradest-$VERSION_NAME.apk"
+          aab="$(ls app/build/outputs/bundle/release/*.aab | head -n 1)"
+          cp "$aab" "Koradest-$VERSION_NAME.aab"
+          jarsigner -verify "Koradest-$VERSION_NAME.aab" | head -n 3
           sha256sum "Koradest-$VERSION_NAME.apk" > "Koradest-$VERSION_NAME.apk.sha256"
 
       - name: Publish release
@@ -112,6 +115,7 @@ jobs:
         run: |
           gh release create "v$VERSION_NAME" \
             "Koradest-$VERSION_NAME.apk" "Koradest-$VERSION_NAME.apk.sha256" \
+            "Koradest-$VERSION_NAME.aab" \
             --title "Koradest $VERSION_NAME" \
             --generate-notes \
             --target "$GITHUB_SHA"
