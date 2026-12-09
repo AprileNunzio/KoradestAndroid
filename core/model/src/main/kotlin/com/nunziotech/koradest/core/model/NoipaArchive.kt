@@ -33,7 +33,7 @@ data class NoipaArchive(
         return NoipaArchive(
             records = records.filterNot { it.kind in recordKinds } + newRecords,
             salaries = (salaries.filterNot { it.year in salaryYears } + newSalaries).sortedByDescending { it.year },
-            school = school.filterNot { (it.section to it.year) in schoolSlots } + newSchool,
+            school = school.filterNot { (it.section to it.year) in schoolSlots } + newSchool.distinct(),
             syncedAt = at,
             payments = payments.filterNot { it.reference in paymentKeys } + newPayments,
             installmentDetails = installmentDetails.filterNot { it.periodKey in installmentKeys } + newInstallmentDetails,

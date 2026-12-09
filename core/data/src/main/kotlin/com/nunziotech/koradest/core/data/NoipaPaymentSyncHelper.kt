@@ -208,7 +208,7 @@ internal class NoipaPaymentSyncHelper(
 
         suspend fun flush() {
             if (pendingYears.isEmpty()) return
-            val rowsToSave = pendingRows.toList()
+            val rowsToSave = pendingRows.distinct()
             val yearsToSave = pendingYears.toSet()
             pendingRows.clear()
             pendingYears.clear()
