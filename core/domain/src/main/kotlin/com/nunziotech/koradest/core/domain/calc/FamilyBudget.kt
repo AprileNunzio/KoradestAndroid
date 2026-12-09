@@ -177,8 +177,8 @@ object FamilyBudget {
         payments.forEach { payment ->
             val sourceId = paymentSourceId(payment)
             val detail = details[payment.reference] ?: return@forEach
-            val date = detail.collectedOn ?: detail.payableOn ?: return@forEach
-            val collected = detail.collectedOn != null || !date.isAfter(today)
+            val date = detail.effectiveCollectedOn(today) ?: detail.payableOn ?: detail.collectedOn ?: return@forEach
+            val collected = !date.isAfter(today)
             if (
                 collected &&
                 payment.amountCents > 0L &&

@@ -55,6 +55,7 @@ internal class NoipaRepositoryImpl @Inject constructor(
 
     private val syncProgress = MutableStateFlow(NoipaSyncProgress())
     private val paymentSyncHelper = NoipaPaymentSyncHelper(api)
+    private val documentPrefetcher = NoipaDocumentPrefetcher(api, dao, cipher, secureDirectory)
 
     override fun observeSnapshot(): Flow<NoipaSnapshot> = combine(
         dao.observeProfile(),
@@ -95,6 +96,7 @@ internal class NoipaRepositoryImpl @Inject constructor(
     }
 
     override suspend fun signOut(): Outcome<Unit> {
+        documentPrefetcher.cancel()
         val cleared = guardedStorage { sessions.clear() }
         webSession.clearWebState()
         audit.record(AuditAction.SESSION_LOGOUT, Subject)
@@ -287,6 +289,9 @@ internal class NoipaRepositoryImpl @Inject constructor(
                 failures.first()
             } else {
                 audit.record(AuditAction.PAYROLL_SYNC, Subject)
+                val storedPayslips = dao.observePayslips().first().map { it.toModel() }
+                val storedCertificates = dao.observeCertificates().first().map { it.toModel() }
+                documentPrefetcher.startInBackground(storedPayslips, storedCertificates)
                 failures.firstOrNull { it.error != AppError.Unavailable && it.error != AppError.Unauthorized }
                     ?: Outcome.Success(Unit)
             }

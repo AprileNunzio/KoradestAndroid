@@ -277,8 +277,8 @@ internal fun PaymentAccountingCard(detail: PaymentDetail) {
 
 @Composable
 internal fun dueSentence(payment: SchoolPayment, detail: PaymentDetail?, today: LocalDate): String {
-    val collected = detail?.collectedOn
-    val due = detail?.payableOn
+    val collected = detail?.effectiveCollectedOn(today)
+    val due = detail?.payableOn ?: detail?.collectedOn
     return when {
         collected != null -> stringResource(R.string.noipa_collected_on, shortDate(collected))
         due == null -> stringResource(R.string.noipa_expected_month, monthTitle(payment.paidIn))
@@ -290,8 +290,8 @@ internal fun dueSentence(payment: SchoolPayment, detail: PaymentDetail?, today: 
 
 @Composable
 private fun Timeline(payment: SchoolPayment, detail: PaymentDetail?, today: LocalDate) {
-    val due = detail?.payableOn
-    val collected = detail?.collectedOn
+    val due = detail?.payableOn ?: detail?.collectedOn
+    val collected = detail?.effectiveCollectedOn(today)
     SurfaceCard {
         Column(modifier = Modifier.padding(Spacing.S), verticalArrangement = Arrangement.spacedBy(Spacing.Xs)) {
             Text(stringResource(R.string.noipa_when), style = MaterialTheme.typography.titleMedium)

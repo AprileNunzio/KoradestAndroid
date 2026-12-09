@@ -217,8 +217,8 @@ object SchoolRecords {
         val matchingPayslip = payslips.firstOrNull { p ->
             p.referenceMonth == period || linkedPayments.any { it.paidIn == p.referenceMonth && it.amountCents == p.netCents }
         }
-        val payableOn = primaryDetail?.payableOn ?: matchingPayslip?.payableOn
-        val collectedOn = primaryDetail?.collectedOn
+        val payableOn = primaryDetail?.payableOn ?: primaryDetail?.collectedOn ?: matchingPayslip?.payableOn
+        val collectedOn = primaryDetail?.effectiveCollectedOn(today)
         val schoolAuthDate = installmentDetail?.schoolAuthDate
         val rawStatus = listOfNotNull(
             installmentDetail?.processingStatus?.takeIf { it.isNotBlank() },

@@ -62,6 +62,12 @@ data class PaymentDetail(
     val isSettled: Boolean
         get() = collectedOn != null || cancelled
 
+    fun effectiveCollectedOn(today: LocalDate): LocalDate? =
+        collectedOn?.takeUnless { it.isAfter(today) }
+
+    fun isSettledOn(today: LocalDate): Boolean =
+        cancelled || effectiveCollectedOn(today) != null
+
     companion object {
         const val Revision = 2
     }

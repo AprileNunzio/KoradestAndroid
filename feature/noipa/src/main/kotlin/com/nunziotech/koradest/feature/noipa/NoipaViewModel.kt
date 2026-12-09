@@ -163,7 +163,7 @@ class NoipaViewModel @Inject constructor(
         val stored = current.archive.payments.associateBy { it.reference }
         val needed = references.filter { ref ->
             val detail = stored[ref]
-            detail == null || detail.isOutdated || detail.summaryOnly || !detail.isSettled
+            detail == null || detail.isOutdated || detail.summaryOnly || !detail.isSettledOn(current.today)
         }
         if (needed.isEmpty()) return
         mutableState.update { it.copy(detailLoading = true) }

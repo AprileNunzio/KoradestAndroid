@@ -275,4 +275,44 @@ class SchoolRecordsTest {
             report.verification,
         )
     }
+
+    @Test
+    fun futureCollectedOnDateIsNotMarkedAsPaidBeforeCreditDay() {
+        val today = LocalDate.of(2026, 12, 9)
+        val ref = com.nunziotech.koradest.core.model.PaymentReference("1", "202612", "31")
+        val rows = listOf(
+            SchoolPayrollRow(
+                SchoolPayrollSection.INSTALLMENTS,
+                listOf("ROSSI ANNA", "11 - 2026", "AUTORIZZATO PAGAMENTO", "1.150,00"),
+                emptyList(),
+                2026,
+            ),
+            SchoolPayrollRow(
+                SchoolPayrollSection.PAYMENTS,
+                listOf("ROSSI ANNA", "1", "12/2026", "11/2026", "31 - EMISSIONE SPECIALE", "EMESSO", "1.150,00"),
+                listOf("1", "202612", "31"),
+                2026,
+            ),
+        )
+        val futureDetail = PaymentDetail(
+            reference = ref,
+            netCents = 115_000L,
+            irpefCents = null,
+            payableOn = LocalDate.of(2026, 12, 15),
+            collectedOn = LocalDate.of(2026, 12, 15),
+            orderNumber = "",
+            officeCode = "",
+            method = "",
+            bank = "",
+            branch = "",
+            accountLastFour = "",
+            receipt = "",
+        )
+        val report = SchoolRecords.evaluateInstallments(rows, listOf(futureDetail), emptyList(), today).single()
+        assertEquals(com.nunziotech.koradest.core.domain.calc.InstallmentStage.PAYMENT_AUTHORIZED, report.stage)
+        org.junit.Assert.assertNull(report.collectedOn)
+        assertEquals(LocalDate.of(2026, 12, 15), report.payableOn)
+        org.junit.Assert.assertFalse(report.isPaid)
+        assertTrue(report.isPending)
+    }
 }

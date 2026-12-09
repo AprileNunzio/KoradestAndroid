@@ -37,7 +37,7 @@ internal class NoipaPaymentSyncHelper(
         val oldest = YearMonth.from(today).minusMonths(DetailMonths)
         val existingByRef = existing.associateBy { it.reference }
         val settled = existing
-            .filter { detail -> !detail.isOutdated && detail.isSettled }
+            .filter { detail -> !detail.isOutdated && detail.isSettledOn(today) }
             .map { it.reference }
             .toSet()
         val wanted = SchoolRecords.payments(rows)
@@ -101,7 +101,7 @@ internal class NoipaPaymentSyncHelper(
     ): Outcome<PendingVerificationBatch> {
         val existingByRef = archive.payments.associateBy { it.reference }
         val settled = archive.payments
-            .filter { !it.isOutdated && it.isSettled }
+            .filter { !it.isOutdated && it.isSettledOn(today) }
             .map { it.reference }
             .toSet()
         val pendingReports = SchoolRecords.evaluateInstallments(
