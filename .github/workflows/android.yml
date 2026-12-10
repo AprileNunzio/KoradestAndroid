@@ -95,8 +95,22 @@ jobs:
           KORADEST_KEY_ALIAS: ${{ secrets.KORADEST_KEY_ALIAS }}
           KORADEST_KEY_PASSWORD: ${{ secrets.KORADEST_KEY_PASSWORD }}
         run: >
-          ./gradlew :app:assembleRelease :app:bundleRelease --no-daemon --stacktrace
+          ./gradlew :app:assembleRelease --no-daemon --stacktrace
           -PversionName="$VERSION_NAME" -PversionCode="$VERSION_CODE"
+
+      - name: Build AAB signed with the Play upload key (RSA 4096)
+        env:
+          PLAY_KEYSTORE_BASE64: ${{ secrets.KORADEST_PLAY_KEYSTORE_BASE64 }}
+          KORADEST_KEYSTORE_PASSWORD: ${{ secrets.KORADEST_PLAY_KEYSTORE_PASSWORD }}
+          KORADEST_KEY_ALIAS: ${{ secrets.KORADEST_PLAY_KEY_ALIAS }}
+          KORADEST_KEY_PASSWORD: ${{ secrets.KORADEST_PLAY_KEYSTORE_PASSWORD }}
+        run: |
+          playks="$RUNNER_TEMP/koradest-play-upload.jks"
+          printf '%s' "$PLAY_KEYSTORE_BASE64" | base64 --decode > "$playks"
+          chmod 600 "$playks"
+          KORADEST_KEYSTORE_PATH="$playks" ./gradlew :app:bundleRelease --no-daemon --stacktrace \
+            -PversionName="$VERSION_NAME" -PversionCode="$VERSION_CODE"
+          rm -f "$playks"
 
       - name: Verify APK signature
         run: |
@@ -106,7 +120,8 @@ jobs:
           cp "$apk" "Koradest-$VERSION_NAME.apk"
           aab="$(ls app/build/outputs/bundle/release/*.aab | head -n 1)"
           cp "$aab" "Koradest-$VERSION_NAME.aab"
-          jarsigner -verify "Koradest-$VERSION_NAME.aab" | head -n 3
+          jarsigner -verify "Koradest-$VERSION_NAME.aab" | head -n 2
+          keytool -printcert -jarfile "Koradest-$VERSION_NAME.aab" | grep -E "SHA256|Subject Public Key"
           sha256sum "Koradest-$VERSION_NAME.apk" > "Koradest-$VERSION_NAME.apk.sha256"
 
       - name: Publish release

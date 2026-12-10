@@ -4,7 +4,7 @@
 - **App bundle firmato (.aab)**: la CI (`Signed APK release`) allega `Koradest-<versione>.aab` alla GitHub Release a ogni push su `main`.
   Scaricalo da https://github.com/AprileNunzio/KoradestAndroid/releases e caricalo in *Produzione → Crea release*.
 - Abilita **Play App Signing** al primo caricamento (la chiave del workflow diventa la chiave di upload).
-- Requisiti secret GitHub: `KORADEST_KEYSTORE_BASE64`, `KORADEST_KEYSTORE_PASSWORD`, `KORADEST_KEY_ALIAS`, `KORADEST_KEY_PASSWORD`.
+- Secret GitHub: `KORADEST_KEYSTORE_*` (APK) e `KORADEST_PLAY_KEYSTORE_BASE64`, `KORADEST_PLAY_KEYSTORE_PASSWORD`, `KORADEST_PLAY_KEY_ALIAS` (chiave di upload RSA 4096 per l AAB; Play rifiuta chiavi EC).
 
 ## 2. URL Privacy Policy
 https://github.com/AprileNunzio/KoradestAndroid/blob/main/PRIVACY_POLICY.md
