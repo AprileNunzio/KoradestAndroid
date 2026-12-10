@@ -31,6 +31,14 @@ android {
         includeInBundle = false
     }
 
+    buildTypes {
+        getByName("release") {
+            // Includes native debug symbols in the AAB (Play Console crash/ANR symbolication).
+            ndk { debugSymbolLevel = "SYMBOL_TABLE" }
+        }
+    }
+
+
     val keystorePath = providers.environmentVariable("KORADEST_KEYSTORE_PATH").orNull
     if (keystorePath != null) {
         signingConfigs {
