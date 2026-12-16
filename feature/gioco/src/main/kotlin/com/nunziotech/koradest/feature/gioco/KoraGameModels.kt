@@ -1,4 +1,4 @@
-package com.nunziotech.koradest.feature.home.game
+package com.nunziotech.koradest.feature.gioco
 
 enum class TileBonus(val badge: String, val letterMultiplier: Int, val wordMultiplier: Int) {
     NONE("", 1, 1),

@@ -1,4 +1,4 @@
-package com.nunziotech.koradest.feature.home.game
+package com.nunziotech.koradest.feature.gioco
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue

@@ -1,4 +1,4 @@
-package com.nunziotech.koradest.feature.home.game
+package com.nunziotech.koradest.feature.gioco
 
 import android.content.Context
 import android.content.SharedPreferences

@@ -1,4 +1,4 @@
-package com.nunziotech.koradest.feature.home.game
+package com.nunziotech.koradest.feature.gioco
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn

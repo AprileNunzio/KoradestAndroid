@@ -170,7 +170,7 @@ fun KoradestApp(
                             com.nunziotech.koradest.feature.home.advisor.AdvisorRoute(onBack = navigateBack)
                         }
                         composable<com.nunziotech.koradest.navigation.KoraGameRoute> {
-                            com.nunziotech.koradest.feature.home.game.KoraGameRoute(onBack = navigateBack)
+                            com.nunziotech.koradest.feature.gioco.KoraGameRoute(onBack = navigateBack)
                         }
                         composable<AutoFillRoute> { AutoFillScreenRoute(onBack = navigateBack) }
                         composable<JourneyRoute> { JourneyScreenRoute(onBack = navigateBack) }

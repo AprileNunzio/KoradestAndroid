@@ -81,6 +81,7 @@ dependencies {
     implementation(projects.feature.anagrafica)
     implementation(projects.feature.famiglia)
     implementation(projects.feature.servizi)
+    implementation(projects.feature.gioco)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)
