@@ -574,8 +574,8 @@ private fun Tile3D(
 @Composable
 internal fun Star3DRow(
     stars: Int,
-    starSize: Dp = 24.dp,
     modifier: Modifier = Modifier,
+    starSize: Dp = 24.dp,
 ) {
     Row(
         modifier = modifier,
