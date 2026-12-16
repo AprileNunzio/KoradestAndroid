@@ -62,8 +62,10 @@ fun HomeScreen(
             modifier = Modifier.fillMaxSize().padding(padding),
             contentAlignment = Alignment.TopCenter,
         ) {
+            val fontScale = androidx.compose.ui.platform.LocalDensity.current.fontScale
+            val hasUrgentAlerts = (content?.expiredDocumentsCount ?: 0) > 0 || (content?.unclassifiedContractsCount ?: 0) > 0
             val horizontalPadding = if (maxWidth >= Dimensions.MediumWidthLimit) Spacing.L else Spacing.M
-            val fitToScreen = maxHeight >= CompactScreenMinHeight
+            val fitToScreen = maxHeight >= CompactScreenMinHeight && fontScale <= 1.15f && !hasUrgentAlerts
             val containerModifier = Modifier
                 .widthIn(max = Dimensions.ContentMaxWidth)
                 .fillMaxSize()
@@ -91,18 +93,21 @@ fun HomeScreen(
                     dashboard = dashboard,
                     amountsHidden = amountsHidden,
                     onClick = { onOpen(HomeShortcut.CURRENT_PAYSLIP) },
+                    fillCardHeight = fitToScreen,
                     modifier = cardModifier,
                 )
                 NextPaymentBigCard(
                     dashboard = dashboard,
                     amountsHidden = amountsHidden,
                     onClick = { onOpen(HomeShortcut.NEXT_PAYMENT) },
+                    fillCardHeight = fitToScreen,
                     modifier = cardModifier,
                 )
                 RealAvailabilityBigCard(
                     dashboard = dashboard,
                     amountsHidden = amountsHidden,
                     onClick = { onOpen(HomeShortcut.BUDGET) },
+                    fillCardHeight = fitToScreen,
                     modifier = cardModifier,
                 )
             }

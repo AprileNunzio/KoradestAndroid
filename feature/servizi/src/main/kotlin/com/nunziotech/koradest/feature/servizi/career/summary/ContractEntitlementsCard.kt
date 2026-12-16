@@ -2,6 +2,8 @@ package com.nunziotech.koradest.feature.servizi.career.summary
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -49,6 +51,7 @@ import com.nunziotech.koradest.core.designsystem.rich.Pill
 import com.nunziotech.koradest.core.designsystem.rich.SurfaceCard
 import com.nunziotech.koradest.core.designsystem.theme.Dimensions
 import com.nunziotech.koradest.core.designsystem.theme.Spacing
+import com.nunziotech.koradest.core.designsystem.theme.isLargeFontScale
 import com.nunziotech.koradest.core.domain.calc.ContractEntitlement
 import com.nunziotech.koradest.core.domain.calc.ContractEntitlementsSummary
 import com.nunziotech.koradest.core.domain.calc.EntitlementKey
@@ -120,7 +123,8 @@ internal fun ContractEntitlementsCard(
             }
         }
 
-        summary.entitlements.chunked(2).forEach { pair ->
+        val columns = if (isLargeFontScale()) 1 else 2
+        summary.entitlements.chunked(columns).forEach { pair ->
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(Spacing.Xs),
@@ -133,7 +137,7 @@ internal fun ContractEntitlementsCard(
                         modifier = Modifier.weight(1f),
                     )
                 }
-                if (pair.size == 1) {
+                if (columns == 2 && pair.size == 1) {
                     Spacer(modifier = Modifier.weight(1f))
                 }
             }
@@ -149,6 +153,7 @@ internal fun ContractEntitlementsCard(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun EntitlementTileCard(
     item: ContractEntitlement,
@@ -156,6 +161,18 @@ private fun EntitlementTileCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val largeFont = isLargeFontScale()
+    val pillText = if (item.usedInYear > 0) {
+        stringResource(R.string.career_ent_used_short, item.usedInYear)
+    } else {
+        stringResource(if (item.paid) R.string.career_ent_paid else R.string.career_ent_unpaid)
+    }
+    val pillAccent = when {
+        item.usedInYear > 0 -> Accent.SECONDARY
+        item.paid -> Accent.PRIMARY
+        else -> Accent.TERTIARY
+    }
+    val iconTint = if (item.paid) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.tertiary
     SurfaceCard(onClick = onClick, modifier = modifier) {
         Column(
             modifier = Modifier
@@ -164,43 +181,48 @@ private fun EntitlementTileCard(
                 .padding(Spacing.S),
             verticalArrangement = Arrangement.spacedBy(Spacing.Xxs),
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Icon(
-                    imageVector = item.key.icon(),
-                    contentDescription = null,
-                    tint = if (item.paid) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.tertiary,
-                    modifier = Modifier.size(20.dp),
-                )
-                Pill(
-                    text = if (item.usedInYear > 0) {
-                        stringResource(R.string.career_ent_used_short, item.usedInYear)
-                    } else {
-                        stringResource(if (item.paid) R.string.career_ent_paid else R.string.career_ent_unpaid)
-                    },
-                    accent = when {
-                        item.usedInYear > 0 -> Accent.SECONDARY
-                        item.paid -> Accent.PRIMARY
-                        else -> Accent.TERTIARY
-                    },
-                )
+            if (largeFont) {
+                FlowRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.Xs),
+                    verticalArrangement = Arrangement.spacedBy(Spacing.Xxs),
+                ) {
+                    Icon(
+                        imageVector = item.key.icon(),
+                        contentDescription = null,
+                        tint = iconTint,
+                        modifier = Modifier.size(20.dp),
+                    )
+                    Pill(text = pillText, accent = pillAccent)
+                }
+            } else {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(
+                        imageVector = item.key.icon(),
+                        contentDescription = null,
+                        tint = iconTint,
+                        modifier = Modifier.size(20.dp),
+                    )
+                    Pill(text = pillText, accent = pillAccent)
+                }
             }
             Text(
                 text = entitlementQuotaBadge(item, summary),
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.ExtraBold,
-                color = if (item.paid) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.tertiary,
-                maxLines = 1,
+                color = iconTint,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
                 text = stringResource(item.key.titleRes()),
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.SemiBold,
-                maxLines = 2,
+                maxLines = if (largeFont) 4 else 2,
                 overflow = TextOverflow.Ellipsis,
             )
         }

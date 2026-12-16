@@ -12,7 +12,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.QrCode2
@@ -43,6 +45,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.nunziotech.koradest.core.designsystem.rich.SurfaceCard
+import com.nunziotech.koradest.core.designsystem.theme.ResponsiveRowOrColumn
 import com.nunziotech.koradest.core.designsystem.theme.Spacing
 import com.nunziotech.koradest.core.model.HouseholdMember
 import com.nunziotech.koradest.feature.bilancio.R
@@ -91,24 +94,26 @@ internal fun PairingHostCard(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(Spacing.Xs),
-            ) {
-                FilledTonalButton(
-                    onClick = {
-                        val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-                        cm?.setPrimaryClip(ClipData.newPlainText("koradest-sync", payload))
-                    },
-                    modifier = Modifier.weight(1f),
-                ) {
-                    Icon(Icons.Filled.ContentCopy, contentDescription = null, modifier = Modifier.padding(end = Spacing.Xxs))
-                    Text(stringResource(R.string.sync_copy_code))
-                }
-                OutlinedButton(onClick = onStop, modifier = Modifier.weight(1f)) {
-                    Text(stringResource(R.string.sync_stop_hosting))
-                }
-            }
+            ResponsiveRowOrColumn(
+                horizontalSpacing = Spacing.Xs,
+                first = { itemModifier ->
+                    FilledTonalButton(
+                        onClick = {
+                            val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+                            cm?.setPrimaryClip(ClipData.newPlainText("koradest-sync", payload))
+                        },
+                        modifier = itemModifier,
+                    ) {
+                        Icon(Icons.Filled.ContentCopy, contentDescription = null, modifier = Modifier.padding(end = Spacing.Xxs))
+                        Text(stringResource(R.string.sync_copy_code))
+                    }
+                },
+                second = { itemModifier ->
+                    OutlinedButton(onClick = onStop, modifier = itemModifier) {
+                        Text(stringResource(R.string.sync_stop_hosting))
+                    }
+                },
+            )
         }
     }
 }
@@ -179,7 +184,10 @@ internal fun PairDeviceDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.sync_pair_partner_title)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(Spacing.Xs)) {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(Spacing.Xs),
+            ) {
                 Text(
                     text = stringResource(R.string.sync_pair_partner_hint),
                     style = MaterialTheme.typography.bodySmall,
@@ -231,7 +239,10 @@ internal fun HouseholdMemberDialog(
             )
         },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(Spacing.Xs)) {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(Spacing.Xs),
+            ) {
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it.take(36) },

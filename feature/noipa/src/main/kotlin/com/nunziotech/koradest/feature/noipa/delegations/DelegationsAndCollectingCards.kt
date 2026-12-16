@@ -25,6 +25,7 @@ import com.nunziotech.koradest.core.designsystem.rich.LabelValue
 import com.nunziotech.koradest.core.designsystem.rich.Pill
 import com.nunziotech.koradest.core.designsystem.rich.SurfaceCard
 import com.nunziotech.koradest.core.designsystem.theme.Spacing
+import com.nunziotech.koradest.core.designsystem.theme.isLargeFontScale
 import com.nunziotech.koradest.core.model.NoipaCollectingContract
 import com.nunziotech.koradest.core.model.NoipaDelegationItem
 import com.nunziotech.koradest.core.model.NoipaFiscalYearInfo
@@ -82,6 +83,7 @@ internal fun DelegationsCard(
     modifier: Modifier = Modifier,
 ) {
     if (delegations.isEmpty()) return
+    val largeFont = isLargeFontScale()
     SurfaceCard(modifier = modifier) {
         Column(
             modifier = Modifier.fillMaxWidth().padding(Spacing.S),
@@ -107,19 +109,31 @@ internal fun DelegationsCard(
             delegations.take(MaxDisplayedDelegations).forEachIndexed { index, item ->
                 if (index > 0) HorizontalDivider()
                 Column(verticalArrangement = Arrangement.spacedBy(Spacing.Xxs)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
+                    val itemTitle = item.provider.ifBlank { item.code }
+                    if (largeFont) {
                         Text(
-                            text = item.provider.ifBlank { item.code },
+                            text = itemTitle,
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.SemiBold,
-                            modifier = Modifier.weight(1f),
                         )
                         if (item.category.isNotBlank()) {
                             Pill(item.category, Accent.TERTIARY)
+                        }
+                    } else {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(Spacing.Xs),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                text = itemTitle,
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.SemiBold,
+                                modifier = Modifier.weight(1f),
+                            )
+                            if (item.category.isNotBlank()) {
+                                Pill(item.category, Accent.TERTIARY)
+                            }
                         }
                     }
                     if (item.amountCents != 0L) {
@@ -153,6 +167,7 @@ internal fun CollectingContractsCard(
     modifier: Modifier = Modifier,
 ) {
     if (contracts.isEmpty()) return
+    val largeFont = isLargeFontScale()
     SurfaceCard(modifier = modifier) {
         Column(
             modifier = Modifier.fillMaxWidth().padding(Spacing.S),
@@ -178,21 +193,33 @@ internal fun CollectingContractsCard(
             contracts.take(MaxDisplayedContracts).forEachIndexed { index, item ->
                 if (index > 0) HorizontalDivider()
                 Column(verticalArrangement = Arrangement.spacedBy(Spacing.Xxs)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
+                    val contractTitle = item.administration.ifBlank {
+                        item.contractDescription.ifBlank { stringResource(R.string.noipa_contract) }
+                    }
+                    if (largeFont) {
                         Text(
-                            text = item.administration.ifBlank {
-                                item.contractDescription.ifBlank { stringResource(R.string.noipa_contract) }
-                            },
+                            text = contractTitle,
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.SemiBold,
-                            modifier = Modifier.weight(1f),
                         )
                         if (item.status.isNotBlank()) {
                             Pill(item.status, Accent.SECONDARY)
+                        }
+                    } else {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(Spacing.Xs),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                text = contractTitle,
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.SemiBold,
+                                modifier = Modifier.weight(1f),
+                            )
+                            if (item.status.isNotBlank()) {
+                                Pill(item.status, Accent.SECONDARY)
+                            }
                         }
                     }
                     if (item.qualification.isNotBlank()) {

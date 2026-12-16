@@ -33,6 +33,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nunziotech.koradest.core.designsystem.component.AmountText
@@ -46,6 +48,7 @@ import com.nunziotech.koradest.core.designsystem.component.message
 import com.nunziotech.koradest.core.designsystem.format.MoneyFormatter
 import com.nunziotech.koradest.core.designsystem.theme.Dimensions
 import com.nunziotech.koradest.core.designsystem.theme.Spacing
+import com.nunziotech.koradest.core.designsystem.theme.isLargeFontScale
 import com.nunziotech.koradest.core.model.MovementType
 import com.nunziotech.koradest.module.family.BudgetStatus
 import com.nunziotech.koradest.module.family.FamilyCategory
@@ -206,12 +209,25 @@ private fun FamigliaContent(state: FamigliaUiState, dashboard: FamilyDashboard, 
             }
         }
 
+        val largeFont = isLargeFontScale()
         if (state.ledger.accounts.isNotEmpty()) {
             SectionHeader(stringResource(R.string.famiglia_accounts))
             state.ledger.accounts.forEach { account ->
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    Text(account.name, style = MaterialTheme.typography.bodyLarge)
-                    AmountText(cents = dashboard.balances[account.id] ?: account.openingBalanceCents)
+                val balance = dashboard.balances[account.id] ?: account.openingBalanceCents
+                if (largeFont) {
+                    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Spacing.Xxs)) {
+                        Text(account.name, style = MaterialTheme.typography.bodyLarge)
+                        AmountText(cents = balance)
+                    }
+                } else {
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.S),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(account.name, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                        AmountText(cents = balance)
+                    }
                 }
             }
         }
@@ -243,16 +259,32 @@ private fun FamigliaContent(state: FamigliaUiState, dashboard: FamilyDashboard, 
 
         SectionHeader(stringResource(R.string.famiglia_cashflow))
         state.cashflow.forEach { point ->
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Column {
+            if (largeFont) {
+                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Spacing.Xxs)) {
                     Text(point.month.format(monthFormatter), style = MaterialTheme.typography.bodyLarge)
                     Text(
                         stringResource(R.string.famiglia_cashflow_net, MoneyFormatter.format(point.netCents)),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
+                    AmountText(cents = point.closingBalanceCents)
                 }
-                AmountText(cents = point.closingBalanceCents)
+            } else {
+                Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.S),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text(point.month.format(monthFormatter), style = MaterialTheme.typography.bodyLarge)
+                        Text(
+                            stringResource(R.string.famiglia_cashflow_net, MoneyFormatter.format(point.netCents)),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    AmountText(cents = point.closingBalanceCents)
+                }
             }
         }
 
@@ -261,6 +293,7 @@ private fun FamigliaContent(state: FamigliaUiState, dashboard: FamilyDashboard, 
             .filter { YearMonth.from(it.date) == dashboard.month }
             .sortedByDescending { it.date }
         movements.forEach { transaction ->
+            val movementType = if (transaction.category.flow == MoneyFlow.INCOME) MovementType.INCOME else MovementType.EXPENSE
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.S)) {
                 Column(Modifier.weight(1f)) {
                     Text(transaction.description, style = MaterialTheme.typography.bodyLarge)
@@ -269,11 +302,19 @@ private fun FamigliaContent(state: FamigliaUiState, dashboard: FamilyDashboard, 
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
+                    if (largeFont) {
+                        AmountText(
+                            cents = transaction.amountCents,
+                            type = movementType,
+                        )
+                    }
                 }
-                AmountText(
-                    cents = transaction.amountCents,
-                    type = if (transaction.category.flow == MoneyFlow.INCOME) MovementType.INCOME else MovementType.EXPENSE,
-                )
+                if (!largeFont) {
+                    AmountText(
+                        cents = transaction.amountCents,
+                        type = movementType,
+                    )
+                }
                 IconButton(onClick = { onEvent(FamigliaEvent.RemoveTransaction(transaction.id)) }) {
                     Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.famiglia_delete))
                 }
@@ -290,7 +331,14 @@ private fun MonthSelector(label: String, onEvent: (FamigliaEvent) -> Unit) {
         IconButton(onClick = { onEvent(FamigliaEvent.PreviousMonth) }) {
             Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = stringResource(R.string.famiglia_previous_month))
         }
-        Text(label, style = MaterialTheme.typography.titleLarge)
+        Text(
+            text = label,
+            style = MaterialTheme.typography.titleLarge,
+            textAlign = TextAlign.Center,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
+        )
         IconButton(onClick = { onEvent(FamigliaEvent.NextMonth) }) {
             Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = stringResource(R.string.famiglia_next_month))
         }

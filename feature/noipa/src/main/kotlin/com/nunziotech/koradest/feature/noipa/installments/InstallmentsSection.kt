@@ -299,6 +299,7 @@ internal fun InstallmentReportRow(
         subtitle = subtitle,
         highlight = highlight,
         onClick = onClick,
+        stackTrailingOnLargeFont = true,
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,

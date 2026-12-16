@@ -48,6 +48,7 @@ import com.nunziotech.koradest.core.designsystem.rich.entranceProgress
 import com.nunziotech.koradest.core.designsystem.rich.shortDate
 import com.nunziotech.koradest.core.designsystem.theme.Dimensions
 import com.nunziotech.koradest.core.designsystem.theme.Spacing
+import com.nunziotech.koradest.core.designsystem.theme.isLargeFontScale
 import com.nunziotech.koradest.core.domain.calc.SchoolContract
 import com.nunziotech.koradest.core.domain.calc.SeveranceFile
 import com.nunziotech.koradest.core.domain.repository.SessionState
@@ -108,6 +109,7 @@ internal fun contractsContent(state: NoipaUiState, onEvent: (NoipaEvent) -> Unit
 private fun ContractCard(contract: SchoolContract, today: LocalDate, onClick: (() -> Unit)? = null) {
     val active = contract.isActive(today)
     val days = ChronoUnit.DAYS.between(contract.start, contract.end) + 1
+    val largeFont = isLargeFontScale()
     SurfaceCard(
         modifier = if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier,
     ) {
@@ -117,7 +119,7 @@ private fun ContractCard(contract: SchoolContract, today: LocalDate, onClick: ((
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 IconBadge(Icons.Filled.School, Accent.SECONDARY)
-                Column(modifier = Modifier.weight(1f)) {
+                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.Xxs)) {
                     Text(
                         text = contract.kind.ifBlank { stringResource(R.string.noipa_contract) },
                         style = MaterialTheme.typography.titleMedium,
@@ -126,8 +128,9 @@ private fun ContractCard(contract: SchoolContract, today: LocalDate, onClick: ((
                         text = stringResource(R.string.noipa_period, shortDate(contract.start), shortDate(contract.end)),
                         style = MaterialTheme.typography.bodyMedium,
                     )
+                    if (active && largeFont) Pill(stringResource(R.string.noipa_active_now), Accent.PRIMARY)
                 }
-                if (active) Pill(stringResource(R.string.noipa_active_now), Accent.PRIMARY)
+                if (active && !largeFont) Pill(stringResource(R.string.noipa_active_now), Accent.PRIMARY)
                 if (onClick != null) Icon(Icons.Filled.ChevronRight, contentDescription = null)
             }
             if (active) {

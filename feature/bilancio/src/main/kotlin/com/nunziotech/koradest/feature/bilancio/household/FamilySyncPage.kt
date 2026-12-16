@@ -36,7 +36,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import com.nunziotech.koradest.core.designsystem.rich.Accent
+import com.nunziotech.koradest.core.designsystem.rich.ChoiceChips
 import com.nunziotech.koradest.core.designsystem.rich.Explanation
 import com.nunziotech.koradest.core.designsystem.rich.GlassBadge
 import com.nunziotech.koradest.core.designsystem.rich.GlassPill
@@ -49,6 +51,7 @@ import com.nunziotech.koradest.core.designsystem.rich.SurfaceCard
 import com.nunziotech.koradest.core.designsystem.rich.appear
 import com.nunziotech.koradest.core.designsystem.theme.Dimensions
 import com.nunziotech.koradest.core.designsystem.theme.Spacing
+import com.nunziotech.koradest.core.designsystem.theme.isLargeFontScale
 import com.nunziotech.koradest.core.domain.calc.HouseholdSettlementReport
 import com.nunziotech.koradest.core.model.HouseholdMember
 import com.nunziotech.koradest.core.model.HouseholdMode
@@ -144,15 +147,24 @@ private fun ModeSection(selected: HouseholdMode, onEvent: (BudgetEvent) -> Unit)
     val modes = HouseholdMode.entries
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.Xs)) {
         GroupTitle(stringResource(R.string.household_mode_title), Modifier.semantics { heading() })
-        SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-            modes.forEachIndexed { idx, mode ->
-                SegmentedButton(
-                    selected = mode == selected,
-                    onClick = { if (mode != selected) onEvent(BudgetEvent.HouseholdModeChanged(mode)) },
-                    shape = SegmentedButtonDefaults.itemShape(idx, modes.size),
-                    modifier = Modifier.heightIn(min = Dimensions.MinTouchTarget),
-                ) {
-                    Text(stringResource(mode.shortLabel()), maxLines = 1)
+        if (isLargeFontScale()) {
+            ChoiceChips(
+                options = modes,
+                selected = selected,
+                label = { stringResource(it.shortLabel()) },
+                onSelected = { mode -> if (mode != selected) onEvent(BudgetEvent.HouseholdModeChanged(mode)) },
+            )
+        } else {
+            SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                modes.forEachIndexed { idx, mode ->
+                    SegmentedButton(
+                        selected = mode == selected,
+                        onClick = { if (mode != selected) onEvent(BudgetEvent.HouseholdModeChanged(mode)) },
+                        shape = SegmentedButtonDefaults.itemShape(idx, modes.size),
+                        modifier = Modifier.heightIn(min = Dimensions.MinTouchTarget),
+                    ) {
+                        Text(stringResource(mode.shortLabel()), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
                 }
             }
         }
@@ -168,6 +180,7 @@ private fun MembersSection(
 ) {
     var editing by remember { mutableStateOf<HouseholdMember?>(null) }
     var showAdd by remember { mutableStateOf(false) }
+    val largeFont = isLargeFontScale()
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.Xs)) {
         GroupTitle(stringResource(R.string.household_members_title), Modifier.semantics { heading() })
         if (members.isEmpty()) {
@@ -175,20 +188,14 @@ private fun MembersSection(
         } else {
             members.forEach { member ->
                 SurfaceCard {
-                    Row(
-                        modifier = Modifier.fillMaxWidth().padding(Spacing.S),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Row(
-                                horizontalArrangement = Arrangement.spacedBy(Spacing.Xs),
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                Text(member.name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-                                if (member.isLocalOwner) {
-                                    Pill(stringResource(R.string.household_owner_badge), Accent.PRIMARY)
-                                }
+                    if (largeFont) {
+                        Column(
+                            modifier = Modifier.fillMaxWidth().padding(Spacing.S),
+                            verticalArrangement = Arrangement.spacedBy(Spacing.Xs),
+                        ) {
+                            Text(member.name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                            if (member.isLocalOwner) {
+                                Pill(stringResource(R.string.household_owner_badge), Accent.PRIMARY)
                             }
                             if (member.monthlyIncomeCents > 0L) {
                                 Text(
@@ -200,13 +207,53 @@ private fun MembersSection(
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                             }
-                        }
-                        Row {
-                            OutlinedButton(onClick = { editing = member }) {
-                                Text(stringResource(R.string.budget_edit))
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(Spacing.Xs, Alignment.End),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                OutlinedButton(onClick = { editing = member }) {
+                                    Text(stringResource(R.string.budget_edit))
+                                }
+                                IconButton(onClick = { onEvent(BudgetEvent.DeleteHouseholdMember(member.id)) }) {
+                                    Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.budget_delete))
+                                }
                             }
-                            IconButton(onClick = { onEvent(BudgetEvent.DeleteHouseholdMember(member.id)) }) {
-                                Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.budget_delete))
+                        }
+                    } else {
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(Spacing.S),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Row(
+                                    horizontalArrangement = Arrangement.spacedBy(Spacing.Xs),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    Text(member.name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                                    if (member.isLocalOwner) {
+                                        Pill(stringResource(R.string.household_owner_badge), Accent.PRIMARY)
+                                    }
+                                }
+                                if (member.monthlyIncomeCents > 0L) {
+                                    Text(
+                                        text = stringResource(
+                                            R.string.household_member_income_label,
+                                            money(member.monthlyIncomeCents, hidden),
+                                        ),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
+                            }
+                            Row {
+                                OutlinedButton(onClick = { editing = member }) {
+                                    Text(stringResource(R.string.budget_edit))
+                                }
+                                IconButton(onClick = { onEvent(BudgetEvent.DeleteHouseholdMember(member.id)) }) {
+                                    Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.budget_delete))
+                                }
                             }
                         }
                     }
@@ -278,14 +325,23 @@ private fun SettlementSection(
         if (report.transfers.isEmpty()) {
             Explanation(stringResource(R.string.household_settlement_even))
         } else {
+            val largeFont = isLargeFontScale()
             report.transfers.forEach { transfer ->
                 SurfaceCard {
-                    Row(
-                        modifier = Modifier.fillMaxWidth().padding(Spacing.S),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Column(modifier = Modifier.weight(1f)) {
+                    val onMarkSettled: () -> Unit = {
+                        onEvent(
+                            BudgetEvent.MarkSettlementPaid(
+                                transfer.fromMember.id,
+                                transfer.toMember.id,
+                                transfer.amountCents,
+                            ),
+                        )
+                    }
+                    if (largeFont) {
+                        Column(
+                            modifier = Modifier.fillMaxWidth().padding(Spacing.S),
+                            verticalArrangement = Arrangement.spacedBy(Spacing.Xs),
+                        ) {
                             Text(
                                 text = stringResource(
                                     R.string.household_transfer_label,
@@ -301,20 +357,41 @@ private fun SettlementSection(
                                 color = MaterialTheme.colorScheme.primary,
                                 fontWeight = FontWeight.Bold,
                             )
+                            FilledTonalButton(
+                                onClick = onMarkSettled,
+                                modifier = Modifier.fillMaxWidth(),
+                            ) {
+                                Icon(Icons.Filled.CheckCircle, contentDescription = null, modifier = Modifier.padding(end = Spacing.Xxs))
+                                Text(stringResource(R.string.household_mark_settled))
+                            }
                         }
-                        FilledTonalButton(
-                            onClick = {
-                                onEvent(
-                                    BudgetEvent.MarkSettlementPaid(
-                                        transfer.fromMember.id,
-                                        transfer.toMember.id,
-                                        transfer.amountCents,
-                                    ),
-                                )
-                            },
+                    } else {
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(Spacing.S),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Icon(Icons.Filled.CheckCircle, contentDescription = null, modifier = Modifier.padding(end = Spacing.Xxs))
-                            Text(stringResource(R.string.household_mark_settled))
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = stringResource(
+                                        R.string.household_transfer_label,
+                                        transfer.fromMember.name,
+                                        transfer.toMember.name,
+                                    ),
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.SemiBold,
+                                )
+                                Text(
+                                    text = money(transfer.amountCents, hidden),
+                                    style = MaterialTheme.typography.titleMedium,
+                                    color = MaterialTheme.colorScheme.primary,
+                                    fontWeight = FontWeight.Bold,
+                                )
+                            }
+                            FilledTonalButton(onClick = onMarkSettled) {
+                                Icon(Icons.Filled.CheckCircle, contentDescription = null, modifier = Modifier.padding(end = Spacing.Xxs))
+                                Text(stringResource(R.string.household_mark_settled))
+                            }
                         }
                     }
                 }

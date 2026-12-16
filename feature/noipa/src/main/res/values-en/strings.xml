@@ -21,7 +21,6 @@
     <string name="noipa_budget_description">Salary %1$s</string>
     <string name="noipa_pdf_page">Payslip, page %1$d of %2$d</string>
     <string name="noipa_login_title">NoiPA sign-in</string>
-    <string name="noipa_login_instructions">Sign in below. The app detects when you have signed in. If it stays here, tap I have signed in.</string>
     <string name="noipa_login_done">I have signed in</string>
     <string name="noipa_cancel">Cancel</string>
     <string name="noipa_consent_title">Consent to NoiPA sync</string>

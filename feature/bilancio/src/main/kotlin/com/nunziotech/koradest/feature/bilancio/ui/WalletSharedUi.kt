@@ -38,6 +38,7 @@ import com.nunziotech.koradest.core.designsystem.rich.OnGradient
 import com.nunziotech.koradest.core.designsystem.rich.appear
 import com.nunziotech.koradest.core.designsystem.rich.countingCents
 import com.nunziotech.koradest.core.designsystem.theme.Dimensions
+import com.nunziotech.koradest.core.designsystem.theme.FittedSingleLineText
 import com.nunziotech.koradest.core.designsystem.theme.Spacing
 import com.nunziotech.koradest.core.model.AccountKind
 
@@ -69,7 +70,12 @@ internal fun WalletActionButton(text: String, icon: ImageVector, onClick: () -> 
 
 @Composable
 internal fun WalletAmount(text: String) {
-    Text(text, style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold, color = OnGradient)
+    FittedSingleLineText(
+        text = text,
+        style = MaterialTheme.typography.headlineLarge,
+        fontWeight = FontWeight.Bold,
+        color = OnGradient,
+    )
 }
 
 @Composable

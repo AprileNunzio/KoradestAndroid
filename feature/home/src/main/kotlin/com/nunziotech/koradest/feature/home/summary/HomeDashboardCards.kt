@@ -162,6 +162,7 @@ internal fun CurrentMonthPaymentBigCard(
     amountsHidden: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    fillCardHeight: Boolean = false,
 ) {
     val sync = com.nunziotech.koradest.core.designsystem.rich.LocalNoipaSyncProgress.current
     val payslip = dashboard?.currentPayslip
@@ -244,6 +245,7 @@ internal fun CurrentMonthPaymentBigCard(
         colors = Gradients.Ocean,
         index = 0,
         onClick = onClick,
+        fillCardHeight = fillCardHeight,
         modifier = modifier,
     )
 }
@@ -254,6 +256,7 @@ internal fun NextPaymentBigCard(
     amountsHidden: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    fillCardHeight: Boolean = false,
 ) {
     val sync = com.nunziotech.koradest.core.designsystem.rich.LocalNoipaSyncProgress.current
     val credits = dashboard?.credits
@@ -344,6 +347,7 @@ internal fun NextPaymentBigCard(
         colors = if (arrearsCount > 0 && next == null) Gradients.Sunset else Gradients.Violet,
         index = 1,
         onClick = onClick,
+        fillCardHeight = fillCardHeight,
         modifier = modifier,
     )
 }
@@ -363,6 +367,7 @@ internal fun RealAvailabilityBigCard(
     amountsHidden: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    fillCardHeight: Boolean = false,
 ) {
     val sync = com.nunziotech.koradest.core.designsystem.rich.LocalNoipaSyncProgress.current
     val month = dashboard?.month
@@ -403,6 +408,7 @@ internal fun RealAvailabilityBigCard(
         colors = if (negative) Gradients.Sunset else Gradients.Emerald,
         index = 2,
         onClick = onClick,
+        fillCardHeight = fillCardHeight,
         modifier = modifier,
     )
 }
@@ -418,8 +424,10 @@ private fun HomeBigFeatureCard(
     colors: List<Color>,
     index: Int,
     onClick: () -> Unit,
+    fillCardHeight: Boolean,
     modifier: Modifier = Modifier,
 ) {
+    val largeFont = com.nunziotech.koradest.core.designsystem.theme.isLargeFontScale()
     GradientCard(
         colors = colors,
         modifier = modifier.fillMaxWidth().appear(index),
@@ -427,37 +435,61 @@ private fun HomeBigFeatureCard(
         onClick = onClick,
     ) {
         Column(
-            modifier = Modifier.fillMaxSize().padding(Spacing.M),
-            verticalArrangement = Arrangement.SpaceBetween,
+            modifier = (if (fillCardHeight) Modifier.fillMaxSize() else Modifier.fillMaxWidth()).padding(Spacing.M),
+            verticalArrangement = if (fillCardHeight) Arrangement.SpaceBetween else Arrangement.spacedBy(Spacing.S),
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(Spacing.S),
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.weight(1f),
+            if (badgeText != null && largeFont) {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(Spacing.Xs),
                 ) {
-                    GlassBadge(icon)
-                    Text(
-                        text = title,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = OnGradient,
-                    )
-                }
-                if (badgeText != null) {
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.S),
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        GlassBadge(icon)
+                        Text(
+                            text = title,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = OnGradient,
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
                     GlassPill(badgeText)
+                }
+            } else {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.Xs),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.S),
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.weight(1f),
+                    ) {
+                        GlassBadge(icon)
+                        Text(
+                            text = title,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = OnGradient,
+                        )
+                    }
+                    if (badgeText != null) {
+                        GlassPill(badgeText)
+                    }
                 }
             }
             Column(verticalArrangement = Arrangement.spacedBy(Spacing.Xxs)) {
-                Text(
+                com.nunziotech.koradest.core.designsystem.theme.FittedSingleLineText(
                     text = headline,
                     style = MaterialTheme.typography.displaySmall,
                     fontWeight = FontWeight.Bold,
                     color = OnGradient,
+                    minFontSize = androidx.compose.ui.unit.TextUnit(18f, androidx.compose.ui.unit.TextUnitType.Sp),
                 )
                 Text(
                     text = detail,
@@ -474,6 +506,7 @@ private fun HomeBigFeatureCard(
                     text = actionLabel,
                     style = MaterialTheme.typography.labelLarge,
                     color = OnGradient.copy(alpha = 0.88f),
+                    modifier = Modifier.weight(1f),
                 )
                 Icon(
                     imageVector = Icons.Filled.ChevronRight,

@@ -19,9 +19,7 @@ import android.webkit.WebViewClient
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -47,6 +45,7 @@ import androidx.core.net.toUri
 import com.nunziotech.koradest.core.designsystem.component.ScreenScaffold
 import com.nunziotech.koradest.core.designsystem.component.message
 import com.nunziotech.koradest.core.designsystem.theme.Dimensions
+import com.nunziotech.koradest.core.designsystem.theme.ResponsiveRowOrColumn
 import com.nunziotech.koradest.core.designsystem.theme.Spacing
 import com.nunziotech.koradest.core.model.AppError
 import java.net.URI
@@ -146,28 +145,27 @@ internal fun LoginScreen(
         snackbarHostState = snackbar,
     ) { padding ->
         Column(modifier = Modifier.padding(padding).fillMaxSize()) {
-            Text(
-                text = stringResource(R.string.noipa_login_instructions),
-                modifier = Modifier.padding(Spacing.M),
-            )
             AndroidView(
                 modifier = Modifier.weight(1f).fillMaxWidth(),
                 factory = { context -> holder.create(context) },
             )
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(Spacing.M),
-                horizontalArrangement = Arrangement.spacedBy(Spacing.S),
-            ) {
-                OutlinedButton(
-                    onClick = onCancelled,
-                    modifier = Modifier.weight(1f).heightIn(min = Dimensions.MinTouchTarget),
-                ) { Text(stringResource(R.string.noipa_cancel)) }
-                Button(
-                    onClick = onCompleted,
-                    enabled = !busy,
-                    modifier = Modifier.weight(1f).heightIn(min = Dimensions.MinTouchTarget),
-                ) { Text(stringResource(R.string.noipa_login_done)) }
-            }
+            ResponsiveRowOrColumn(
+                modifier = Modifier.padding(Spacing.M),
+                horizontalSpacing = Spacing.S,
+                first = { itemModifier ->
+                    OutlinedButton(
+                        onClick = onCancelled,
+                        modifier = itemModifier.heightIn(min = Dimensions.MinTouchTarget),
+                    ) { Text(stringResource(R.string.noipa_cancel)) }
+                },
+                second = { itemModifier ->
+                    Button(
+                        onClick = onCompleted,
+                        enabled = !busy,
+                        modifier = itemModifier.heightIn(min = Dimensions.MinTouchTarget),
+                    ) { Text(stringResource(R.string.noipa_login_done)) }
+                },
+            )
         }
     }
 }

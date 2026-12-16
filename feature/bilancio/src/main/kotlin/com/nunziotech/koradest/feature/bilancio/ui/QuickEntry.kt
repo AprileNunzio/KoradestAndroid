@@ -43,13 +43,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.nunziotech.koradest.core.designsystem.component.DateField
 import com.nunziotech.koradest.core.designsystem.component.ScreenScaffold
 import com.nunziotech.koradest.core.designsystem.rich.ChoiceChips
@@ -57,6 +60,7 @@ import com.nunziotech.koradest.core.designsystem.rich.GradientCard
 import com.nunziotech.koradest.core.designsystem.rich.Gradients
 import com.nunziotech.koradest.core.designsystem.rich.OnGradient
 import com.nunziotech.koradest.core.designsystem.theme.Dimensions
+import com.nunziotech.koradest.core.designsystem.theme.FittedSingleLineText
 import com.nunziotech.koradest.core.designsystem.theme.Spacing
 import com.nunziotech.koradest.core.model.BudgetCategory
 import com.nunziotech.koradest.core.model.FamilyPlan
@@ -250,7 +254,11 @@ private fun TypeSwitch(selected: MovementType, onSelected: (MovementType) -> Uni
                 shape = SegmentedButtonDefaults.itemShape(index, options.size),
                 modifier = Modifier.heightIn(min = Dimensions.MinTouchTarget),
             ) {
-                Text(stringResource(if (type == MovementType.INCOME) R.string.budget_income else R.string.budget_expense))
+                Text(
+                    text = stringResource(if (type == MovementType.INCOME) R.string.budget_income else R.string.budget_expense),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
             }
         }
     }
@@ -260,12 +268,13 @@ private fun TypeSwitch(selected: MovementType, onSelected: (MovementType) -> Uni
 private fun AmountDisplay(draft: EntryDraft) {
     val colors = if (draft.type == MovementType.INCOME) Gradients.Emerald else Gradients.Berry
     GradientCard(colors = colors) {
-        Text(
+        FittedSingleLineText(
             text = draft.amount.ifEmpty { "0" } + " €",
             style = MaterialTheme.typography.displayLarge,
             fontWeight = FontWeight.ExtraBold,
             color = OnGradient,
             textAlign = TextAlign.Center,
+            minFontSize = 20.sp,
             modifier = Modifier.fillMaxWidth().padding(Spacing.L),
         )
     }
@@ -301,6 +310,7 @@ private fun Keypad(onKey: (Char) -> Unit) {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun CategoryGrid(type: MovementType, selected: BudgetCategory?, onSelected: (BudgetCategory) -> Unit) {
+    val tileWidth = TileWidth * LocalDensity.current.fontScale.coerceIn(1f, 1.5f)
     FlowRow(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(Spacing.Xs, Alignment.CenterHorizontally),
@@ -313,7 +323,7 @@ private fun CategoryGrid(type: MovementType, selected: BudgetCategory?, onSelect
                 shape = MaterialTheme.shapes.large,
                 color = if (chosen) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
                 modifier = Modifier
-                    .width(TileWidth)
+                    .width(tileWidth)
                     .selectable(selected = chosen, role = Role.RadioButton, onClick = { onSelected(category) }),
             ) {
                 Column(
@@ -335,6 +345,7 @@ private fun CategoryGrid(type: MovementType, selected: BudgetCategory?, onSelect
                         textAlign = TextAlign.Center,
                         minLines = 2,
                         maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
                     )
                 }
             }

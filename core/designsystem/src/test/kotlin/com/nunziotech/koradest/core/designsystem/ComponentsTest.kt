@@ -1,10 +1,13 @@
 package com.nunziotech.koradest.core.designsystem
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.School
 import androidx.compose.material3.Text
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
@@ -145,6 +148,55 @@ class ComponentsTest {
                         AppCard("Certificazione unica", Icons.Filled.School, onClick = {}, subtitle = "Scarica e consulta le CU")
                         AmountText(cents = 123_456, type = MovementType.EXPENSE)
                         Text("Fine")
+                    }
+                }
+            }
+        }
+        val rootWidth = rule.onRoot().fetchSemanticsNode().boundsInRoot.width
+        val clipped = rule.onAllNodes(hasText("", substring = true), useUnmergedTree = true).fetchSemanticsNodes()
+            .filter { it.config.contains(SemanticsProperties.Text) }
+            .filter { it.boundsInRoot.left < -0.5f || it.boundsInRoot.right > rootWidth + 0.5f }
+            .map { it.config[SemanticsProperties.Text].joinToString { text -> text.text } }
+        assertEquals(clipped.toString(), 0, clipped.size)
+    }
+
+    @Test
+    fun richComponentsDoNotOverflowAtTwoHundredPercentFontScale() {
+        RuntimeEnvironment.setQualifiers("+w360dp-h740dp")
+        rule.setContent {
+            val density = LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale = 2f)) {
+                KoradestTheme(brand) {
+                    Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                        com.nunziotech.koradest.core.designsystem.rich.GroupTitle("Riepilogo mensile", trailing = "1.500,00 €")
+                        com.nunziotech.koradest.core.designsystem.rich.SummaryCard(
+                            label = "Stipendio netto",
+                            value = "1.850,00 €",
+                            colors = com.nunziotech.koradest.core.designsystem.rich.Gradients.Ocean,
+                            icon = Icons.Filled.School,
+                            supporting = "Accredito previsto il 23",
+                        )
+                        com.nunziotech.koradest.core.designsystem.rich.ListRow(
+                            icon = Icons.Filled.School,
+                            accent = com.nunziotech.koradest.core.designsystem.rich.Accent.PRIMARY,
+                            title = "Cedolino dicembre 2026",
+                            subtitle = "Pagato il 15 dic",
+                            leading = {
+                                com.nunziotech.koradest.core.designsystem.rich.MonthBadge(
+                                    month = java.time.YearMonth.of(2026, 12),
+                                    colors = com.nunziotech.koradest.core.designsystem.rich.Gradients.Ocean,
+                                )
+                            },
+                            stackTrailingOnLargeFont = true,
+                            trailing = { Text("1.850,00 €") },
+                        )
+                        com.nunziotech.koradest.core.designsystem.rich.StatGrid(
+                            listOf(
+                                com.nunziotech.koradest.core.designsystem.rich.Stat("Giorni lavorati", "180"),
+                                com.nunziotech.koradest.core.designsystem.rich.Stat("Assenze", "12"),
+                            ),
+                        )
+                        com.nunziotech.koradest.core.designsystem.rich.LabelValue("Disponibilità residua", "850,00 €")
                     }
                 }
             }

@@ -47,7 +47,9 @@ import com.nunziotech.koradest.core.designsystem.rich.SurfaceCard
 import com.nunziotech.koradest.core.designsystem.rich.monthTitle
 import com.nunziotech.koradest.core.designsystem.rich.shortDate
 import com.nunziotech.koradest.core.designsystem.theme.Dimensions
+import com.nunziotech.koradest.core.designsystem.theme.FittedSingleLineText
 import com.nunziotech.koradest.core.designsystem.theme.Spacing
+import com.nunziotech.koradest.core.designsystem.theme.isLargeFontScale
 import com.nunziotech.koradest.core.domain.calc.SchoolPayment
 import com.nunziotech.koradest.core.model.PaymentDetail
 import com.nunziotech.koradest.feature.noipa.NoipaEvent
@@ -89,7 +91,7 @@ internal fun UpcomingPaymentCard(
     GradientCard(colors = Gradients.Ocean, modifier = modifier, watermark = Icons.Filled.Schedule, onClick = onClick) {
         Column(modifier = Modifier.padding(Spacing.S), verticalArrangement = Arrangement.spacedBy(Spacing.Xxs)) {
             Text(stringResource(R.string.noipa_upcoming_title), style = MaterialTheme.typography.labelLarge, color = OnGradient)
-            Text(
+            FittedSingleLineText(
                 text = formatAmount(payment.amountCents, hidden),
                 style = MaterialTheme.typography.headlineLarge,
                 color = OnGradient,
@@ -333,6 +335,7 @@ private fun Timeline(payment: SchoolPayment, detail: PaymentDetail?, today: Loca
 
 @Composable
 internal fun Step(done: Boolean, title: String, value: String) {
+    val largeFont = isLargeFontScale()
     Row(
         modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) {},
         horizontalArrangement = Arrangement.spacedBy(Spacing.S),
@@ -343,8 +346,15 @@ internal fun Step(done: Boolean, title: String, value: String) {
             contentDescription = stringResource(if (done) R.string.noipa_step_done else R.string.noipa_step_pending),
             tint = if (done) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
         )
-        Text(title, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-        Text(value, style = MaterialTheme.typography.titleSmall)
+        if (largeFont) {
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.Xxs)) {
+                Text(title, style = MaterialTheme.typography.bodyLarge)
+                Text(value, style = MaterialTheme.typography.titleSmall)
+            }
+        } else {
+            Text(title, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+            Text(value, style = MaterialTheme.typography.titleSmall)
+        }
     }
 }
 

@@ -44,7 +44,9 @@ import com.nunziotech.koradest.core.designsystem.rich.HiddenAmount
 import com.nunziotech.koradest.core.designsystem.rich.OnGradient
 import com.nunziotech.koradest.core.designsystem.rich.SurfaceCard
 import com.nunziotech.koradest.core.designsystem.rich.appear
+import com.nunziotech.koradest.core.designsystem.theme.FittedSingleLineText
 import com.nunziotech.koradest.core.designsystem.theme.Spacing
+import com.nunziotech.koradest.core.designsystem.theme.isLargeFontScale
 import com.nunziotech.koradest.core.domain.calc.GoalProjection
 import com.nunziotech.koradest.core.domain.calc.NetWorthSummary
 import com.nunziotech.koradest.core.model.FamilyAsset
@@ -105,7 +107,7 @@ private fun NetWorthHeroCard(summary: NetWorthSummary, hidden: Boolean) {
                     color = OnGradient,
                 )
             }
-            Text(
+            FittedSingleLineText(
                 text = if (hidden) HiddenAmount else MoneyFormatter.format(summary.netWorthCents),
                 style = MaterialTheme.typography.headlineLarge,
                 fontWeight = FontWeight.ExtraBold,
@@ -241,18 +243,36 @@ private fun GoalCard(
                 progress = { goal.progressFraction },
                 modifier = Modifier.fillMaxWidth(),
             )
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    text = "${money(goal.savedCents, hidden)} / ${money(goal.targetCents, hidden)} (${projection.progressPercent}%)",
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.Medium,
-                )
-                FilledTonalButton(onClick = onContribute) {
-                    Text(stringResource(R.string.wealth_goal_contribute))
+            val progressText = "${money(goal.savedCents, hidden)} / ${money(goal.targetCents, hidden)} (${projection.progressPercent}%)"
+            if (isLargeFontScale()) {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(Spacing.Xs),
+                ) {
+                    Text(
+                        text = progressText,
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.Medium,
+                    )
+                    FilledTonalButton(onClick = onContribute, modifier = Modifier.fillMaxWidth()) {
+                        Text(stringResource(R.string.wealth_goal_contribute))
+                    }
+                }
+            } else {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.Xs),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = progressText,
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.Medium,
+                        modifier = Modifier.weight(1f),
+                    )
+                    FilledTonalButton(onClick = onContribute) {
+                        Text(stringResource(R.string.wealth_goal_contribute))
+                    }
                 }
             }
             if (projection.monthlyRecommendedCents > 0L) {
@@ -281,6 +301,7 @@ private fun AssetsSection(
 ) {
     var showNewAsset by remember { mutableStateOf(false) }
     val memberNames = members.associate { it.id to it.name }
+    val largeFont = isLargeFontScale()
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.Xs)) {
         GroupTitle(
             text = stringResource(R.string.wealth_assets_title),
@@ -292,29 +313,58 @@ private fun AssetsSection(
         } else {
             assets.forEach { asset ->
                 SurfaceCard {
-                    Row(
-                        modifier = Modifier.fillMaxWidth().padding(Spacing.S),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Column(modifier = Modifier.weight(1f)) {
+                    val owner = memberNames[asset.ownerMemberId].orEmpty()
+                    val kindLabel = stringResource(asset.kind.label())
+                    val subtitle = if (owner.isNotEmpty()) "$kindLabel · $owner" else kindLabel
+                    if (largeFont) {
+                        Column(
+                            modifier = Modifier.fillMaxWidth().padding(Spacing.S),
+                            verticalArrangement = Arrangement.spacedBy(Spacing.Xxs),
+                        ) {
                             Text(asset.name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-                            val owner = memberNames[asset.ownerMemberId].orEmpty()
-                            val kindLabel = stringResource(asset.kind.label())
                             Text(
-                                text = if (owner.isNotEmpty()) "$kindLabel · $owner" else kindLabel,
+                                text = subtitle,
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.End,
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Text(
+                                    text = money(asset.valueCents, hidden),
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Bold,
+                                )
+                                IconButton(onClick = { onEvent(BudgetEvent.DeleteFamilyAsset(asset.id)) }) {
+                                    Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.budget_delete))
+                                }
+                            }
                         }
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(
-                                text = money(asset.valueCents, hidden),
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
-                            )
-                            IconButton(onClick = { onEvent(BudgetEvent.DeleteFamilyAsset(asset.id)) }) {
-                                Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.budget_delete))
+                    } else {
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(Spacing.S),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(asset.name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                                Text(
+                                    text = subtitle,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(
+                                    text = money(asset.valueCents, hidden),
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Bold,
+                                )
+                                IconButton(onClick = { onEvent(BudgetEvent.DeleteFamilyAsset(asset.id)) }) {
+                                    Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.budget_delete))
+                                }
                             }
                         }
                     }

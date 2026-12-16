@@ -50,6 +50,8 @@ import com.nunziotech.koradest.core.designsystem.rich.appear
 import com.nunziotech.koradest.core.designsystem.rich.countingCents
 import com.nunziotech.koradest.core.designsystem.rich.monthTitle
 import com.nunziotech.koradest.core.designsystem.rich.shortDate
+import com.nunziotech.koradest.core.designsystem.theme.FittedSingleLineText
+import com.nunziotech.koradest.core.designsystem.theme.ResponsiveRowOrColumn
 import com.nunziotech.koradest.core.designsystem.theme.Spacing
 import com.nunziotech.koradest.core.domain.calc.DueItem
 import com.nunziotech.koradest.core.domain.calc.LedgerEntry
@@ -119,6 +121,7 @@ internal fun LazyListScope.todayPage(state: BudgetUiState, onEvent: (BudgetEvent
                 title = proposal.description,
                 subtitle = "${shortDate(proposal.date)} · ${signed(proposal.amountCents, MovementType.INCOME, state.amountsHidden)}",
                 onClick = { onEvent(BudgetEvent.RecordNoipa(proposal.sourceId)) },
+                stackTrailingOnLargeFont = true,
                 trailing = {
                     Row(horizontalArrangement = Arrangement.spacedBy(Spacing.Xxs), verticalAlignment = Alignment.CenterVertically) {
                         FilledTonalButton(onClick = { onEvent(BudgetEvent.RecordNoipa(proposal.sourceId)) }) {
@@ -194,7 +197,7 @@ private fun Hero(picture: MonthPicture, current: Boolean, excludedLiquidity: Lon
                 )
             }
             val shown = countingCents(kotlin.math.abs(picture.availableCents))
-            Text(
+            FittedSingleLineText(
                 text = if (hidden) HiddenAmount else MoneyFormatter.format(shown),
                 style = MaterialTheme.typography.headlineLarge,
                 fontWeight = FontWeight.ExtraBold,
@@ -260,26 +263,30 @@ private fun Hero(picture: MonthPicture, current: Boolean, excludedLiquidity: Lon
 
 @Composable
 private fun QuickActions(onEvent: (BudgetEvent) -> Unit) {
-    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.S)) {
-        Button(
-            onClick = { onEvent(BudgetEvent.NewEntry(MovementType.EXPENSE)) },
-            shape = MaterialTheme.shapes.extraLarge,
-            colors = ButtonDefaults.buttonColors(containerColor = Gradients.Berry.last(), contentColor = OnGradient),
-            modifier = Modifier.weight(1f).heightIn(min = BigButton).appear(1),
-        ) {
-            Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.padding(end = Spacing.Xs))
-            Text(stringResource(R.string.budget_add_expense), style = MaterialTheme.typography.titleMedium)
-        }
-        Button(
-            onClick = { onEvent(BudgetEvent.NewEntry(MovementType.INCOME)) },
-            shape = MaterialTheme.shapes.extraLarge,
-            colors = ButtonDefaults.buttonColors(containerColor = Gradients.Emerald.last(), contentColor = OnGradient),
-            modifier = Modifier.weight(1f).heightIn(min = BigButton).appear(2),
-        ) {
-            Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.padding(end = Spacing.Xs))
-            Text(stringResource(R.string.budget_add_income), style = MaterialTheme.typography.titleMedium)
-        }
-    }
+    ResponsiveRowOrColumn(
+        first = { itemModifier ->
+            Button(
+                onClick = { onEvent(BudgetEvent.NewEntry(MovementType.EXPENSE)) },
+                shape = MaterialTheme.shapes.extraLarge,
+                colors = ButtonDefaults.buttonColors(containerColor = Gradients.Berry.last(), contentColor = OnGradient),
+                modifier = itemModifier.heightIn(min = BigButton).appear(1),
+            ) {
+                Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.padding(end = Spacing.Xs))
+                Text(stringResource(R.string.budget_add_expense), style = MaterialTheme.typography.titleMedium)
+            }
+        },
+        second = { itemModifier ->
+            Button(
+                onClick = { onEvent(BudgetEvent.NewEntry(MovementType.INCOME)) },
+                shape = MaterialTheme.shapes.extraLarge,
+                colors = ButtonDefaults.buttonColors(containerColor = Gradients.Emerald.last(), contentColor = OnGradient),
+                modifier = itemModifier.heightIn(min = BigButton).appear(2),
+            ) {
+                Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.padding(end = Spacing.Xs))
+                Text(stringResource(R.string.budget_add_income), style = MaterialTheme.typography.titleMedium)
+            }
+        },
+    )
 }
 
 @Composable
@@ -298,6 +305,7 @@ internal fun DueRow(due: DueItem, today: LocalDate, hidden: Boolean, onEvent: (B
         highlight = whenText,
         subtitle = signed(due.amountCents, due.category.type, hidden),
         onClick = due.plannedId?.let { id -> { onEvent(BudgetEvent.EditPlanned(id)) } },
+        stackTrailingOnLargeFont = true,
     ) {
         val id = due.plannedId
         if (id != null && due.settleable) {
@@ -458,6 +466,7 @@ private fun IgnoredNoipaCreditsPanel(
                         accent = Accent.SECONDARY,
                         title = proposal.description,
                         subtitle = "${shortDate(proposal.date)} · ${signed(proposal.amountCents, MovementType.INCOME, hidden)}",
+                        stackTrailingOnLargeFont = true,
                         trailing = {
                             Row(horizontalArrangement = Arrangement.spacedBy(Spacing.Xxs), verticalAlignment = Alignment.CenterVertically) {
                                 FilledTonalButton(onClick = { onEvent(BudgetEvent.RecordNoipa(proposal.sourceId)) }) {

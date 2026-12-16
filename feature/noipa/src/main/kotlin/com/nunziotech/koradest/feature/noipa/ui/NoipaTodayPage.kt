@@ -49,7 +49,9 @@ import com.nunziotech.koradest.core.designsystem.rich.entranceProgress
 import com.nunziotech.koradest.core.designsystem.rich.monthTitle
 import com.nunziotech.koradest.core.designsystem.rich.shortDate
 import com.nunziotech.koradest.core.designsystem.theme.Dimensions
+import com.nunziotech.koradest.core.designsystem.theme.FittedSingleLineText
 import com.nunziotech.koradest.core.designsystem.theme.Spacing
+import com.nunziotech.koradest.core.designsystem.theme.isLargeFontScale
 import com.nunziotech.koradest.core.domain.calc.AdviceKind
 import com.nunziotech.koradest.core.domain.calc.SchoolContract
 import com.nunziotech.koradest.core.domain.repository.SessionState
@@ -218,7 +220,7 @@ private fun Hero(state: NoipaUiState, onEvent: (NoipaEvent) -> Unit) {
             }
             if (latest != null) {
                 val shown = countingCents(latest.netCents)
-                Text(
+                FittedSingleLineText(
                     text = if (state.amountsHidden) HiddenAmount else MoneyFormatter.format(shown),
                     style = MaterialTheme.typography.headlineLarge,
                     fontWeight = FontWeight.ExtraBold,
@@ -260,29 +262,47 @@ internal fun SyncCard(state: NoipaUiState, onEvent: (NoipaEvent) -> Unit) {
             .withZone(ZoneId.systemDefault())
             .format(it)
     }
+    val statusTitle = stringResource(if (state.busy) R.string.noipa_syncing else R.string.noipa_saved_on_phone)
+    val statusDetail = if (state.busy) liveSyncStageText(state.syncProgress)
+    else if (synced != null) stringResource(R.string.noipa_last_sync, synced)
+    else stringResource(R.string.noipa_never_synced)
     SurfaceCard {
         Column(modifier = Modifier.padding(Spacing.S), verticalArrangement = Arrangement.spacedBy(Spacing.Xs)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.S)) {
-                Column(modifier = Modifier.weight(1f)) {
+            if (isLargeFontScale()) {
+                Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Spacing.Xs)) {
+                    Text(text = statusTitle, style = MaterialTheme.typography.titleSmall)
                     Text(
-                        text = stringResource(if (state.busy) R.string.noipa_syncing else R.string.noipa_saved_on_phone),
-                        style = MaterialTheme.typography.titleSmall,
-                    )
-                    Text(
-                        text = if (state.busy) liveSyncStageText(state.syncProgress)
-                        else if (synced != null) stringResource(R.string.noipa_last_sync, synced)
-                        else stringResource(R.string.noipa_never_synced),
+                        text = statusDetail,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
+                    FilledTonalButton(
+                        onClick = { onEvent(NoipaEvent.RefreshClicked) },
+                        enabled = !state.busy,
+                        modifier = Modifier.fillMaxWidth().heightIn(min = Dimensions.MinTouchTarget),
+                    ) {
+                        Icon(Icons.Filled.Sync, contentDescription = null, modifier = Modifier.padding(end = Spacing.Xs).size(18.dp))
+                        Text(stringResource(R.string.noipa_update))
+                    }
                 }
-                FilledTonalButton(
-                    onClick = { onEvent(NoipaEvent.RefreshClicked) },
-                    enabled = !state.busy,
-                    modifier = Modifier.heightIn(min = Dimensions.MinTouchTarget),
-                ) {
-                    Icon(Icons.Filled.Sync, contentDescription = null, modifier = Modifier.padding(end = Spacing.Xs).size(18.dp))
-                    Text(stringResource(R.string.noipa_update))
+            } else {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.S)) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(text = statusTitle, style = MaterialTheme.typography.titleSmall)
+                        Text(
+                            text = statusDetail,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    FilledTonalButton(
+                        onClick = { onEvent(NoipaEvent.RefreshClicked) },
+                        enabled = !state.busy,
+                        modifier = Modifier.heightIn(min = Dimensions.MinTouchTarget),
+                    ) {
+                        Icon(Icons.Filled.Sync, contentDescription = null, modifier = Modifier.padding(end = Spacing.Xs).size(18.dp))
+                        Text(stringResource(R.string.noipa_update))
+                    }
                 }
             }
             if (connected && !state.busy) {

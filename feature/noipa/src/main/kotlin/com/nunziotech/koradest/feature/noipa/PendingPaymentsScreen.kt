@@ -38,6 +38,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nunziotech.koradest.core.designsystem.component.EmptyState
@@ -58,7 +59,9 @@ import com.nunziotech.koradest.core.designsystem.rich.appear
 import com.nunziotech.koradest.core.designsystem.rich.monthTitle
 import com.nunziotech.koradest.core.designsystem.rich.shortDate
 import com.nunziotech.koradest.core.designsystem.theme.Dimensions
+import com.nunziotech.koradest.core.designsystem.theme.FittedSingleLineText
 import com.nunziotech.koradest.core.designsystem.theme.Spacing
+import com.nunziotech.koradest.core.designsystem.theme.isLargeFontScale
 import com.nunziotech.koradest.core.domain.calc.PayslipAnalyzer
 import com.nunziotech.koradest.core.domain.calc.SchoolPayment
 import com.nunziotech.koradest.core.model.PaymentDetail
@@ -494,6 +497,8 @@ private fun PendingSummaryCard(
             modifier = Modifier.fillMaxWidth().padding(Spacing.M),
             verticalArrangement = Arrangement.spacedBy(Spacing.Xs),
         ) {
+            val largeFont = isLargeFontScale()
+            val countPill = pluralStringResource(R.plurals.noipa_pending_items_count, totalCount, totalCount)
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -512,13 +517,19 @@ private fun PendingSummaryCard(
                         color = OnGradient,
                     )
                 }
-                GlassPill(pluralStringResource(R.plurals.noipa_pending_items_count, totalCount, totalCount))
+                if (!largeFont) {
+                    GlassPill(countPill)
+                }
             }
-            Text(
+            if (largeFont) {
+                GlassPill(countPill)
+            }
+            FittedSingleLineText(
                 text = headline,
                 style = MaterialTheme.typography.displaySmall,
                 fontWeight = FontWeight.Bold,
                 color = OnGradient,
+                minFontSize = 18.sp,
             )
             if (detailParts.isNotEmpty()) {
                 Text(

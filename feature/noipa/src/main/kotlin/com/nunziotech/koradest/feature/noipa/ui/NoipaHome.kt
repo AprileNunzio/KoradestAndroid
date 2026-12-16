@@ -30,7 +30,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.PrimaryTabRow
+import androidx.compose.material3.PrimaryScrollableTabRow
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
@@ -99,7 +99,7 @@ private fun Dashboard(state: NoipaUiState, onEvent: (NoipaEvent) -> Unit) {
     val saved = rememberSaveableStateHolder()
     BackHandler(enabled = state.tab != NoipaTab.TODAY) { onEvent(NoipaEvent.TabSelected(NoipaTab.TODAY)) }
     Column(modifier = Modifier.fillMaxSize()) {
-        PrimaryTabRow(selectedTabIndex = state.tab.ordinal) {
+        PrimaryScrollableTabRow(selectedTabIndex = state.tab.ordinal, edgePadding = Spacing.M) {
             NoipaTab.entries.forEach { tab ->
                 Tab(
                     selected = tab == state.tab,

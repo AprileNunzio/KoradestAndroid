@@ -42,7 +42,9 @@ import com.nunziotech.koradest.core.designsystem.rich.LabelValue
 import com.nunziotech.koradest.core.designsystem.rich.SurfaceCard
 import com.nunziotech.koradest.core.designsystem.rich.monthTitle
 import com.nunziotech.koradest.core.designsystem.theme.Dimensions
+import com.nunziotech.koradest.core.designsystem.theme.ResponsiveRowOrColumn
 import com.nunziotech.koradest.core.designsystem.theme.Spacing
+import com.nunziotech.koradest.core.designsystem.theme.isLargeFontScale
 import com.nunziotech.koradest.core.domain.calc.PayslipAnalyzer
 import com.nunziotech.koradest.core.domain.calc.PayslipComparison
 import com.nunziotech.koradest.core.domain.calc.PayslipPdfAnalysis
@@ -214,24 +216,29 @@ private fun PayslipDetailContent(
             }
         }
         item(key = "actions") {
-            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.S), modifier = Modifier.fillMaxWidth()) {
-                Button(
-                    onClick = onViewPdf,
-                    enabled = !state.pdfLoading && state.pdf == null,
-                    modifier = Modifier.weight(1f).heightIn(min = Dimensions.MinTouchTarget),
-                ) {
-                    if (state.pdfLoading) CircularProgressIndicator(modifier = Modifier.padding(end = Spacing.Xs).padding(2.dp))
-                    else Icon(Icons.Filled.PictureAsPdf, contentDescription = null, modifier = Modifier.padding(end = Spacing.Xs))
-                    Text(stringResource(R.string.noipa_view_pdf))
-                }
-                OutlinedButton(
-                    onClick = onAddToBudget,
-                    modifier = Modifier.weight(1f).heightIn(min = Dimensions.MinTouchTarget),
-                ) {
-                    Icon(Icons.Filled.Savings, contentDescription = null, modifier = Modifier.padding(end = Spacing.Xs))
-                    Text(stringResource(R.string.noipa_add_to_budget))
-                }
-            }
+            ResponsiveRowOrColumn(
+                horizontalSpacing = Spacing.S,
+                first = { itemModifier ->
+                    Button(
+                        onClick = onViewPdf,
+                        enabled = !state.pdfLoading && state.pdf == null,
+                        modifier = itemModifier.heightIn(min = Dimensions.MinTouchTarget),
+                    ) {
+                        if (state.pdfLoading) CircularProgressIndicator(modifier = Modifier.padding(end = Spacing.Xs).padding(2.dp))
+                        else Icon(Icons.Filled.PictureAsPdf, contentDescription = null, modifier = Modifier.padding(end = Spacing.Xs))
+                        Text(stringResource(R.string.noipa_view_pdf))
+                    }
+                },
+                second = { itemModifier ->
+                    OutlinedButton(
+                        onClick = onAddToBudget,
+                        modifier = itemModifier.heightIn(min = Dimensions.MinTouchTarget),
+                    ) {
+                        Icon(Icons.Filled.Savings, contentDescription = null, modifier = Modifier.padding(end = Spacing.Xs))
+                        Text(stringResource(R.string.noipa_add_to_budget))
+                    }
+                },
+            )
         }
         item(key = "comparison-prev-month") {
             val expectedMonth = payslip.referenceMonth.minusMonths(1)
@@ -423,16 +430,30 @@ private fun pdfCategoryLabel(category: PayslipPdfCategory): Int = when (category
 
 @Composable
 private fun TotalRow(label: String, cents: Long, type: MovementType?, hidden: Boolean) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(label, style = MaterialTheme.typography.titleMedium)
-        if (hidden) {
-            Text(HiddenAmount, style = MaterialTheme.typography.titleLarge)
-        } else {
-            AmountText(cents = cents, type = type, style = MaterialTheme.typography.titleLarge)
+    if (isLargeFontScale()) {
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(Spacing.Xxs),
+        ) {
+            Text(label, style = MaterialTheme.typography.titleMedium)
+            if (hidden) {
+                Text(HiddenAmount, style = MaterialTheme.typography.titleLarge)
+            } else {
+                AmountText(cents = cents, type = type, style = MaterialTheme.typography.titleLarge)
+            }
+        }
+    } else {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(Spacing.Xs),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(label, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+            if (hidden) {
+                Text(HiddenAmount, style = MaterialTheme.typography.titleLarge)
+            } else {
+                AmountText(cents = cents, type = type, style = MaterialTheme.typography.titleLarge)
+            }
         }
     }
 }

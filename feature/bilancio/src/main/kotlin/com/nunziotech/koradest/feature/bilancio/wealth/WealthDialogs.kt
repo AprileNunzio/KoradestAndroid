@@ -4,7 +4,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.BeachAccess
 import androidx.compose.material.icons.filled.CardGiftcard
@@ -58,7 +60,10 @@ internal fun NewGoalDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.wealth_goal_add)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(Spacing.Xs)) {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(Spacing.Xs),
+            ) {
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it.take(40) },
@@ -136,7 +141,10 @@ internal fun ContributeGoalDialog(
         onDismissRequest = onDismiss,
         title = { Text("${stringResource(R.string.wealth_goal_contribute)} · ${goal.name}") },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(Spacing.Xs)) {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(Spacing.Xs),
+            ) {
                 OutlinedTextField(
                     value = amountText,
                     onValueChange = { amountText = it.take(10) },
@@ -187,7 +195,10 @@ internal fun NewAssetDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.wealth_asset_add)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(Spacing.Xs)) {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(Spacing.Xs),
+            ) {
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it.take(40) },

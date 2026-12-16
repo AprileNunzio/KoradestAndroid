@@ -147,6 +147,7 @@ private fun PayslipItem(
         subtitle = subtitle,
         highlight = credit?.let { creditLabel(it, today) },
         onClick = onClick,
+        stackTrailingOnLargeFont = true,
     ) {
         Row(
             horizontalArrangement = Arrangement.spacedBy(Spacing.Xs),

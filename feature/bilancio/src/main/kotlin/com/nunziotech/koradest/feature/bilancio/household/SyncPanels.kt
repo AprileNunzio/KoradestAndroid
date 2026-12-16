@@ -29,11 +29,14 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import com.nunziotech.koradest.core.designsystem.rich.Explanation
 import com.nunziotech.koradest.core.designsystem.rich.GroupTitle
 import com.nunziotech.koradest.core.designsystem.rich.SurfaceCard
 import com.nunziotech.koradest.core.designsystem.rich.shortDate
+import com.nunziotech.koradest.core.designsystem.theme.ResponsiveRowOrColumn
 import com.nunziotech.koradest.core.designsystem.theme.Spacing
+import com.nunziotech.koradest.core.designsystem.theme.isLargeFontScale
 import com.nunziotech.koradest.core.domain.calc.ConflictResolution
 import com.nunziotech.koradest.core.model.SyncConflict
 import com.nunziotech.koradest.feature.bilancio.BudgetEvent
@@ -77,22 +80,42 @@ internal fun ConflictsSection(
                             Text(money(conflict.remoteEntry.amountCents, hidden), style = MaterialTheme.typography.titleSmall)
                         }
                     }
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(Spacing.Xxs),
-                    ) {
-                        FilledTonalButton(
-                            onClick = { onEvent(BudgetEvent.ResolveSyncConflict(conflict.id, ConflictResolution.KEEP_LOCAL)) },
-                            modifier = Modifier.weight(1f),
-                        ) { Text(stringResource(R.string.sync_keep_mine), maxLines = 1) }
-                        FilledTonalButton(
-                            onClick = { onEvent(BudgetEvent.ResolveSyncConflict(conflict.id, ConflictResolution.KEEP_REMOTE)) },
-                            modifier = Modifier.weight(1f),
-                        ) { Text(stringResource(R.string.sync_keep_partner), maxLines = 1) }
-                        OutlinedButton(
-                            onClick = { onEvent(BudgetEvent.ResolveSyncConflict(conflict.id, ConflictResolution.KEEP_BOTH)) },
-                            modifier = Modifier.weight(1f),
-                        ) { Text(stringResource(R.string.sync_keep_both), maxLines = 1) }
+                    if (isLargeFontScale()) {
+                        Column(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalArrangement = Arrangement.spacedBy(Spacing.Xs),
+                        ) {
+                            FilledTonalButton(
+                                onClick = { onEvent(BudgetEvent.ResolveSyncConflict(conflict.id, ConflictResolution.KEEP_LOCAL)) },
+                                modifier = Modifier.fillMaxWidth(),
+                            ) { Text(stringResource(R.string.sync_keep_mine)) }
+                            FilledTonalButton(
+                                onClick = { onEvent(BudgetEvent.ResolveSyncConflict(conflict.id, ConflictResolution.KEEP_REMOTE)) },
+                                modifier = Modifier.fillMaxWidth(),
+                            ) { Text(stringResource(R.string.sync_keep_partner)) }
+                            OutlinedButton(
+                                onClick = { onEvent(BudgetEvent.ResolveSyncConflict(conflict.id, ConflictResolution.KEEP_BOTH)) },
+                                modifier = Modifier.fillMaxWidth(),
+                            ) { Text(stringResource(R.string.sync_keep_both)) }
+                        }
+                    } else {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(Spacing.Xxs),
+                        ) {
+                            FilledTonalButton(
+                                onClick = { onEvent(BudgetEvent.ResolveSyncConflict(conflict.id, ConflictResolution.KEEP_LOCAL)) },
+                                modifier = Modifier.weight(1f),
+                            ) { Text(stringResource(R.string.sync_keep_mine), maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                            FilledTonalButton(
+                                onClick = { onEvent(BudgetEvent.ResolveSyncConflict(conflict.id, ConflictResolution.KEEP_REMOTE)) },
+                                modifier = Modifier.weight(1f),
+                            ) { Text(stringResource(R.string.sync_keep_partner), maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                            OutlinedButton(
+                                onClick = { onEvent(BudgetEvent.ResolveSyncConflict(conflict.id, ConflictResolution.KEEP_BOTH)) },
+                                modifier = Modifier.weight(1f),
+                            ) { Text(stringResource(R.string.sync_keep_both), maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                        }
                     }
                 }
             }
@@ -134,29 +157,32 @@ internal fun P2pSyncSection(state: BudgetUiState, onEvent: (BudgetEvent) -> Unit
                 onStop = { onEvent(BudgetEvent.StopPairingHost) },
             )
         } else {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(Spacing.Xs),
-            ) {
-                Button(
-                    onClick = { onEvent(BudgetEvent.StartPairingHost) },
-                    modifier = Modifier.weight(1f),
-                ) {
-                    Icon(Icons.Filled.QrCode2, contentDescription = null, modifier = Modifier.padding(end = Spacing.Xxs))
-                    Text(stringResource(R.string.sync_show_qr))
-                }
-                FilledTonalButton(
-                    onClick = { showPairDialog = true },
-                    modifier = Modifier.weight(1f),
-                ) {
-                    Icon(Icons.Filled.Devices, contentDescription = null, modifier = Modifier.padding(end = Spacing.Xxs))
-                    Text(stringResource(R.string.sync_pair_partner))
-                }
-            }
+            ResponsiveRowOrColumn(
+                horizontalSpacing = Spacing.Xs,
+                first = { itemModifier ->
+                    Button(
+                        onClick = { onEvent(BudgetEvent.StartPairingHost) },
+                        modifier = itemModifier,
+                    ) {
+                        Icon(Icons.Filled.QrCode2, contentDescription = null, modifier = Modifier.padding(end = Spacing.Xxs))
+                        Text(stringResource(R.string.sync_show_qr))
+                    }
+                },
+                second = { itemModifier ->
+                    FilledTonalButton(
+                        onClick = { showPairDialog = true },
+                        modifier = itemModifier,
+                    ) {
+                        Icon(Icons.Filled.Devices, contentDescription = null, modifier = Modifier.padding(end = Spacing.Xxs))
+                        Text(stringResource(R.string.sync_pair_partner))
+                    }
+                },
+            )
         }
         if (peers.isEmpty()) {
             Explanation(stringResource(R.string.sync_no_peers))
         } else {
+            val largeFont = isLargeFontScale()
             peers.forEach { peer ->
                 val discovered = sync.discoveredPeers.firstOrNull { it.peerId == peer.peerId }
                 SurfaceCard {
@@ -164,12 +190,11 @@ internal fun P2pSyncSection(state: BudgetUiState, onEvent: (BudgetEvent) -> Unit
                         modifier = Modifier.fillMaxWidth().padding(Spacing.S),
                         verticalArrangement = Arrangement.spacedBy(Spacing.Xs),
                     ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Column(modifier = Modifier.weight(1f)) {
+                        if (largeFont) {
+                            Column(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalArrangement = Arrangement.spacedBy(Spacing.Xs),
+                            ) {
                                 Text(peer.name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                                 Text(
                                     text = discovered?.let { "${it.host}:${it.port}" }
@@ -182,26 +207,67 @@ internal fun P2pSyncSection(state: BudgetUiState, onEvent: (BudgetEvent) -> Unit
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
-                            }
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                FilledTonalButton(
-                                    enabled = discovered != null && !sync.syncing,
-                                    onClick = { onEvent(BudgetEvent.SyncWithPeer(peer.peerId)) },
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(Spacing.Xs, Alignment.End),
+                                    verticalAlignment = Alignment.CenterVertically,
                                 ) {
-                                    Icon(Icons.Filled.Sync, contentDescription = null, modifier = Modifier.padding(end = Spacing.Xxs))
-                                    Text(stringResource(R.string.sync_now))
+                                    FilledTonalButton(
+                                        enabled = discovered != null && !sync.syncing,
+                                        onClick = { onEvent(BudgetEvent.SyncWithPeer(peer.peerId)) },
+                                    ) {
+                                        Icon(Icons.Filled.Sync, contentDescription = null, modifier = Modifier.padding(end = Spacing.Xxs))
+                                        Text(stringResource(R.string.sync_now))
+                                    }
+                                    IconButton(onClick = { onEvent(BudgetEvent.RemoveTrustedPeer(peer.peerId)) }) {
+                                        Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.budget_delete))
+                                    }
                                 }
-                                IconButton(onClick = { onEvent(BudgetEvent.RemoveTrustedPeer(peer.peerId)) }) {
-                                    Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.budget_delete))
+                            }
+                        } else {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(peer.name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                                    Text(
+                                        text = discovered?.let { "${it.host}:${it.port}" }
+                                            ?: stringResource(R.string.sync_peer_offline),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = if (discovered != null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                    Text(
+                                        text = peer.fingerprint.take(16),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    FilledTonalButton(
+                                        enabled = discovered != null && !sync.syncing,
+                                        onClick = { onEvent(BudgetEvent.SyncWithPeer(peer.peerId)) },
+                                    ) {
+                                        Icon(Icons.Filled.Sync, contentDescription = null, modifier = Modifier.padding(end = Spacing.Xxs))
+                                        Text(stringResource(R.string.sync_now))
+                                    }
+                                    IconButton(onClick = { onEvent(BudgetEvent.RemoveTrustedPeer(peer.peerId)) }) {
+                                        Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.budget_delete))
+                                    }
                                 }
                             }
                         }
                         Row(
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
+                            horizontalArrangement = Arrangement.spacedBy(Spacing.Xs),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Text(stringResource(R.string.sync_auto_background), style = MaterialTheme.typography.bodySmall)
+                            Text(
+                                text = stringResource(R.string.sync_auto_background),
+                                style = MaterialTheme.typography.bodySmall,
+                                modifier = Modifier.weight(1f),
+                            )
                             Switch(
                                 checked = peer.autoSyncEnabled,
                                 onCheckedChange = { onEvent(BudgetEvent.TogglePeerAutoSync(peer.peerId, it)) },

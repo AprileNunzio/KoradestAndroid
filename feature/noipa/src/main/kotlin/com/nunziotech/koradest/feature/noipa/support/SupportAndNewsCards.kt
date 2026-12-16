@@ -28,6 +28,7 @@ import com.nunziotech.koradest.core.designsystem.rich.LabelValue
 import com.nunziotech.koradest.core.designsystem.rich.Pill
 import com.nunziotech.koradest.core.designsystem.rich.SurfaceCard
 import com.nunziotech.koradest.core.designsystem.theme.Spacing
+import com.nunziotech.koradest.core.designsystem.theme.isLargeFontScale
 import com.nunziotech.koradest.core.model.NoipaNewsItem
 import com.nunziotech.koradest.core.model.NoipaSupportRequest
 import com.nunziotech.koradest.core.model.NoipaSupportTaxonomy
@@ -146,20 +147,32 @@ private fun SupportRequestItem(
     request: NoipaSupportRequest,
     hidden: Boolean,
 ) {
+    val itemTitle = request.topic.ifBlank { request.insuranceCompany.ifBlank { request.protocol } }
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.Xxs)) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
+        if (isLargeFontScale()) {
             Text(
-                text = request.topic.ifBlank { request.insuranceCompany.ifBlank { request.protocol } },
+                text = itemTitle,
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.SemiBold,
-                modifier = Modifier.weight(1f),
             )
             if (request.status.isNotBlank()) {
                 Pill(request.status, Accent.SECONDARY)
+            }
+        } else {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(Spacing.Xs),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = itemTitle,
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.weight(1f),
+                )
+                if (request.status.isNotBlank()) {
+                    Pill(request.status, Accent.SECONDARY)
+                }
             }
         }
         if (request.protocol.isNotBlank()) {

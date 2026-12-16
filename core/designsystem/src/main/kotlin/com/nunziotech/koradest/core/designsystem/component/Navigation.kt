@@ -46,7 +46,14 @@ fun KoradestNavigationSuite(
                             contentDescription = null,
                         )
                     },
-                    label = { Text(destination.label) },
+                    label = {
+                        Text(
+                            text = destination.label,
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                        )
+                    },
                 )
             }
         },
