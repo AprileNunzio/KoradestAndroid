@@ -56,11 +56,12 @@ private val DeadlineFmt = DateTimeFormatter.ofPattern("dd MMM yyyy", Locale.ITAL
 internal fun LazyListScope.simulatorAndAranTabItems(
     report: FiscalAdvisoryReport,
     aranAudit: AranPayAuditResult?,
+    autoDetectedStepYears: Int?,
     onSelectAranProfile: (AranRoleGroup?, Int?) -> Unit,
 ) {
     if (aranAudit != null) {
         item(key = "aran_audit_card") {
-            AranAuditSection(aranAudit, onSelectAranProfile)
+            AranAuditSection(aranAudit, autoDetectedStepYears, onSelectAranProfile)
         }
     }
 
@@ -161,6 +162,7 @@ internal fun LazyListScope.iseeChecklistItems(checklist: IseeChecklistSummary?) 
 @Composable
 private fun AranAuditSection(
     audit: AranPayAuditResult,
+    autoDetectedStepYears: Int?,
     onSelectAranProfile: (AranRoleGroup?, Int?) -> Unit,
 ) {
     val (colors, badge) = when (audit.status) {
@@ -204,6 +206,17 @@ private fun AranAuditSection(
                     onSelected = { onSelectAranProfile(it, null) },
                 )
                 Text("Fascia di anzianità (anni):", style = MaterialTheme.typography.labelLarge)
+                if (autoDetectedStepYears != null) {
+                    Text(
+                        text = if (audit.seniorityStepYears == autoDetectedStepYears) {
+                            "Fascia $autoDetectedStepYears rilevata automaticamente dai tuoi servizi e assenze."
+                        } else {
+                            "Dai tuoi servizi risulta fascia $autoDetectedStepYears (stai simulando fascia ${audit.seniorityStepYears})."
+                        },
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                }
                 ChoiceChips(
                     options = AranPayTableAuditor.Steps,
                     selected = audit.seniorityStepYears,

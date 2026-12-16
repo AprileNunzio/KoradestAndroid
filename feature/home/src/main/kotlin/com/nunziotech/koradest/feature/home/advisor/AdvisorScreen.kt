@@ -200,6 +200,7 @@ fun AdvisorScreen(
                     AdvisorTab.SIMULATOR -> simulatorAndAranTabItems(
                         report = report,
                         aranAudit = state.aranAudit,
+                        autoDetectedStepYears = state.autoDetectedStepYears,
                         onSelectAranProfile = onSelectAranProfile,
                     )
                     AdvisorTab.ESPERO -> esperoTabItems(

@@ -64,6 +64,7 @@ data class AppSettings(
     val hasChildrenDeclared: Boolean = false,
     val careerSummaryGuideDismissed: Boolean = false,
     val easyReading: Boolean = false,
+    val assistantMascotEnabled: Boolean = true,
 ) {
     companion object {
         val AllowedLockTimeouts = listOf(0, 30, 60, 300)

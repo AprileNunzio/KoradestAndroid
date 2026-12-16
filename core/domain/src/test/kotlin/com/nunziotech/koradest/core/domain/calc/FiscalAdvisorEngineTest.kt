@@ -200,10 +200,31 @@ class FiscalAdvisorEngineTest {
         )
 
         assertEquals(26_000L, sim.annualEmployerFreeMatchCents)
+        assertTrue(sim.monthlyEmployerFreeMatchCents > 0L)
+        assertTrue(sim.monthlyEmployeeContributionCents > 0L)
         assertTrue(sim.netAdvantageCents > 0L)
         assertTrue(sim.esperoExitTaxPercent < sim.tfrExitTaxPercent.toDouble())
         assertTrue(sim.silentConsentAlert)
+        assertEquals(EsperoVerdict.HIGHLY_RECOMMENDED, sim.verdict)
+        assertTrue(sim.comparisonRows.size >= 5)
+        assertTrue(sim.faqs.size >= 4)
         assertTrue(sim.pros.isNotEmpty() && sim.cons.isNotEmpty())
+
+        val shortHorizon = FondoEsperoSimulator.simulate(
+            annualGrossCents = 2_600_000L,
+            payslipEsperoAnnualCents = 0L,
+            profile = EsperoProfile(yearsToRetirement = 4),
+            taxYear = 2026,
+        )
+        assertEquals(EsperoVerdict.EVALUATE_CAREFULLY, shortHorizon.verdict)
+
+        val mediumHorizon = FondoEsperoSimulator.simulate(
+            annualGrossCents = 2_600_000L,
+            payslipEsperoAnnualCents = 0L,
+            profile = EsperoProfile(yearsToRetirement = 8),
+            taxYear = 2026,
+        )
+        assertEquals(EsperoVerdict.RECOMMENDED_PRUDENT, mediumHorizon.verdict)
     }
 
     @Test

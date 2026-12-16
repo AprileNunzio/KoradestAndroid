@@ -63,6 +63,7 @@ class MainActivity : FragmentActivity() {
             val syncProgress by viewModel.syncProgress.collectAsStateWithLifecycle()
             val pendingShortcut by viewModel.pendingShortcut.collectAsStateWithLifecycle()
             val authFailure by viewModel.authFailure.collectAsStateWithLifecycle()
+            val assistantMascotEnabled by viewModel.assistantMascotEnabled.collectAsStateWithLifecycle()
             KoradestTheme(preferences = theme) {
                 Surface(modifier = Modifier.fillMaxSize()) {
                     var booted by rememberSaveable { mutableStateOf(false) }
@@ -84,6 +85,7 @@ class MainActivity : FragmentActivity() {
                                     biometricAvailable = biometricAvailable,
                                     syncProgress = syncProgress,
                                     onErased = ::terminate,
+                                    assistantMascotEnabled = assistantMascotEnabled,
                                     initialShortcut = pendingShortcut,
                                     onShortcutConsumed = viewModel::onShortcutConsumed,
                                 )

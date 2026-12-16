@@ -14,16 +14,21 @@
 ![Android Min SDK](https://img.shields.io/badge/Android-11%2B%20(API%2030)-3DDC84?style=flat-square&logo=android&logoColor=white)
 ![Target SDK](https://img.shields.io/badge/targetSdk-37.2-3DDC84?style=flat-square&logo=android&logoColor=white)
 ![Zero Server](https://img.shields.io/badge/Privacy-Zero%20Server%20%C2%B7%20100%25%20Locale-10B981?style=flat-square&logo=shield&logoColor=white)
+![Kora Assistant](https://img.shields.io/badge/Assistente%20Kora-Consulente%20730%20%26%20Espero-0D9488?style=flat-square)
 ![Languages](https://img.shields.io/badge/Lingue-IT%20%7C%20EN-64748B?style=flat-square)
 
 <br />
 
+<img src="core/designsystem/src/main/res/drawable-nodpi/mascot_kora_happy.webp" alt="Kora, la mascotte consulente di Koradest" width="96" />
+
 <h3>
-  L'app Android nativa, privata e cifrata pensata per il personale della scuola italiana (ATA &amp; Docenti).
+  L'app Android nativa, privata e cifrata pensata per il personale della scuola italiana (ATA &amp; Docenti), con <strong>Kora</strong> come consulente fiscale e previdenziale sempre al tuo fianco.
 </h3>
 
 <p>
   <a href="#-download-e-installazione-apk"><strong>Download APK</strong></a>
+  &nbsp;·&nbsp;
+  <a href="#-conosci-kora-il-tuo-consulente-fiscale--diritti">Consulente &amp; Kora</a>
   &nbsp;·&nbsp;
   <a href="#-funzionalità-principali">Funzionalità</a>
   &nbsp;·&nbsp;
@@ -68,6 +73,10 @@
 
 ## 📲 Download e Installazione APK
 
+<p align="center">
+  <img src="core/designsystem/src/main/res/drawable-nodpi/mascot_kora_celebrating.webp" alt="Kora festeggia l'installazione dell'APK" width="76" />
+</p>
+
 Gli APK firmati vengono compilati automaticamente da GitHub Actions con **build riproducibili** (`dependenciesInfo` disabilitato) e pubblicati con impronta **SHA-256** verificabile:
 
 <div align="center">
@@ -80,6 +89,26 @@ Gli APK firmati vengono compilati automaticamente da GitHub Actions con **build 
 # Verifica l'integrità dell'APK scaricato tramite il file .sha256 allegato alla release
 sha256sum -c Koradest-*.apk.sha256
 ```
+
+---
+
+## 🦉 Conosci Kora: il tuo Consulente Fiscale & Diritti
+
+**Kora** è la mascotte animata originale di Koradest: ti accompagna in ogni sezione dell'app con popup contestuali (disattivabili in qualsiasi momento da *Impostazioni → Aspetto → Assistente Kora*) e guida il **Consulente Fiscale & Diritti**, un vero commercialista tascabile basato su **TUIR, Leggi di Bilancio, INPS e CCNL/ARAN** che legge e confronta tutta la tua storia (cedolini, CU, 730, servizi, assenze e spese mediche) 100% offline.
+
+<div align="center">
+
+| Accogliente & Guida | Credito 730 & Opportunità | Analisi ARAN & Servizi | Avviso Conguaglio & Rischi |
+| :---: | :---: | :---: | :---: |
+| <img src="core/designsystem/src/main/res/drawable-nodpi/mascot_kora_happy.webp" alt="Kora sorridente - guida e consigli" width="110" /> | <img src="core/designsystem/src/main/res/drawable-nodpi/mascot_kora_celebrating.webp" alt="Kora esultante - rimborso 730 e Fondo Espero" width="110" /> | <img src="core/designsystem/src/main/res/drawable-nodpi/mascot_kora_thinking.webp" alt="Kora riflessivo - calcolo anzianità e tabelle ARAN" width="110" /> | <img src="core/designsystem/src/main/res/drawable-nodpi/mascot_kora_concerned.webp" alt="Kora attento - rischio conguaglio multi-CU" width="110" /> |
+| `HAPPY` · Consigli rapidi in tutta l'app | `CELEBRATING` · Crediti, rimborsi e vantaggi | `THINKING` · Verifica busta paga & servizi | `CONCERNED` · Rischi debito IRPEF & scadenze |
+
+</div>
+
+- **Hai diritto a dei soldi o devi darne allo Stato?**: stima 730 multi-anno con incrocio di CU NoiPA + CU extra (es. NASpI), **importazione offline da PDF CU e 730**, alert conguaglio multi-CU, franchigia spese mediche (129,11 €, esenzione Legge 104, tracciabilità), affitti, ISEE e **esportazione Fascicolo CAF in PDF**.
+- **Verifica Stipendio vs Tabelle ARAN (con anzianità automatica)**: calcola automaticamente la tua fascia stipendiale (`0, 9, 15, 21, 28, 35` anni) dai servizi e dalle assenze inserite in app e controlla tabellare, RPD/CIA e prossimo scatto.
+- **Fondo Espero spiegato semplice**: verdetto personalizzato *"A te conviene davvero?"* in base ad anni alla pensione e contratto (ruolo/precario), conteggio mensile in euro (*quanto metti tu → +1% gratis Stato → sconto IRPEF*), **confronto diretto Espero vs TFR INPS**, regola silenzio-assenso 9 mesi ARAN e FAQ pratiche.
+- **Simulatore *What-If* & Scadenzario**: calcola quanto entra davvero **netto** da incarichi PNRR/FIS/Esami o versamenti aggiuntivi Espero e tiene sotto controllo scadenze fiscali e scolastiche.
 
 ---
 
@@ -131,6 +160,13 @@ sha256sum -c Koradest-*.apk.sha256
 ---
 
 ## 🛡️ Sicurezza e Privacy by Design
+
+<p>
+  <img src="core/designsystem/src/main/res/drawable-nodpi/mascot_kora_concerned.webp" alt="Kora vigila sulla sicurezza e privacy dei tuoi dati" width="68" align="right" />
+  <strong>Privacy senza compromessi:</strong> ogni calcolo di Kora (730, Fondo Espero, tabelle ARAN, cedolini e Cassaforte) viene eseguito esclusivamente sul tuo dispositivo, protetto da crittografia hardware.
+</p>
+
+<br clear="right" />
 
 | Livello | Meccanismo implementato |
 | :--- | :--- |
@@ -249,6 +285,13 @@ flowchart TD
 
 ## 🧪 Compilazione e Test
 
+<p>
+  <img src="core/designsystem/src/main/res/drawable-nodpi/mascot_kora_thinking.webp" alt="Kora controlla build, test unitari e Lint" width="68" align="right" />
+  Tutti i motori di calcolo (730, Fondo Espero, ARAN, NASpI, graduatorie) e i componenti UI sono coperti da test unitari e verifiche automatiche di accessibilità.
+</p>
+
+<br clear="right" />
+
 ### Prerequisiti
 - **JDK 21** (es. Eclipse Temurin 21)
 - **Android SDK** con `platforms;android-37.2` e `ANDROID_HOME` configurata
@@ -282,9 +325,11 @@ Il catalogo offline degli istituti scolastici in `:module:schools` è generato t
 
 <div align="center">
 
+<img src="core/designsystem/src/main/res/drawable-nodpi/mascot_kora_celebrating.webp" alt="Kora ti ringrazia per il supporto a Koradest" width="92" />
+
 ### ⭐ Ti è utile Koradest?
 
-Se Koradest ti aiuta a monitorare rate, cedolini, punteggi o 730 in totale privacy, **lascia una stella su GitHub** per aiutare altri colleghi della scuola a scoprirla!
+Se Koradest e **Kora** ti aiutano a monitorare rate, cedolini, punteggi, Fondo Espero o 730 in totale privacy, **lascia una stella su GitHub** per aiutare altri colleghi della scuola a scoprirla!
 
 [![Star su GitHub](https://img.shields.io/badge/Lascia%20una%20Stella%20⭐-AprileNunzio%2FKoradestAndroid-F59E0B?style=for-the-badge&logo=github&logoColor=white)](https://github.com/AprileNunzio/KoradestAndroid)
 

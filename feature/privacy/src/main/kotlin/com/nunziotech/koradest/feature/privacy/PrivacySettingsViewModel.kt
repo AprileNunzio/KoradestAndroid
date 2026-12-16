@@ -37,6 +37,7 @@ sealed interface PrivacySettingsEvent {
     data class DynamicColorChanged(val enabled: Boolean) : PrivacySettingsEvent
     data class HighContrastChanged(val enabled: Boolean) : PrivacySettingsEvent
     data class EasyReadingChanged(val enabled: Boolean) : PrivacySettingsEvent
+    data class AssistantMascotChanged(val enabled: Boolean) : PrivacySettingsEvent
     data class BiometricLockChanged(val enabled: Boolean) : PrivacySettingsEvent
     data class LockTimeoutSelected(val seconds: Int) : PrivacySettingsEvent
     data class RetentionSelected(val years: Int?) : PrivacySettingsEvent
@@ -83,6 +84,7 @@ class PrivacySettingsViewModel @Inject constructor(
             is PrivacySettingsEvent.DynamicColorChanged -> change { it.copy(dynamicColor = event.enabled) }
             is PrivacySettingsEvent.HighContrastChanged -> change { it.copy(highContrast = event.enabled) }
             is PrivacySettingsEvent.EasyReadingChanged -> change { it.copy(easyReading = event.enabled) }
+            is PrivacySettingsEvent.AssistantMascotChanged -> change { it.copy(assistantMascotEnabled = event.enabled) }
             is PrivacySettingsEvent.BiometricLockChanged -> changeLock(event.enabled)
             is PrivacySettingsEvent.LockTimeoutSelected -> change { it.copy(lockTimeoutSeconds = event.seconds) }
             is PrivacySettingsEvent.RetentionSelected -> changeRetention(event.years)

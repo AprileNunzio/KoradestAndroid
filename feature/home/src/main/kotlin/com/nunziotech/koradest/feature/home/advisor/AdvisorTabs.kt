@@ -34,6 +34,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.nunziotech.koradest.core.designsystem.format.MoneyFormatter
 import com.nunziotech.koradest.core.designsystem.rich.Accent
@@ -41,6 +42,8 @@ import com.nunziotech.koradest.core.designsystem.rich.ChoiceChips
 import com.nunziotech.koradest.core.designsystem.rich.GradientCard
 import com.nunziotech.koradest.core.designsystem.rich.Gradients
 import com.nunziotech.koradest.core.designsystem.rich.GroupTitle
+import com.nunziotech.koradest.core.designsystem.rich.KoraMascotAvatar
+import com.nunziotech.koradest.core.designsystem.rich.KoraMood
 import com.nunziotech.koradest.core.designsystem.rich.LabelValue
 import com.nunziotech.koradest.core.designsystem.rich.OnGradient
 import com.nunziotech.koradest.core.designsystem.rich.Pill
@@ -58,6 +61,7 @@ import com.nunziotech.koradest.core.domain.calc.AdvisorSeverity
 import com.nunziotech.koradest.core.domain.calc.AdvisorVerdict
 import com.nunziotech.koradest.core.domain.calc.DeductionLine
 import com.nunziotech.koradest.core.domain.calc.EsperoSimulationResult
+import com.nunziotech.koradest.core.domain.calc.EsperoVerdict
 import com.nunziotech.koradest.core.domain.calc.FiscalAdvisoryReport
 import com.nunziotech.koradest.core.domain.calc.FiscalRules
 import com.nunziotech.koradest.core.domain.calc.YearlyTaxSnapshot
@@ -101,19 +105,34 @@ internal fun LazyListScope.overviewTabItems(
                 "Dati parziali",
             )
         }
+        val heroMood = when (report.verdict) {
+            AdvisorVerdict.CREDIT_LIKELY -> KoraMood.CELEBRATING
+            AdvisorVerdict.DEBT_RISK -> KoraMood.CONCERNED
+            AdvisorVerdict.BALANCED -> KoraMood.HAPPY
+            AdvisorVerdict.NEEDS_DATA -> KoraMood.THINKING
+        }
         GradientCard(colors = colors, watermark = Icons.Filled.AccountBalance) {
             Column(
                 modifier = Modifier.fillMaxWidth().padding(Spacing.M),
                 verticalArrangement = Arrangement.spacedBy(Spacing.Xs),
             ) {
-                Text(title, style = MaterialTheme.typography.labelLarge, color = OnGradient)
-                FittedSingleLineText(
-                    text = headline,
-                    style = MaterialTheme.typography.displaySmall,
-                    fontWeight = FontWeight.Bold,
-                    color = OnGradient,
-                    minFontSize = 18.sp,
-                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.S),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    KoraMascotAvatar(mood = heroMood, size = 56.dp, contentDescription = null)
+                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.Xxs)) {
+                        Text(title, style = MaterialTheme.typography.labelLarge, color = OnGradient)
+                        FittedSingleLineText(
+                            text = headline,
+                            style = MaterialTheme.typography.displaySmall,
+                            fontWeight = FontWeight.Bold,
+                            color = OnGradient,
+                            minFontSize = 18.sp,
+                        )
+                    }
+                }
                 Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = OnGradient.copy(alpha = 0.92f))
                 if (report.potentialExtraRightsCents > 0L) {
                     Text(
@@ -319,6 +338,77 @@ internal fun LazyListScope.esperoTabItems(
     hiredAfter2019: Boolean,
     onUpdateEspero: (EsperoCompartment?, Int?, Int?, Boolean?) -> Unit,
 ) {
+    item(key = "espero_verdict") {
+        val (mood, pillAccent, badgeText) = when (sim.verdict) {
+            EsperoVerdict.HIGHLY_RECOMMENDED -> Triple(KoraMood.CELEBRATING, Accent.PRIMARY, "Molto conveniente")
+            EsperoVerdict.RECOMMENDED_PRUDENT -> Triple(KoraMood.HAPPY, Accent.SECONDARY, "Conviene (prudente)")
+            EsperoVerdict.EVALUATE_CAREFULLY -> Triple(KoraMood.THINKING, Accent.TERTIARY, "Da valutare")
+        }
+        SurfaceCard {
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(Spacing.M),
+                verticalArrangement = Arrangement.spacedBy(Spacing.S),
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.S),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    KoraMascotAvatar(mood = mood, size = 56.dp, contentDescription = null)
+                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.Xxs)) {
+                        Pill(text = "A te conviene davvero? · $badgeText", accent = pillAccent)
+                        Text(
+                            text = sim.verdictTitle,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                        )
+                    }
+                }
+                Text(
+                    text = sim.verdictReason,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+    }
+
+    item(key = "espero_plain_language") {
+        SurfaceCard {
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(Spacing.M),
+                verticalArrangement = Arrangement.spacedBy(Spacing.Xs),
+            ) {
+                Text(
+                    text = "In parole semplicissime (coi tuoi numeri)",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                )
+                Text(
+                    text = "Ecco cosa succede concretamente ogni mese sul tuo cedolino se aderisci al Fondo Espero:",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                LabelValue(
+                    "1. Metti tu dal cedolino (${sim.employeePercentBps / 100}%)",
+                    "${MoneyFormatter.format(sim.monthlyEmployeeContributionCents)}/mese",
+                )
+                LabelValue(
+                    "2. Lo Stato ti regala (+1% gratis)",
+                    "+${MoneyFormatter.format(sim.monthlyEmployerFreeMatchCents)}/mese",
+                )
+                LabelValue(
+                    "3. Paghi meno tasse IRPEF",
+                    "~${MoneyFormatter.format(sim.annualTaxSavingCents)}/anno (${MoneyFormatter.format(sim.monthlyTaxSavingCents)}/mese)",
+                )
+                LabelValue(
+                    "4. Il tuo TFR (6,91%) lavora nel fondo",
+                    "${MoneyFormatter.format(sim.annualTfrQuotaCents)}/anno",
+                )
+            }
+        }
+    }
+
     item(key = "espero_hero") {
         GradientCard(colors = Gradients.Violet, watermark = Icons.Filled.Savings) {
             Column(
@@ -403,7 +493,7 @@ internal fun LazyListScope.esperoTabItems(
                 )
                 Text("Anni mancanti alla pensione:", style = MaterialTheme.typography.labelLarge)
                 ChoiceChips(
-                    options = listOf(10, 15, 20, 30),
+                    options = listOf(5, 10, 15, 20, 30),
                     selected = sim.yearsToRetirement,
                     label = { "$it anni" },
                     onSelected = { onUpdateEspero(null, null, it, null) },
@@ -431,6 +521,41 @@ internal fun LazyListScope.esperoTabItems(
         }
     }
 
+    item(key = "espero_comparison") {
+        SurfaceCard {
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(Spacing.M),
+                verticalArrangement = Arrangement.spacedBy(Spacing.S),
+            ) {
+                Text(
+                    text = "Confronto diretto: Fondo Espero vs TFR in INPS",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                )
+                sim.comparisonRows.forEachIndexed { idx, row ->
+                    if (idx > 0) HorizontalDivider()
+                    Column(verticalArrangement = Arrangement.spacedBy(Spacing.Xxs)) {
+                        Text(
+                            text = row.topic,
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                        Text(
+                            text = "Fondo Espero: ${row.esperoValue}",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                        Text(
+                            text = "TFR in INPS: ${row.tfrInpsValue}",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+            }
+        }
+    }
+
     item(key = "espero_pros") {
         SurfaceCard {
             Column(
@@ -454,6 +579,36 @@ internal fun LazyListScope.esperoTabItems(
                 Text("Contro e aspetti da valutare", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                 sim.cons.forEach { con ->
                     Text("• $con", style = MaterialTheme.typography.bodyMedium)
+                }
+            }
+        }
+    }
+
+    item(key = "espero_faqs") {
+        SurfaceCard {
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(Spacing.M),
+                verticalArrangement = Arrangement.spacedBy(Spacing.S),
+            ) {
+                Text(
+                    text = "Domande frequenti (spiegate semplice)",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                )
+                sim.faqs.forEachIndexed { idx, faq ->
+                    if (idx > 0) HorizontalDivider()
+                    Column(verticalArrangement = Arrangement.spacedBy(Spacing.Xxs)) {
+                        Text(
+                            text = faq.question,
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                        Text(
+                            text = faq.answer,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                 }
             }
         }

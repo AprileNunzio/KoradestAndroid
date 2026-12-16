@@ -202,11 +202,14 @@ object FiscalAdvisorEngine {
         val esperoPayslipCents = PayslipAuditor.totalFondoEsperoCents(payslips, selectedYear)
             .takeIf { it > 0L }
             ?: PayslipAuditor.totalFondoEsperoCents(payslips, today.year)
+        val contract = person.currentService?.contract ?: person.schoolProfile?.contractType
+        val isFixedTerm = contract != null && contract != ContractType.PERMANENT
         val esperoSimulation = FondoEsperoSimulator.simulate(
             annualGrossCents = estimatedGrossForEspero,
             payslipEsperoAnnualCents = esperoPayslipCents,
             profile = dossier.espero,
             taxYear = selectedYear,
+            isFixedTerm = isFixedTerm,
         )
 
         val verdict = when {

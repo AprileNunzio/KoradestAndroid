@@ -5,6 +5,23 @@ import com.nunziotech.koradest.core.model.EsperoProfile
 import kotlin.math.pow
 import kotlin.math.roundToLong
 
+enum class EsperoVerdict {
+    HIGHLY_RECOMMENDED,
+    RECOMMENDED_PRUDENT,
+    EVALUATE_CAREFULLY,
+}
+
+data class EsperoComparisonRow(
+    val topic: String,
+    val esperoValue: String,
+    val tfrInpsValue: String,
+)
+
+data class EsperoFaq(
+    val question: String,
+    val answer: String,
+)
+
 data class EsperoSimulationResult(
     val enrolled: Boolean,
     val detectedFromPayslips: Boolean,
@@ -14,6 +31,9 @@ data class EsperoSimulationResult(
     val yearsToRetirement: Int,
     val annualEmployeeContributionCents: Long,
     val annualEmployerFreeMatchCents: Long,
+    val monthlyEmployeeContributionCents: Long,
+    val monthlyEmployerFreeMatchCents: Long,
+    val monthlyTaxSavingCents: Long,
     val annualTfrQuotaCents: Long,
     val annualTaxSavingCents: Long,
     val remainingDeductibleHeadroomCents: Long,
@@ -23,6 +43,11 @@ data class EsperoSimulationResult(
     val esperoExitTaxPercent: Double,
     val tfrExitTaxPercent: Int,
     val silentConsentAlert: Boolean,
+    val verdict: EsperoVerdict,
+    val verdictTitle: String,
+    val verdictReason: String,
+    val comparisonRows: List<EsperoComparisonRow>,
+    val faqs: List<EsperoFaq>,
     val pros: List<String>,
     val cons: List<String>,
 )
@@ -42,6 +67,7 @@ object FondoEsperoSimulator {
         payslipEsperoAnnualCents: Long,
         profile: EsperoProfile,
         taxYear: Int,
+        isFixedTerm: Boolean = false,
     ): EsperoSimulationResult {
         val detected = payslipEsperoAnnualCents > 0L
         val enrolled = profile.enrolled ?: detected
@@ -63,6 +89,10 @@ object FondoEsperoSimulator {
         val annualTaxSaving = (deductibleNow * marginalRate) / 100L
         val remainingHeadroom = (FiscalRules.FondoEsperoDeductibleCapCents - deductibleNow).coerceAtLeast(0L)
 
+        val monthlyEmployee = employeeAnnual / 12L
+        val monthlyEmployer = employerMatch / 12L
+        val monthlyTaxSaving = annualTaxSaving / 12L
+
         val esperoReturn = when (profile.compartment) {
             EsperoCompartment.GARANZIA -> 0.023
             EsperoCompartment.CRESCITA -> 0.042
@@ -83,6 +113,76 @@ object FondoEsperoSimulator {
         val esperoNet = (esperoGrossFuture * (1.0 - esperoTaxRate / 100.0)).roundToLong() +
             (annualTaxSaving * years)
         val tfrNet = (tfrGrossFuture * (1.0 - tfrTaxRate / 100.0)).roundToLong()
+
+        val (verdict, verdictTitle, verdictReason) = when {
+            years >= 12 && !isFixedTerm -> Triple(
+                EsperoVerdict.HIGHLY_RECOMMENDED,
+                "Sì, nel tuo caso conviene molto",
+                "Con $years anni davanti alla pensione sfrutti al massimo il +1% gratuito dello Stato (${formatEuro(employerMatch)}/anno), lo sconto IRPEF annuo (${formatEuro(annualTaxSaving)}/anno) e la tassa finale ridotta (${formatPercent(esperoTaxRate)} contro ≥$tfrTaxRate% dell'INPS). Comparto consigliato: Crescita o Dinamico.",
+            )
+            years >= 12 && isFixedTerm -> Triple(
+                EsperoVerdict.HIGHLY_RECOMMENDED,
+                "Conviene anche da precario (con un'accortezza)",
+                "Anche col contratto a tempo determinato incassi il +1% gratis dello Stato e paghi meno tasse. Ricorda solo che, se a fine supplenza vuoi i soldi subito in liquidità, dovrai inviare il modulo di riscatto a Espero invece di attendere il TFR INPS automatico.",
+            )
+            years in 6..11 -> Triple(
+                EsperoVerdict.RECOMMENDED_PRUDENT,
+                "Conviene, scegliendo il comparto Garanzia",
+                "Ti mancano $years anni alla pensione: il contributo gratis dello Stato (+1%) e lo sconto IRPEF restano un vantaggio sicuro. Per proteggere il capitale vicino alla pensione è consigliabile il comparto Garanzia.",
+            )
+            else -> Triple(
+                EsperoVerdict.EVALUATE_CAREFULLY,
+                "Valuta con attenzione (pochi anni alla pensione)",
+                "Mancando meno di 6 anni alla pensione, il vantaggio fiscale e il +1% dello Stato sono più contenuti. Se decidi di aderire, usa il comparto Garanzia per evitare oscillazioni di mercato a ridosso dell'uscita.",
+            )
+        }
+
+        val comparisonRows = listOf(
+            EsperoComparisonRow(
+                topic = "Contributo extra dello Stato",
+                esperoValue = "+1% gratis (${formatEuro(employerMatch)}/anno)",
+                tfrInpsValue = "0 € (nessun contributo)",
+            ),
+            EsperoComparisonRow(
+                topic = "Tasse finali alla pensione",
+                esperoValue = "Dal 15% al 9% (tua stima: ${formatPercent(esperoTaxRate)})",
+                tfrInpsValue = "Almeno 23% (tua stima: ≥$tfrTaxRate%)",
+            ),
+            EsperoComparisonRow(
+                topic = "Sconto IRPEF ogni anno",
+                esperoValue = "Sì, fino a 5.164,57 €/anno (~${formatEuro(annualTaxSaving)}/anno)",
+                tfrInpsValue = "Nessuna deduzione fiscale",
+            ),
+            EsperoComparisonRow(
+                topic = "Anticipi durante il lavoro",
+                esperoValue = "75% salute/prima casa, 30% liberi (dopo 8 anni)",
+                tfrInpsValue = "Molto limitati nel pubblico impiego",
+            ),
+            EsperoComparisonRow(
+                topic = "Scelta reversibile?",
+                esperoValue = "No: una volta iscritto il TFR resta nel fondo",
+                tfrInpsValue = "Sì: puoi decidere di aderire anche in futuro",
+            ),
+        )
+
+        val faqs = listOf(
+            EsperoFaq(
+                question = "In parole semplici, cos'è il Fondo Espero?",
+                answer = "È il fondo pensione ufficiale del personale della scuola (docenti, ATA, dirigenti). Invece di lasciare il tuo TFR (la liquidazione) fermo all'INPS, lo fai gestire da Espero aggiungendo almeno l'1% del tuo stipendio: in cambio lo Stato ti regala un altro 1% ogni mese e ti fa pagare molte meno tasse.",
+            ),
+            EsperoFaq(
+                question = "Sono precario/supplente: se finisce il contratto perdo i soldi?",
+                answer = "No, i soldi restano sempre tuoi! Quando termina la supplenza puoi lasciarli nel fondo (così continuano a maturare anzianità e rendimenti per le supplenze successive o il ruolo) oppure chiedere il riscatto per cessazione del rapporto di lavoro.",
+            ),
+            EsperoFaq(
+                question = "Cos'è il silenzio-assenso di 9 mesi (Accordo ARAN)?",
+                answer = "Chi entra di ruolo dal 1° gennaio 2019 in poi riceve dalla scuola un'informativa sul Fondo Espero. Da quella data ha 9 mesi di tempo per scegliere: se non fa nulla, viene iscritto automaticamente al comparto Garanzia. Se invece non vuole aderire, deve comunicare il diniego tramite NoiPA entro i 9 mesi.",
+            ),
+            EsperoFaq(
+                question = "Come mi iscrivo passo passo (o come cambio comparto)?",
+                answer = "1) Accedi a NoiPA con SPID o CIE → Servizi → Previdenza → Adesione Fondo Espero.\n2) Scegli la percentuale a tuo carico (minimo 1%) e il comparto (Garanzia, Crescita o Dinamico).\n3) Conferma con OTP: dal mese successivo vedrai la voce sul cedolino e il +1% gratuito dello Stato. Potrai cambiare comparto una volta l'anno dall'area riservata fondoespero.it.",
+            ),
+        )
 
         val pros = buildList {
             add("Contributo gratuito dello Stato (+1%): circa ${formatEuro(employerMatch)}/anno in più che altrimenti perdi.")
@@ -107,6 +207,9 @@ object FondoEsperoSimulator {
             yearsToRetirement = years,
             annualEmployeeContributionCents = employeeAnnual,
             annualEmployerFreeMatchCents = employerMatch,
+            monthlyEmployeeContributionCents = monthlyEmployee,
+            monthlyEmployerFreeMatchCents = monthlyEmployer,
+            monthlyTaxSavingCents = monthlyTaxSaving,
             annualTfrQuotaCents = tfrQuota,
             annualTaxSavingCents = annualTaxSaving,
             remainingDeductibleHeadroomCents = remainingHeadroom,
@@ -116,6 +219,11 @@ object FondoEsperoSimulator {
             esperoExitTaxPercent = esperoTaxRate,
             tfrExitTaxPercent = tfrTaxRate,
             silentConsentAlert = !enrolled && profile.hiredAfter2019,
+            verdict = verdict,
+            verdictTitle = verdictTitle,
+            verdictReason = verdictReason,
+            comparisonRows = comparisonRows,
+            faqs = faqs,
             pros = pros,
             cons = cons,
         )
@@ -130,5 +238,10 @@ object FondoEsperoSimulator {
     private fun formatEuro(cents: Long): String {
         val euros = cents / 100L
         return "$euros €"
+    }
+
+    private fun formatPercent(value: Double): String {
+        val tenths = (value * 10.0).roundToLong()
+        return "${tenths / 10},${tenths % 10}%"
     }
 }

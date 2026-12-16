@@ -78,6 +78,10 @@ class MainViewModel @Inject constructor(
         .map { (it ?: AppSettings()).toThemePreferences() }
         .stateIn(viewModelScope, SharingStarted.Eagerly, AppSettings().toThemePreferences())
 
+    val assistantMascotEnabled: StateFlow<Boolean> = settings
+        .map { (it ?: AppSettings()).assistantMascotEnabled }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, AppSettings().assistantMascotEnabled)
+
     val syncProgress: StateFlow<com.nunziotech.koradest.core.model.NoipaSyncProgress> =
         observeNoipaSyncProgress().stateIn(
             viewModelScope,

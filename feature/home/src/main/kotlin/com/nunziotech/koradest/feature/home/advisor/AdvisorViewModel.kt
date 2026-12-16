@@ -31,6 +31,8 @@ import com.nunziotech.koradest.core.model.IseeProfile
 import com.nunziotech.koradest.core.model.RentContractType
 import com.nunziotech.koradest.module.profile.ProfileApi
 import com.nunziotech.koradest.module.profile.Relationship
+import com.nunziotech.koradest.module.scoring.ScoringApi
+import com.nunziotech.koradest.module.scoring.Seniority
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.LocalDate
 import java.util.UUID
@@ -50,6 +52,7 @@ data class AdvisorUiState(
     val plan: FamilyPlan = FamilyPlan(),
     val entries: List<BudgetEntry> = emptyList(),
     val aranAudit: AranPayAuditResult? = null,
+    val autoDetectedStepYears: Int? = null,
     val deadlines: List<FiscalDeadline> = emptyList(),
     val iseeChecklist: IseeChecklistSummary? = null,
 )
@@ -70,7 +73,7 @@ private data class AdvisorSourcesB(
 
 private data class AranSelection(
     val roleGroup: AranRoleGroup? = null,
-    val stepYears: Int = 0,
+    val stepYears: Int? = null,
 )
 
 @HiltViewModel
@@ -82,6 +85,7 @@ class AdvisorViewModel @Inject constructor(
     schoolRepository: SchoolRepository,
     currentServiceSource: CurrentServiceSource,
     profileApi: ProfileApi,
+    scoringApi: ScoringApi,
     @Computation computation: CoroutineDispatcher,
 ) : ViewModel() {
 
@@ -128,7 +132,12 @@ class AdvisorViewModel @Inject constructor(
         AdvisorSourcesB(absences = absences, person = person, selectedYear = year)
     }
 
-    val state: StateFlow<AdvisorUiState> = combine(sourcesA, sourcesB, aranSelection) { a, b, aranSel ->
+    val state: StateFlow<AdvisorUiState> = combine(
+        sourcesA,
+        sourcesB,
+        scoringApi.observe(),
+        aranSelection,
+    ) { a, b, career, aranSel ->
         val today = LocalDate.now()
         val report = FiscalAdvisorEngine.analyze(
             payslips = a.payslips,
@@ -141,11 +150,14 @@ class AdvisorViewModel @Inject constructor(
             today = today,
             requestedYear = b.selectedYear,
         )
+        val unpaid = b.absences.filter { it.excludedFromService }.map { it.startDate..it.endDate }
+        val autoStepYears = Seniority.status(career, today, unpaid)?.current?.fromYears
+        val effectiveStepYears = aranSel.stepYears ?: autoStepYears ?: 0
         val roleGroup = aranSel.roleGroup ?: AranPayTableAuditor.detectRoleGroup(b.person.schoolProfile)
         val aranAudit = AranPayTableAuditor.audit(
             payslips = a.payslips,
             roleGroup = roleGroup,
-            stepYears = aranSel.stepYears,
+            stepYears = effectiveStepYears,
         )
         val hasMultiCu = report.yearlyHistory.any { it.multiCuRisk }
         val deadlines = FiscalDeadlinesAndIsee.upcomingDeadlines(
@@ -165,6 +177,7 @@ class AdvisorViewModel @Inject constructor(
             plan = a.plan,
             entries = a.budgetEntries,
             aranAudit = aranAudit,
+            autoDetectedStepYears = autoStepYears,
             deadlines = deadlines,
             iseeChecklist = iseeChecklist,
         )

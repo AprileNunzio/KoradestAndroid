@@ -33,6 +33,7 @@ internal class SecureSettingsRepository @Inject constructor(
             preferences.observeBoolean(HasChildrenDeclared, defaults.hasChildrenDeclared),
             preferences.observeBoolean(CareerSummaryGuideDismissed, defaults.careerSummaryGuideDismissed),
             preferences.observeBoolean(EasyReading, defaults.easyReading),
+            preferences.observeBoolean(AssistantMascot, defaults.assistantMascotEnabled),
         )
         return combine(sources) { values ->
             AppSettings(
@@ -49,6 +50,7 @@ internal class SecureSettingsRepository @Inject constructor(
                 hasChildrenDeclared = values[10] as Boolean,
                 careerSummaryGuideDismissed = values[11] as Boolean,
                 easyReading = values[12] as Boolean,
+                assistantMascotEnabled = values[13] as Boolean,
             )
         }.distinctUntilChanged()
     }
@@ -72,6 +74,7 @@ internal class SecureSettingsRepository @Inject constructor(
                 defaults.careerSummaryGuideDismissed,
             ),
             easyReading = preferences.getBoolean(EasyReading, defaults.easyReading),
+            assistantMascotEnabled = preferences.getBoolean(AssistantMascot, defaults.assistantMascotEnabled),
         )
         val next = transform(current)
         if (next == current) return@guardedStorage
@@ -90,6 +93,7 @@ internal class SecureSettingsRepository @Inject constructor(
                 HasChildrenDeclared to next.hasChildrenDeclared.toString(),
                 CareerSummaryGuideDismissed to next.careerSummaryGuideDismissed.toString(),
                 EasyReading to next.easyReading.toString(),
+                AssistantMascot to next.assistantMascotEnabled.toString(),
             ),
         )
     }
@@ -108,5 +112,6 @@ internal class SecureSettingsRepository @Inject constructor(
         const val HasChildrenDeclared = "settings.has_children_declared"
         const val CareerSummaryGuideDismissed = "settings.career_summary_guide_dismissed"
         const val EasyReading = "settings.easy_reading"
+        const val AssistantMascot = "settings.assistant_mascot"
     }
 }

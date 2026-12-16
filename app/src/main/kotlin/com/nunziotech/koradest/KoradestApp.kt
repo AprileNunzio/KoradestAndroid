@@ -83,6 +83,7 @@ fun KoradestApp(
     syncProgress: com.nunziotech.koradest.core.model.NoipaSyncProgress,
     onErased: () -> Unit,
     modifier: Modifier = Modifier,
+    assistantMascotEnabled: Boolean = true,
     initialShortcut: HomeShortcut? = null,
     onShortcutConsumed: () -> Unit = {},
     navController: NavHostController = rememberNavController(),
@@ -143,54 +144,120 @@ fun KoradestApp(
                     Modifier.weight(1f)
                 }
                 val navigateBack: () -> Unit = { navController.navigateBackSafely() }
-                NavHost(
-                    navController = navController,
-                    startDestination = HomeRoute,
-                    modifier = navModifier,
-                ) {
-                    composable<HomeRoute> {
-                        HomeScreenRoute(onOpen = openShortcut)
+                androidx.compose.foundation.layout.Box(modifier = navModifier) {
+                    NavHost(
+                        navController = navController,
+                        startDestination = HomeRoute,
+                        modifier = Modifier.matchParentSize(),
+                    ) {
+                        composable<HomeRoute> {
+                            HomeScreenRoute(onOpen = openShortcut)
+                        }
+                        composable<FamilyHubRoute> {
+                            HubScreenRoute(kind = HubKind.FAMILY, onOpen = openShortcut, onBack = navigateBack)
+                        }
+                        composable<SearchRoute> {
+                            SearchScreenRoute(onOpen = openShortcut, onBack = navigateBack)
+                        }
+                        composable<com.nunziotech.koradest.navigation.AdvisorRoute> {
+                            com.nunziotech.koradest.feature.home.advisor.AdvisorRoute(onBack = navigateBack)
+                        }
+                        composable<AutoFillRoute> { AutoFillScreenRoute(onBack = navigateBack) }
+                        composable<JourneyRoute> { JourneyScreenRoute(onBack = navigateBack) }
+                        composable<CareerRoute> {
+                            CareerScreenRoute(
+                                absences = { AbsencesScreenRoute(embedded = true) },
+                                onOpenProfile = { navController.navigate(ProfileRoute) { launchSingleTop = true } },
+                            )
+                        }
+                        composable<BudgetRoute> { BudgetScreenRoute() }
+                        composable<NoipaRoute> {
+                            NoipaScreenRoute(
+                                deepLink = pendingNoipaDeepLink,
+                                onDeepLinkConsumed = { pendingNoipaDeepLink = null },
+                            )
+                        }
+                        composable<PendingPaymentsRoute> {
+                            PendingPaymentsScreenRoute(onBack = navigateBack)
+                        }
+                        composable<ProfileRoute> { ProfileScreenRoute(onBack = navigateBack) }
+                        composable<FamilyRoute> { FamilyScreenRoute(onBack = navigateBack) }
+                        composable<PrivacyRoute> {
+                            PrivacyScreenRoute(
+                                biometricAvailable = biometricAvailable,
+                                onErased = onErased,
+                                appVersion = BuildConfig.VERSION_NAME,
+                            )
+                        }
                     }
-                    composable<FamilyHubRoute> {
-                        HubScreenRoute(kind = HubKind.FAMILY, onOpen = openShortcut, onBack = navigateBack)
-                    }
-                    composable<SearchRoute> {
-                        SearchScreenRoute(onOpen = openShortcut, onBack = navigateBack)
-                    }
-                    composable<com.nunziotech.koradest.navigation.AdvisorRoute> {
-                        com.nunziotech.koradest.feature.home.advisor.AdvisorRoute(onBack = navigateBack)
-                    }
-                    composable<AutoFillRoute> { AutoFillScreenRoute(onBack = navigateBack) }
-                    composable<JourneyRoute> { JourneyScreenRoute(onBack = navigateBack) }
-                    composable<CareerRoute> {
-                        CareerScreenRoute(
-                            absences = { AbsencesScreenRoute(embedded = true) },
-                            onOpenProfile = { navController.navigate(ProfileRoute) { launchSingleTop = true } },
-                        )
-                    }
-                    composable<BudgetRoute> { BudgetScreenRoute() }
-                    composable<NoipaRoute> {
-                        NoipaScreenRoute(
-                            deepLink = pendingNoipaDeepLink,
-                            onDeepLinkConsumed = { pendingNoipaDeepLink = null },
-                        )
-                    }
-                    composable<PendingPaymentsRoute> {
-                        PendingPaymentsScreenRoute(onBack = navigateBack)
-                    }
-                    composable<ProfileRoute> { ProfileScreenRoute(onBack = navigateBack) }
-                    composable<FamilyRoute> { FamilyScreenRoute(onBack = navigateBack) }
-                    composable<PrivacyRoute> {
-                        PrivacyScreenRoute(
-                            biometricAvailable = biometricAvailable,
-                            onErased = onErased,
-                            appVersion = BuildConfig.VERSION_NAME,
+
+                    if (assistantMascotEnabled) {
+                        val koraTip = koraTipForDestination(current, openShortcut)
+                        com.nunziotech.koradest.core.designsystem.rich.KoraAssistantOverlay(
+                            mood = koraTip.mood,
+                            title = koraTip.title,
+                            message = koraTip.message,
+                            actionLabel = koraTip.actionLabel,
+                            onAction = koraTip.onAction,
+                            modifier = Modifier.align(androidx.compose.ui.Alignment.BottomEnd),
                         )
                     }
                 }
             }
         }
     }
+}
+
+private data class KoraTip(
+    val mood: com.nunziotech.koradest.core.designsystem.rich.KoraMood,
+    val title: String,
+    val message: String,
+    val actionLabel: String? = null,
+    val onAction: (() -> Unit)? = null,
+)
+
+private fun koraTipForDestination(
+    destination: androidx.navigation.NavDestination?,
+    openShortcut: (HomeShortcut) -> Unit,
+): KoraTip = when {
+    destination?.hasRoute(com.nunziotech.koradest.navigation.AdvisorRoute::class) == true -> KoraTip(
+        mood = com.nunziotech.koradest.core.designsystem.rich.KoraMood.CELEBRATING,
+        title = "Sei nel tuo Consulente Fiscale!",
+        message = "Qui confronto tutte le tue CU, i cedolini, i servizi e le spese mediche per dirti se hai diritto a un rimborso, se rischi un conguaglio e se ti conviene il Fondo Espero.",
+    )
+    destination?.hasRoute(NoipaRoute::class) == true -> KoraTip(
+        mood = com.nunziotech.koradest.core.designsystem.rich.KoraMood.THINKING,
+        title = "Cedolini e CU NoiPA",
+        message = "Sincronizza cedolini e Certificazioni Uniche: li leggerò automaticamente per verificare lo stipendio sulle tabelle ARAN e stimare il tuo 730.",
+        actionLabel = "Apri Consulente Fiscale",
+        onAction = { openShortcut(HomeShortcut.ADVISOR) },
+    )
+    destination?.hasRoute(BudgetRoute::class) == true -> KoraTip(
+        mood = com.nunziotech.koradest.core.designsystem.rich.KoraMood.HAPPY,
+        title = "Spese mediche e 730",
+        message = "Ricorda: farmaci, dispositivi CE e visite pagate con carta/bancomat superati i 129,11 € ti restituiscono il 19% sul 730. Puoi registrarle qui o nel Consulente!",
+        actionLabel = "Controlla detrazioni 730",
+        onAction = { openShortcut(HomeShortcut.ADVISOR) },
+    )
+    destination?.hasRoute(CareerRoute::class) == true -> KoraTip(
+        mood = com.nunziotech.koradest.core.designsystem.rich.KoraMood.THINKING,
+        title = "Servizi e fascia di anzianità",
+        message = "I servizi e le assenze inseriti qui servono anche per calcolare automaticamente la tua fascia stipendiale ARAN (0, 9, 15, 21, 28, 35 anni).",
+        actionLabel = "Verifica stipendio ARAN",
+        onAction = { openShortcut(HomeShortcut.ADVISOR) },
+    )
+    destination?.hasRoute(PrivacyRoute::class) == true -> KoraTip(
+        mood = com.nunziotech.koradest.core.designsystem.rich.KoraMood.HAPPY,
+        title = "Preferenze e Assistente Kora",
+        message = "In questa pagina puoi anche attivare o disattivare la mia presenza in qualsiasi momento con lo switch \"Assistente Kora\" nella sezione Aspetto.",
+    )
+    else -> KoraTip(
+        mood = com.nunziotech.koradest.core.designsystem.rich.KoraMood.HAPPY,
+        title = "Ciao! Sono Kora, il tuo consulente",
+        message = "Vuoi sapere subito se hai diritto a un rimborso 730, se devi soldi allo Stato o se ti conviene davvero il Fondo Espero? Apriamo insieme il Consulente!",
+        actionLabel = "Apri Consulente Fiscale",
+        onAction = { openShortcut(HomeShortcut.ADVISOR) },
+    )
 }
 
 private fun NavHostController.navigateBackSafely() {

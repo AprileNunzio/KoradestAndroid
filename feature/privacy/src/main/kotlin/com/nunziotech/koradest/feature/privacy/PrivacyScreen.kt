@@ -308,6 +308,12 @@ private fun SecuritySection(settings: AppSettings, biometricAvailable: Boolean, 
 @Composable
 private fun AppearanceSection(settings: AppSettings, onEvent: (PrivacySettingsEvent) -> Unit) {
     ConsentSwitch(
+        title = "Assistente Kora (gufo consulente)",
+        description = "Mostra la mascotte animata che ti aiuta con consigli rapidi in tutte le schermate.",
+        checked = settings.assistantMascotEnabled,
+        onCheckedChange = { onEvent(PrivacySettingsEvent.AssistantMascotChanged(it)) },
+    )
+    ConsentSwitch(
         title = stringResource(R.string.appearance_easy_reading),
         description = stringResource(R.string.appearance_easy_reading_description),
         checked = settings.easyReading,
