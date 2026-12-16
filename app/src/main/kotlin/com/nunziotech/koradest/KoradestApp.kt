@@ -1,6 +1,8 @@
 package com.nunziotech.koradest
 
 import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -134,21 +136,26 @@ fun KoradestApp(
             onSelect = { key -> navController.navigateTopLevel(TopLevelDestination.valueOf(key)) },
             modifier = modifier,
         ) {
-            androidx.compose.foundation.layout.Column {
+            androidx.compose.foundation.layout.Column(
+                modifier = Modifier.fillMaxSize(),
+            ) {
                 com.nunziotech.koradest.ui.NoipaLiveSyncBar(progress = syncProgress)
                 val navModifier = if (syncProgress.active) {
                     Modifier
+                        .fillMaxWidth()
                         .weight(1f)
                         .consumeWindowInsets(androidx.compose.foundation.layout.WindowInsets.statusBars)
                 } else {
-                    Modifier.weight(1f)
+                    Modifier
+                        .fillMaxWidth()
+                        .weight(1f)
                 }
                 val navigateBack: () -> Unit = { navController.navigateBackSafely() }
                 androidx.compose.foundation.layout.Box(modifier = navModifier) {
                     NavHost(
                         navController = navController,
                         startDestination = HomeRoute,
-                        modifier = Modifier.matchParentSize(),
+                        modifier = Modifier.fillMaxSize(),
                     ) {
                         composable<HomeRoute> {
                             HomeScreenRoute(onOpen = openShortcut)
