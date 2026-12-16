@@ -540,7 +540,6 @@ class KoraGameViewModel @Inject constructor(
 
     override fun onCleared() {
         timerJob?.cancel()
-        super.onCleared()
     }
 
     companion object {
