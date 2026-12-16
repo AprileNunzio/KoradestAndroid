@@ -21,7 +21,7 @@
     <string name="noipa_budget_description">Stipendio %1$s</string>
     <string name="noipa_pdf_page">Cedolino, pagina %1$d di %2$d</string>
     <string name="noipa_login_title">Accesso a NoiPA</string>
-    <string name="noipa_login_done">Ho completato l\'accesso</string>
+    <string name="noipa_login_done">Fatto</string>
     <string name="noipa_cancel">Annulla</string>
     <string name="noipa_consent_title">Consenso alla sincronizzazione NoiPA</string>
     <string name="noipa_consent_message">Per scaricare i tuoi dati stipendiali l\'app usa la tua sessione NoiPA e conserva i dati cifrati solo su questo dispositivo. Puoi revocare il consenso in qualsiasi momento dalle Impostazioni.</string>

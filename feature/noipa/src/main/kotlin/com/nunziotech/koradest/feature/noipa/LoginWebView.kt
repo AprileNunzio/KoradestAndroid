@@ -6,6 +6,7 @@ import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
 import android.net.http.SslError
+import android.os.Build
 import android.os.Message
 import android.view.ViewGroup
 import android.webkit.CookieManager
@@ -55,8 +56,22 @@ import kotlinx.coroutines.launch
 private const val NoipaHost = "noipa.mef.gov.it"
 private const val FallbackExtra = "browser_fallback_url"
 private val SignedInPaths = listOf("/mobile", "/spa", "/profilo", "/group")
-private val BlockedSchemes = setOf("file", "content", "javascript", "data")
+private val BlockedSchemes = setOf("about", "blob", "file", "content", "javascript", "data")
 private const val RefusedPage = "navigazione-non-consentita"
+private val WebViewTokenRegex = Regex(";\\s*wv\\b", RegexOption.IGNORE_CASE)
+private val WebViewVersionRegex = Regex("\\bVersion/\\d+(?:\\.\\d+)*\\s*", RegexOption.IGNORE_CASE)
+
+/**
+ * Strips the WebView-specific `; wv` and `Version/x.y` tokens from the default User-Agent
+ * so SPID Identity Providers (e.g. PosteID) expose the native "Apri app" quick sign-in option
+ * just like in standard mobile Chrome.
+ */
+internal fun sanitizeWebViewUserAgent(defaultUserAgent: String): String =
+    defaultUserAgent
+        .replace(WebViewTokenRegex, "")
+        .replace(WebViewVersionRegex, "")
+        .replace(Regex("\\s{2,}"), " ")
+        .trim()
 
 internal fun isSignedInPage(url: String?): Boolean {
     val target = url?.let { runCatching { URI(it) }.getOrNull() } ?: return false
@@ -156,14 +171,26 @@ internal fun LoginScreen(
                     OutlinedButton(
                         onClick = onCancelled,
                         modifier = itemModifier.heightIn(min = Dimensions.MinTouchTarget),
-                    ) { Text(stringResource(R.string.noipa_cancel)) }
+                    ) {
+                        Text(
+                            text = stringResource(R.string.noipa_cancel),
+                            maxLines = 1,
+                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                        )
+                    }
                 },
                 second = { itemModifier ->
                     Button(
                         onClick = onCompleted,
                         enabled = !busy,
                         modifier = itemModifier.heightIn(min = Dimensions.MinTouchTarget),
-                    ) { Text(stringResource(R.string.noipa_login_done)) }
+                    ) {
+                        Text(
+                            text = stringResource(R.string.noipa_login_done),
+                            maxLines = 1,
+                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                        )
+                    }
                 },
             )
         }
@@ -184,6 +211,7 @@ private class WebViewHolder(
         val webView = WebView(context)
         webView.layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
         webView.settings.apply {
+            userAgentString = sanitizeWebViewUserAgent(userAgentString)
             javaScriptEnabled = true
             domStorageEnabled = true
             allowFileAccess = false
@@ -208,7 +236,17 @@ private class WebViewHolder(
                 popup.webViewClient = object : WebViewClient() {
                     override fun shouldOverrideUrlLoading(popupView: WebView, request: WebResourceRequest): Boolean {
                         val target = request.url
-                        if (target.scheme == "https") view.loadUrl(target.toString())
+                        val scheme = target.scheme?.lowercase()
+                        when {
+                            scheme == "https" -> {
+                                if (CieSignIn.isRequest(target.toString())) {
+                                    onCie(target.toString())
+                                } else if (target.host == NoipaHost || !openNativeAppLink(view, target)) {
+                                    view.loadUrl(target.toString())
+                                }
+                            }
+                            scheme != null && scheme !in BlockedSchemes -> openExternal(view, target)
+                        }
                         popupView.post { popupView.destroy() }
                         return true
                     }
@@ -221,13 +259,22 @@ private class WebViewHolder(
         webView.webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                 val target = request.url
-                return when (target.scheme) {
-                    "https" -> CieSignIn.isRequest(target.toString()).also { cie ->
-                        if (cie && request.isForMainFrame) onCie(target.toString())
+                val scheme = target.scheme?.lowercase()
+                return when (scheme) {
+                    "https" -> when {
+                        CieSignIn.isRequest(target.toString()) -> {
+                            if (request.isForMainFrame) onCie(target.toString())
+                            true
+                        }
+                        request.isForMainFrame && request.hasGesture() && target.host != NoipaHost -> {
+                            openNativeAppLink(view, target)
+                        }
+                        else -> false
                     }
-                    "about", "blob", "data", "javascript", "file", "content" -> true
+                    null -> true
+                    in BlockedSchemes -> true
                     else -> {
-                        if (request.isForMainFrame && (request.hasGesture() || request.isRedirect)) {
+                        if (request.isForMainFrame) {
                             openExternal(view, target)
                         }
                         true
@@ -259,9 +306,25 @@ private class WebViewHolder(
         }
     }
 
+    private fun openNativeAppLink(view: WebView, target: Uri): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return false
+        val appLinkIntent = Intent(Intent.ACTION_VIEW, target)
+            .addCategory(Intent.CATEGORY_BROWSABLE)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REQUIRE_NON_BROWSER)
+        return try {
+            onLeaving()
+            view.context.startActivity(appLinkIntent)
+            true
+        } catch (_: ActivityNotFoundException) {
+            false
+        } catch (_: SecurityException) {
+            false
+        }
+    }
+
     private fun openExternal(view: WebView, target: Uri) {
         val parsed = try {
-            if (target.scheme == "intent") {
+            if (target.scheme.equals("intent", ignoreCase = true)) {
                 Intent.parseUri(target.toString(), Intent.URI_INTENT_SCHEME)
             } else {
                 Intent(Intent.ACTION_VIEW, target)
@@ -269,11 +332,20 @@ private class WebViewHolder(
         } catch (_: URISyntaxException) {
             return
         }
-        val data = parsed.data ?: return
-        if (data.scheme in BlockedSchemes) return
-        val safe = Intent(Intent.ACTION_VIEW, data)
-            .addCategory(Intent.CATEGORY_BROWSABLE)
-            .setPackage(parsed.`package`)
+        val data = parsed.data
+        if (data != null && data.scheme?.lowercase() in BlockedSchemes) return
+        if (data == null && parsed.`package` == null) return
+        val safe = Intent(Intent.ACTION_VIEW).apply {
+            if (data != null) setData(data)
+            addCategory(Intent.CATEGORY_BROWSABLE)
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            setPackage(parsed.`package`)
+            parsed.extras?.let { extras ->
+                putExtras(extras)
+                removeExtra(FallbackExtra)
+                removeExtra(Intent.EXTRA_INTENT)
+            }
+        }
         try {
             onLeaving()
             view.context.startActivity(safe)
