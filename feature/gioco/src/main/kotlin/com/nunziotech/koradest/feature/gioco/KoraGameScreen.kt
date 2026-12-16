@@ -188,7 +188,11 @@ private fun LevelMapContent(
     onOpenLesson: (GameLevel) -> Unit,
 ) {
     var selectedTab by rememberSaveable { mutableIntStateOf(0) }
+    val currentChapterDefault = ((progress.highestUnlockedLevel - 1) / 10 + 1).coerceIn(1, KoraGameCatalog.chapters.size)
+    var selectedChapter by rememberSaveable { mutableIntStateOf(currentChapterDefault) }
     val unlockedLessons = KoraGameCatalog.levels.filter { (progress.levelStars[it.number] ?: 0) > 0 }
+    val chapterLevels = KoraGameCatalog.levels.filter { it.chapter == selectedChapter }
+    val activeChapter = KoraGameCatalog.chapters.first { it.number == selectedChapter }
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -216,7 +220,7 @@ private fun LevelMapContent(
                 }
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "Kora Parole · Sfida Scuola",
+                        text = "Kora Parole · 100 Livelli",
                         color = GamePalette3D.TextPrimary,
                         fontSize = 20.sp,
                         fontWeight = FontWeight.ExtraBold,
@@ -224,7 +228,7 @@ private fun LevelMapContent(
                         overflow = TextOverflow.Ellipsis,
                     )
                     Text(
-                        text = "Trascina le lettere, scala i livelli e impara la scuola!",
+                        text = "10 Capitoli, sfide sempre nuove e 100 Pillole di Scuola!",
                         color = GamePalette3D.TextSecondary,
                         fontSize = 12.sp,
                         maxLines = 2,
@@ -341,7 +345,7 @@ private fun LevelMapContent(
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 ModePillTab(
-                    label = "Mappa Livelli",
+                    label = "Mappa (100)",
                     icon = Icons.Filled.EmojiEvents,
                     selected = selectedTab == 0,
                     onClick = { selectedTab = 0 },
@@ -358,7 +362,74 @@ private fun LevelMapContent(
         }
 
         if (selectedTab == 0) {
-            items(KoraGameCatalog.levels, key = { it.number }) { level ->
+            // 10 Chapter Selector Pills
+            item {
+                Column(verticalArrangement = Arrangement.spacedBy(Spacing.S)) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        KoraGameCatalog.chapters.forEach { ch ->
+                            val isSelected = ch.number == selectedChapter
+                            val firstLevelOfChapter = (ch.number - 1) * 10 + 1
+                            val chapterUnlocked = progress.highestUnlockedLevel >= firstLevelOfChapter
+                            Box(
+                                modifier = Modifier
+                                    .clip(CircleShape)
+                                    .background(
+                                        when {
+                                            isSelected -> GamePalette3D.NeonCyan
+                                            chapterUnlocked -> Color(0xCC16254D)
+                                            else -> Color(0x880B1228)
+                                        },
+                                    )
+                                    .border(
+                                        1.dp,
+                                        if (isSelected) GamePalette3D.NeonCyan else GamePalette3D.GlassBorder,
+                                        CircleShape,
+                                    )
+                                    .clickable { selectedChapter = ch.number }
+                                    .padding(horizontal = 14.dp, vertical = 8.dp),
+                            ) {
+                                Text(
+                                    text = "Cap. ${ch.number}",
+                                    color = when {
+                                        isSelected -> Color(0xFF041418)
+                                        chapterUnlocked -> GamePalette3D.TextPrimary
+                                        else -> GamePalette3D.TextSecondary.copy(alpha = 0.55f)
+                                    },
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.ExtraBold,
+                                )
+                            }
+                        }
+                    }
+                    Surface(
+                        shape = RoundedCornerShape(16.dp),
+                        color = Color(0xB3122044),
+                        border = BorderStroke(1.dp, GamePalette3D.NeonCyan.copy(alpha = 0.35f)),
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Column(modifier = Modifier.padding(horizontal = Spacing.M, vertical = Spacing.S)) {
+                            Text(
+                                text = "Capitolo ${activeChapter.number} · ${activeChapter.title}",
+                                color = GamePalette3D.NeonCyan,
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.ExtraBold,
+                            )
+                            Text(
+                                text = "${activeChapter.subtitle} (Livelli ${(activeChapter.number - 1) * 10 + 1}–${activeChapter.number * 10})",
+                                color = GamePalette3D.TextSecondary,
+                                fontSize = 12.sp,
+                            )
+                        }
+                    }
+                }
+            }
+
+            items(chapterLevels, key = { it.number }) { level ->
                 val unlocked = level.number <= progress.highestUnlockedLevel
                 val stars = progress.levelStars[level.number] ?: 0
                 val best = progress.levelBestScores[level.number] ?: 0
@@ -564,11 +635,28 @@ private fun LevelCard3D(
                     ) {
                         Star3DRow(stars = stars, starSize = 18.dp)
                         Text(
-                            text = if (bestScore > 0) "Record: $bestScore pt" else "${level.difficultyLabel} · ${level.targetScore} pt",
+                            text = if (bestScore > 0) "Record: $bestScore pt" else "${level.timeLimitSeconds}s · ${level.targetScore} pt",
                             color = GamePalette3D.TextSecondary,
                             fontSize = 11.sp,
                         )
                     }
+                    val challengeAccent = when (level.challenge) {
+                        LevelChallenge.BOSS_EXAM -> GamePalette3D.NeonGold
+                        LevelChallenge.FROZEN_TILES -> Color(0xFF38BDF8)
+                        LevelChallenge.SPEED_BLITZ -> GamePalette3D.NeonCoral
+                        LevelChallenge.COMBO_FEVER -> GamePalette3D.NeonAmber
+                        LevelChallenge.THEME_HUNTER -> GamePalette3D.NeonEmerald
+                        LevelChallenge.LONG_WORDS -> GamePalette3D.NeonViolet
+                        LevelChallenge.NO_HINTS -> GamePalette3D.NeonMagenta
+                        LevelChallenge.CLASSIC -> GamePalette3D.NeonCyan
+                    }
+                    Text(
+                        text = "${if (level.isBossLevel) "👑 " else "⚡ "}${level.challenge.label} · ${level.challenge.shortRule}",
+                        color = challengeAccent.copy(alpha = if (unlocked) 0.95f else 0.45f),
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 2,
+                    )
                 }
                 if (unlocked) {
                     Box(
@@ -678,9 +766,19 @@ private fun ActivePlayContent(
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
-                    text = "Min. ${round.level.minWordLength} lettere · Parole Scuola ${round.foundThemeWordsCount}/${round.level.themeWords.size}",
-                    color = GamePalette3D.TextSecondary,
+                    text = buildString {
+                        append(round.level.challenge.label)
+                        append(" · Min. ${round.level.minWordLength} let.")
+                        if (round.level.requiredThemeWords > 0) {
+                            append(" · Scuola ${round.foundThemeWordsCount}/${round.level.requiredThemeWords}")
+                        }
+                        if (round.frozenIndices.isNotEmpty()) {
+                            append(" · ❄ ${round.frozenIndices.size}")
+                        }
+                    },
+                    color = GamePalette3D.NeonCyan,
                     fontSize = 11.sp,
+                    fontWeight = FontWeight.SemiBold,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -859,6 +957,7 @@ private fun ActivePlayContent(
                 tiles = round.tiles,
                 selectedIndices = round.selectedIndices,
                 hintIndices = round.highlightedHintIndices,
+                frozenIndices = round.frozenIndices,
                 isCurrentWordTheme = isThemePreview,
                 isCurrentWordValid = isValidPreview,
                 onSwipeStart = onSwipeStart,

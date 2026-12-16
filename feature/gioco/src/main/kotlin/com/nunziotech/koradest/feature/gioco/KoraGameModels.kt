@@ -8,6 +8,17 @@ enum class TileBonus(val badge: String, val letterMultiplier: Int, val wordMulti
     TRIPLE_WORD("3W", 1, 3),
 }
 
+enum class LevelChallenge(val label: String, val shortRule: String) {
+    CLASSIC("Sfida Classica", "Forma parole per raggiungere l'obiettivo"),
+    SPEED_BLITZ("Corsa al Tempo", "Timer serrato · +5s per ogni parola da 5+ lettere"),
+    THEME_HUNTER("Caccia Scuola", "Trova le parole chiave della scuola (×2,5 punti)"),
+    LONG_WORDS("Parole Lunghe", "Solo parole lunghe · bonus lunghezza maggiorati"),
+    COMBO_FEVER("Febbre Combo", "Catena rapida fino a ×3,0 punti!"),
+    FROZEN_TILES("Ghiaccio 3D", "Spezza le tessere ghiacciate (+40 pt ciascuna)"),
+    NO_HINTS("Senza Rete", "Zero indizi · +40% XP bonus!"),
+    BOSS_EXAM("Esame Finale", "Livello Boss: ghiaccio, parole chiave e 2× XP!"),
+}
+
 data class GameTile(
     val index: Int,
     val row: Int,
@@ -24,20 +35,34 @@ data class SchoolLesson(
     val proTip: String,
 )
 
-data class GameLevel(
+data class GameChapter(
     val number: Int,
     val title: String,
     val subtitle: String,
+)
+
+data class GameLevel(
+    val number: Int,
+    val chapter: Int,
+    val title: String,
+    val subtitle: String,
     val difficultyLabel: String,
+    val challenge: LevelChallenge,
     val gridSize: Int,
     val timeLimitSeconds: Int,
     val minWordLength: Int,
     val targetScore: Int,
     val twoStarScore: Int,
     val threeStarScore: Int,
+    val requiredThemeWords: Int,
+    val frozenTileCount: Int,
+    val hintsAllowed: Int,
+    val shufflesAllowed: Int,
     val themeWords: List<String>,
     val lesson: SchoolLesson,
-)
+) {
+    val isBossLevel: Boolean get() = challenge == LevelChallenge.BOSS_EXAM
+}
 
 data class FoundWord(
     val word: String,
@@ -58,21 +83,25 @@ data class PlayerGameProgress(
 
     val rankTitle: String
         get() = when {
-            totalXp >= 15_000 -> "Leggenda della Scuola"
-            totalXp >= 9_000 -> "Dirigente Illuminato"
-            totalXp >= 5_000 -> "Maestro ARAN"
-            totalXp >= 2_500 -> "Esperto CCNL"
-            totalXp >= 900 -> "Docente di Ruolo"
+            totalXp >= 90_000 -> "Ministro Onorario"
+            totalXp >= 60_000 -> "Leggenda della Scuola"
+            totalXp >= 35_000 -> "Dirigente Illuminato"
+            totalXp >= 18_000 -> "Maestro ARAN"
+            totalXp >= 8_000 -> "Esperto CCNL"
+            totalXp >= 3_000 -> "Docente di Ruolo"
+            totalXp >= 900 -> "Supplente Esperto"
             else -> "Supplente Curioso"
         }
 
     val nextRankXp: Int
         get() = when {
-            totalXp >= 15_000 -> 20_000
-            totalXp >= 9_000 -> 15_000
-            totalXp >= 5_000 -> 9_000
-            totalXp >= 2_500 -> 5_000
-            totalXp >= 900 -> 2_500
+            totalXp >= 90_000 -> 120_000
+            totalXp >= 60_000 -> 90_000
+            totalXp >= 35_000 -> 60_000
+            totalXp >= 18_000 -> 35_000
+            totalXp >= 8_000 -> 18_000
+            totalXp >= 3_000 -> 8_000
+            totalXp >= 900 -> 3_000
             else -> 900
         }
 }

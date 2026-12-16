@@ -170,6 +170,7 @@ internal fun Kora3DWordGrid(
     tiles: List<GameTile>,
     selectedIndices: List<Int>,
     hintIndices: Set<Int>,
+    frozenIndices: Set<Int>,
     isCurrentWordTheme: Boolean,
     isCurrentWordValid: Boolean,
     onSwipeStart: (Int) -> Unit,
@@ -299,6 +300,7 @@ internal fun Kora3DWordGrid(
                     val yPx = tile.row * (cellSizePx + spacingPx)
                     val isSelected = tile.index in selectedIndices
                     val isHinted = tile.index in hintIndices
+                    val isFrozen = tile.index in frozenIndices
 
                     Tile3D(
                         tile = tile,
@@ -306,6 +308,7 @@ internal fun Kora3DWordGrid(
                         gridSize = gridSize,
                         isSelected = isSelected,
                         isHinted = isHinted,
+                        isFrozen = isFrozen,
                         hintPulse = hintPulse,
                         isGoldHighlight = isSelected && isCurrentWordTheme,
                         isEmeraldHighlight = isSelected && isCurrentWordValid && !isCurrentWordTheme,
@@ -370,6 +373,7 @@ private fun Tile3D(
     gridSize: Int,
     isSelected: Boolean,
     isHinted: Boolean,
+    isFrozen: Boolean,
     hintPulse: Float,
     isGoldHighlight: Boolean,
     isEmeraldHighlight: Boolean,
@@ -395,24 +399,28 @@ private fun Tile3D(
         isGoldHighlight -> GamePalette3D.TileGoldTop
         isEmeraldHighlight -> Color(0xFF10B981)
         isSelected -> GamePalette3D.TileSelectedTop
+        isFrozen -> Color(0xFF38BDF8)
         else -> GamePalette3D.TileFaceTop
     }
     val faceBottomColor = when {
         isGoldHighlight -> GamePalette3D.TileGoldBottom
         isEmeraldHighlight -> Color(0xFF047857)
         isSelected -> GamePalette3D.TileSelectedBottom
+        isFrozen -> Color(0xFF0369A1)
         else -> GamePalette3D.TileFaceBottom
     }
     val slabColor = when {
         isGoldHighlight -> GamePalette3D.TileGoldSlab
         isEmeraldHighlight -> Color(0xFF064E3B)
         isSelected -> GamePalette3D.TileSelectedSlab
+        isFrozen -> Color(0xFF0C4A6E)
         else -> GamePalette3D.TileSlab
     }
     val rimColor = when {
         isGoldHighlight -> GamePalette3D.NeonGold
         isEmeraldHighlight -> GamePalette3D.NeonEmerald
         isSelected -> GamePalette3D.NeonCyan
+        isFrozen -> Color(0xFFE0F2FE)
         isHinted -> GamePalette3D.NeonGold.copy(alpha = 0.45f + 0.55f * hintPulse)
         else -> Color.White.copy(alpha = 0.22f)
     }
@@ -526,6 +534,18 @@ private fun Tile3D(
                         lineHeight = 10.sp,
                     )
                 }
+            }
+
+            // Frozen crystal indicator (top-right)
+            if (isFrozen) {
+                Text(
+                    text = "❄",
+                    color = Color(0xFFE0F2FE),
+                    fontSize = 11.sp,
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(end = 5.dp, top = 2.dp),
+                )
             }
 
             // Center bold letter

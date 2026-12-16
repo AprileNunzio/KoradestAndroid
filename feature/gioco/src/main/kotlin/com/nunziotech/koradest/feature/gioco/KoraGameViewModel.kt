@@ -42,13 +42,14 @@ data class ActiveRoundState(
     val tiles: List<GameTile>,
     val embeddedPaths: Map<String, List<Int>>,
     val selectedIndices: List<Int> = emptyList(),
+    val frozenIndices: Set<Int> = emptySet(),
     val foundWords: List<FoundWord> = emptyList(),
     val score: Int = 0,
     val remainingSeconds: Int = level.timeLimitSeconds,
     val comboCount: Int = 0,
     val lastWordTimestampMs: Long = 0L,
-    val hintsRemaining: Int = 3,
-    val shufflesRemaining: Int = 2,
+    val hintsRemaining: Int = level.hintsAllowed,
+    val shufflesRemaining: Int = level.shufflesAllowed,
     val highlightedHintIndices: Set<Int> = emptySet(),
     val feedback: WordFeedback? = null,
     val boardSeed: Int = 1,
@@ -69,21 +70,39 @@ data class ActiveRoundState(
     val foundThemeWordsCount: Int
         get() = foundWords.count { it.isThemeWord }
 
+    val themeRequirementMet: Boolean
+        get() = foundThemeWordsCount >= level.requiredThemeWords
+
     val currentStars: Int
-        get() = when {
-            score >= level.threeStarScore -> 3
-            score >= level.twoStarScore -> 2
-            score >= level.targetScore -> 1
-            else -> 0
+        get() = if (!themeRequirementMet) {
+            0
+        } else {
+            when {
+                score >= level.threeStarScore -> 3
+                score >= level.twoStarScore -> 2
+                score >= level.targetScore -> 1
+                else -> 0
+            }
         }
 
     val comboMultiplier: Float
-        get() = when {
-            comboCount >= 5 -> 2.5f
-            comboCount >= 3 -> 2.0f
-            comboCount >= 2 -> 1.5f
-            comboCount == 1 -> 1.2f
-            else -> 1.0f
+        get() = if (level.challenge == LevelChallenge.COMBO_FEVER) {
+            when {
+                comboCount >= 5 -> 3.0f
+                comboCount >= 4 -> 2.5f
+                comboCount >= 3 -> 2.0f
+                comboCount >= 2 -> 1.6f
+                comboCount == 1 -> 1.25f
+                else -> 1.0f
+            }
+        } else {
+            when {
+                comboCount >= 5 -> 2.5f
+                comboCount >= 3 -> 2.0f
+                comboCount >= 2 -> 1.5f
+                comboCount == 1 -> 1.2f
+                else -> 1.0f
+            }
         }
 }
 
@@ -115,6 +134,7 @@ class KoraGameViewModel @Inject constructor(
         if (level.number > _state.value.progress.highestUnlockedLevel) return
         val seed = (System.currentTimeMillis() % 10_000L).toInt().coerceAtLeast(1)
         val (tiles, paths) = KoraGameCatalog.generateBoard(level = level, seed = seed)
+        val frozen = KoraGameCatalog.pickFrozenIndices(level = level, seed = seed)
         _state.update {
             it.copy(
                 phase = KoraGamePhase.PLAYING,
@@ -123,7 +143,10 @@ class KoraGameViewModel @Inject constructor(
                     level = level,
                     tiles = tiles,
                     embeddedPaths = paths,
+                    frozenIndices = frozen,
                     remainingSeconds = level.timeLimitSeconds,
+                    hintsRemaining = level.hintsAllowed,
+                    shufflesRemaining = level.shufflesAllowed,
                     boardSeed = seed,
                 ),
             )
@@ -260,18 +283,24 @@ class KoraGameViewModel @Inject constructor(
             return
         }
 
-        val nextCombo = if (round.lastWordTimestampMs > 0L && now - round.lastWordTimestampMs <= COMBO_WINDOW_MS) {
+        val comboWindow = if (level.challenge == LevelChallenge.COMBO_FEVER) 7_000L else COMBO_WINDOW_MS
+        val nextCombo = if (round.lastWordTimestampMs > 0L && now - round.lastWordTimestampMs <= comboWindow) {
             round.comboCount + 1
         } else {
             1
         }
         val tempRound = round.copy(comboCount = nextCombo)
         val multiplier = tempRound.comboMultiplier
+        val shattered = selectedIndices.filter { it in round.frozenIndices }
+        val iceBonus = shattered.size * 40
         val points = KoraGameCatalog.computeWordPoints(
             tiles = selectedTiles,
             isThemeWord = isThemeWord,
             comboMultiplier = multiplier,
-        )
+            challenge = level.challenge,
+        ) + iceBonus
+
+        val timeBonusSeconds = if (level.challenge == LevelChallenge.SPEED_BLITZ && word.length >= 5) 5 else 0
         val found = FoundWord(
             word = word,
             points = points,
@@ -282,8 +311,10 @@ class KoraGameViewModel @Inject constructor(
         val newFoundWords = listOf(found) + round.foundWords
         val updatedRound = round.copy(
             selectedIndices = emptyList(),
+            frozenIndices = round.frozenIndices - shattered.toSet(),
             foundWords = newFoundWords,
             score = newScore,
+            remainingSeconds = (round.remainingSeconds + timeBonusSeconds).coerceAtMost(level.timeLimitSeconds + 30),
             comboCount = nextCombo,
             lastWordTimestampMs = now,
             highlightedHintIndices = emptySet(),
@@ -291,11 +322,13 @@ class KoraGameViewModel @Inject constructor(
                 id = feedbackCounter,
                 text = "+$points · $word",
                 subtext = when {
-                    isThemeWord -> "PAROLA SCUOLA ×2!"
+                    shattered.isNotEmpty() -> "GHIACCIO SPEZZATO +$iceBonus!"
+                    timeBonusSeconds > 0 -> "+${timeBonusSeconds}s TEMPO BONUS!"
+                    isThemeWord -> "PAROLA SCUOLA BONUS!"
                     multiplier >= 1.5f -> "COMBO ×${multiplier}!"
                     else -> null
                 },
-                kind = if (isThemeWord) WordFeedbackKind.THEME_WORD else WordFeedbackKind.VALID_WORD,
+                kind = if (isThemeWord || shattered.isNotEmpty()) WordFeedbackKind.THEME_WORD else WordFeedbackKind.VALID_WORD,
             ),
         )
 
@@ -305,7 +338,7 @@ class KoraGameViewModel @Inject constructor(
         val allThemeFound = level.themeWords.all { tw ->
             newFoundWords.any { it.word.equals(tw, ignoreCase = true) }
         }
-        if (updatedRound.currentStars == 3 && allThemeFound) {
+        if (updatedRound.currentStars == 3 && allThemeFound && updatedRound.frozenIndices.isEmpty()) {
             finishRoundEarly()
         }
     }
@@ -426,7 +459,13 @@ class KoraGameViewModel @Inject constructor(
         val timeBonusXp = round.remainingSeconds * 3
         val starBonusXp = stars * 120
         val themeBonusXp = round.foundThemeWordsCount * 45
-        val earnedXp = (round.score / 2) + timeBonusXp + starBonusXp + themeBonusXp
+        val baseXp = (round.score / 2) + timeBonusXp + starBonusXp + themeBonusXp
+        val challengeXpMult = when (round.level.challenge) {
+            LevelChallenge.BOSS_EXAM -> 2.0f
+            LevelChallenge.NO_HINTS -> 1.4f
+            else -> 1.0f
+        }
+        val earnedXp = (baseXp * challengeXpMult).toInt()
 
         val prevStars = currentProgress.levelStars[round.level.number] ?: 0
         val unlockedNewLesson = prevStars == 0

@@ -6,6 +6,8 @@ import kotlin.random.Random
 
 object KoraGameCatalog {
 
+    val chapters: List<GameChapter> = KoraGameLevels.chapters
+
     val levels: List<GameLevel> = KoraGameLevels.all
 
     val validWords: Set<String> by lazy {
@@ -36,6 +38,7 @@ object KoraGameCatalog {
         tiles: List<GameTile>,
         isThemeWord: Boolean,
         comboMultiplier: Float,
+        challenge: LevelChallenge = LevelChallenge.CLASSIC,
     ): Int {
         var base = 0
         var wordMult = 1
@@ -44,15 +47,26 @@ object KoraGameCatalog {
             wordMult *= tile.bonus.wordMultiplier
         }
         val lengthBonus = when {
-            tiles.size >= 8 -> 200
-            tiles.size == 7 -> 140
-            tiles.size == 6 -> 90
-            tiles.size == 5 -> 50
-            tiles.size == 4 -> 20
+            tiles.size >= 8 -> 220
+            tiles.size == 7 -> 150
+            tiles.size == 6 -> 100
+            tiles.size == 5 -> 55
+            tiles.size == 4 -> 22
             else -> 0
+        } * if (challenge == LevelChallenge.LONG_WORDS) 2 else 1
+        val themeMult = when {
+            isThemeWord && challenge == LevelChallenge.THEME_HUNTER -> 2.5f
+            isThemeWord -> 2.0f
+            else -> 1.0f
         }
-        val themeMult = if (isThemeWord) 2.0f else 1.0f
         return ((base * wordMult + lengthBonus) * themeMult * comboMultiplier).roundToInt()
+    }
+
+    fun pickFrozenIndices(level: GameLevel, seed: Int): Set<Int> {
+        if (level.frozenTileCount <= 0) return emptySet()
+        val total = level.gridSize * level.gridSize
+        val rng = Random(level.number * 4999 + seed * 31)
+        return (0 until total).shuffled(rng).take(level.frozenTileCount).toSet()
     }
 
     /**

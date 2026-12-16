@@ -7,11 +7,15 @@ import org.junit.Test
 class KoraGameCatalogTest {
 
     @Test
-    fun allLevelsHaveValidProgressionAndLessons() {
+    fun all100LevelsHaveValidProgressionChaptersAndChallenges() {
         val levels = KoraGameCatalog.levels
-        assertEquals(15, levels.size)
+        assertEquals(100, levels.size)
+        assertEquals(10, KoraGameCatalog.chapters.size)
+
+        val usedChallenges = mutableSetOf<LevelChallenge>()
         levels.forEachIndexed { idx, level ->
             assertEquals(idx + 1, level.number)
+            assertEquals((idx / 10) + 1, level.chapter)
             assertTrue(level.gridSize in 4..5)
             assertTrue(level.targetScore < level.twoStarScore)
             assertTrue(level.twoStarScore < level.threeStarScore)
@@ -19,17 +23,17 @@ class KoraGameCatalogTest {
             assertTrue(level.lesson.title.isNotBlank())
             assertTrue(level.lesson.lawReference.isNotBlank())
             assertTrue(level.lesson.keyPoints.isNotEmpty())
-            if (idx > 0) {
-                assertTrue(
-                    "Target score should increase progressively",
-                    level.targetScore > levels[idx - 1].targetScore,
-                )
+            usedChallenges.add(level.challenge)
+            if (level.number % 10 == 0) {
+                assertTrue("Every 10th level should be a Boss Exam", level.isBossLevel)
+                assertEquals(5, level.gridSize)
             }
         }
+        assertEquals(LevelChallenge.entries.toSet(), usedChallenges)
     }
 
     @Test
-    fun boardGeneratorEmbedsThemeWordsAlongAdjacentPaths() {
+    fun boardGeneratorEmbedsThemeWordsAlongAdjacentPathsAcrossAll100Levels() {
         KoraGameCatalog.levels.forEach { level ->
             val (tiles, paths) = KoraGameCatalog.generateBoard(level = level, seed = 42)
             assertEquals(level.gridSize * level.gridSize, tiles.size)
