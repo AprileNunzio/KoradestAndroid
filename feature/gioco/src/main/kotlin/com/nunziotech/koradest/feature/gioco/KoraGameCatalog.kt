@@ -81,26 +81,40 @@ object KoraGameCatalog {
         val size = level.gridSize
         val total = size * size
         val rng = Random(level.number * 1009 + seed * 7919)
-        val grid = CharArray(total) { '\u0000' }
-        val embeddedPaths = LinkedHashMap<String, List<Int>>()
-
         val wordsToPlace = priorityWords
             .map { it.uppercase() }
             .distinct()
-            .sortedByDescending { it.length }
 
-        for (word in wordsToPlace) {
-            val path = tryPlaceWord(grid, size, word, rng)
-            if (path != null) {
-                word.forEachIndexed { i, ch -> grid[path[i]] = ch }
-                embeddedPaths[word] = path
+        var bestGrid = CharArray(total) { '\u0000' }
+        var bestPaths = LinkedHashMap<String, List<Int>>()
+
+        for (attempt in 0 until 12) {
+            val attemptRng = Random(level.number * 1009 + seed * 7919 + attempt * 3571)
+            val candidateGrid = CharArray(total) { '\u0000' }
+            val candidatePaths = LinkedHashMap<String, List<Int>>()
+            val orderedWords = when {
+                attempt == 0 -> wordsToPlace.sortedByDescending { it.length }
+                attempt == 1 -> wordsToPlace.sortedBy { it.length }
+                else -> wordsToPlace.shuffled(attemptRng)
+            }
+            for (word in orderedWords) {
+                val path = tryPlaceWord(candidateGrid, size, word, attemptRng)
+                if (path != null) {
+                    word.forEachIndexed { i, ch -> candidateGrid[path[i]] = ch }
+                    candidatePaths[word] = path
+                }
+            }
+            if (candidatePaths.size > bestPaths.size) {
+                bestGrid = candidateGrid
+                bestPaths = candidatePaths
+                if (bestPaths.size == wordsToPlace.size) break
             }
         }
 
         // Fill remaining empty cells with Italian-weighted letters
         for (i in 0 until total) {
-            if (grid[i] == '\u0000') {
-                grid[i] = KoraWordBank.ITALIAN_FILLER_POOL[rng.nextInt(KoraWordBank.ITALIAN_FILLER_POOL.length)]
+            if (bestGrid[i] == '\u0000') {
+                bestGrid[i] = KoraWordBank.ITALIAN_FILLER_POOL[rng.nextInt(KoraWordBank.ITALIAN_FILLER_POOL.length)]
             }
         }
 
@@ -111,11 +125,11 @@ object KoraGameCatalog {
                 index = index,
                 row = index / size,
                 col = index % size,
-                letter = grid[index],
+                letter = bestGrid[index],
                 bonus = bonusMap[index] ?: TileBonus.NONE,
             )
         }
-        return tiles to embeddedPaths
+        return tiles to bestPaths
     }
 
     private fun tryPlaceWord(
