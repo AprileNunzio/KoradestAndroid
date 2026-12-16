@@ -205,4 +205,100 @@ class FiscalAdvisorEngineTest {
         assertTrue(sim.silentConsentAlert)
         assertTrue(sim.pros.isNotEmpty() && sim.cons.isNotEmpty())
     }
+
+    @Test
+    fun pdfParserExtractsInpsCuAnd730FieldsOffline() {
+        val cuText = """
+            CERTIFICAZIONE UNICA 2026
+            INPS - Istituto Nazionale della Previdenza Sociale (NASpI)
+            Redditi di lavoro dipendente 8.450,50
+            Ritenute IRPEF 1.120,00
+            Trattamento integrativo erogato 350,00
+        """.trimIndent()
+        val parsedCu = FiscalPdfParser.parseExtraCuText(cuText)
+        assertEquals(2025, parsedCu.taxYear)
+        assertEquals(ExtraCuSource.INPS_NASPI, parsedCu.sourceType)
+        assertEquals(845_050L, parsedCu.employmentIncomeCents)
+        assertEquals(112_000L, parsedCu.irpefWithheldCents)
+        assertEquals(35_000L, parsedCu.integrativeTreatmentCents)
+
+        val text730 = """
+            MODELLO 730/2025
+            Reddito complessivo 26.500,00
+            Totale detrazioni 980,00
+            Importo che sarà rimborsato 640,25
+        """.trimIndent()
+        val parsed730 = FiscalPdfParser.parse730Text(text730)
+        assertEquals(2024, parsed730.taxYear)
+        assertEquals(2_650_000L, parsed730.totalIncomeCents)
+        assertEquals(98_000L, parsed730.totalDeductionsCents)
+        assertEquals(64_025L, parsed730.outcomeCents)
+    }
+
+    @Test
+    fun aranPayTableAuditorAndWhatIfSimulatorWorkAccurately() {
+        val audit = AranPayTableAuditor.audit(
+            payslips = emptyList(),
+            roleGroup = AranRoleGroup.DOCENTE_SECONDARIA_II,
+            stepYears = 9,
+        )
+        assertEquals(AranAuditStatus.INSUFFICIENT_DATA, audit.status)
+        assertEquals(15, audit.nextStepYears)
+        assertTrue(audit.nextStepMonthlyGrossGainCents > 0L)
+
+        val extraTask = FiscalWhatIfSimulator.simulateExtraTask(
+            grossExtraCents = 200_000L, // €2.000 PNRR
+            currentAnnualTaxableIncomeCents = 2_750_000L, // €27.500 -> crosses €28k!
+            taxYear = 2026,
+        )
+        assertTrue(extraTask.netInPocketCents in 100_000L..160_000L)
+        assertTrue(extraTask.crossesBracketWarning)
+
+        val esperoTopUp = FiscalWhatIfSimulator.simulateEsperoTopUp(
+            extraVoluntaryCents = 100_000L, // €1.000
+            alreadyContributedCents = 50_000L,
+            currentAnnualTaxableIncomeCents = 3_000_000L, // 33% in 2026
+            taxYear = 2026,
+        )
+        assertEquals(33_000L, esperoTopUp.irpefSavingCents)
+        assertEquals(67_000L, esperoTopUp.realNetCostCents)
+    }
+
+    @Test
+    fun deadlinesAndIseeChecklistAdaptToUserProfile() {
+        val person = FiscalPersonContext(
+            birthDate = LocalDate.of(1992, 5, 1),
+            dependents = listOf(
+                AdvisorDependent(LocalDate.of(2021, 3, 1), isSpouse = false, isChild = true, taxDependent = true, hasLaw104 = false),
+            ),
+            schoolProfile = SchoolProfile(
+                schoolName = "IC Roma",
+                mechanographicCode = "RMIC000001",
+                city = "Roma",
+                province = "RM",
+                staffCategory = StaffCategory.TEACHER,
+                role = "Docente",
+                contractType = ContractType.FIXED_TERM_UNTIL_30_JUNE,
+                serviceStart = LocalDate.of(2025, 9, 1),
+                contractEnd = LocalDate.of(2026, 6, 30),
+                weeklyHours = 18,
+                campus = "",
+                serviceProtocol = "",
+                notes = "",
+            ),
+        )
+        val deadlines = FiscalDeadlinesAndIsee.upcomingDeadlines(
+            today = LocalDate.of(2026, 2, 10),
+            person = person,
+            plan = FamilyPlan(),
+            hasMultiCu = true,
+        )
+        assertTrue(deadlines.any { it.id == "dl_isee_feb28" })
+        assertTrue(deadlines.any { it.id == "dl_naspi_68d" })
+        assertTrue(deadlines.any { it.id == "dl_carta_docente_aug31" })
+        assertTrue(deadlines.any { it.id == "dl_acconto_nov30" })
+
+        val checklist = FiscalDeadlinesAndIsee.buildIseeChecklist(FamilyPlan(), person, emptyList())
+        assertEquals(5, checklist.items.size)
+    }
 }

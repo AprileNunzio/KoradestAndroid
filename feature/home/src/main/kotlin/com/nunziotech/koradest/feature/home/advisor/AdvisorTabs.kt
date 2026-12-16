@@ -71,6 +71,8 @@ internal fun LazyListScope.overviewTabItems(
     report: FiscalAdvisoryReport,
     onOpenExtraCu: () -> Unit,
     onOpenIsee: () -> Unit,
+    onOpenMedical: () -> Unit,
+    onExportCafPdf: () -> Unit,
 ) {
     item(key = "hero_verdict") {
         val (colors, title, subtitle, headline) = when (report.verdict) {
@@ -125,20 +127,36 @@ internal fun LazyListScope.overviewTabItems(
     }
 
     item(key = "quick_profile_actions") {
-        ResponsiveRowOrColumn(
-            first = { mod ->
-                FilledTonalButton(
-                    onClick = onOpenExtraCu,
-                    modifier = mod.heightIn(min = Dimensions.MinTouchTarget),
-                ) { Text("+ Altra CU (es. NASpI)") }
-            },
-            second = { mod ->
-                OutlinedButton(
-                    onClick = onOpenIsee,
-                    modifier = mod.heightIn(min = Dimensions.MinTouchTarget),
-                ) { Text("Imposta ISEE") }
-            },
-        )
+        Column(verticalArrangement = Arrangement.spacedBy(Spacing.Xs)) {
+            ResponsiveRowOrColumn(
+                first = { mod ->
+                    Button(
+                        onClick = onOpenMedical,
+                        modifier = mod.heightIn(min = Dimensions.MinTouchTarget),
+                    ) { Text("+ Farmaco / Visita") }
+                },
+                second = { mod ->
+                    FilledTonalButton(
+                        onClick = onOpenExtraCu,
+                        modifier = mod.heightIn(min = Dimensions.MinTouchTarget),
+                    ) { Text("+ Altra CU / PDF") }
+                },
+            )
+            ResponsiveRowOrColumn(
+                first = { mod ->
+                    OutlinedButton(
+                        onClick = onExportCafPdf,
+                        modifier = mod.heightIn(min = Dimensions.MinTouchTarget),
+                    ) { Text("Esporta Fascicolo CAF (PDF)") }
+                },
+                second = { mod ->
+                    OutlinedButton(
+                        onClick = onOpenIsee,
+                        modifier = mod.heightIn(min = Dimensions.MinTouchTarget),
+                    ) { Text("Imposta ISEE") }
+                },
+            )
+        }
     }
 
     item(key = "sec_credits") {
@@ -184,6 +202,8 @@ internal fun LazyListScope.reliefsTabItems(
     report: FiscalAdvisoryReport,
     dossier: FiscalDossier,
     onOpenIsee: () -> Unit,
+    onOpenMedical: () -> Unit,
+    onExportCafPdf: () -> Unit,
     onUpdateRentType: (RentContractType) -> Unit,
 ) {
     item(key = "medical_card") {
@@ -219,6 +239,20 @@ internal fun LazyListScope.reliefsTabItems(
                     },
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                ResponsiveRowOrColumn(
+                    first = { mod ->
+                        Button(
+                            onClick = onOpenMedical,
+                            modifier = mod.heightIn(min = Dimensions.MinTouchTarget),
+                        ) { Text("+ Registra farmaco") }
+                    },
+                    second = { mod ->
+                        OutlinedButton(
+                            onClick = onExportCafPdf,
+                            modifier = mod.heightIn(min = Dimensions.MinTouchTarget),
+                        ) { Text("Esporta PDF CAF") }
+                    },
                 )
             }
         }

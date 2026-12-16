@@ -4,15 +4,24 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.nunziotech.koradest.core.domain.Computation
 import com.nunziotech.koradest.core.domain.calc.AdvisorDependent
+import com.nunziotech.koradest.core.domain.calc.AranPayAuditResult
+import com.nunziotech.koradest.core.domain.calc.AranPayTableAuditor
+import com.nunziotech.koradest.core.domain.calc.AranRoleGroup
 import com.nunziotech.koradest.core.domain.calc.FiscalAdvisorEngine
 import com.nunziotech.koradest.core.domain.calc.FiscalAdvisoryReport
+import com.nunziotech.koradest.core.domain.calc.FiscalDeadline
+import com.nunziotech.koradest.core.domain.calc.FiscalDeadlinesAndIsee
 import com.nunziotech.koradest.core.domain.calc.FiscalPersonContext
+import com.nunziotech.koradest.core.domain.calc.IseeChecklistSummary
+import com.nunziotech.koradest.core.domain.calc.Tax730Calculator
 import com.nunziotech.koradest.core.domain.repository.AbsenceRepository
 import com.nunziotech.koradest.core.domain.repository.BudgetRepository
 import com.nunziotech.koradest.core.domain.repository.CurrentServiceSource
 import com.nunziotech.koradest.core.domain.repository.FamilyPlanRepository
 import com.nunziotech.koradest.core.domain.repository.NoipaRepository
 import com.nunziotech.koradest.core.domain.repository.SchoolRepository
+import com.nunziotech.koradest.core.model.BudgetCategory
+import com.nunziotech.koradest.core.model.BudgetEntry
 import com.nunziotech.koradest.core.model.EsperoCompartment
 import com.nunziotech.koradest.core.model.ExtraCuRecord
 import com.nunziotech.koradest.core.model.ExtraCuSource
@@ -39,13 +48,17 @@ data class AdvisorUiState(
     val loading: Boolean = true,
     val report: FiscalAdvisoryReport? = null,
     val plan: FamilyPlan = FamilyPlan(),
+    val entries: List<BudgetEntry> = emptyList(),
+    val aranAudit: AranPayAuditResult? = null,
+    val deadlines: List<FiscalDeadline> = emptyList(),
+    val iseeChecklist: IseeChecklistSummary? = null,
 )
 
 private data class AdvisorSourcesA(
     val payslips: List<com.nunziotech.koradest.core.model.Payslip>,
     val certificates: List<com.nunziotech.koradest.core.model.TaxCertificate>,
     val annualSalaries: List<com.nunziotech.koradest.core.model.AnnualSalary>,
-    val budgetEntries: List<com.nunziotech.koradest.core.model.BudgetEntry>,
+    val budgetEntries: List<BudgetEntry>,
     val plan: FamilyPlan,
 )
 
@@ -55,10 +68,15 @@ private data class AdvisorSourcesB(
     val selectedYear: Int?,
 )
 
+private data class AranSelection(
+    val roleGroup: AranRoleGroup? = null,
+    val stepYears: Int = 0,
+)
+
 @HiltViewModel
 class AdvisorViewModel @Inject constructor(
     noipaRepository: NoipaRepository,
-    budgetRepository: BudgetRepository,
+    private val budgetRepository: BudgetRepository,
     private val familyPlanRepository: FamilyPlanRepository,
     absenceRepository: AbsenceRepository,
     schoolRepository: SchoolRepository,
@@ -68,6 +86,7 @@ class AdvisorViewModel @Inject constructor(
 ) : ViewModel() {
 
     private val selectedYear = MutableStateFlow<Int?>(null)
+    private val aranSelection = MutableStateFlow(AranSelection())
 
     private val sourcesA = combine(
         noipaRepository.observeSnapshot(),
@@ -109,7 +128,8 @@ class AdvisorViewModel @Inject constructor(
         AdvisorSourcesB(absences = absences, person = person, selectedYear = year)
     }
 
-    val state: StateFlow<AdvisorUiState> = combine(sourcesA, sourcesB) { a, b ->
+    val state: StateFlow<AdvisorUiState> = combine(sourcesA, sourcesB, aranSelection) { a, b, aranSel ->
+        val today = LocalDate.now()
         val report = FiscalAdvisorEngine.analyze(
             payslips = a.payslips,
             certificates = a.certificates,
@@ -118,16 +138,70 @@ class AdvisorViewModel @Inject constructor(
             plan = a.plan,
             absences = b.absences,
             person = b.person,
-            today = LocalDate.now(),
+            today = today,
             requestedYear = b.selectedYear,
         )
-        AdvisorUiState(loading = false, report = report, plan = a.plan)
+        val roleGroup = aranSel.roleGroup ?: AranPayTableAuditor.detectRoleGroup(b.person.schoolProfile)
+        val aranAudit = AranPayTableAuditor.audit(
+            payslips = a.payslips,
+            roleGroup = roleGroup,
+            stepYears = aranSel.stepYears,
+        )
+        val hasMultiCu = report.yearlyHistory.any { it.multiCuRisk }
+        val deadlines = FiscalDeadlinesAndIsee.upcomingDeadlines(
+            today = today,
+            person = b.person,
+            plan = a.plan,
+            hasMultiCu = hasMultiCu,
+        )
+        val iseeChecklist = FiscalDeadlinesAndIsee.buildIseeChecklist(
+            plan = a.plan,
+            person = b.person,
+            certificates = a.certificates,
+        )
+        AdvisorUiState(
+            loading = false,
+            report = report,
+            plan = a.plan,
+            entries = a.budgetEntries,
+            aranAudit = aranAudit,
+            deadlines = deadlines,
+            iseeChecklist = iseeChecklist,
+        )
     }
         .flowOn(computation)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000L), AdvisorUiState())
 
     fun selectYear(year: Int) {
         selectedYear.value = year
+    }
+
+    fun selectAranProfile(roleGroup: AranRoleGroup? = null, stepYears: Int? = null) {
+        val cur = aranSelection.value
+        aranSelection.value = cur.copy(
+            roleGroup = roleGroup ?: cur.roleGroup,
+            stepYears = stepYears ?: cur.stepYears,
+        )
+    }
+
+    fun addQuickMedicalExpense(description: String, amountCents: Long, date: LocalDate, paidInCash: Boolean) {
+        viewModelScope.launch {
+            val notes = buildString {
+                append(Tax730Calculator.Tag730)
+                if (paidInCash) append(' ').append(Tax730Calculator.TagCash)
+            }
+            val entry = BudgetEntry(
+                id = UUID.randomUUID().toString(),
+                date = date,
+                description = description,
+                amountCents = amountCents,
+                category = BudgetCategory.HEALTH,
+                recurring = false,
+                notes = notes,
+                sourcePayslipId = null,
+            )
+            budgetRepository.saveEntry(entry)
+        }
     }
 
     fun saveIsee(valueCents: Long?, year: Int?) {
