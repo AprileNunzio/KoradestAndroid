@@ -169,6 +169,9 @@ fun KoradestApp(
                         composable<com.nunziotech.koradest.navigation.AdvisorRoute> {
                             com.nunziotech.koradest.feature.home.advisor.AdvisorRoute(onBack = navigateBack)
                         }
+                        composable<com.nunziotech.koradest.navigation.KoraGameRoute> {
+                            com.nunziotech.koradest.feature.home.game.KoraGameRoute(onBack = navigateBack)
+                        }
                         composable<AutoFillRoute> { AutoFillScreenRoute(onBack = navigateBack) }
                         composable<JourneyRoute> { JourneyScreenRoute(onBack = navigateBack) }
                         composable<CareerRoute> {
@@ -198,7 +201,8 @@ fun KoradestApp(
                         }
                     }
 
-                    if (assistantMascotEnabled) {
+                    val isInKoraGame = current?.hasRoute(com.nunziotech.koradest.navigation.KoraGameRoute::class) == true
+                    if (assistantMascotEnabled && !isInKoraGame) {
                         val koraTip = koraTipForDestination(current, openShortcut)
                         com.nunziotech.koradest.core.designsystem.rich.KoraAssistantOverlay(
                             mood = koraTip.mood,
@@ -206,7 +210,13 @@ fun KoradestApp(
                             message = koraTip.message,
                             actionLabel = koraTip.actionLabel,
                             onAction = koraTip.onAction,
-                            modifier = Modifier.align(androidx.compose.ui.Alignment.BottomEnd),
+                            playLabel = "Gioca · Sfida Scuola",
+                            onPlay = {
+                                navController.navigate(com.nunziotech.koradest.navigation.KoraGameRoute) {
+                                    launchSingleTop = true
+                                }
+                            },
+                            modifier = Modifier.fillMaxSize(),
                         )
                     }
                 }
