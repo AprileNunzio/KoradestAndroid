@@ -6,7 +6,6 @@ import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
 import android.net.http.SslError
-import android.os.Build
 import android.os.Message
 import android.view.ViewGroup
 import android.webkit.CookieManager
@@ -307,7 +306,6 @@ private class WebViewHolder(
     }
 
     private fun openNativeAppLink(view: WebView, target: Uri): Boolean {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return false
         val appLinkIntent = Intent(Intent.ACTION_VIEW, target)
             .addCategory(Intent.CATEGORY_BROWSABLE)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REQUIRE_NON_BROWSER)
