@@ -2,6 +2,7 @@ package com.nunziotech.koradest.feature.home
 
 import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AccountBalance
 import androidx.compose.material.icons.filled.AccountBalanceWallet
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Timeline
@@ -23,6 +24,10 @@ data class HomeApp(
 
 object HomeApps {
     val all: List<HomeApp> = listOf(
+        HomeApp(
+            HomeShortcut.ADVISOR, R.string.home_app_advisor, R.string.home_app_advisor_hint,
+            Icons.Filled.AccountBalance, Gradients.Berry,
+        ),
         HomeApp(
             HomeShortcut.CAREER, R.string.home_app_career, R.string.home_app_career_hint,
             Icons.Filled.WorkspacePremium, Gradients.Violet,

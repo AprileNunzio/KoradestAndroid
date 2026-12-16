@@ -81,4 +81,5 @@ data class FamilyPlan(
     val savingsGoals: List<SavingsGoal> = emptyList(),
     val assets: List<FamilyAsset> = emptyList(),
     val ignoredNoipaSourceIds: Set<String> = emptySet(),
+    val fiscalDossier: FiscalDossier = FiscalDossier(),
 )

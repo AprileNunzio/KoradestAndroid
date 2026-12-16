@@ -52,6 +52,9 @@ data object FamilyHubRoute
 @Serializable
 data object SearchRoute
 
+@Serializable
+data object AdvisorRoute
+
 enum class TopLevelDestination(
     val route: Any,
     @StringRes val label: Int,

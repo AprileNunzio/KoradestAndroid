@@ -4,6 +4,8 @@
     <string name="home_app_family_budget">Family budget</string>
     <string name="home_app_noipa">NoiPA</string>
     <string name="home_app_profile">Personal Profile</string>
+    <string name="home_app_advisor">Tax &amp; Rights Advisor</string>
+    <string name="home_app_advisor_hint">730, credits, tax risks, Espero &amp; ARAN</string>
     <string name="hub_budget_subtitle">Income, expenses and transactions</string>
     <string name="hub_family_title">Accounts and forecasts</string>
     <string name="hub_family_subtitle">Accounts, budgets, goals and forecasts</string>

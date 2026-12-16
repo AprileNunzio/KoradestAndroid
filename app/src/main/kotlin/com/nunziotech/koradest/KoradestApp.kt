@@ -157,6 +157,9 @@ fun KoradestApp(
                     composable<SearchRoute> {
                         SearchScreenRoute(onOpen = openShortcut, onBack = navigateBack)
                     }
+                    composable<com.nunziotech.koradest.navigation.AdvisorRoute> {
+                        com.nunziotech.koradest.feature.home.advisor.AdvisorRoute(onBack = navigateBack)
+                    }
                     composable<AutoFillRoute> { AutoFillScreenRoute(onBack = navigateBack) }
                     composable<JourneyRoute> { JourneyScreenRoute(onBack = navigateBack) }
                     composable<CareerRoute> {
@@ -204,6 +207,7 @@ private fun NavHostController.open(shortcut: HomeShortcut) {
     when (shortcut) {
         HomeShortcut.AUTOFILL -> navigate(AutoFillRoute) { launchSingleTop = true }
         HomeShortcut.JOURNEY -> navigate(JourneyRoute) { launchSingleTop = true }
+        HomeShortcut.ADVISOR -> navigate(com.nunziotech.koradest.navigation.AdvisorRoute) { launchSingleTop = true }
         HomeShortcut.CAREER -> navigateTopLevel(TopLevelDestination.CAREER)
         HomeShortcut.BUDGET -> navigateTopLevel(TopLevelDestination.BUDGET)
         HomeShortcut.NOIPA, HomeShortcut.CURRENT_PAYSLIP ->
