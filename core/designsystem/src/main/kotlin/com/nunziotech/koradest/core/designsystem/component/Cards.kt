@@ -110,7 +110,10 @@ fun KpiCard(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            Text(text = value, style = MaterialTheme.typography.headlineMedium)
+            com.nunziotech.koradest.core.designsystem.theme.FittedSingleLineText(
+                text = value,
+                style = MaterialTheme.typography.headlineMedium,
+            )
             if (supporting != null) {
                 Text(
                     text = supporting,

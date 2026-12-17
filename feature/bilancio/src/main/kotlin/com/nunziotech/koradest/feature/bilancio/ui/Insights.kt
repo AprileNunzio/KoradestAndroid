@@ -60,6 +60,7 @@ import com.nunziotech.koradest.core.designsystem.rich.shortDate
 import com.nunziotech.koradest.core.designsystem.rich.shortMonth
 import com.nunziotech.koradest.core.designsystem.theme.Dimensions
 import com.nunziotech.koradest.core.designsystem.theme.Spacing
+import com.nunziotech.koradest.core.designsystem.theme.isLargeFontScale
 import com.nunziotech.koradest.core.domain.calc.BudgetAdvice
 import com.nunziotech.koradest.core.domain.calc.BudgetAdviceKind
 import com.nunziotech.koradest.core.domain.calc.MonthPicture
@@ -172,9 +173,16 @@ private fun ChartCard(title: String, hint: String, content: @Composable () -> Un
 private fun Meter(label: String, value: String, progress: Float, color: Color) {
     val entrance = entranceProgress(label)
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.Xxs)) {
-        Row(modifier = Modifier.fillMaxWidth()) {
-            Text(label, modifier = Modifier.weight(1f))
-            Text(value, style = MaterialTheme.typography.titleSmall)
+        if (isLargeFontScale()) {
+            Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Spacing.Xxs)) {
+                Text(label)
+                Text(value, style = MaterialTheme.typography.titleSmall)
+            }
+        } else {
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.Xs)) {
+                Text(label, modifier = Modifier.weight(1f))
+                Text(value, style = MaterialTheme.typography.titleSmall)
+            }
         }
         LinearProgressIndicator(
             progress = { progress.coerceIn(0f, 1f) * entrance },

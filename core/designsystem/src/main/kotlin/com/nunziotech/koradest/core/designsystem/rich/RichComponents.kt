@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.Row
@@ -109,29 +110,66 @@ fun ListRow(
     subtitle: String? = null,
     highlight: String? = null,
     onClick: (() -> Unit)? = null,
+    stackTrailingOnLargeFont: Boolean = false,
     trailing: @Composable RowScope.() -> Unit = {},
 ) {
+    val stackTrailing = stackTrailingOnLargeFont && com.nunziotech.koradest.core.designsystem.theme.isLargeFontScale()
     SurfaceCard(modifier = modifier, onClick = onClick) {
-        Row(
-            modifier = Modifier.padding(horizontal = Spacing.S, vertical = Spacing.Xs),
-            horizontalArrangement = Arrangement.spacedBy(Spacing.S),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            if (leading != null) leading() else IconBadge(icon, accent)
-            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(title, style = MaterialTheme.typography.titleSmall)
-                if (highlight != null) {
-                    Pill(highlight, Accent.PRIMARY)
+        if (stackTrailing) {
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.S, vertical = Spacing.Xs),
+                verticalArrangement = Arrangement.spacedBy(Spacing.Xs),
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.S),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    if (leading != null) leading() else IconBadge(icon, accent)
+                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(title, style = MaterialTheme.typography.titleSmall)
+                        if (highlight != null) {
+                            Pill(highlight, Accent.PRIMARY)
+                        }
+                        if (!subtitle.isNullOrBlank()) {
+                            Text(
+                                text = subtitle,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
                 }
-                if (!subtitle.isNullOrBlank()) {
-                    Text(
-                        text = subtitle,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.Xs, Alignment.End),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    trailing()
                 }
             }
-            trailing()
+        } else {
+            Row(
+                modifier = Modifier.padding(horizontal = Spacing.S, vertical = Spacing.Xs),
+                horizontalArrangement = Arrangement.spacedBy(Spacing.S),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (leading != null) leading() else IconBadge(icon, accent)
+                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(title, style = MaterialTheme.typography.titleSmall)
+                    if (highlight != null) {
+                        Pill(highlight, Accent.PRIMARY)
+                    }
+                    if (!subtitle.isNullOrBlank()) {
+                        Text(
+                            text = subtitle,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+                trailing()
+            }
         }
     }
 }
@@ -160,7 +198,7 @@ fun SummaryCard(
     GradientCard(colors = colors, modifier = modifier.appear(1), watermark = icon) {
         Column(modifier = Modifier.padding(Spacing.M), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(label, style = MaterialTheme.typography.labelLarge, color = OnGradient)
-            Text(
+            com.nunziotech.koradest.core.designsystem.theme.FittedSingleLineText(
                 text = value,
                 style = MaterialTheme.typography.headlineLarge,
                 fontWeight = FontWeight.Bold,
@@ -175,8 +213,9 @@ fun SummaryCard(
 fun MonthBadge(month: YearMonth, colors: List<Color>, modifier: Modifier = Modifier) {
     Column(
         modifier = modifier
-            .size(48.dp)
-            .background(Brush.linearGradient(colors), MaterialTheme.shapes.large),
+            .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
+            .background(Brush.linearGradient(colors), MaterialTheme.shapes.large)
+            .padding(horizontal = Spacing.Xs, vertical = Spacing.Xxs),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
@@ -186,8 +225,15 @@ fun MonthBadge(month: YearMonth, colors: List<Color>, modifier: Modifier = Modif
             fontWeight = FontWeight.Bold,
             color = OnGradient,
             maxLines = 1,
+            softWrap = false,
         )
-        Text((month.year % 100).toString().padStart(2, '0'), style = MaterialTheme.typography.labelSmall, color = OnGradient)
+        Text(
+            text = (month.year % 100).toString().padStart(2, '0'),
+            style = MaterialTheme.typography.labelSmall,
+            color = OnGradient,
+            maxLines = 1,
+            softWrap = false,
+        )
     }
 }
 
@@ -203,14 +249,29 @@ fun Explanation(text: String, modifier: Modifier = Modifier) {
 
 @Composable
 fun GroupTitle(text: String, modifier: Modifier = Modifier, trailing: String? = null) {
-    Row(
-        modifier = modifier.fillMaxWidth().padding(top = Spacing.Xxs, start = Spacing.Xxs, end = Spacing.Xxs),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(text, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-        if (trailing != null) {
+    if (trailing != null && com.nunziotech.koradest.core.designsystem.theme.isLargeFontScale()) {
+        Column(
+            modifier = modifier.fillMaxWidth().padding(top = Spacing.Xxs, start = Spacing.Xxs, end = Spacing.Xxs),
+            verticalArrangement = Arrangement.spacedBy(Spacing.Xxs),
+        ) {
+            Text(text, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             Text(trailing, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+        }
+    } else {
+        Row(
+            modifier = modifier.fillMaxWidth().padding(top = Spacing.Xxs, start = Spacing.Xxs, end = Spacing.Xxs),
+            horizontalArrangement = Arrangement.spacedBy(Spacing.S),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = text,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.weight(1f),
+            )
+            if (trailing != null) {
+                Text(trailing, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+            }
         }
     }
 }
@@ -234,20 +295,35 @@ fun <T> ChoiceChips(options: List<T>, selected: T, label: @Composable (T) -> Str
 
 @Composable
 fun LabelValue(label: String, value: String, modifier: Modifier = Modifier) {
-    Row(modifier = modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.S)) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.weight(1f),
-        )
-        Text(
-            text = value,
-            style = MaterialTheme.typography.bodyMedium,
-            fontWeight = FontWeight.Bold,
-            textAlign = TextAlign.End,
-            modifier = Modifier.weight(1f),
-        )
+    if (com.nunziotech.koradest.core.designsystem.theme.isExtraLargeFontScale()) {
+        Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Text(
+                text = value,
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.Bold,
+            )
+        }
+    } else {
+        Row(modifier = modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.S)) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.weight(1f),
+            )
+            Text(
+                text = value,
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.End,
+                modifier = Modifier.weight(1f),
+            )
+        }
     }
 }
 
@@ -263,8 +339,9 @@ data class Stat(val label: String, val value: String)
 
 @Composable
 fun StatGrid(stats: List<Stat>, modifier: Modifier = Modifier) {
+    val columns = if (com.nunziotech.koradest.core.designsystem.theme.isLargeFontScale()) 1 else StatColumns
     Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Spacing.Xxs)) {
-        stats.chunked(StatColumns).forEach { row ->
+        stats.chunked(columns).forEach { row ->
             Row(
                 modifier = Modifier.height(IntrinsicSize.Max),
                 horizontalArrangement = Arrangement.spacedBy(Spacing.Xxs),
@@ -285,7 +362,7 @@ fun StatGrid(stats: List<Stat>, modifier: Modifier = Modifier) {
                         }
                     }
                 }
-                repeat(StatColumns - row.size) { Spacer(Modifier.weight(1f)) }
+                repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
             }
         }
     }

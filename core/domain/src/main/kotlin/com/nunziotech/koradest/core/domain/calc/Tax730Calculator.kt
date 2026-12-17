@@ -81,16 +81,22 @@ object Tax730Calculator {
             .sumOf { it.amountCents }
 
         val mortgageInterest = plan.loans
-            .filter { it.kind == LoanKind.MORTGAGE }
+            .filter { it.kind == LoanKind.MORTGAGE && it.residualCents > 0L }
             .sumOf { loan ->
-                val scheduled = Debts.schedule(loan).installments
-                    .filter { it.date.year == taxYear }
-                    .sumOf { it.interestCents }
-                if (scheduled > 0L) {
-                    scheduled
-                } else {
-                    val annualRate = loan.rateBps.toDouble() / 10_000.0
-                    (loan.residualCents * annualRate).toLong().coerceAtLeast(0L)
+                val loanPlan = Debts.schedule(loan)
+                val scheduledInYear = loanPlan.installments.filter { it.date.year == taxYear }
+                val scheduled = scheduledInYear.sumOf { it.interestCents }
+                when {
+                    scheduledInYear.isNotEmpty() -> {
+                        val firstMonth = scheduledInYear.first().date.monthValue
+                        val alreadyPaidInYear = minOf(loan.paidCount.coerceAtLeast(0), (firstMonth - 1).coerceAtLeast(0))
+                        scheduled + alreadyPaidInYear * scheduledInYear.first().interestCents
+                    }
+                    loanPlan.endsOn != null && taxYear > loanPlan.endsOn.year -> 0L
+                    else -> {
+                        val annualRate = loan.rateBps.toDouble() / 10_000.0
+                        (loan.residualCents * annualRate).toLong().coerceAtLeast(0L)
+                    }
                 }
             }
             .coerceAtMost(MortgageInterestCapCents)
@@ -170,9 +176,11 @@ object Tax730Calculator {
     }
 
     private fun euros(cents: Long): String {
-        val whole = cents / 100L
-        val dec = kotlin.math.abs(cents % 100L)
-        return "%d,%02d €".format(whole, dec)
+        val sign = if (cents < 0L) "-" else ""
+        val absCents = kotlin.math.abs(cents)
+        val whole = absCents / 100L
+        val dec = absCents % 100L
+        return "%s%d,%02d €".format(sign, whole, dec)
     }
 
     fun summerFund(history: List<MonthFlow>, today: LocalDate): SummerFundPlan? {

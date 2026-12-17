@@ -18,18 +18,20 @@ object Reminders {
     const val HorizonDays = 45L
 
     private val Morning = LocalTime.of(9, 0)
+    val DefaultCreditTime: LocalTime = LocalTime.of(7, 0)
 
     fun plan(
         dues: List<DueItem>,
         credit: Credit?,
         now: LocalDateTime,
         extraDeadlines: List<Reminder> = emptyList(),
+        creditTime: LocalTime = DefaultCreditTime,
     ): List<Reminder> {
         val until = now.toLocalDate().plusDays(HorizonDays)
         val payments = dues.filter { it.category.type == MovementType.EXPENSE }
             .map { Reminder(it.date.minusDays(1).atTime(Morning), ReminderKind.PAYMENT_DUE) }
         val credits = listOfNotNull(credit?.date?.let { date: LocalDate ->
-            Reminder(date.atTime(Morning), ReminderKind.CREDIT)
+            Reminder(date.atTime(creditTime), ReminderKind.CREDIT)
         })
         return (payments + credits + extraDeadlines)
             .filter { it.at.isAfter(now) && !it.at.toLocalDate().isAfter(until) }

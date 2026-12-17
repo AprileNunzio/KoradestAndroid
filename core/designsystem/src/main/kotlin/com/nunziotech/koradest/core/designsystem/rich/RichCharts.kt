@@ -3,6 +3,8 @@ package com.nunziotech.koradest.core.designsystem.rich
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -49,8 +51,13 @@ data class Bar(
 fun BarChart(bars: List<Bar>, selectedKey: String?, onSelected: (String) -> Unit, modifier: Modifier = Modifier) {
     val highest = bars.maxOfOrNull { it.value }?.coerceAtLeast(1L) ?: return
     val entrance = entranceProgress(bars.size)
+    val fontScale = androidx.compose.ui.platform.LocalDensity.current.fontScale
+    val scrollable = fontScale >= com.nunziotech.koradest.core.designsystem.theme.LargeFontScaleThreshold && bars.size > 4
+    val minBarWidth = (36f * fontScale.coerceAtLeast(1f)).dp
     Row(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier
+            .fillMaxWidth()
+            .let { if (scrollable) it.horizontalScroll(rememberScrollState()) else it },
         horizontalArrangement = Arrangement.spacedBy(Spacing.Xxs),
         verticalAlignment = Alignment.Bottom,
     ) {
@@ -62,7 +69,7 @@ fun BarChart(bars: List<Bar>, selectedKey: String?, onSelected: (String) -> Unit
             )
             Column(
                 modifier = Modifier
-                    .weight(1f)
+                    .let { if (scrollable) it.widthIn(min = minBarWidth) else it.weight(1f) }
                     .selectable(selected = selected, role = Role.Tab, onClick = { onSelected(bar.key) })
                     .semantics { contentDescription = bar.spoken },
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -111,36 +118,47 @@ fun DonutChart(slices: List<Slice>, description: String, modifier: Modifier = Mo
     val total = slices.sumOf { it.value.coerceAtLeast(0L) }
     val track = MaterialTheme.colorScheme.surfaceContainerHighest
     val entrance = entranceProgress(total)
-    Box(
-        modifier = modifier
-            .widthIn(max = 260.dp)
-            .fillMaxWidth()
-            .aspectRatio(1f)
-            .semantics(mergeDescendants = true) { contentDescription = description },
-        contentAlignment = Alignment.Center,
+    val placeCenterBelow = com.nunziotech.koradest.core.designsystem.theme.isLargeFontScale()
+    Column(
+        modifier = modifier.semantics(mergeDescendants = true) { contentDescription = description },
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(Spacing.S),
     ) {
-        Canvas(modifier = Modifier.matchParentSize().padding(Spacing.S)) {
-            val width = size.minDimension / 8f
-            val arcSize = Size(size.width - width, size.height - width)
-            val corner = Offset(width / 2f, width / 2f)
-            drawArc(track, 0f, FullCircle, false, corner, arcSize, style = Stroke(width))
-            if (total > 0L) {
-                var start = TopAngle
-                slices.filter { it.value > 0L }.forEach { slice ->
-                    val sweep = FullCircle * slice.value / total * entrance
-                    drawArc(
-                        color = slice.color,
-                        startAngle = start,
-                        sweepAngle = (sweep - SegmentGap).coerceAtLeast(SegmentGap / 2f),
-                        useCenter = false,
-                        topLeft = corner,
-                        size = arcSize,
-                        style = Stroke(width, cap = StrokeCap.Butt),
-                    )
-                    start += sweep
+        Box(
+            modifier = Modifier
+                .widthIn(max = if (placeCenterBelow) 200.dp else 260.dp)
+                .fillMaxWidth()
+                .aspectRatio(1f),
+            contentAlignment = Alignment.Center,
+        ) {
+            Canvas(modifier = Modifier.matchParentSize().padding(Spacing.S)) {
+                val width = size.minDimension / 8f
+                val arcSize = Size(size.width - width, size.height - width)
+                val corner = Offset(width / 2f, width / 2f)
+                drawArc(track, 0f, FullCircle, false, corner, arcSize, style = Stroke(width))
+                if (total > 0L) {
+                    var start = TopAngle
+                    slices.filter { it.value > 0L }.forEach { slice ->
+                        val sweep = FullCircle * slice.value / total * entrance
+                        drawArc(
+                            color = slice.color,
+                            startAngle = start,
+                            sweepAngle = (sweep - SegmentGap).coerceAtLeast(SegmentGap / 2f),
+                            useCenter = false,
+                            topLeft = corner,
+                            size = arcSize,
+                            style = Stroke(width, cap = StrokeCap.Butt),
+                        )
+                        start += sweep
+                    }
                 }
             }
+            if (!placeCenterBelow) {
+                center()
+            }
         }
-        center()
+        if (placeCenterBelow) {
+            center()
+        }
     }
 }

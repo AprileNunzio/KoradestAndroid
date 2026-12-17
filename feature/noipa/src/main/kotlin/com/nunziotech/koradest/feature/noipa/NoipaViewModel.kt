@@ -37,6 +37,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
@@ -60,22 +61,35 @@ class NoipaViewModel @Inject constructor(
     private val applySalary: ApplyAnnualSalaryToBudgetUseCase,
     private val loadPaymentDetail: LoadPaymentDetailUseCase,
     private val loadInstallmentDetail: com.nunziotech.koradest.core.domain.usecase.LoadInstallmentDetailUseCase,
+    private val loadContractDetail: com.nunziotech.koradest.core.domain.usecase.LoadContractDetailUseCase,
+    private val loadSeveranceDetail: com.nunziotech.koradest.core.domain.usecase.LoadSeveranceDetailUseCase,
+    private val loadPayslipsForYear: com.nunziotech.koradest.core.domain.usecase.LoadPayslipsForYearUseCase,
+    private val verifyPendingInstallments: com.nunziotech.koradest.core.domain.usecase.VerifyPendingInstallmentsUseCase,
     private val externalSignIn: ExternalSignInGuard,
     clock: Clock,
+    @com.nunziotech.koradest.core.domain.Computation computation: kotlinx.coroutines.CoroutineDispatcher,
 ) : ViewModel() {
 
     private val mutableState = MutableStateFlow(NoipaUiState(today = LocalDate.now(clock)))
     val state: StateFlow<NoipaUiState> = mutableState.asStateFlow()
 
     init {
+        val today = LocalDate.now(clock)
         viewModelScope.launch {
-            observeNoipa().collect { snapshot -> mutableState.update { it.copy(loading = false, snapshot = snapshot) } }
-        }
-        viewModelScope.launch {
-            combine(observeArchive(), scoring.observe()) { archive, career ->
-                archive to isPermanentStaff(career, archive)
-            }.collect { (archive, permanent) ->
-                mutableState.update { it.copy(archive = archive, isPermanentStaff = permanent) }
+            combine(observeNoipa(), observeArchive(), scoring.observe()) { snapshot, archive, career ->
+                val derived = NoipaDerivedData.compute(snapshot, archive, today)
+                val permanent = isPermanentStaff(career, archive, derived.contracts)
+                Triple(snapshot, archive, derived to permanent)
+            }.flowOn(computation).collect { (snapshot, archive, computed) ->
+                mutableState.update {
+                    it.copy(
+                        loading = false,
+                        snapshot = snapshot,
+                        archive = archive,
+                        derived = computed.first,
+                        isPermanentStaff = computed.second,
+                    )
+                }
             }
         }
         viewModelScope.launch {
@@ -105,6 +119,7 @@ class NoipaViewModel @Inject constructor(
             NoipaEvent.LoginCancelled -> mutableState.update { it.copy(pane = NoipaPane.HUB) }
             NoipaEvent.LoginChooserDismissed -> mutableState.update { it.copy(loginChooser = false) }
             NoipaEvent.RefreshClicked -> refresh()
+            NoipaEvent.VerifyPendingClicked -> verifyPending()
             NoipaEvent.SignOutClicked -> mutableState.update { it.copy(signOutPrompt = true) }
             NoipaEvent.SignOutConfirmed -> performSignOut()
             NoipaEvent.SignOutDismissed -> mutableState.update { it.copy(signOutPrompt = false) }
@@ -112,10 +127,21 @@ class NoipaViewModel @Inject constructor(
             is NoipaEvent.TabSelected -> mutableState.update { it.copy(tab = event.tab) }
             is NoipaEvent.AnalysisSelected -> mutableState.update { it.copy(analysis = event.analysis) }
             is NoipaEvent.SectionSelected -> mutableState.update { it.copy(section = event.section) }
-            is NoipaEvent.PayslipSelected -> mutableState.update { it.copy(selectedPayslipId = event.id) }
+            is NoipaEvent.PayslipSelected -> mutableState.update {
+                it.copy(selectedPayslipId = event.id, pendingMessageOpen = if (event.id == null) null else it.pendingMessageOpen)
+            }
+            is NoipaEvent.PayslipMessageSelected -> mutableState.update {
+                it.copy(selectedPayslipId = event.payslipId, pendingMessageOpen = event.payslipId to event.messageId)
+            }
+            NoipaEvent.PendingMessageConsumed -> mutableState.update { it.copy(pendingMessageOpen = null) }
             is NoipaEvent.CertificateSelected -> mutableState.update { it.copy(selectedCertificateId = event.id) }
+            is NoipaEvent.SelfDeclarationSelected -> mutableState.update { it.copy(selectedSelfDeclarationId = event.declarationId) }
             is NoipaEvent.PaymentSelected -> selectPayment(event.reference)
+            is NoipaEvent.UpcomingPaymentSelected -> mutableState.update { it.copy(selectedUpcomingPayment = event.payment) }
             is NoipaEvent.InstallmentSelected -> selectInstallment(event.period)
+            is NoipaEvent.ContractSelected -> selectContract(event.contractId)
+            is NoipaEvent.SeveranceSelected -> selectSeverance(event.tfrId)
+            is NoipaEvent.PayslipYearSelected -> loadPayslipYear(event.year)
             is NoipaEvent.SalaryApplied -> useForBudget(event.salary)
             NoipaEvent.AmountsToggled -> toggleAmounts()
             NoipaEvent.FeedbackShown -> mutableState.update { it.copy(failure = null, notice = null) }
@@ -137,9 +163,9 @@ class NoipaViewModel @Inject constructor(
         mutableState.update { it.copy(selectedInstallment = period) }
         if (period == null) return
         val current = mutableState.value
-        val payments = SchoolRecords.paymentsForInstallment(period, SchoolRecords.payments(current.archive.school))
+        val payments = SchoolRecords.paymentsForInstallment(period, current.derived.payments)
             .mapNotNull { it.reference }
-        val entries = SchoolRecords.installments(current.archive.school).filter { it.period == period }
+        val entries = current.derived.installments.filter { it.period == period }
         val installmentRefs = entries.mapNotNull { it.reference }
         val detailRef = entries.firstOrNull { it.detailRef.isNotEmpty() }?.detailRef.orEmpty()
         refreshPaymentDetails((payments + installmentRefs).distinct())
@@ -149,9 +175,47 @@ class NoipaViewModel @Inject constructor(
     private fun refreshInstallmentDetail(period: YearMonth, detailRef: List<String>) {
         val current = mutableState.value
         if (current.session !is SessionState.Active) return
-        val periodKey = "%04d%02d".format(period.year, period.monthValue)
+        val periodKey = SchoolRecords.periodKey(period)
         viewModelScope.launch {
             loadInstallmentDetail(periodKey, detailRef)
+        }
+    }
+
+    private fun selectContract(contractId: String?) {
+        mutableState.update { it.copy(selectedContractId = contractId) }
+        val current = mutableState.value
+        if (contractId.isNullOrBlank() || current.session !is SessionState.Active || current.detailLoading) return
+        if (current.derived.contractDetailsById.containsKey(contractId)) return
+        mutableState.update { it.copy(detailLoading = true) }
+        viewModelScope.launch {
+            val outcome = loadContractDetail(contractId)
+            val error = (outcome as? Outcome.Failure)?.error
+            mutableState.update { it.copy(detailLoading = false, failure = error ?: it.failure) }
+        }
+    }
+
+    private fun selectSeverance(tfrId: String?) {
+        mutableState.update { it.copy(selectedSeveranceId = tfrId) }
+        val current = mutableState.value
+        if (tfrId.isNullOrBlank() || current.session !is SessionState.Active || current.detailLoading) return
+        if (current.derived.severanceDetailsById.containsKey(tfrId)) return
+        mutableState.update { it.copy(detailLoading = true) }
+        viewModelScope.launch {
+            val outcome = loadSeveranceDetail(tfrId)
+            val error = (outcome as? Outcome.Failure)?.error
+            mutableState.update { it.copy(detailLoading = false, failure = error ?: it.failure) }
+        }
+    }
+
+    private fun loadPayslipYear(year: Int) {
+        val current = mutableState.value
+        if (current.session !is SessionState.Active || current.payslipYearLoading == year) return
+        if (current.snapshot.payslips.any { it.referenceMonth.year == year }) return
+        mutableState.update { it.copy(payslipYearLoading = year) }
+        viewModelScope.launch {
+            val outcome = loadPayslipsForYear(year)
+            val error = (outcome as? Outcome.Failure)?.error
+            mutableState.update { it.copy(payslipYearLoading = null, failure = error ?: it.failure) }
         }
     }
 
@@ -161,7 +225,7 @@ class NoipaViewModel @Inject constructor(
         val stored = current.archive.payments.associateBy { it.reference }
         val needed = references.filter { ref ->
             val detail = stored[ref]
-            detail == null || detail.isOutdated || detail.collectedOn == null
+            detail == null || detail.isOutdated || detail.summaryOnly || !detail.isSettledOn(current.today)
         }
         if (needed.isEmpty()) return
         mutableState.update { it.copy(detailLoading = true) }
@@ -172,6 +236,34 @@ class NoipaViewModel @Inject constructor(
                 if (outcome is Outcome.Failure && error == null) error = outcome.error
             }
             mutableState.update { it.copy(detailLoading = false, failure = error ?: it.failure) }
+        }
+    }
+
+    private fun verifyPending() {
+        val current = mutableState.value
+        if (current.verifyingPending || current.busy) return
+        if (current.session !is SessionState.Active) {
+            mutableState.update { it.copy(loginChooser = true) }
+            return
+        }
+        if (!current.consentGranted) {
+            mutableState.update { it.copy(consentPrompt = PendingAction.SYNC) }
+            return
+        }
+        mutableState.update { it.copy(verifyingPending = true) }
+        viewModelScope.launch {
+            when (val outcome = verifyPendingInstallments()) {
+                is Outcome.Success -> mutableState.update {
+                    it.copy(verifyingPending = false, notice = NoipaNotice.PENDING_VERIFIED)
+                }
+                is Outcome.Failure -> mutableState.update {
+                    it.copy(
+                        verifyingPending = false,
+                        failure = outcome.error,
+                        loginChooser = outcome.error == AppError.Unauthorized,
+                    )
+                }
+            }
         }
     }
 
@@ -269,10 +361,14 @@ class NoipaViewModel @Inject constructor(
     }
 }
 
-internal fun isPermanentStaff(career: ScoringProfile, archive: NoipaArchive): Boolean {
+internal fun isPermanentStaff(
+    career: ScoringProfile,
+    archive: NoipaArchive,
+    contracts: List<com.nunziotech.koradest.core.domain.calc.SchoolContract> = SchoolRecords.contracts(archive.school),
+): Boolean {
     if (career.seniority.tenureStart != null) return true
     if (career.services.any { it.contract == ContractType.PERMANENT }) return true
-    if (SchoolRecords.contracts(archive.school).any { it.kind.contains("indeterminato", ignoreCase = true) }) {
+    if (contracts.any { it.kind.contains("indeterminato", ignoreCase = true) }) {
         return true
     }
     val relationValues = archive.records

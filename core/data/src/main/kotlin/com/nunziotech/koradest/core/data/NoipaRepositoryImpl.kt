@@ -3,7 +3,6 @@ package com.nunziotech.koradest.core.data
 import com.nunziotech.koradest.core.database.dao.NoipaDao
 import com.nunziotech.koradest.core.database.toEntity
 import com.nunziotech.koradest.core.database.toModel
-import com.nunziotech.koradest.core.domain.calc.SchoolRecords
 import com.nunziotech.koradest.core.domain.repository.AuditRepository
 import com.nunziotech.koradest.core.domain.repository.NoipaRepository
 import com.nunziotech.koradest.core.domain.repository.SessionState
@@ -14,10 +13,9 @@ import com.nunziotech.koradest.core.model.NoipaSnapshot
 import com.nunziotech.koradest.core.model.NoipaSyncProgress
 import com.nunziotech.koradest.core.model.NoipaSyncStage
 import com.nunziotech.koradest.core.model.Outcome
-import com.nunziotech.koradest.core.model.PaymentDetail
 import com.nunziotech.koradest.core.model.PaymentReference
+import com.nunziotech.koradest.core.model.PaymentSelfDeclaration
 import com.nunziotech.koradest.core.model.Payslip
-import com.nunziotech.koradest.core.model.SchoolPayrollRow
 import com.nunziotech.koradest.core.model.TaxCertificate
 import com.nunziotech.koradest.core.model.getOrNull
 import com.nunziotech.koradest.core.network.NoipaApi
@@ -28,10 +26,8 @@ import com.nunziotech.koradest.core.security.StreamingFileCipher
 import java.io.File
 import java.time.Clock
 import java.time.LocalDate
-import java.time.YearMonth
 import javax.inject.Inject
 import javax.inject.Singleton
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
@@ -39,8 +35,9 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
-import kotlinx.coroutines.withContext
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withTimeoutOrNull
 
 @Singleton
@@ -54,9 +51,37 @@ internal class NoipaRepositoryImpl @Inject constructor(
     private val audit: AuditRepository,
     private val clock: Clock,
     private val archive: NoipaArchiveStore,
+    @com.nunziotech.koradest.core.domain.ApplicationScope applicationScope: kotlinx.coroutines.CoroutineScope,
+    @com.nunziotech.koradest.core.domain.IoDispatcher ioDispatcher: kotlinx.coroutines.CoroutineDispatcher,
 ) : NoipaRepository {
 
     private val syncProgress = MutableStateFlow(NoipaSyncProgress())
+    private val syncMutex = kotlinx.coroutines.sync.Mutex()
+    private val paymentSyncHelper = NoipaPaymentSyncHelper(api)
+    private val stageSyncHelper = NoipaStageSyncHelper(
+        api = api,
+        dao = dao,
+        archive = archive,
+        clock = clock,
+        payslipHistoryHelper = NoipaPayslipHistoryHelper(api),
+        extrasSyncHelper = NoipaExtrasSyncHelper(api),
+    )
+    private val documentVault = NoipaDocumentVault(
+        api = api,
+        dao = dao,
+        cipher = cipher,
+        secureDirectory = secureDirectory,
+        audit = audit,
+        onUnauthorized = { signOut() },
+    )
+    private val documentPrefetcher = NoipaDocumentPrefetcher(
+        api = api,
+        dao = dao,
+        cipher = cipher,
+        secureDirectory = secureDirectory,
+        scope = applicationScope,
+        ioDispatcher = ioDispatcher,
+    )
 
     override fun observeSnapshot(): Flow<NoipaSnapshot> = combine(
         dao.observeProfile(),
@@ -97,27 +122,32 @@ internal class NoipaRepositoryImpl @Inject constructor(
     }
 
     override suspend fun signOut(): Outcome<Unit> {
+        documentPrefetcher.cancel()
         val cleared = guardedStorage { sessions.clear() }
         webSession.clearWebState()
         audit.record(AuditAction.SESSION_LOGOUT, Subject)
         return cleared
     }
 
-    override suspend fun sync(): Outcome<Unit> {
-        val currentYear = LocalDate.now(clock).year
-        val hasExistingHistory = archive.read().school.isNotEmpty()
-        val recentYears = (currentYear downTo currentYear - RecentYears).toList()
-        val olderYears = if (hasExistingHistory) {
-            emptyList()
-        } else {
-            ((currentYear - RecentYears - 1) downTo (currentYear - SchoolHistoryYears)).toList()
-        }
+    override suspend fun sync(): Outcome<Unit> = syncMutex.withLock {
+        performSync()
+    }
+
+    private suspend fun performSync(): Outcome<Unit> {
+        val today = LocalDate.now(clock)
+        val currentYear = today.year
+        val existingArchive = archive.read()
+        val recentCutoff = currentYear - RecentYears
+        val recentYears = (currentYear downTo recentCutoff).toList()
+        val alreadySyncedHistorical = existingArchive.syncedHistoricalYears +
+            existingArchive.school.map { it.year }.filter { it < recentCutoff }
+        val olderYears = ((recentCutoff - 1) downTo (currentYear - SchoolHistoryYears))
+            .filterNot { it in alreadySyncedHistorical }
         val totalSteps = if (olderYears.isEmpty()) 4 else NoipaSyncProgress.TotalSyncSteps
         val outcomes = mutableListOf<Outcome<*>>()
         var anyStored = false
 
         try {
-            // Stage 1: Profile + newest payslips (highest priority, visible within seconds)
             emitProgress(NoipaSyncStage.PROFILE_AND_PAYSLIPS, 0, totalSteps)
             val (profileOutcome, initialPayslipsOutcome) = coroutineScope {
                 val profileJob = async { bounded(StepMillis) { api.profile() } }
@@ -139,9 +169,18 @@ internal class NoipaRepositoryImpl @Inject constructor(
             if (stage1Store is Outcome.Failure) return stage1Store
             if (profileOutcome is Outcome.Success || initialPayslipsOutcome is Outcome.Success) anyStored = true
 
-            // Stage 2: Most recent school years (current contracts & upcoming payments)
             emitProgress(NoipaSyncStage.RECENT_CONTRACTS_AND_PAYMENTS, 1, totalSteps)
-            val recentSchoolOutcome = bounded(StepMillis) { api.schoolHistory(recentYears) }
+            val schoolEnabledOutcome = bounded(StepMillis) { api.isSchoolModuleEnabled() }
+            if (isUnauthorized(schoolEnabledOutcome)) {
+                signOut()
+                return Outcome.Failure(AppError.Unauthorized)
+            }
+            val schoolEnabled = schoolEnabledOutcome.getOrNull() != false
+            val recentSchoolOutcome = if (schoolEnabled) {
+                bounded(StepMillis) { api.schoolHistory(recentYears) }
+            } else {
+                Outcome.Success(emptyList())
+            }
             outcomes += recentSchoolOutcome
             if (isUnauthorized(recentSchoolOutcome)) {
                 signOut()
@@ -156,87 +195,102 @@ internal class NoipaRepositoryImpl @Inject constructor(
                 anyStored = true
             }
 
-            // Stage 3: Payment details for newest unsettled payments (exact credit dates)
             emitProgress(NoipaSyncStage.PAYMENT_DETAILS, 2, totalSteps)
-            val paymentsOutcome = bounded(DetailMillis) { paymentHistory(recentSchool) }
+            val currentArchive = archive.read()
+            val syncRows = if (recentSchool.isNotEmpty()) recentSchool else currentArchive.school
+            var chunkStorageFailure: Outcome.Failure? = null
+            val paymentsOutcome = bounded(DetailMillis) {
+                paymentSyncHelper.fetchRecentOrderSummaries(syncRows, currentArchive.payments, today) { chunk ->
+                    val stored = guardedStorage {
+                        archive.update { it.merged(newPayments = chunk, at = clock.instant()) }
+                    }
+                    if (stored is Outcome.Failure && chunkStorageFailure == null) {
+                        chunkStorageFailure = stored
+                    } else if (stored is Outcome.Success) {
+                        anyStored = true
+                    }
+                }
+            }
+            chunkStorageFailure?.let { return it }
             outcomes += paymentsOutcome
-            val paymentDetails = paymentsOutcome.getOrNull().orEmpty()
-            if (paymentDetails.isNotEmpty()) {
+            if (isUnauthorized(paymentsOutcome)) {
+                signOut()
+                return Outcome.Failure(AppError.Unauthorized)
+            }
+            val updatedArchive = archive.read()
+            val pendingInstallmentOutcome = bounded(DetailMillis) {
+                paymentSyncHelper.fetchPendingInstallmentDetails(
+                    rows = updatedArchive.school,
+                    payments = updatedArchive.payments,
+                    payslips = initialPayslipsOutcome.getOrNull().orEmpty(),
+                    existingDetails = updatedArchive.installmentDetails,
+                    today = today,
+                )
+            }
+            if (isUnauthorized(pendingInstallmentOutcome)) {
+                signOut()
+                return Outcome.Failure(AppError.Unauthorized)
+            }
+            val pendingDetails = pendingInstallmentOutcome.getOrNull().orEmpty()
+            val contractDetailsOutcome = bounded(DetailMillis) {
+                paymentSyncHelper.fetchMissingContractDetails(
+                    rows = updatedArchive.school,
+                    existingDetails = updatedArchive.contractDetails,
+                )
+            }
+            if (isUnauthorized(contractDetailsOutcome)) {
+                signOut()
+                return Outcome.Failure(AppError.Unauthorized)
+            }
+            val prefetchedContracts = contractDetailsOutcome.getOrNull().orEmpty()
+            if (pendingDetails.isNotEmpty() || prefetchedContracts.isNotEmpty()) {
                 val stored = guardedStorage {
-                    archive.update { it.merged(newPayments = paymentDetails, at = clock.instant()) }
+                    archive.update {
+                        it.merged(
+                            newInstallmentDetails = pendingDetails,
+                            newContractDetails = prefetchedContracts,
+                            at = clock.instant(),
+                        )
+                    }
                 }
                 if (stored is Outcome.Failure) return stored
                 anyStored = true
             }
 
-            // Stage 4: CU certificates, annual salary, personal records, and extra payslip history
             emitProgress(NoipaSyncStage.DOCUMENTS_AND_SALARY, 3, totalSteps)
-            val stage4Failure = coroutineScope {
-                val certJob = async {
-                    bounded(StepMillis) { api.certificates() }.also { res ->
-                        res.getOrNull()?.takeIf { it.isNotEmpty() }?.let { list ->
-                            guardedStorage { dao.upsertCertificates(list.map { it.toEntity() }) }
-                        }
-                    }
-                }
-                val recordsJob = async {
-                    bounded(StepMillis) { api.personalRecords() }.also { res ->
-                        res.getOrNull()?.takeIf { it.isNotEmpty() }?.let { list ->
-                            guardedStorage { archive.update { it.merged(newRecords = list, at = clock.instant()) } }
-                        }
-                    }
-                }
-                val salariesJob = async {
-                    bounded(StepMillis) { api.salaryHistory() }.also { res ->
-                        res.getOrNull()?.takeIf { it.isNotEmpty() }?.let { list ->
-                            guardedStorage { archive.update { it.merged(newSalaries = list, at = clock.instant()) } }
-                        }
-                    }
-                }
-                val extraPayslipsJob = async {
-                    bounded(StepMillis) { extraPayslipHistory(initialPayslipsOutcome.getOrNull().orEmpty()) }.also { res ->
-                        res.getOrNull()?.takeIf { it.isNotEmpty() }?.let { list ->
-                            guardedStorage { dao.upsertPayslips(list.map { it.toEntity() }) }
-                        }
-                    }
-                }
-                val cert = certJob.await()
-                val rec = recordsJob.await()
-                val sal = salariesJob.await()
-                val extra = extraPayslipsJob.await()
-                outcomes += listOf(cert, rec, sal, extra)
-                when {
-                    isUnauthorized(cert) -> Outcome.Failure(AppError.Unauthorized)
-                    else -> null
-                }
-            }
-            if (stage4Failure != null) {
+            val stage4 = stageSyncHelper.syncDocumentsAndExtras(
+                initialPayslips = initialPayslipsOutcome.getOrNull().orEmpty(),
+                stepMillis = StepMillis,
+            )
+            outcomes += stage4.outcomes
+            if (stage4.unauthorized) {
                 signOut()
-                return stage4Failure
+                return Outcome.Failure(AppError.Unauthorized)
             }
             if (outcomes.any { it is Outcome.Success }) anyStored = true
 
-            // Stage 5: Older school years loaded in progressive 2-year batches (newest to oldest)
-            if (olderYears.isNotEmpty()) {
+            if (schoolEnabled && olderYears.isNotEmpty()) {
                 emitProgress(NoipaSyncStage.ARCHIVE_HISTORY, 4, totalSteps)
-                for (chunk in olderYears.chunked(HistoryChunkSize)) {
-                    val chunkOutcome = bounded(StepMillis) { api.schoolHistory(chunk) }
-                    if (isUnauthorized(chunkOutcome)) {
-                        signOut()
-                        return Outcome.Failure(AppError.Unauthorized)
-                    }
-                    val rows = chunkOutcome.getOrNull().orEmpty()
-                    if (rows.isNotEmpty()) {
-                        val stored = guardedStorage {
-                            archive.update { it.merged(newSchool = rows, at = clock.instant()) }
+                val historyOutcome = paymentSyncHelper.syncOlderSchoolYears(olderYears, StepMillis) { rows, years ->
+                    guardedStorage {
+                        archive.update {
+                            it.merged(
+                                newSchool = rows,
+                                newSyncedHistoricalYears = years,
+                                at = clock.instant(),
+                            )
                         }
-                        if (stored is Outcome.Failure) return stored
-                        anyStored = true
                     }
+                }
+                when (historyOutcome) {
+                    is Outcome.Failure -> {
+                        if (historyOutcome.error == AppError.Unauthorized) signOut()
+                        return historyOutcome
+                    }
+                    is Outcome.Success -> if (historyOutcome.value) anyStored = true
                 }
             }
 
-            // Stamp syncedAt even if archive sections were empty
             val stamp = guardedStorage {
                 archive.update { it.merged(at = clock.instant()) }
             }
@@ -247,6 +301,11 @@ internal class NoipaRepositoryImpl @Inject constructor(
                 failures.first()
             } else {
                 audit.record(AuditAction.PAYROLL_SYNC, Subject)
+                if (sessions.cookieHeader() != null) {
+                    val storedPayslips = dao.observePayslips().first().map { it.toModel() }
+                    val storedCertificates = dao.observeCertificates().first().map { it.toModel() }
+                    documentPrefetcher.startInBackground(storedPayslips, storedCertificates)
+                }
                 failures.firstOrNull { it.error != AppError.Unavailable && it.error != AppError.Unauthorized }
                     ?: Outcome.Success(Unit)
             }
@@ -266,20 +325,6 @@ internal class NoipaRepositoryImpl @Inject constructor(
 
     private fun isUnauthorized(vararg results: Outcome<*>): Boolean =
         results.filterIsInstance<Outcome.Failure>().any { it.error == AppError.Unauthorized }
-
-    private suspend fun extraPayslipHistory(initial: List<Payslip>): Outcome<List<Payslip>> {
-        val collected = LinkedHashMap<String, Payslip>()
-        initial.forEach { collected[it.id] = it }
-        var attempt = 1
-        while (attempt < HistoryAttempts && collected.values.distinctBy { it.referenceMonth.year }.size < 2) {
-            when (val outcome = api.payslips()) {
-                is Outcome.Failure -> return if (collected.isEmpty()) outcome else Outcome.Success(collected.values.toList())
-                is Outcome.Success -> outcome.value.forEach { collected[it.id] = it }
-            }
-            attempt++
-        }
-        return Outcome.Success(collected.values.toList())
-    }
 
     override suspend fun paymentDetail(reference: PaymentReference): Outcome<Unit> =
         when (val outcome = api.paymentDetails(listOf(reference))) {
@@ -315,78 +360,127 @@ internal class NoipaRepositoryImpl @Inject constructor(
             }
         }
 
-    private suspend fun paymentHistory(rows: List<SchoolPayrollRow>): Outcome<List<PaymentDetail>> {
+    override suspend fun contractDetail(contractId: String): Outcome<Unit> {
+        ensureSessionAlive()?.let { return it }
+        return when (val outcome = api.contractDetail(contractId)) {
+            is Outcome.Failure -> {
+                if (outcome.error == AppError.Unauthorized) signOut()
+                outcome
+            }
+            is Outcome.Success -> {
+                val detail = outcome.value ?: return Outcome.Success(Unit)
+                val stored = guardedStorage {
+                    archive.update { current ->
+                        current.merged(newContractDetails = listOf(detail), at = clock.instant())
+                    }
+                }
+                if (stored is Outcome.Success) audit.record(AuditAction.PAYROLL_SYNC, Subject)
+                stored
+            }
+        }
+    }
+
+    override suspend fun severanceDetail(tfrId: String): Outcome<Unit> {
+        ensureSessionAlive()?.let { return it }
+        return when (val outcome = api.severanceDetail(tfrId)) {
+            is Outcome.Failure -> {
+                if (outcome.error == AppError.Unauthorized) signOut()
+                outcome
+            }
+            is Outcome.Success -> {
+                val detail = outcome.value ?: return Outcome.Success(Unit)
+                val stored = guardedStorage {
+                    archive.update { current ->
+                        current.merged(newSeveranceDetails = listOf(detail), at = clock.instant())
+                    }
+                }
+                if (stored is Outcome.Success) audit.record(AuditAction.PAYROLL_SYNC, Subject)
+                stored
+            }
+        }
+    }
+
+    override suspend fun loadPayslipsForYear(year: Int): Outcome<Unit> {
+        ensureSessionAlive()?.let { return it }
+        return when (val outcome = api.payslipsByYear(year)) {
+            is Outcome.Failure -> {
+                if (outcome.error == AppError.Unauthorized) signOut()
+                outcome
+            }
+            is Outcome.Success -> {
+                val stored = guardedStorage {
+                    if (outcome.value.isNotEmpty()) {
+                        dao.upsertPayslips(outcome.value.map { it.toEntity() })
+                    }
+                    archive.update { it.merged(newPayslipYears = listOf(year), at = clock.instant()) }
+                }
+                if (stored is Outcome.Success) audit.record(AuditAction.PAYROLL_SYNC, Subject)
+                stored
+            }
+        }
+    }
+
+    override suspend fun verifyPendingInstallments(): Outcome<Int> {
         val today = LocalDate.now(clock)
-        val oldest = YearMonth.from(today).minusMonths(DetailMonths)
-        val settled = archive.read().payments
-            .filter { detail -> !detail.isOutdated && detail.collectedOn != null }
-            .map { it.reference }
-            .toSet()
-        val wanted = SchoolRecords.payments(rows)
-            .filter { it.paidIn >= oldest }
-            .mapNotNull { it.reference }
-            .distinct()
-            .filterNot { it in settled }
-            .take(DetailBatch)
-        return api.paymentDetails(wanted)
+        val currentArchive = archive.read()
+        val payslips = dao.observePayslips().first().map { it.toModel() }
+        val outcome = bounded(DetailMillis) {
+            paymentSyncHelper.verifyPending(currentArchive, payslips, today)
+        }
+        return when (outcome) {
+            is Outcome.Failure -> {
+                if (outcome.error == AppError.Unauthorized) signOut()
+                outcome
+            }
+            is Outcome.Success -> {
+                val batch = outcome.value
+                if (batch.updatedCount > 0) {
+                    val stored = guardedStorage {
+                        archive.update {
+                            it.merged(
+                                newPayments = batch.payments,
+                                newInstallmentDetails = batch.installmentDetails,
+                                at = clock.instant(),
+                            )
+                        }
+                    }
+                    if (stored is Outcome.Failure) return stored
+                    audit.record(AuditAction.PAYROLL_SYNC, Subject)
+                }
+                Outcome.Success(batch.updatedCount)
+            }
+        }
+    }
+
+    private suspend fun ensureSessionAlive(): Outcome.Failure? {
+        val alive = bounded(SessionCheckMillis) { api.isSessionAlive() }
+        return when {
+            alive is Outcome.Success && !alive.value -> {
+                signOut()
+                Outcome.Failure(AppError.Unauthorized)
+            }
+            alive is Outcome.Failure && alive.error == AppError.Unauthorized -> {
+                signOut()
+                alive
+            }
+            else -> null
+        }
     }
 
     private suspend fun <T> bounded(limitMillis: Long, request: suspend () -> Outcome<T>): Outcome<T> =
         withTimeoutOrNull(limitMillis) { request() } ?: Outcome.Failure(AppError.Network)
 
-    override suspend fun certificatePdf(certificate: TaxCertificate): Outcome<ByteArray> = withContext(Dispatchers.IO) {
-        cachedPdf(
-            file = PayslipFiles.certificate(secureDirectory, certificate.id),
-            associatedData = "certificate:${certificate.id}",
-            subject = certificate.id,
-            download = { api.certificatePdf(certificate.id) },
-        )
-    }
+    override suspend fun certificatePdf(certificate: TaxCertificate): Outcome<ByteArray> =
+        documentVault.certificatePdf(certificate)
 
-    override suspend fun payslipPdf(payslip: Payslip): Outcome<ByteArray> = withContext(Dispatchers.IO) {
-        cachedPdf(
-            file = PayslipFiles.file(secureDirectory, payslip.id),
-            associatedData = "payslip:${payslip.id}",
-            subject = payslip.id,
-            download = { api.payslipPdf(payslip.id) },
-            stored = { dao.setPdfStored(payslip.id, true) },
-        )
-    }
+    override suspend fun payslipPdf(payslip: Payslip): Outcome<ByteArray> =
+        documentVault.payslipPdf(payslip)
 
-    private suspend fun cachedPdf(
-        file: File,
-        associatedData: String,
-        subject: String,
-        download: suspend () -> Outcome<ByteArray>,
-        stored: suspend () -> Unit = {},
-    ): Outcome<ByteArray> {
-        if (file.exists()) {
-            val cached = guardedStorage { cipher.readDecrypted(file, associatedData) }
-            if (cached is Outcome.Success) {
-                audit.record(AuditAction.PAYSLIP_PDF_OPENED, subject)
-                return cached
-            }
-            file.delete()
-        }
-        return when (val downloaded = download()) {
-            is Outcome.Failure -> {
-                if (downloaded.error == AppError.Unauthorized) signOut()
-                downloaded
-            }
-            is Outcome.Success -> {
-                val saved = guardedStorage {
-                    cipher.encrypt(downloaded.value.inputStream(), file, associatedData)
-                    stored()
-                }
-                if (saved is Outcome.Failure) {
-                    saved
-                } else {
-                    audit.record(AuditAction.PAYSLIP_PDF_OPENED, subject)
-                    downloaded
-                }
-            }
-        }
-    }
+    override suspend fun payslipMessagePdf(payslip: Payslip, messageId: String): Outcome<ByteArray> =
+        documentVault.payslipMessagePdf(payslip, messageId)
+
+    override suspend fun paymentSelfDeclarationPdf(declaration: PaymentSelfDeclaration): Outcome<ByteArray> =
+        documentVault.selfDeclarationPdf(declaration)
 
     private fun ticker(): Flow<Unit> = flow {
         while (true) {
@@ -398,13 +492,10 @@ internal class NoipaRepositoryImpl @Inject constructor(
     private companion object {
         const val Subject = "noipa"
         const val TickMillis = 15_000L
-        const val HistoryAttempts = 3
-        const val SchoolHistoryYears = 11
-        const val HistoryChunkSize = 2
-        const val DetailMonths = 12L
-        const val DetailBatch = 8
+        const val SchoolHistoryYears = 30
         const val RecentYears = 1
         const val StepMillis = 45_000L
         const val DetailMillis = 40_000L
+        const val SessionCheckMillis = 10_000L
     }
 }

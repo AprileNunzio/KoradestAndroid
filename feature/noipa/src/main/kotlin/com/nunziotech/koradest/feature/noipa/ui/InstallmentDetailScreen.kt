@@ -58,25 +58,26 @@ internal fun InstallmentDetailScreen(
     modifier: Modifier = Modifier,
 ) {
     val hidden = state.amountsHidden
-    val entries = SchoolRecords.installments(state.archive.school).filter { it.period == period }
-    val allPayments = SchoolRecords.payments(state.archive.school)
-    val linked = SchoolRecords.paymentsForInstallment(period, allPayments)
-    val details = state.archive.payments.associateBy { it.reference }
-    val contracts = SchoolRecords.contractsForPeriod(period, SchoolRecords.contracts(state.archive.school))
+    val periodKey = SchoolRecords.periodKey(period)
+    val installmentDetail = state.derived.installmentDetailsByKey[periodKey]
+    val details = state.derived.paymentDetailsByRef
+    val report = state.derived.installmentReports.firstOrNull { it.period == period }
+        ?: SchoolRecords.evaluateInstallment(
+            period = period,
+            entries = state.derived.installments.filter { it.period == period },
+            allPayments = state.derived.payments,
+            detailsByRef = details,
+            payslips = state.snapshot.payslips,
+            allContracts = state.derived.contracts,
+            today = state.today,
+            installmentDetail = installmentDetail,
+        )
+    val entries = report.entries
+    val linked = report.linkedPayments
+    val contracts = report.linkedContracts
     val primary = linked.firstOrNull()
     val primaryDetail = primary?.reference?.let { details[it] }
         ?: entries.firstNotNullOfOrNull { it.reference?.let(details::get) }
-    val report = SchoolRecords.evaluateInstallment(
-        period = period,
-        entries = entries,
-        allPayments = allPayments,
-        detailsByRef = details,
-        payslips = state.snapshot.payslips,
-        allContracts = SchoolRecords.contracts(state.archive.school),
-        today = state.today,
-    )
-    val periodKey = "%04d%02d".format(period.year, period.monthValue)
-    val installmentDetail = state.archive.installmentDetails.firstOrNull { it.periodKey == periodKey }
     val totalCents = report.totalAmountCents
         .takeIf { it > 0L }
         ?: installmentDetail?.estimatedNetCents
@@ -115,11 +116,12 @@ internal fun InstallmentDetailScreen(
         snackbarHostState = snackbar,
         actions = { NoipaAmountsToggle(hidden) { onEvent(NoipaEvent.AmountsToggled) } },
     ) { padding ->
-        LazyColumn(
-            modifier = Modifier.padding(padding).fillMaxSize(),
-            contentPadding = PaddingValues(Spacing.M),
-            verticalArrangement = Arrangement.spacedBy(Spacing.S),
-        ) {
+        ResponsiveDetailContainer(modifier = Modifier.padding(padding)) {
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(Spacing.M),
+                verticalArrangement = Arrangement.spacedBy(Spacing.S),
+            ) {
             item(key = "summary") {
                 SummaryCard(
                     label = stringResource(R.string.noipa_installment_competence, monthTitle(period)),
@@ -158,7 +160,10 @@ internal fun InstallmentDetailScreen(
                             R.string.noipa_rata_period_from to installmentDetail.periodStart?.let(::shortDate).orEmpty(),
                             R.string.noipa_rata_period_to to installmentDetail.periodEnd?.let(::shortDate).orEmpty(),
                             R.string.noipa_rata_processing_status to installmentDetail.processingStatus,
+                            R.string.noipa_rata_payable_on to installmentDetail.payableOn?.let(::shortDate).orEmpty(),
                             R.string.noipa_rata_school_auth_date to installmentDetail.schoolAuthDate?.let(::shortDate).orEmpty(),
+                            R.string.noipa_rata_expense_auth_date to installmentDetail.expenseAuthDate?.let(::shortDate).orEmpty(),
+                            R.string.noipa_rata_spending_code to installmentDetail.spendingCode,
                             R.string.noipa_rata_budget_chapter to installmentDetail.budgetChapter,
                             R.string.noipa_rata_gross to installmentDetail.grossCents?.let { formatAmount(it, hidden) }.orEmpty(),
                             R.string.noipa_rata_prev_employee to installmentDetail.employeeSocialCents?.let { formatAmount(it, hidden) }.orEmpty(),
@@ -199,6 +204,17 @@ internal fun InstallmentDetailScreen(
                         InstallmentLinesCard(
                             title = stringResource(R.string.noipa_rata_riduzioni),
                             lines = nonZeroReductions,
+                            hidden = hidden,
+                        )
+                    }
+                }
+                val nonZeroAdjustments = installmentDetail.adjustments.filter { it.amountCents != 0L }
+                    .ifEmpty { installmentDetail.adjustments }
+                if (nonZeroAdjustments.isNotEmpty()) {
+                    item(key = "rata-adjustments") {
+                        InstallmentLinesCard(
+                            title = stringResource(R.string.noipa_rata_conguagli),
+                            lines = nonZeroAdjustments,
                             hidden = hidden,
                         )
                     }
@@ -349,6 +365,7 @@ internal fun InstallmentDetailScreen(
                     ) { Text(stringResource(R.string.noipa_update)) }
                 }
             }
+        }
         }
     }
 }

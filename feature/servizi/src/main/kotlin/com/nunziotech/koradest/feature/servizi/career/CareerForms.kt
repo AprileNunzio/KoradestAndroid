@@ -2,10 +2,11 @@ package com.nunziotech.koradest.feature.servizi.career
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.School
 import androidx.compose.material3.AlertDialog
@@ -31,6 +32,7 @@ import com.nunziotech.koradest.core.designsystem.rich.Explanation
 import com.nunziotech.koradest.core.designsystem.rich.LabelValue
 import com.nunziotech.koradest.core.designsystem.rich.ListRow
 import com.nunziotech.koradest.core.designsystem.rich.SurfaceCard
+import com.nunziotech.koradest.core.designsystem.theme.ResponsiveRowOrColumn
 import com.nunziotech.koradest.core.designsystem.theme.Spacing
 import com.nunziotech.koradest.core.model.ContractType
 import com.nunziotech.koradest.feature.servizi.R
@@ -125,24 +127,30 @@ internal fun ServiceFormScreen(
             onSelected = { change(form.copy(contract = it)) },
         )
         Explanation(stringResource(contractHelp(form.contract)))
-        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.Xs)) {
-            OutlinedTextField(
-                value = form.weeklyHours,
-                onValueChange = { change(form.copy(weeklyHours = it.filter(Char::isDigit).take(2))) },
-                label = { Text(stringResource(R.string.career_weekly_hours)) },
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                modifier = Modifier.weight(1f),
-            )
-            OutlinedTextField(
-                value = form.fullHours,
-                onValueChange = { change(form.copy(fullHours = it.filter(Char::isDigit).take(2))) },
-                label = { Text(stringResource(R.string.career_full_hours)) },
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                modifier = Modifier.weight(1f),
-            )
-        }
+        ResponsiveRowOrColumn(
+            horizontalSpacing = Spacing.Xs,
+            verticalSpacing = Spacing.Xs,
+            first = { fieldModifier ->
+                OutlinedTextField(
+                    value = form.weeklyHours,
+                    onValueChange = { change(form.copy(weeklyHours = it.filter(Char::isDigit).take(2))) },
+                    label = { Text(stringResource(R.string.career_weekly_hours)) },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    modifier = fieldModifier,
+                )
+            },
+            second = { fieldModifier ->
+                OutlinedTextField(
+                    value = form.fullHours,
+                    onValueChange = { change(form.copy(fullHours = it.filter(Char::isDigit).take(2))) },
+                    label = { Text(stringResource(R.string.career_full_hours)) },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    modifier = fieldModifier,
+                )
+            },
+        )
         Explanation(stringResource(R.string.career_hours_help))
         OutlinedTextField(
             value = form.protocol,
@@ -234,7 +242,10 @@ internal fun ImportDialog(state: CareerUiState, onEvent: (CareerEvent) -> Unit) 
         onDismissRequest = { onEvent(CareerEvent.ImportToggled(false)) },
         title = { Text(stringResource(R.string.career_import_title)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(Spacing.S)) {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(Spacing.S),
+            ) {
                 Text(
                     pluralStringResource(
                         R.plurals.career_import_message,

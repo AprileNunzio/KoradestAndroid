@@ -155,24 +155,41 @@ private fun CompactSummary(
     ) {
         GlassBadge(icon)
         Column(modifier = Modifier.weight(1f)) {
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(Spacing.Xs),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
+            if (com.nunziotech.koradest.core.designsystem.theme.isLargeFontScale()) {
                 Text(
                     text = title,
-                    modifier = Modifier.weight(1f),
                     style = MaterialTheme.typography.titleSmall,
                     color = OnGradient,
                 )
                 if (cents != null) {
                     val shown = countingCents(cents)
-                    Text(
+                    com.nunziotech.koradest.core.designsystem.theme.FittedSingleLineText(
                         text = if (amountsHidden) HiddenAmount else MoneyFormatter.format(shown),
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold,
                         color = OnGradient,
                     )
+                }
+            } else {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.Xs),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = title,
+                        modifier = Modifier.weight(1f),
+                        style = MaterialTheme.typography.titleSmall,
+                        color = OnGradient,
+                    )
+                    if (cents != null) {
+                        val shown = countingCents(cents)
+                        com.nunziotech.koradest.core.designsystem.theme.FittedSingleLineText(
+                            text = if (amountsHidden) HiddenAmount else MoneyFormatter.format(shown),
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold,
+                            color = OnGradient,
+                        )
+                    }
                 }
             }
             lines.forEach { Text(it, style = MaterialTheme.typography.bodySmall, color = OnGradient) }
@@ -353,6 +370,7 @@ internal fun DueRow(
         subtitle = stringResource(if (overdue) R.string.home_overdue else R.string.home_due_on, shortDate(due.date)),
         modifier = modifier.appear(3),
         onClick = { onOpen(HomeShortcut.BUDGET) },
+        stackTrailingOnLargeFont = true,
         trailing = {
             Text(
                 text = if (amountsHidden) HiddenAmount else (if (income) "+" else "-") + MoneyFormatter.format(due.amountCents),
@@ -366,8 +384,10 @@ internal fun DueRow(
 @Composable
 private fun Ring(progress: Float, label: String, modifier: Modifier = Modifier) {
     val entrance = entranceProgress(progress)
-    Box(modifier = modifier.size(96.dp), contentAlignment = Alignment.Center) {
-        Canvas(Modifier.size(96.dp)) {
+    val fontScale = androidx.compose.ui.platform.LocalDensity.current.fontScale
+    val ringSize = 96.dp * fontScale.coerceIn(1f, 1.35f)
+    Box(modifier = modifier.size(ringSize), contentAlignment = Alignment.Center) {
+        Canvas(Modifier.size(ringSize)) {
             val width = 10.dp.toPx()
             val box = Size(size.width - width, size.height - width)
             val corner = Offset(width / 2f, width / 2f)
@@ -382,7 +402,13 @@ private fun Ring(progress: Float, label: String, modifier: Modifier = Modifier) 
                 style = Stroke(width, cap = StrokeCap.Round),
             )
         }
-        Text(label, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = OnGradient)
+        com.nunziotech.koradest.core.designsystem.theme.FittedSingleLineText(
+            text = label,
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.Bold,
+            color = OnGradient,
+            modifier = Modifier.padding(horizontal = 14.dp),
+        )
     }
 }
 

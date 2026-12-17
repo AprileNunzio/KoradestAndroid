@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="blocchi_title">Blocchi della Scuola</string>
+    <string name="blocchi_score">Punti</string>
+    <string name="blocchi_level">Livello</string>
+    <string name="blocchi_lines">Righe</string>
+    <string name="blocchi_best">Record</string>
+    <string name="blocchi_next">Prossimo</string>
+    <string name="blocchi_board_description">Griglia di gioco. Punti: %1$d. Livello: %2$d.</string>
+    <string name="blocchi_left">Sposta a sinistra</string>
+    <string name="blocchi_right">Sposta a destra</string>
+    <string name="blocchi_rotate">Ruota il blocco</string>
+    <string name="blocchi_soft_drop">Scendi di una riga</string>
+    <string name="blocchi_hard_drop">Fai cadere subito</string>
+    <string name="blocchi_pause">Pausa</string>
+    <string name="blocchi_resume">Riprendi</string>
+    <string name="blocchi_paused_title">Partita in pausa</string>
+    <string name="blocchi_game_over_title">Partita finita</string>
+    <string name="blocchi_game_over_message">Punti: %1$d. Livello raggiunto: %2$d.</string>
+    <string name="blocchi_new_game">Nuova partita</string>
+    <string name="blocchi_back">Torna ai giochi</string>
+    <string name="blocchi_lesson_heading">Lezione di scuola. Livello superato: %1$d</string>
+    <string name="blocchi_lesson_continue">Continua a giocare</string>
+    <string name="blocchi_hint">Completa le righe per salire di livello: a ogni livello impari qualcosa sulla scuola.</string>
+    <string name="blocchi_lesson_1_title">Il Collegio dei docenti</string>
+    <string name="blocchi_lesson_1_body">È l\'organo formato da tutti i docenti della scuola ed è presieduto dal dirigente scolastico. Delibera sulla programmazione didattica e sull\'organizzazione delle attività educative.</string>
+    <string name="blocchi_lesson_2_title">Il PTOF</string>
+    <string name="blocchi_lesson_2_body">Il Piano Triennale dell\'Offerta Formativa è il documento che presenta l\'identità della scuola, le scelte educative e i progetti. Vale tre anni e può essere rivisto ogni anno.</string>
+    <string name="blocchi_lesson_3_title">Le graduatorie GPS</string>
+    <string name="blocchi_lesson_3_body">Le Graduatorie Provinciali per le Supplenze servono ad assegnare gli incarichi a tempo determinato. Si formano per provincia e posto o classe di concorso, secondo titoli e servizio.</string>
+    <string name="blocchi_lesson_4_title">Il cedolino NoiPA</string>
+    <string name="blocchi_lesson_4_body">È il documento mensile dello stipendio: mostra le voci fisse e accessorie, le trattenute e il netto. Si consulta nell\'area personale del portale NoiPA.</string>
+    <string name="blocchi_lesson_5_title">Le fasce stipendiali</string>
+    <string name="blocchi_lesson_5_body">Lo stipendio del personale scolastico cresce con l\'anzianità di servizio. Le posizioni stipendiali cambiano a scaglioni di anni, ad esempio 0, 9, 15, 21, 28 e 35 anni.</string>
+    <string name="blocchi_lesson_6_title">Il Consiglio di classe</string>
+    <string name="blocchi_lesson_6_body">Riunisce i docenti della classe e i rappresentanti dei genitori, alle superiori anche degli studenti. Esamina l\'andamento didattico e disciplinare e propone iniziative per la classe.</string>
+    <string name="blocchi_lesson_7_title">La Carta del Docente</string>
+    <string name="blocchi_lesson_7_body">È un bonus annuale riservato ai docenti di ruolo per la formazione e l\'aggiornamento professionale, spendibile su libri, corsi e strumenti didattici previsti dalla norma.</string>
+    <string name="blocchi_lesson_8_title">La valutazione degli alunni</string>
+    <string name="blocchi_lesson_8_body">Alla scuola primaria la valutazione periodica usa giudizi descrittivi, mentre alla secondaria si usano voti numerici. Valutare serve a sostenere l\'apprendimento, non solo a misurarlo.</string>
+</resources>

@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="blocchi_title">School Blocks</string>
+    <string name="blocchi_score">Score</string>
+    <string name="blocchi_level">Level</string>
+    <string name="blocchi_lines">Lines</string>
+    <string name="blocchi_best">Best</string>
+    <string name="blocchi_next">Next</string>
+    <string name="blocchi_board_description">Game board. Score: %1$d. Level: %2$d.</string>
+    <string name="blocchi_left">Move left</string>
+    <string name="blocchi_right">Move right</string>
+    <string name="blocchi_rotate">Rotate the block</string>
+    <string name="blocchi_soft_drop">Move down one row</string>
+    <string name="blocchi_hard_drop">Drop instantly</string>
+    <string name="blocchi_pause">Pause</string>
+    <string name="blocchi_resume">Resume</string>
+    <string name="blocchi_paused_title">Game paused</string>
+    <string name="blocchi_game_over_title">Game over</string>
+    <string name="blocchi_game_over_message">Score: %1$d. Level reached: %2$d.</string>
+    <string name="blocchi_new_game">New game</string>
+    <string name="blocchi_back">Back to games</string>
+    <string name="blocchi_lesson_heading">School lesson. Level cleared: %1$d</string>
+    <string name="blocchi_lesson_continue">Keep playing</string>
+    <string name="blocchi_hint">Complete rows to level up: every level teaches you something about school.</string>
+    <string name="blocchi_lesson_1_title">The Teachers\' Assembly</string>
+    <string name="blocchi_lesson_1_body">It is the body made up of all the teachers of the school and is chaired by the head teacher. It decides on the teaching plan and on how educational activities are organised.</string>
+    <string name="blocchi_lesson_2_title">The school offer plan (PTOF)</string>
+    <string name="blocchi_lesson_2_body">The Three-Year Educational Offer Plan presents the school\'s identity, educational choices and projects. It lasts three years and can be reviewed every year.</string>
+    <string name="blocchi_lesson_3_title">The GPS rankings</string>
+    <string name="blocchi_lesson_3_body">The Provincial Rankings for Substitute Posts are used to assign fixed-term appointments. They are built by province and subject, according to qualifications and service.</string>
+    <string name="blocchi_lesson_4_title">The NoiPA payslip</string>
+    <string name="blocchi_lesson_4_body">It is the monthly salary document: it shows fixed and extra items, deductions and the net amount. You can read it in your personal area of the NoiPA portal.</string>
+    <string name="blocchi_lesson_5_title">Salary bands</string>
+    <string name="blocchi_lesson_5_body">Pay for school staff grows with length of service. Salary positions change in steps of years, for example 0, 9, 15, 21, 28 and 35 years.</string>
+    <string name="blocchi_lesson_6_title">The class council</string>
+    <string name="blocchi_lesson_6_body">It brings together the class teachers and parent representatives, and students in upper schools. It reviews progress and behaviour and proposes initiatives for the class.</string>
+    <string name="blocchi_lesson_7_title">The Teacher Card</string>
+    <string name="blocchi_lesson_7_body">It is an annual bonus for permanent teachers for training and professional development, to be spent on books, courses and teaching tools allowed by the rules.</string>
+    <string name="blocchi_lesson_8_title">Assessing pupils</string>
+    <string name="blocchi_lesson_8_body">In primary school periodic assessment uses descriptive judgements, while secondary school uses numeric marks. Assessing is meant to support learning, not only to measure it.</string>
+</resources>

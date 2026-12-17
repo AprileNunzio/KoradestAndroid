@@ -210,4 +210,5 @@
         <item quantity="one">1 contratto importato da NoiPA non ha un profilo rilevato: toccalo per assegnarlo, altrimenti non viene conteggiato.</item>
         <item quantity="other">%1$d contratti importati da NoiPA non hanno un profilo rilevato: toccali uno a uno per assegnarli, altrimenti non vengono conteggiati.</item>
     </plurals>
+    <string name="career_reclassify_from_noipa">Rileva profili da NoiPA (SIDI)</string>
 </resources>

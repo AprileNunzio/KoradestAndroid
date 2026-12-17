@@ -38,6 +38,18 @@ class BankCsvAndTax730Test {
     }
 
     @Test
+    fun csvDedupKeepsDistinctDescriptionsBeyond24CharsAndOppositeSigns() {
+        val csv = """
+            Data;Descrizione;Importo
+            10/11/2026;PAGAMENTO POS CARTA 1234 - BAR CENTRALE;-10,00
+            10/11/2026;PAGAMENTO POS CARTA 1234 - LIBRERIA NORD;-10,00
+            10/11/2026;PAGAMENTO POS CARTA 1234 - BAR CENTRALE;+10,00
+        """.trimIndent()
+        val parsed = BankCsvImporter.parse(csv)
+        assertEquals(3, parsed.size)
+    }
+
+    @Test
     fun calculates730DeductionsWithMedicalFranchiseAndSummerFund() {
         val entries = listOf(
             BudgetEntry("1", LocalDate.of(2026, 3, 10), "Visita specialistica", 30_000L, BudgetCategory.HEALTH, false, "#730", null),

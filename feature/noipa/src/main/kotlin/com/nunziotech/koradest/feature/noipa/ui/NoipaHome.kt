@@ -30,7 +30,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.PrimaryTabRow
+import androidx.compose.material3.PrimaryScrollableTabRow
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
@@ -99,7 +99,7 @@ private fun Dashboard(state: NoipaUiState, onEvent: (NoipaEvent) -> Unit) {
     val saved = rememberSaveableStateHolder()
     BackHandler(enabled = state.tab != NoipaTab.TODAY) { onEvent(NoipaEvent.TabSelected(NoipaTab.TODAY)) }
     Column(modifier = Modifier.fillMaxSize()) {
-        PrimaryTabRow(selectedTabIndex = state.tab.ordinal) {
+        PrimaryScrollableTabRow(selectedTabIndex = state.tab.ordinal, edgePadding = Spacing.M) {
             NoipaTab.entries.forEach { tab ->
                 Tab(
                     selected = tab == state.tab,
@@ -224,6 +224,29 @@ private fun Welcome(state: NoipaUiState, onEvent: (NoipaEvent) -> Unit) {
                     ) { Text(stringResource(R.string.noipa_update)) }
                 } else {
                     LoginButtons { onEvent(NoipaEvent.LoginClicked(it)) }
+                }
+            }
+            item(key = "disclaimer") {
+                val uriHandler = androidx.compose.ui.platform.LocalUriHandler.current
+                Column(
+                    modifier = Modifier.fillMaxWidth().padding(top = Spacing.S),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(Spacing.Xxs),
+                ) {
+                    Text(
+                        text = stringResource(R.string.noipa_unofficial_disclaimer),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                    )
+                    androidx.compose.material3.TextButton(
+                        onClick = { runCatching { uriHandler.openUri("https://noipa.mef.gov.it") } },
+                    ) {
+                        Text(
+                            text = stringResource(R.string.noipa_open_official_portal),
+                            style = MaterialTheme.typography.labelMedium,
+                        )
+                    }
                 }
             }
         }

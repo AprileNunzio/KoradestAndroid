@@ -14,16 +14,21 @@
 ![Android Min SDK](https://img.shields.io/badge/Android-11%2B%20(API%2030)-3DDC84?style=flat-square&logo=android&logoColor=white)
 ![Target SDK](https://img.shields.io/badge/targetSdk-37.2-3DDC84?style=flat-square&logo=android&logoColor=white)
 ![Zero Server](https://img.shields.io/badge/Privacy-Zero%20Server%20%C2%B7%20100%25%20Locale-10B981?style=flat-square&logo=shield&logoColor=white)
+![Kora Assistant](https://img.shields.io/badge/Assistente%20Kora-Consulente%20730%20%26%20Espero-0D9488?style=flat-square)
 ![Languages](https://img.shields.io/badge/Lingue-IT%20%7C%20EN-64748B?style=flat-square)
 
 <br />
 
+<img src="core/designsystem/src/main/res/drawable-nodpi/mascot_kora_happy.webp" alt="Kora, la mascotte consulente di Koradest" width="96" />
+
 <h3>
-  L'app Android nativa, privata e cifrata pensata per il personale della scuola italiana (ATA &amp; Docenti).
+  L'app Android nativa, privata e cifrata pensata per il personale della scuola italiana (ATA &amp; Docenti), con <strong>Kora</strong> come consulente fiscale e previdenziale sempre al tuo fianco.
 </h3>
 
 <p>
   <a href="#-download-e-installazione-apk"><strong>Download APK</strong></a>
+  &nbsp;·&nbsp;
+  <a href="#-conosci-kora-il-tuo-consulente-fiscale--diritti">Consulente &amp; Kora</a>
   &nbsp;·&nbsp;
   <a href="#-funzionalità-principali">Funzionalità</a>
   &nbsp;·&nbsp;
@@ -68,6 +73,10 @@
 
 ## 📲 Download e Installazione APK
 
+<p align="center">
+  <img src="core/designsystem/src/main/res/drawable-nodpi/mascot_kora_celebrating.webp" alt="Kora festeggia l'installazione dell'APK" width="76" />
+</p>
+
 Gli APK firmati vengono compilati automaticamente da GitHub Actions con **build riproducibili** (`dependenciesInfo` disabilitato) e pubblicati con impronta **SHA-256** verificabile:
 
 <div align="center">
@@ -80,6 +89,26 @@ Gli APK firmati vengono compilati automaticamente da GitHub Actions con **build 
 # Verifica l'integrità dell'APK scaricato tramite il file .sha256 allegato alla release
 sha256sum -c Koradest-*.apk.sha256
 ```
+
+---
+
+## 🦉 Conosci Kora: il tuo Consulente Fiscale & Diritti
+
+**Kora** è la mascotte animata originale di Koradest: ti accompagna in ogni sezione dell'app con popup contestuali (disattivabili in qualsiasi momento da *Impostazioni → Aspetto → Assistente Kora*) e guida il **Consulente Fiscale & Diritti**, un vero commercialista tascabile basato su **TUIR, Leggi di Bilancio, INPS e CCNL/ARAN** che legge e confronta tutta la tua storia (cedolini, CU, 730, servizi, assenze e spese mediche) 100% offline.
+
+<div align="center">
+
+| Accogliente & Guida | Credito 730 & Opportunità | Analisi ARAN & Servizi | Avviso Conguaglio & Rischi |
+| :---: | :---: | :---: | :---: |
+| <img src="core/designsystem/src/main/res/drawable-nodpi/mascot_kora_happy.webp" alt="Kora sorridente - guida e consigli" width="110" /> | <img src="core/designsystem/src/main/res/drawable-nodpi/mascot_kora_celebrating.webp" alt="Kora esultante - rimborso 730 e Fondo Espero" width="110" /> | <img src="core/designsystem/src/main/res/drawable-nodpi/mascot_kora_thinking.webp" alt="Kora riflessivo - calcolo anzianità e tabelle ARAN" width="110" /> | <img src="core/designsystem/src/main/res/drawable-nodpi/mascot_kora_concerned.webp" alt="Kora attento - rischio conguaglio multi-CU" width="110" /> |
+| `HAPPY` · Consigli rapidi in tutta l'app | `CELEBRATING` · Crediti, rimborsi e vantaggi | `THINKING` · Verifica busta paga & servizi | `CONCERNED` · Rischi debito IRPEF & scadenze |
+
+</div>
+
+- **Hai diritto a dei soldi o devi darne allo Stato?**: stima 730 multi-anno con incrocio di CU NoiPA + CU extra (es. NASpI), **importazione offline da PDF CU e 730**, alert conguaglio multi-CU, franchigia spese mediche (129,11 €, esenzione Legge 104, tracciabilità), affitti, ISEE e **esportazione Fascicolo CAF in PDF**.
+- **Verifica Stipendio vs Tabelle ARAN (con anzianità automatica)**: calcola automaticamente la tua fascia stipendiale (`0, 9, 15, 21, 28, 35` anni) dai servizi e dalle assenze inserite in app e controlla tabellare, RPD/CIA e prossimo scatto.
+- **Fondo Espero spiegato semplice**: verdetto personalizzato *"A te conviene davvero?"* in base ad anni alla pensione e contratto (ruolo/precario), conteggio mensile in euro (*quanto metti tu → +1% gratis Stato → sconto IRPEF*), **confronto diretto Espero vs TFR INPS**, regola silenzio-assenso 9 mesi ARAN e FAQ pratiche.
+- **Simulatore *What-If* & Scadenzario**: calcola quanto entra davvero **netto** da incarichi PNRR/FIS/Esami o versamenti aggiuntivi Espero e tiene sotto controllo scadenze fiscali e scolastiche.
 
 ---
 
@@ -115,11 +144,13 @@ sha256sum -c Koradest-*.apk.sha256
   - Contatori **Permessi retribuiti CCNL** (motivi personali, esami/concorsi, lutto, matrimonio, **Legge 104** mensile), evidenza **decurtazione Brunetta** e comporto triennale.
   - **Assistente Fine Contratto & NASpI**: soglie INPS storicizzate per anno, proiezione **décalage −3% dal 6°/8° mese** ed esportazione diretta delle scadenze in calendario **`.ics`** (RFC 5545).
 
-### 💶 Bilancio Familiare Pro, "Pronto per il 730 Pro" & Gestione Debiti
-- **Ponte 1-tap NoiPA → Bilancio**: registra con un tocco gli stipendi e i pagamenti NoiPA già riscossi con deduplicazione automatica.
-- **Importazione estratti conto bancari (CSV)**: auto-rilevamento delimitatore per banche italiane, auto-categorizzazione, tag automatico `#730`, deduplicazione e ricerca istantanea.
-- **Sezione "Pronto per il 730 Pro" & Fondo Estate / Precari**: calcolo reale interessi mutuo tramite **ammortamento alla francese**, filtro **tracciabilità `#contanti`** (con eccezione farmacie/SSN), tetto assicurazioni 530 €, **deducibilità Fondo Espero** ad aliquota marginale IRPEF rilevata dai cedolini NoiPA, esportazione **Riepilogo CAF (`.txt`)** e piano risparmio **Fondo Estate**.
-- **Conti, Carte, Casa, Debiti e Analisi**: saldi multi-conto, carte di debito/credito, affitti, mutui/prestiti (inclusa cessione del quinto), simulatore estinzione **Valanga / Palla di neve**, regola 50/30/20 e andamento 12 mesi.
+### 💶 Bilancio Familiare Pro, Patrimonio, Sync P2P Wi-Fi & 730 Pro
+- **Singolo, Conto Unico o Spese Condivise (Coppia)**: usabile da soli o in famiglia/coppia con attribuzione per persona su ogni entrata/uscita, regole di divisione (`50/50`, proporzionale al reddito, personale 100%) e **Conguaglio Coppia** automatico con saldo in 1 tap.
+- **Sync P2P Wi-Fi Locale Crittografato (Zero-Server)**: associazione via **QR / codice temporaneo** (chiave 256-bit, fingerprint SHA-256, scadenza 2 min), scambio **AES-256-GCM** sulla LAN senza server esterni, **scanner mDNS in background** che gestisce IP DHCP dinamici e **risoluzione interattiva dei conflitti dello stesso giorno** (*Tieni mio*, *Partner*, *Entrambi*).
+- **Patrimonio Netto, Autonomia & Salvadanai Condivisi**: calcolo in tempo reale del **Patrimonio Netto** (conti + salvadanai + depositi/ETF/immobili/fondo pensione − debiti), **Mesi di Autonomia di Emergenza**, obiettivi condivisi (Vacanze, Emergenza, Casa, Auto, Figli) e **Fondi Spese Annuali (Sinking Funds)** per bollo, assicurazione e TARI.
+- **Ponte 1-tap NoiPA → Bilancio & Importazione CSV**: registra con un tocco gli accrediti NoiPA o importa estratti conto bancari CSV con auto-categorizzazione, deduplicazione e ricerca istantanea.
+- **Sezione "Pronto per il 730 Pro" & Fondo Estate / Precari**: interessi mutuo (ammortamento alla francese), filtro tracciabilità `#contanti`, tetto assicurazioni 530 €, deducibilità **Fondo Espero**, export **Riepilogo CAF (`.txt`)** e piano risparmio **Fondo Estate**.
+- **Conti, Carte, Casa, Debiti e Analisi**: saldi multi-conto, carte di debito/credito, affitti, mutui/prestiti, simulatore estinzione **Valanga / Palla di neve**, regola 50/30/20 e andamento 12 mesi.
 
 ### 🔐 Cassaforte Documenti, Backup `.kdx` v4 & Centro Privacy GDPR
 - **Cassaforte Documenti Cifrata**: archivio locale protetto con Streaming AEAD per contratti firmati, certificati di servizio, diplomi/CIAD, documenti d'identità e ricevute 730, con promemoria Doze-safe ripristinati automaticamente dopo il riavvio del dispositivo.
@@ -130,15 +161,23 @@ sha256sum -c Koradest-*.apk.sha256
 
 ## 🛡️ Sicurezza e Privacy by Design
 
+<p>
+  <img src="core/designsystem/src/main/res/drawable-nodpi/mascot_kora_concerned.webp" alt="Kora vigila sulla sicurezza e privacy dei tuoi dati" width="68" align="right" />
+  <strong>Privacy senza compromessi:</strong> ogni calcolo di Kora (730, Fondo Espero, tabelle ARAN, cedolini e Cassaforte) viene eseguito esclusivamente sul tuo dispositivo, protetto da crittografia hardware.
+</p>
+
+<br clear="right" />
+
 | Livello | Meccanismo implementato |
 | :--- | :--- |
 | **Database** | Room cifrato con **SQLCipher** (`AES-256`), passphrase gestita tramite **Google Tink** con chiave master nell'**Android Keystore** (**StrongBox** quando disponibile, vincolo dispositivo sbloccato). |
 | **Preferenze & Archivio** | DataStore cifrato con **AEAD** autenticato legato al nome della chiave. |
 | **Documenti PDF & Cassaforte** | Cedolini, CU e documenti della Cassaforte salvati localmente con **Streaming AEAD**; backup cloud disabilitato (`allowBackup=false`). |
+| **Sync P2P Famiglia** | Scambio diretto LAN crittografato **AES-256-GCM** con associazione QR/fingerprint SHA-256, validazione IP privato e discovery locale mDNS (`_koradest._tcp.`) — zero server esterni. |
 | **Rete** | **OkHttp** con TLS 1.2/1.3, redirect automatici disabilitati e **Certificate Pinning** su `noipa.mef.gov.it` e `accessnoipa.mef.gov.it` con pin di backup. WebView di login isolata (`file://` e `content://` disabilitati, errori SSL bloccati). |
 | **Accesso & Schermo** | Blocco biometrico di Classe 3 (o credenziali del dispositivo) attivo di default con timeout configurabile, `FLAG_SECURE` globale contro screenshot, **Widget cifrato con Tink AEAD** e modalità privacy persistente (Widget + Quick Settings Tile). |
 | **Backup & Ripristino** | Formato `.kdx` v4 cifrato con frase segreta utente (**PBKDF2-HMAC-SHA512**, 600.000 iterazioni + **AES-256-GCM**) completo di Cassaforte e PDF NoiPA. Specifica in [`docs/export-format.md`](docs/export-format.md). |
-| **Permessi Android** | Solo `INTERNET`, `POST_NOTIFICATIONS` (opzionale) e `RECEIVE_BOOT_COMPLETED` (ripristino promemoria locali). Build riproducibili (`dependenciesInfo` disabilitato). |
+| **Permessi Android** | Solo `INTERNET`, `ACCESS_NETWORK_STATE` (vincolo rete `JobScheduler`), `POST_NOTIFICATIONS` (opzionale) e `RECEIVE_BOOT_COMPLETED` (ripristino promemoria locali). Build riproducibili (`dependenciesInfo` disabilitato). |
 
 Per segnalare una vulnerabilità consulta la nostra [Security Policy](SECURITY.md).
 
@@ -146,15 +185,27 @@ Per segnalare una vulnerabilità consulta la nostra [Security Policy](SECURITY.m
 
 ## 🎨 Design System e Screenshot
 
-Material 3 nativo con supporto completo a **Chiaro**, **Scuro**, **Dynamic Color (Android 12+)**, **Alto Contrasto**, scalatura font fino al **200%** e layout adattivo smartphone/tablet:
+Material 3 nativo con supporto completo a **Chiaro**, **Scuro**, **Dynamic Color (Android 12+)**, **Alto Contrasto**, scalatura font fino al **200%** e layout adattivo smartphone/tablet. Tutti gli screenshot sono generati direttamente dal codice Jetpack Compose reale con **dati 100% fittizi**:
 
-| Chiaro | Scuro | Dynamic Color |
-| :---: | :---: | :---: |
-| <img src="docs/screenshots/phone_light.png" alt="Tema Chiaro" width="240" /> | <img src="docs/screenshots/phone_dark.png" alt="Tema Scuro" width="240" /> | <img src="docs/screenshots/phone_dynamic.png" alt="Dynamic Color" width="240" /> |
+### 📱 Schermate Principali (Smartphone)
 
-| Alto Contrasto | Font 200% | Tablet Adattivo |
+| Home (Chiaro) | Home (Scuro) | NoiPA · Stipendi & Hub |
 | :---: | :---: | :---: |
-| <img src="docs/screenshots/phone_high_contrast.png" alt="Alto Contrasto" width="240" /> | <img src="docs/screenshots/phone_font_200.png" alt="Scalatura Font 200%" width="240" /> | <img src="docs/screenshots/tablet_light.png" alt="Layout Tablet" width="320" /> |
+| <img src="docs/screenshots/screen_home_light.png" alt="Home Tema Chiaro" width="240" /> | <img src="docs/screenshots/screen_home_dark.png" alt="Home Tema Scuro" width="240" /> | <img src="docs/screenshots/screen_noipa_hub.png" alt="NoiPA Hub" width="240" /> |
+
+| NoiPA · Rate & Arretrati | Bilancio · Oggi | Bilancio · Patrimonio & Salvadanai |
+| :---: | :---: | :---: |
+| <img src="docs/screenshots/screen_noipa_payments.png" alt="NoiPA Rate e Pagamenti" width="240" /> | <img src="docs/screenshots/screen_bilancio_today.png" alt="Bilancio Oggi" width="240" /> | <img src="docs/screenshots/screen_bilancio_wealth.png" alt="Bilancio Patrimonio e Salvadanai" width="240" /> |
+
+| Bilancio · Famiglia & Sync P2P | Carriera Scuola · ATA & GPS | Assenze, Ferie & NASpI |
+| :---: | :---: | :---: |
+| <img src="docs/screenshots/screen_bilancio_family_sync.png" alt="Bilancio Famiglia e Sync P2P" width="240" /> | <img src="docs/screenshots/screen_career.png" alt="Carriera Scolastica" width="240" /> | <img src="docs/screenshots/screen_absences.png" alt="Assenze e NASpI" width="240" /> |
+
+### ♿ Accessibilità & Tablet Adattivo
+
+| Alto Contrasto (WCAG) | Scalatura Font 200% | Tablet Adattivo (1280×800dp) |
+| :---: | :---: | :---: |
+| <img src="docs/screenshots/phone_high_contrast.png" alt="Alto Contrasto" width="240" /> | <img src="docs/screenshots/phone_font_200.png" alt="Scalatura Font 200%" width="240" /> | <img src="docs/screenshots/screen_tablet_home.png" alt="Layout Tablet Home" width="320" /> |
 
 ---
 
@@ -234,6 +285,13 @@ flowchart TD
 
 ## 🧪 Compilazione e Test
 
+<p>
+  <img src="core/designsystem/src/main/res/drawable-nodpi/mascot_kora_thinking.webp" alt="Kora controlla build, test unitari e Lint" width="68" align="right" />
+  Tutti i motori di calcolo (730, Fondo Espero, ARAN, NASpI, graduatorie) e i componenti UI sono coperti da test unitari e verifiche automatiche di accessibilità.
+</p>
+
+<br clear="right" />
+
 ### Prerequisiti
 - **JDK 21** (es. Eclipse Temurin 21)
 - **Android SDK** con `platforms;android-37.2` e `ANDROID_HOME` configurata
@@ -267,9 +325,11 @@ Il catalogo offline degli istituti scolastici in `:module:schools` è generato t
 
 <div align="center">
 
+<img src="core/designsystem/src/main/res/drawable-nodpi/mascot_kora_celebrating.webp" alt="Kora ti ringrazia per il supporto a Koradest" width="92" />
+
 ### ⭐ Ti è utile Koradest?
 
-Se Koradest ti aiuta a monitorare rate, cedolini, punteggi o 730 in totale privacy, **lascia una stella su GitHub** per aiutare altri colleghi della scuola a scoprirla!
+Se Koradest e **Kora** ti aiutano a monitorare rate, cedolini, punteggi, Fondo Espero o 730 in totale privacy, **lascia una stella su GitHub** per aiutare altri colleghi della scuola a scoprirla!
 
 [![Star su GitHub](https://img.shields.io/badge/Lascia%20una%20Stella%20⭐-AprileNunzio%2FKoradestAndroid-F59E0B?style=for-the-badge&logo=github&logoColor=white)](https://github.com/AprileNunzio/KoradestAndroid)
 

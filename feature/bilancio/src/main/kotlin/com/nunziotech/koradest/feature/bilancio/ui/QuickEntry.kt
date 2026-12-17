@@ -43,13 +43,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.nunziotech.koradest.core.designsystem.component.DateField
 import com.nunziotech.koradest.core.designsystem.component.ScreenScaffold
 import com.nunziotech.koradest.core.designsystem.rich.ChoiceChips
@@ -57,11 +60,14 @@ import com.nunziotech.koradest.core.designsystem.rich.GradientCard
 import com.nunziotech.koradest.core.designsystem.rich.Gradients
 import com.nunziotech.koradest.core.designsystem.rich.OnGradient
 import com.nunziotech.koradest.core.designsystem.theme.Dimensions
+import com.nunziotech.koradest.core.designsystem.theme.FittedSingleLineText
 import com.nunziotech.koradest.core.designsystem.theme.Spacing
 import com.nunziotech.koradest.core.model.BudgetCategory
 import com.nunziotech.koradest.core.model.FamilyPlan
 import com.nunziotech.koradest.core.model.Frequency
+import com.nunziotech.koradest.core.model.HouseholdMode
 import com.nunziotech.koradest.core.model.MovementType
+import com.nunziotech.koradest.core.model.SplitRule
 import com.nunziotech.koradest.feature.bilancio.BudgetEvent
 import com.nunziotech.koradest.feature.bilancio.DraftTarget
 import com.nunziotech.koradest.feature.bilancio.EntryDraft
@@ -127,6 +133,7 @@ internal fun QuickEntryScreen(
                 Text(stringResource(R.string.budget_pick_category), style = MaterialTheme.typography.titleMedium)
                 CategoryGrid(draft.type, draft.category) { change(draft.copy(category = it)) }
                 Source(draft, plan, change)
+                MemberAttributionSection(draft, plan, change)
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -172,6 +179,21 @@ internal fun QuickEntryScreen(
                                 androidx.compose.material3.Switch(
                                     checked = draft.deductible730,
                                     onCheckedChange = { change(draft.copy(deductible730 = it)) },
+                                )
+                            }
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Text(
+                                    stringResource(R.string.budget_cash_payment_730),
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    modifier = Modifier.weight(1f),
+                                )
+                                androidx.compose.material3.Switch(
+                                    checked = draft.cashPayment,
+                                    onCheckedChange = { change(draft.copy(cashPayment = it)) },
                                 )
                             }
                         }
@@ -232,7 +254,11 @@ private fun TypeSwitch(selected: MovementType, onSelected: (MovementType) -> Uni
                 shape = SegmentedButtonDefaults.itemShape(index, options.size),
                 modifier = Modifier.heightIn(min = Dimensions.MinTouchTarget),
             ) {
-                Text(stringResource(if (type == MovementType.INCOME) R.string.budget_income else R.string.budget_expense))
+                Text(
+                    text = stringResource(if (type == MovementType.INCOME) R.string.budget_income else R.string.budget_expense),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
             }
         }
     }
@@ -242,12 +268,13 @@ private fun TypeSwitch(selected: MovementType, onSelected: (MovementType) -> Uni
 private fun AmountDisplay(draft: EntryDraft) {
     val colors = if (draft.type == MovementType.INCOME) Gradients.Emerald else Gradients.Berry
     GradientCard(colors = colors) {
-        Text(
+        FittedSingleLineText(
             text = draft.amount.ifEmpty { "0" } + " €",
             style = MaterialTheme.typography.displayLarge,
             fontWeight = FontWeight.ExtraBold,
             color = OnGradient,
             textAlign = TextAlign.Center,
+            minFontSize = 20.sp,
             modifier = Modifier.fillMaxWidth().padding(Spacing.L),
         )
     }
@@ -283,6 +310,7 @@ private fun Keypad(onKey: (Char) -> Unit) {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun CategoryGrid(type: MovementType, selected: BudgetCategory?, onSelected: (BudgetCategory) -> Unit) {
+    val tileWidth = TileWidth * LocalDensity.current.fontScale.coerceIn(1f, 1.5f)
     FlowRow(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(Spacing.Xs, Alignment.CenterHorizontally),
@@ -295,7 +323,7 @@ private fun CategoryGrid(type: MovementType, selected: BudgetCategory?, onSelect
                 shape = MaterialTheme.shapes.large,
                 color = if (chosen) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
                 modifier = Modifier
-                    .width(TileWidth)
+                    .width(tileWidth)
                     .selectable(selected = chosen, role = Role.RadioButton, onClick = { onSelected(category) }),
             ) {
                 Column(
@@ -317,6 +345,7 @@ private fun CategoryGrid(type: MovementType, selected: BudgetCategory?, onSelect
                         textAlign = TextAlign.Center,
                         minLines = 2,
                         maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
                     )
                 }
             }
@@ -328,8 +357,9 @@ private fun CategoryGrid(type: MovementType, selected: BudgetCategory?, onSelect
 private fun Source(draft: EntryDraft, plan: FamilyPlan, change: (EntryDraft) -> Unit) {
     if (plan.accounts.isEmpty()) return
     val expense = draft.type == MovementType.EXPENSE
+    val allowCards = expense || draft.category == BudgetCategory.REFUND
     val names = plan.accounts.associate { it.id to it.name } +
-        if (expense) plan.cards.associate { it.id to it.name } else emptyMap()
+        if (allowCards) plan.cards.associate { it.id to it.name } else emptyMap()
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.Xs)) {
         Text(
             stringResource(if (expense) R.string.budget_paid_with else R.string.budget_received_on),
@@ -385,6 +415,57 @@ private fun When(draft: EntryDraft, today: LocalDate, change: (EntryDraft) -> Un
                 label = { stringResource(it.label()) },
                 onSelected = { change(draft.copy(frequency = it)) },
             )
+        }
+    }
+}
+
+@Composable
+private fun MemberAttributionSection(draft: EntryDraft, plan: FamilyPlan, change: (EntryDraft) -> Unit) {
+    val members = plan.household.members
+    if (members.size < 2 || draft.target != DraftTarget.ENTRY) return
+    val expense = draft.type == MovementType.EXPENSE
+    Column(verticalArrangement = Arrangement.spacedBy(Spacing.Xs)) {
+        Text(
+            stringResource(if (expense) R.string.household_entry_paid_by else R.string.household_entry_received_by),
+            style = MaterialTheme.typography.titleMedium,
+        )
+        ChoiceChips(
+            options = members.map { it.id },
+            selected = draft.memberId.ifBlank { members.first().id },
+            label = { id -> members.firstOrNull { it.id == id }?.name.orEmpty() },
+            onSelected = { id -> change(draft.copy(memberId = id, paidByMemberId = id)) },
+        )
+        if (expense && plan.household.mode == HouseholdMode.SPLIT_EXPENSES) {
+            Text(stringResource(R.string.household_split_rule_title), style = MaterialTheme.typography.titleMedium)
+            ChoiceChips(
+                options = listOf(
+                    SplitRule.EQUAL_50_50,
+                    SplitRule.PROPORTIONAL_INCOME,
+                    SplitRule.CUSTOM_PERCENT,
+                    SplitRule.PERSONAL_100,
+                ),
+                selected = draft.splitRule,
+                label = { rule ->
+                    stringResource(
+                        when (rule) {
+                            SplitRule.EQUAL_50_50 -> R.string.household_split_equal
+                            SplitRule.PROPORTIONAL_INCOME -> R.string.household_split_proportional
+                            SplitRule.CUSTOM_PERCENT -> R.string.household_split_custom
+                            SplitRule.PERSONAL_100 -> R.string.household_split_personal
+                        },
+                    )
+                },
+                onSelected = { change(draft.copy(splitRule = it)) },
+            )
+            if (draft.splitRule == SplitRule.CUSTOM_PERCENT) {
+                Text(stringResource(R.string.household_split_custom_share), style = MaterialTheme.typography.labelLarge)
+                ChoiceChips(
+                    options = listOf(2_000, 3_000, 4_000, 5_000, 6_000, 7_000, 8_000),
+                    selected = draft.ownerShareBps,
+                    label = { bps -> "${bps / 100}%" },
+                    onSelected = { bps -> change(draft.copy(ownerShareBps = bps)) },
+                )
+            }
         }
     }
 }

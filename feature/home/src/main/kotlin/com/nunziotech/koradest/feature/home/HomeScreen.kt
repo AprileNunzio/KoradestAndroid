@@ -9,11 +9,16 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AccountBalance
+import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -62,8 +67,10 @@ fun HomeScreen(
             modifier = Modifier.fillMaxSize().padding(padding),
             contentAlignment = Alignment.TopCenter,
         ) {
+            val fontScale = androidx.compose.ui.platform.LocalDensity.current.fontScale
+            val hasUrgentAlerts = (content?.expiredDocumentsCount ?: 0) > 0 || (content?.unclassifiedContractsCount ?: 0) > 0
             val horizontalPadding = if (maxWidth >= Dimensions.MediumWidthLimit) Spacing.L else Spacing.M
-            val fitToScreen = maxHeight >= CompactScreenMinHeight
+            val fitToScreen = maxHeight >= CompactScreenMinHeight && fontScale <= 1.15f && !hasUrgentAlerts
             val containerModifier = Modifier
                 .widthIn(max = Dimensions.ContentMaxWidth)
                 .fillMaxSize()
@@ -91,19 +98,35 @@ fun HomeScreen(
                     dashboard = dashboard,
                     amountsHidden = amountsHidden,
                     onClick = { onOpen(HomeShortcut.CURRENT_PAYSLIP) },
+                    fillCardHeight = fitToScreen,
                     modifier = cardModifier,
                 )
                 NextPaymentBigCard(
                     dashboard = dashboard,
                     amountsHidden = amountsHidden,
                     onClick = { onOpen(HomeShortcut.NEXT_PAYMENT) },
+                    fillCardHeight = fitToScreen,
                     modifier = cardModifier,
                 )
                 RealAvailabilityBigCard(
                     dashboard = dashboard,
                     amountsHidden = amountsHidden,
                     onClick = { onOpen(HomeShortcut.BUDGET) },
+                    fillCardHeight = fitToScreen,
                     modifier = cardModifier,
+                )
+                com.nunziotech.koradest.core.designsystem.rich.ListRow(
+                    icon = Icons.Filled.AccountBalance,
+                    accent = com.nunziotech.koradest.core.designsystem.rich.Accent.PRIMARY,
+                    title = stringResource(R.string.home_app_advisor),
+                    subtitle = stringResource(R.string.home_app_advisor_hint),
+                    onClick = { onOpen(HomeShortcut.ADVISOR) },
+                    trailing = {
+                        Icon(
+                            imageVector = Icons.Filled.ChevronRight,
+                            contentDescription = null,
+                        )
+                    },
                 )
             }
         }

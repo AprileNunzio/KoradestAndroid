@@ -86,6 +86,8 @@ data class PayslipEntity(
     val producedEpochDay: Long?,
     val payableEpochDay: Long?,
     val pdfStored: Boolean,
+    @ColumnInfo(defaultValue = "''") val messageSummary: String = "",
+    @ColumnInfo(defaultValue = "''") val messageIdsEncoded: String = "",
 )
 
 @Entity(

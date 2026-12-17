@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gemme_title">Gemme di Kora</string>
+    <string name="gemme_level">Livello %1$d</string>
+    <plurals name="gemme_moves">
+        <item quantity="one">%d mossa</item>
+        <item quantity="other">%d mosse</item>
+    </plurals>
+    <string name="gemme_score">Punti: %1$d / %2$d</string>
+    <string name="gemme_hint">Tocca una gemma e poi una vicina, oppure trascinala, per scambiarle. Allinea tre o più gemme uguali per farle sparire.</string>
+    <string name="gemme_cell">%1$s, riga %2$d, colonna %3$d</string>
+    <string name="gemme_gem_red">Gemma rossa tonda</string>
+    <string name="gemme_gem_blue">Gemma blu a rombo</string>
+    <string name="gemme_gem_green">Gemma verde quadrata</string>
+    <string name="gemme_gem_yellow">Gemma gialla triangolare</string>
+    <string name="gemme_gem_purple">Gemma viola esagonale</string>
+    <string name="gemme_gem_orange">Gemma arancione a stella</string>
+    <string name="gemme_won_title">Livello superato: %1$d</string>
+    <string name="gemme_lesson_heading">Lezione di scuola</string>
+    <string name="gemme_next_level">Livello successivo</string>
+    <string name="gemme_back">Torna ai giochi</string>
+    <string name="gemme_lost_title">Mosse finite</string>
+    <string name="gemme_lost_message">Punti: %1$d. Obiettivo: %2$d. Riprova!</string>
+    <string name="gemme_retry">Riprova il livello</string>
+    <string name="gemme_lesson_1_title">Il dirigente scolastico</string>
+    <string name="gemme_lesson_1_body">Guida la scuola, ne è il legale rappresentante e organizza le attività nel rispetto delle norme. Coordina docenti e personale e risponde della gestione e dei risultati del servizio.</string>
+    <string name="gemme_lesson_2_title">L\'orario di servizio</string>
+    <string name="gemme_lesson_2_body">Alla scuola secondaria un docente tiene in genere 18 ore di lezione a settimana, a cui si aggiungono attività funzionali come riunioni e programmazione previste dal contratto.</string>
+    <string name="gemme_lesson_3_title">Il RAV</string>
+    <string name="gemme_lesson_3_body">Il Rapporto di Autovalutazione è il documento con cui ogni scuola analizza i propri punti di forza e di debolezza e da cui nascono gli obiettivi di miglioramento.</string>
+    <string name="gemme_lesson_4_title">L\'anno di prova</string>
+    <string name="gemme_lesson_4_body">I docenti neoassunti svolgono un periodo di formazione e prova: servono almeno 180 giorni di servizio, di cui 120 di attività didattica, con un docente tutor a supporto.</string>
+    <string name="gemme_lesson_5_title">Il PEI</string>
+    <string name="gemme_lesson_5_body">Il Piano Educativo Individualizzato è il documento che definisce obiettivi, strumenti e sostegni per un alunno con disabilità. Si elabora in gruppo con scuola, famiglia e specialisti.</string>
+    <string name="gemme_lesson_6_title">Il PDP</string>
+    <string name="gemme_lesson_6_body">Il Piano Didattico Personalizzato indica strumenti compensativi e misure dispensative per gli alunni con disturbi specifici dell\'apprendimento, secondo la legge 170 del 2010.</string>
+    <string name="gemme_lesson_7_title">L\'educazione civica</string>
+    <string name="gemme_lesson_7_body">È un insegnamento trasversale con almeno 33 ore l\'anno: riguarda Costituzione, sviluppo sostenibile e cittadinanza digitale, ed è valutato come le altre discipline.</string>
+    <string name="gemme_lesson_8_title">Il registro elettronico</string>
+    <string name="gemme_lesson_8_body">Sostituisce il registro cartaceo per presenze, voti, compiti e comunicazioni. Le famiglie lo consultano online, e i dati personali vanno trattati nel rispetto della privacy.</string>
+</resources>

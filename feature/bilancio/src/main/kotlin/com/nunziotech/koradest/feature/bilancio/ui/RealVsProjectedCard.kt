@@ -30,6 +30,7 @@ import com.nunziotech.koradest.core.designsystem.rich.SurfaceCard
 import com.nunziotech.koradest.core.designsystem.rich.entranceProgress
 import com.nunziotech.koradest.core.designsystem.rich.shortDate
 import com.nunziotech.koradest.core.designsystem.theme.Spacing
+import com.nunziotech.koradest.core.designsystem.theme.isLargeFontScale
 import com.nunziotech.koradest.core.domain.calc.MonthPicture
 import com.nunziotech.koradest.feature.bilancio.R
 import kotlin.math.abs
@@ -117,13 +118,20 @@ private fun ComparisonBarRow(
     color: Color,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.Xxs)) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(label, style = MaterialTheme.typography.bodyMedium)
-            Text(amountText, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = color)
+        if (isLargeFontScale()) {
+            Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Spacing.Xxs)) {
+                Text(label, style = MaterialTheme.typography.bodyMedium)
+                Text(amountText, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = color)
+            }
+        } else {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(Spacing.Xs),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(label, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                Text(amountText, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = color)
+            }
         }
         LinearProgressIndicator(
             progress = { progress.coerceIn(0f, 1f) },

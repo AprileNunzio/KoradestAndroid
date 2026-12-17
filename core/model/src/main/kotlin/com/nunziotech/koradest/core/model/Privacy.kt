@@ -57,15 +57,19 @@ data class AppSettings(
     val biometricLockEnabled: Boolean = true,
     val lockTimeoutSeconds: Int = 30,
     val retention: RetentionPolicy = RetentionPolicy.Disabled,
-    val reminders: Boolean = false,
+    val reminders: Boolean = true,
     val hideAmounts: Boolean = false,
     val onboardingChecklistDismissed: Boolean = false,
     val homeWelcomeDismissed: Boolean = false,
     val hasChildrenDeclared: Boolean = false,
     val careerSummaryGuideDismissed: Boolean = false,
     val easyReading: Boolean = false,
+    val assistantMascotEnabled: Boolean = true,
+    val paymentReminderMinuteOfDay: Int = DefaultPaymentReminderMinuteOfDay,
 ) {
     companion object {
+        const val DefaultPaymentReminderMinuteOfDay = 7 * 60
+        const val MinutesPerDay = 24 * 60
         val AllowedLockTimeouts = listOf(0, 30, 60, 300)
     }
 }

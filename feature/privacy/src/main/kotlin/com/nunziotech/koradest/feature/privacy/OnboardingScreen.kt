@@ -97,6 +97,7 @@ fun OnboardingScreen(state: OnboardingUiState, onEvent: (OnboardingEvent) -> Uni
             verticalArrangement = Arrangement.spacedBy(Spacing.Xs),
         ) {
             Text(stringResource(R.string.onboarding_intro), style = MaterialTheme.typography.bodyLarge)
+            NoticeSection(R.string.notice_independence_title, R.string.notice_independence_body)
             NoticeSection(R.string.notice_controller_title, R.string.notice_controller_body)
             NoticeSection(R.string.notice_purposes_title, R.string.notice_purposes_body)
             NoticeSection(R.string.notice_legal_title, R.string.notice_legal_body)

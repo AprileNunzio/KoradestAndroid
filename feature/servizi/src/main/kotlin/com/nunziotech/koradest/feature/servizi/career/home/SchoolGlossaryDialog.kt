@@ -3,6 +3,8 @@ package com.nunziotech.koradest.feature.servizi.career.home
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -189,6 +191,7 @@ internal fun SchoolGlossaryDialog(onDismiss: () -> Unit) {
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun GlossaryEntryCard(
     entry: GlossaryTerm,
@@ -205,10 +208,10 @@ private fun GlossaryEntryCard(
             modifier = Modifier.fillMaxWidth().padding(Spacing.M),
             verticalArrangement = Arrangement.spacedBy(Spacing.Xs),
         ) {
-            Row(
+            FlowRow(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(Spacing.Xs),
+                verticalArrangement = Arrangement.spacedBy(Spacing.Xxs),
             ) {
                 Pill(text = entry.badge, accent = accent)
                 Text(

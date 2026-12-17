@@ -2,15 +2,20 @@ package com.nunziotech.koradest.core.designsystem.rich
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -36,24 +41,35 @@ data class PairedValue(
     val second: Long,
 )
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun PairedBars(values: List<PairedValue>, firstName: String, secondName: String, modifier: Modifier = Modifier) {
     val highest = values.maxOfOrNull { maxOf(it.first, it.second) }?.coerceAtLeast(1L) ?: return
     val entrance = entranceProgress(values.size)
     val firstColor = MaterialTheme.colorScheme.outlineVariant
     val secondColor = MaterialTheme.colorScheme.primary
+    val fontScale = androidx.compose.ui.platform.LocalDensity.current.fontScale
+    val scrollable = fontScale >= com.nunziotech.koradest.core.designsystem.theme.LargeFontScaleThreshold && values.size > 4
+    val minColWidth = (42f * fontScale.coerceAtLeast(1f)).dp
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(Spacing.S)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.M)) {
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(Spacing.M),
+            verticalArrangement = Arrangement.spacedBy(Spacing.Xxs),
+        ) {
             Legend(firstName, firstColor)
             Legend(secondName, secondColor)
         }
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .let { if (scrollable) it.horizontalScroll(rememberScrollState()) else it },
             horizontalArrangement = Arrangement.spacedBy(Spacing.Xxs),
         ) {
             values.forEach { value ->
                 Column(
-                    modifier = Modifier.weight(1f).semantics(mergeDescendants = true) { contentDescription = value.spoken },
+                    modifier = Modifier
+                        .let { if (scrollable) it.widthIn(min = minColWidth) else it.weight(1f) }
+                        .semantics(mergeDescendants = true) { contentDescription = value.spoken },
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     Row(

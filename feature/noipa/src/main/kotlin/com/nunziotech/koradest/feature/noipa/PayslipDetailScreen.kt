@@ -9,7 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PictureAsPdf
 import androidx.compose.material.icons.filled.Savings
@@ -42,7 +42,9 @@ import com.nunziotech.koradest.core.designsystem.rich.LabelValue
 import com.nunziotech.koradest.core.designsystem.rich.SurfaceCard
 import com.nunziotech.koradest.core.designsystem.rich.monthTitle
 import com.nunziotech.koradest.core.designsystem.theme.Dimensions
+import com.nunziotech.koradest.core.designsystem.theme.ResponsiveRowOrColumn
 import com.nunziotech.koradest.core.designsystem.theme.Spacing
+import com.nunziotech.koradest.core.designsystem.theme.isLargeFontScale
 import com.nunziotech.koradest.core.domain.calc.PayslipAnalyzer
 import com.nunziotech.koradest.core.domain.calc.PayslipComparison
 import com.nunziotech.koradest.core.domain.calc.PayslipPdfAnalysis
@@ -50,8 +52,10 @@ import com.nunziotech.koradest.core.domain.calc.PayslipPdfCategory
 import com.nunziotech.koradest.core.model.MovementType
 import com.nunziotech.koradest.core.model.Payslip
 import com.nunziotech.koradest.core.model.PayslipLine
+import com.nunziotech.koradest.feature.noipa.payslips.OfficialPayslipMessagesCard
 import com.nunziotech.koradest.feature.noipa.pdf.PdfViewerScreen
 import com.nunziotech.koradest.feature.noipa.ui.NoipaAmountsToggle
+import com.nunziotech.koradest.feature.noipa.ui.ResponsiveDetailContainer
 import com.nunziotech.koradest.feature.noipa.ui.formatAmount
 import java.time.format.TextStyle
 import java.util.Locale
@@ -69,6 +73,8 @@ internal fun PayslipDetailRoute(
     sameMonthPayslips: List<Payslip> = listOf(payslip),
     linkedPayments: List<com.nunziotech.koradest.core.model.PaymentDetail> = emptyList(),
     onSelectPayslip: (String) -> Unit = {},
+    autoOpenMessageId: String? = null,
+    onAutoOpenConsumed: () -> Unit = {},
     viewModel: PayslipDetailViewModel = hiltViewModel(key = payslip.id),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -81,6 +87,12 @@ internal fun PayslipDetailRoute(
     }
     val lastYearComparison = remember(payslip, lastYearPayslip) {
         lastYearPayslip?.let { PayslipAnalyzer.compare(payslip, it) }
+    }
+    LaunchedEffect(autoOpenMessageId) {
+        if (!autoOpenMessageId.isNullOrBlank()) {
+            viewModel.loadMessagePdf(payslip, autoOpenMessageId)
+            onAutoOpenConsumed()
+        }
     }
     LaunchedEffect(state.failure, state.addedToBudget) {
         when {
@@ -116,6 +128,7 @@ internal fun PayslipDetailRoute(
             state = state,
             onSelectPayslip = onSelectPayslip,
             onViewPdf = { viewModel.loadPdf(payslip) },
+            onOpenMessagePdf = { messageId -> viewModel.loadMessagePdf(payslip, messageId) },
             onAddToBudget = { viewModel.addToBudget(payslip, description) },
             modifier = Modifier.padding(padding),
         )
@@ -133,6 +146,7 @@ private fun PayslipDetailContent(
     state: PayslipDetailState,
     onSelectPayslip: (String) -> Unit,
     onViewPdf: () -> Unit,
+    onOpenMessagePdf: (String) -> Unit,
     onAddToBudget: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -160,27 +174,38 @@ private fun PayslipDetailContent(
             }
         }
     }
-    LazyColumn(
-        modifier = modifier.fillMaxSize(),
-        contentPadding = PaddingValues(Spacing.M),
-        verticalArrangement = Arrangement.spacedBy(Spacing.S),
-    ) {
-        if (sameMonthPayslips.size > 1) {
-            item(key = "same-month") {
-                SameMonthPayslipsCard(
-                    current = payslip,
-                    sameMonth = sameMonthPayslips,
-                    amountsHidden = amountsHidden,
-                    onSelectPayslip = onSelectPayslip,
+    ResponsiveDetailContainer(modifier = modifier) {
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(Spacing.M),
+            verticalArrangement = Arrangement.spacedBy(Spacing.S),
+        ) {
+            if (sameMonthPayslips.size > 1) {
+                item(key = "same-month") {
+                    SameMonthPayslipsCard(
+                        current = payslip,
+                        sameMonth = sameMonthPayslips,
+                        amountsHidden = amountsHidden,
+                        onSelectPayslip = onSelectPayslip,
+                    )
+                }
+            }
+            if (payslip.hasOfficialMessages) {
+                item(key = "official-payslip-messages") {
+                    OfficialPayslipMessagesCard(
+                        payslip = payslip,
+                        loadingMessageId = state.loadingMessageId,
+                        disabled = state.pdfLoading || state.pdf != null,
+                        onOpenMessagePdf = onOpenMessagePdf,
+                    )
+                }
+            }
+            item(key = "noipa-messages") {
+                NoipaMessagesCard(
+                    linkedPayments = linkedPayments,
+                    pdfMessages = state.pdfAnalysis?.messages.orEmpty(),
                 )
             }
-        }
-        item(key = "noipa-messages") {
-            NoipaMessagesCard(
-                linkedPayments = linkedPayments,
-                pdfMessages = state.pdfAnalysis?.messages.orEmpty(),
-            )
-        }
         item(key = "totals") {
             Column(verticalArrangement = Arrangement.spacedBy(Spacing.Xs)) {
                 TotalRow(stringResource(R.string.noipa_net), payslip.netCents, MovementType.INCOME, amountsHidden)
@@ -191,24 +216,29 @@ private fun PayslipDetailContent(
             }
         }
         item(key = "actions") {
-            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.S), modifier = Modifier.fillMaxWidth()) {
-                Button(
-                    onClick = onViewPdf,
-                    enabled = !state.pdfLoading && state.pdf == null,
-                    modifier = Modifier.weight(1f).heightIn(min = Dimensions.MinTouchTarget),
-                ) {
-                    if (state.pdfLoading) CircularProgressIndicator(modifier = Modifier.padding(end = Spacing.Xs).padding(2.dp))
-                    else Icon(Icons.Filled.PictureAsPdf, contentDescription = null, modifier = Modifier.padding(end = Spacing.Xs))
-                    Text(stringResource(R.string.noipa_view_pdf))
-                }
-                OutlinedButton(
-                    onClick = onAddToBudget,
-                    modifier = Modifier.weight(1f).heightIn(min = Dimensions.MinTouchTarget),
-                ) {
-                    Icon(Icons.Filled.Savings, contentDescription = null, modifier = Modifier.padding(end = Spacing.Xs))
-                    Text(stringResource(R.string.noipa_add_to_budget))
-                }
-            }
+            ResponsiveRowOrColumn(
+                horizontalSpacing = Spacing.S,
+                first = { itemModifier ->
+                    Button(
+                        onClick = onViewPdf,
+                        enabled = !state.pdfLoading && state.pdf == null,
+                        modifier = itemModifier.heightIn(min = Dimensions.MinTouchTarget),
+                    ) {
+                        if (state.pdfLoading) CircularProgressIndicator(modifier = Modifier.padding(end = Spacing.Xs).padding(2.dp))
+                        else Icon(Icons.Filled.PictureAsPdf, contentDescription = null, modifier = Modifier.padding(end = Spacing.Xs))
+                        Text(stringResource(R.string.noipa_view_pdf))
+                    }
+                },
+                second = { itemModifier ->
+                    OutlinedButton(
+                        onClick = onAddToBudget,
+                        modifier = itemModifier.heightIn(min = Dimensions.MinTouchTarget),
+                    ) {
+                        Icon(Icons.Filled.Savings, contentDescription = null, modifier = Modifier.padding(end = Spacing.Xs))
+                        Text(stringResource(R.string.noipa_add_to_budget))
+                    }
+                },
+            )
         }
         item(key = "comparison-prev-month") {
             val expectedMonth = payslip.referenceMonth.minusMonths(1)
@@ -263,16 +293,17 @@ private fun PayslipDetailContent(
         }
         if (payslip.earnings.isNotEmpty()) {
             item(key = "earnings-header") { SectionHeader(stringResource(R.string.noipa_earnings)) }
-            items(payslip.earnings, key = { "e-${it.code}-${it.description}" }) { line ->
+            itemsIndexed(payslip.earnings, key = { index, line -> "e-$index-${line.code}-${line.description}" }) { _, line ->
                 LineRow(line, MovementType.INCOME, amountsHidden) { explained = line to MovementType.INCOME }
             }
         }
         if (payslip.deductions.isNotEmpty()) {
             item(key = "deductions-header") { SectionHeader(stringResource(R.string.noipa_deductions)) }
-            items(payslip.deductions, key = { "d-${it.code}-${it.description}" }) { line ->
+            itemsIndexed(payslip.deductions, key = { index, line -> "d-$index-${line.code}-${line.description}" }) { _, line ->
                 LineRow(line, MovementType.EXPENSE, amountsHidden) { explained = line to MovementType.EXPENSE }
             }
         }
+    }
     }
     explained?.let { (line, type) ->
         PayslipLineExplainDialog(
@@ -399,16 +430,30 @@ private fun pdfCategoryLabel(category: PayslipPdfCategory): Int = when (category
 
 @Composable
 private fun TotalRow(label: String, cents: Long, type: MovementType?, hidden: Boolean) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(label, style = MaterialTheme.typography.titleMedium)
-        if (hidden) {
-            Text(HiddenAmount, style = MaterialTheme.typography.titleLarge)
-        } else {
-            AmountText(cents = cents, type = type, style = MaterialTheme.typography.titleLarge)
+    if (isLargeFontScale()) {
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(Spacing.Xxs),
+        ) {
+            Text(label, style = MaterialTheme.typography.titleMedium)
+            if (hidden) {
+                Text(HiddenAmount, style = MaterialTheme.typography.titleLarge)
+            } else {
+                AmountText(cents = cents, type = type, style = MaterialTheme.typography.titleLarge)
+            }
+        }
+    } else {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(Spacing.Xs),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(label, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+            if (hidden) {
+                Text(HiddenAmount, style = MaterialTheme.typography.titleLarge)
+            } else {
+                AmountText(cents = cents, type = type, style = MaterialTheme.typography.titleLarge)
+            }
         }
     }
 }

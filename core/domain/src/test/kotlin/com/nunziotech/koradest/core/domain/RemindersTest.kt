@@ -31,9 +31,20 @@ class RemindersTest {
             now,
         )
         assertEquals(
-            listOf(LocalDateTime.of(2026, 12, 4, 9, 0), LocalDateTime.of(2026, 12, 15, 9, 0)),
+            listOf(LocalDateTime.of(2026, 12, 4, 9, 0), LocalDateTime.of(2026, 12, 15, 7, 0)),
             result.map { it.at },
         )
         assertEquals(listOf(ReminderKind.PAYMENT_DUE, ReminderKind.CREDIT), result.map { it.kind })
+    }
+
+    @Test
+    fun creditReminderUsesTheConfiguredTime() {
+        val result = Reminders.plan(
+            emptyList(),
+            Credit(YearMonth.of(2026, 12), LocalDate.of(2026, 12, 15), 100, 1),
+            now,
+            creditTime = java.time.LocalTime.of(8, 30),
+        )
+        assertEquals(listOf(LocalDateTime.of(2026, 12, 15, 8, 30)), result.map { it.at })
     }
 }

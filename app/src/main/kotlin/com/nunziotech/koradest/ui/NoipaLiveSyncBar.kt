@@ -43,12 +43,13 @@ internal fun NoipaLiveSyncBar(
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.Xs),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
                         text = stringResource(stageLabelRes(progress.stage)),
                         style = MaterialTheme.typography.labelMedium,
+                        modifier = Modifier.weight(1f),
                     )
                     Text(
                         text = "${progress.completedSteps}/${progress.totalSteps}",

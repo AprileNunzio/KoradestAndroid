@@ -47,9 +47,10 @@ import com.nunziotech.koradest.core.designsystem.rich.SurfaceCard
 import com.nunziotech.koradest.core.designsystem.rich.monthTitle
 import com.nunziotech.koradest.core.designsystem.rich.shortDate
 import com.nunziotech.koradest.core.designsystem.theme.Dimensions
+import com.nunziotech.koradest.core.designsystem.theme.FittedSingleLineText
 import com.nunziotech.koradest.core.designsystem.theme.Spacing
+import com.nunziotech.koradest.core.designsystem.theme.isLargeFontScale
 import com.nunziotech.koradest.core.domain.calc.SchoolPayment
-import com.nunziotech.koradest.core.domain.calc.SchoolRecords
 import com.nunziotech.koradest.core.model.PaymentDetail
 import com.nunziotech.koradest.feature.noipa.NoipaEvent
 import com.nunziotech.koradest.feature.noipa.NoipaUiState
@@ -90,7 +91,7 @@ internal fun UpcomingPaymentCard(
     GradientCard(colors = Gradients.Ocean, modifier = modifier, watermark = Icons.Filled.Schedule, onClick = onClick) {
         Column(modifier = Modifier.padding(Spacing.S), verticalArrangement = Arrangement.spacedBy(Spacing.Xxs)) {
             Text(stringResource(R.string.noipa_upcoming_title), style = MaterialTheme.typography.labelLarge, color = OnGradient)
-            Text(
+            FittedSingleLineText(
                 text = formatAmount(payment.amountCents, hidden),
                 style = MaterialTheme.typography.headlineLarge,
                 color = OnGradient,
@@ -115,8 +116,8 @@ internal fun PaymentDetailScreen(
     val detail = state.archive.payments.firstOrNull { it.reference == payment.reference }
     val payslips = state.snapshot.payslips.filter { it.referenceMonth == payment.paidIn }
     val payslip = payslips.firstOrNull { it.netCents == payment.amountCents } ?: payslips.singleOrNull()
-    val installments = SchoolRecords.installments(state.archive.school).filter { it.period == payment.competence }
-    val previous = SchoolRecords.payments(state.archive.school)
+    val installments = state.derived.installments.filter { it.period == payment.competence }
+    val previous = state.derived.payments
         .filter { it.paidIn < payment.paidIn && it.description == payment.description }
         .maxByOrNull { it.paidIn }
     val amount = detail?.netCents ?: payment.amountCents
@@ -127,11 +128,12 @@ internal fun PaymentDetailScreen(
         snackbarHostState = snackbar,
         actions = { NoipaAmountsToggle(hidden) { onEvent(NoipaEvent.AmountsToggled) } },
     ) { padding ->
-        LazyColumn(
-            modifier = Modifier.padding(padding).fillMaxSize(),
-            contentPadding = PaddingValues(Spacing.M),
-            verticalArrangement = Arrangement.spacedBy(Spacing.S),
-        ) {
+        ResponsiveDetailContainer(modifier = Modifier.padding(padding)) {
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(Spacing.M),
+                verticalArrangement = Arrangement.spacedBy(Spacing.S),
+            ) {
             item(key = "amount") {
                 SummaryCard(
                     label = sentence(payment.description),
@@ -237,6 +239,7 @@ internal fun PaymentDetailScreen(
                 }
             }
         }
+        }
     }
 }
 
@@ -254,6 +257,22 @@ internal fun PaymentBankCard(detail: PaymentDetail) {
                 ?.let { stringResource(R.string.noipa_account_ending, it) }.orEmpty(),
         ),
     )
+    val latestDiffers = (detail.latestAccountLastFour.isNotBlank() && detail.latestAccountLastFour != detail.accountLastFour) ||
+        (detail.latestBank.isNotBlank() && detail.latestBank != detail.bank)
+    if (latestDiffers) {
+        DetailCard(
+            title = stringResource(R.string.noipa_latest_credit_to),
+            rows = listOf(
+                R.string.noipa_method to detail.latestMethod,
+                R.string.noipa_bank to detail.latestBank,
+                R.string.noipa_branch to detail.latestBranch,
+                R.string.noipa_iban_prefix to detail.latestIbanPrefix,
+                R.string.noipa_abi_cab to detail.latestAbiCab,
+                R.string.noipa_account to detail.latestAccountLastFour.takeIf { it.isNotBlank() }
+                    ?.let { stringResource(R.string.noipa_account_ending, it) }.orEmpty(),
+            ),
+        )
+    }
 }
 
 @Composable
@@ -277,8 +296,8 @@ internal fun PaymentAccountingCard(detail: PaymentDetail) {
 
 @Composable
 internal fun dueSentence(payment: SchoolPayment, detail: PaymentDetail?, today: LocalDate): String {
-    val collected = detail?.collectedOn
-    val due = detail?.payableOn
+    val collected = detail?.effectiveCollectedOn(today)
+    val due = detail?.payableOn ?: detail?.collectedOn
     return when {
         collected != null -> stringResource(R.string.noipa_collected_on, shortDate(collected))
         due == null -> stringResource(R.string.noipa_expected_month, monthTitle(payment.paidIn))
@@ -290,8 +309,8 @@ internal fun dueSentence(payment: SchoolPayment, detail: PaymentDetail?, today: 
 
 @Composable
 private fun Timeline(payment: SchoolPayment, detail: PaymentDetail?, today: LocalDate) {
-    val due = detail?.payableOn
-    val collected = detail?.collectedOn
+    val due = detail?.payableOn ?: detail?.collectedOn
+    val collected = detail?.effectiveCollectedOn(today)
     SurfaceCard {
         Column(modifier = Modifier.padding(Spacing.S), verticalArrangement = Arrangement.spacedBy(Spacing.Xs)) {
             Text(stringResource(R.string.noipa_when), style = MaterialTheme.typography.titleMedium)
@@ -316,6 +335,7 @@ private fun Timeline(payment: SchoolPayment, detail: PaymentDetail?, today: Loca
 
 @Composable
 internal fun Step(done: Boolean, title: String, value: String) {
+    val largeFont = isLargeFontScale()
     Row(
         modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) {},
         horizontalArrangement = Arrangement.spacedBy(Spacing.S),
@@ -326,8 +346,15 @@ internal fun Step(done: Boolean, title: String, value: String) {
             contentDescription = stringResource(if (done) R.string.noipa_step_done else R.string.noipa_step_pending),
             tint = if (done) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
         )
-        Text(title, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-        Text(value, style = MaterialTheme.typography.titleSmall)
+        if (largeFont) {
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.Xxs)) {
+                Text(title, style = MaterialTheme.typography.bodyLarge)
+                Text(value, style = MaterialTheme.typography.titleSmall)
+            }
+        } else {
+            Text(title, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+            Text(value, style = MaterialTheme.typography.titleSmall)
+        }
     }
 }
 

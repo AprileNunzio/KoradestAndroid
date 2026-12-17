@@ -42,6 +42,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -62,7 +63,10 @@ import com.nunziotech.koradest.core.designsystem.rich.appear
 import com.nunziotech.koradest.core.designsystem.rich.entranceProgress
 import com.nunziotech.koradest.core.designsystem.rich.shortDate
 import com.nunziotech.koradest.core.designsystem.theme.Dimensions
+import com.nunziotech.koradest.core.designsystem.theme.FittedSingleLineText
 import com.nunziotech.koradest.core.designsystem.theme.Spacing
+import com.nunziotech.koradest.core.designsystem.theme.isExtraLargeFontScale
+import com.nunziotech.koradest.core.designsystem.theme.isLargeFontScale
 import com.nunziotech.koradest.feature.servizi.R
 import com.nunziotech.koradest.module.scoring.PermanentRequirement
 
@@ -99,7 +103,16 @@ internal fun durationText(days: Int): String {
 
 @Composable
 internal fun HeroBigText(text: String) {
-    Text(text, style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.ExtraBold, color = OnGradient)
+    Text(
+        text,
+        style = if (isExtraLargeFontScale()) {
+            MaterialTheme.typography.headlineMedium
+        } else {
+            MaterialTheme.typography.headlineLarge
+        },
+        fontWeight = FontWeight.ExtraBold,
+        color = OnGradient,
+    )
 }
 
 @Composable
@@ -118,8 +131,9 @@ internal fun HeroHeader(icon: ImageVector, text: String) {
 @Composable
 internal fun ProgressRing(progress: Float, label: String) {
     val entrance = entranceProgress(progress)
-    Box(modifier = Modifier.size(88.dp), contentAlignment = Alignment.Center) {
-        Canvas(Modifier.size(88.dp)) {
+    val ringSize = 88.dp * LocalDensity.current.fontScale.coerceIn(1f, 1.35f)
+    Box(modifier = Modifier.size(ringSize), contentAlignment = Alignment.Center) {
+        Canvas(Modifier.size(ringSize)) {
             val width = 9.dp.toPx()
             val box = Size(size.width - width, size.height - width)
             val corner = Offset(width / 2f, width / 2f)
@@ -134,7 +148,13 @@ internal fun ProgressRing(progress: Float, label: String) {
                 style = Stroke(width, cap = StrokeCap.Round),
             )
         }
-        Text(label, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = OnGradient)
+        FittedSingleLineText(
+            text = label,
+            modifier = Modifier.padding(horizontal = 12.dp),
+            style = MaterialTheme.typography.headlineSmall,
+            fontWeight = FontWeight.Bold,
+            color = OnGradient,
+        )
     }
 }
 
@@ -148,20 +168,30 @@ internal fun RequirementCard(requirement: PermanentRequirement) {
     ) {
         Column(modifier = Modifier.padding(Spacing.S), verticalArrangement = Arrangement.spacedBy(Spacing.Xs)) {
             HeroHeader(Icons.Filled.WorkspacePremium, stringResource(R.string.career_requirement))
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(Spacing.M),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                ProgressRing(requirement.progress, "${(requirement.progress * 100).toInt()}%")
-                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.Xxs)) {
-                    HeroBigText(durationText(requirement.days))
-                    HeroBodyText(
-                        if (requirement.reached) {
-                            stringResource(R.string.career_requirement_reached)
-                        } else {
-                            stringResource(R.string.career_requirement_missing, durationText(requirement.missingDays))
-                        },
-                    )
+            val ringLabel = "${(requirement.progress * 100).toInt()}%"
+            val statusText = if (requirement.reached) {
+                stringResource(R.string.career_requirement_reached)
+            } else {
+                stringResource(R.string.career_requirement_missing, durationText(requirement.missingDays))
+            }
+            if (isLargeFontScale()) {
+                Column(verticalArrangement = Arrangement.spacedBy(Spacing.S)) {
+                    ProgressRing(requirement.progress, ringLabel)
+                    Column(verticalArrangement = Arrangement.spacedBy(Spacing.Xxs)) {
+                        HeroBigText(durationText(requirement.days))
+                        HeroBodyText(statusText)
+                    }
+                }
+            } else {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.M),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    ProgressRing(requirement.progress, ringLabel)
+                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.Xxs)) {
+                        HeroBigText(durationText(requirement.days))
+                        HeroBodyText(statusText)
+                    }
                 }
             }
             FlowRow(

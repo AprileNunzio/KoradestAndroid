@@ -76,16 +76,17 @@ class StartupLoginViewModelTest {
     }
 
     @Test
-    fun continueWithoutLoginIsAvailableOnlyWhenCachedDataExists() = runTest {
-        val model = viewModel()
-        assertFalse(model.state.value.hasCachedData)
-        model.onEvent(StartupLoginEvent.ContinueWithoutLogin)
-        assertFalse(model.state.value.readyToProceed)
+    fun continueWithoutLoginWorksBothOnFreshInstallAndWithCachedData() = runTest {
+        val freshModel = viewModel()
+        assertFalse(freshModel.state.value.hasCachedData)
+        freshModel.onEvent(StartupLoginEvent.ContinueWithoutLogin)
+        assertTrue(freshModel.state.value.readyToProceed)
 
         archive.value = NoipaArchive(syncedAt = Instant.parse("2026-11-30T08:00:00Z"))
-        assertTrue(model.state.value.hasCachedData)
-        model.onEvent(StartupLoginEvent.ContinueWithoutLogin)
-        assertTrue(model.state.value.readyToProceed)
+        val cachedModel = viewModel()
+        assertTrue(cachedModel.state.value.hasCachedData)
+        cachedModel.onEvent(StartupLoginEvent.ContinueWithoutLogin)
+        assertTrue(cachedModel.state.value.readyToProceed)
     }
 
     @Test

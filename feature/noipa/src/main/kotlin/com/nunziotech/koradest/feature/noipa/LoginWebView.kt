@@ -19,9 +19,7 @@ import android.webkit.WebViewClient
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -39,6 +37,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -47,6 +46,7 @@ import androidx.core.net.toUri
 import com.nunziotech.koradest.core.designsystem.component.ScreenScaffold
 import com.nunziotech.koradest.core.designsystem.component.message
 import com.nunziotech.koradest.core.designsystem.theme.Dimensions
+import com.nunziotech.koradest.core.designsystem.theme.ResponsiveRowOrColumn
 import com.nunziotech.koradest.core.designsystem.theme.Spacing
 import com.nunziotech.koradest.core.model.AppError
 import java.net.URI
@@ -56,8 +56,22 @@ import kotlinx.coroutines.launch
 private const val NoipaHost = "noipa.mef.gov.it"
 private const val FallbackExtra = "browser_fallback_url"
 private val SignedInPaths = listOf("/mobile", "/spa", "/profilo", "/group")
-private val BlockedSchemes = setOf("file", "content", "javascript", "data")
+private val BlockedSchemes = setOf("about", "blob", "file", "content", "javascript", "data")
 private const val RefusedPage = "navigazione-non-consentita"
+private val WebViewTokenRegex = Regex(";\\s*wv\\b", RegexOption.IGNORE_CASE)
+private val WebViewVersionRegex = Regex("\\bVersion/\\d+(?:\\.\\d+)*\\s*", RegexOption.IGNORE_CASE)
+
+/**
+ * Strips the WebView-specific `; wv` and `Version/x.y` tokens from the default User-Agent
+ * so SPID Identity Providers (e.g. PosteID) expose the native "Apri app" quick sign-in option
+ * just like in standard mobile Chrome.
+ */
+internal fun sanitizeWebViewUserAgent(defaultUserAgent: String): String =
+    defaultUserAgent
+        .replace(WebViewTokenRegex, "")
+        .replace(WebViewVersionRegex, "")
+        .replace(Regex("\\s{2,}"), " ")
+        .trim()
 
 internal fun isSignedInPage(url: String?): Boolean {
     val target = url?.let { runCatching { URI(it) }.getOrNull() } ?: return false
@@ -82,7 +96,6 @@ internal fun LoginScreen(
     onExternalSignIn: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    BackHandler(onBack = onCancelled)
     val pageReached by rememberUpdatedState(onPageReached)
     val leaving by rememberUpdatedState(onExternalSignIn)
     val snackbar = remember { SnackbarHostState() }
@@ -107,9 +120,11 @@ internal fun LoginScreen(
         }
     }
     val context = LocalContext.current
+    var started by rememberSaveable { mutableStateOf(false) }
     val holder = remember {
         WebViewHolder(
             loginUrl = provider.url,
+            fresh = !started,
             onSignedInPage = { pageReached() },
             onLeaving = { leaving() },
             onCie = { url ->
@@ -123,6 +138,10 @@ internal fun LoginScreen(
             },
         )
     }
+    BackHandler {
+        if (!holder.goBack()) onCancelled()
+    }
+    LaunchedEffect(Unit) { started = true }
     LaunchedEffect(returned) {
         returned?.let {
             holder.load(it)
@@ -146,34 +165,46 @@ internal fun LoginScreen(
         snackbarHostState = snackbar,
     ) { padding ->
         Column(modifier = Modifier.padding(padding).fillMaxSize()) {
-            Text(
-                text = stringResource(R.string.noipa_login_instructions),
-                modifier = Modifier.padding(Spacing.M),
-            )
             AndroidView(
                 modifier = Modifier.weight(1f).fillMaxWidth(),
                 factory = { context -> holder.create(context) },
             )
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(Spacing.M),
-                horizontalArrangement = Arrangement.spacedBy(Spacing.S),
-            ) {
-                OutlinedButton(
-                    onClick = onCancelled,
-                    modifier = Modifier.weight(1f).heightIn(min = Dimensions.MinTouchTarget),
-                ) { Text(stringResource(R.string.noipa_cancel)) }
-                Button(
-                    onClick = onCompleted,
-                    enabled = !busy,
-                    modifier = Modifier.weight(1f).heightIn(min = Dimensions.MinTouchTarget),
-                ) { Text(stringResource(R.string.noipa_login_done)) }
-            }
+            ResponsiveRowOrColumn(
+                modifier = Modifier.padding(Spacing.M),
+                horizontalSpacing = Spacing.S,
+                first = { itemModifier ->
+                    OutlinedButton(
+                        onClick = onCancelled,
+                        modifier = itemModifier.heightIn(min = Dimensions.MinTouchTarget),
+                    ) {
+                        Text(
+                            text = stringResource(R.string.noipa_cancel),
+                            maxLines = 1,
+                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                        )
+                    }
+                },
+                second = { itemModifier ->
+                    Button(
+                        onClick = onCompleted,
+                        enabled = !busy,
+                        modifier = itemModifier.heightIn(min = Dimensions.MinTouchTarget),
+                    ) {
+                        Text(
+                            text = stringResource(R.string.noipa_login_done),
+                            maxLines = 1,
+                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                        )
+                    }
+                },
+            )
         }
     }
 }
 
 private class WebViewHolder(
     private val loginUrl: String,
+    private val fresh: Boolean,
     private val onSignedInPage: () -> Unit,
     private val onLeaving: () -> Unit,
     private val onCie: (String) -> Unit,
@@ -186,6 +217,7 @@ private class WebViewHolder(
         val webView = WebView(context)
         webView.layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
         webView.settings.apply {
+            userAgentString = sanitizeWebViewUserAgent(userAgentString)
             javaScriptEnabled = true
             domStorageEnabled = true
             allowFileAccess = false
@@ -210,7 +242,17 @@ private class WebViewHolder(
                 popup.webViewClient = object : WebViewClient() {
                     override fun shouldOverrideUrlLoading(popupView: WebView, request: WebResourceRequest): Boolean {
                         val target = request.url
-                        if (target.scheme == "https") view.loadUrl(target.toString())
+                        val scheme = target.scheme?.lowercase()
+                        when {
+                            scheme == "https" -> {
+                                if (CieSignIn.isRequest(target.toString())) {
+                                    onCie(target.toString())
+                                } else if (target.host == NoipaHost || !openNativeAppLink(view, target)) {
+                                    view.loadUrl(target.toString())
+                                }
+                            }
+                            scheme != null && scheme !in BlockedSchemes -> openExternal(view, target)
+                        }
                         popupView.post { popupView.destroy() }
                         return true
                     }
@@ -223,13 +265,22 @@ private class WebViewHolder(
         webView.webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                 val target = request.url
-                return when (target.scheme) {
-                    "https" -> CieSignIn.isRequest(target.toString()).also { cie ->
-                        if (cie && request.isForMainFrame) onCie(target.toString())
+                val scheme = target.scheme?.lowercase()
+                return when (scheme) {
+                    "https" -> when {
+                        CieSignIn.isRequest(target.toString()) -> {
+                            if (request.isForMainFrame) onCie(target.toString())
+                            true
+                        }
+                        request.isForMainFrame && request.hasGesture() && target.host != NoipaHost -> {
+                            openNativeAppLink(view, target)
+                        }
+                        else -> false
                     }
-                    "about", "blob", "data", "javascript", "file", "content" -> true
+                    null -> true
+                    in BlockedSchemes -> true
                     else -> {
-                        if (request.isForMainFrame && (request.hasGesture() || request.isRedirect)) {
+                        if (request.isForMainFrame) {
                             openExternal(view, target)
                         }
                         true
@@ -250,7 +301,7 @@ private class WebViewHolder(
             }
         }
         view = webView
-        startClean(webView)
+        if (fresh) startClean(webView) else webView.loadUrl(loginUrl)
         return webView
     }
 
@@ -261,9 +312,24 @@ private class WebViewHolder(
         }
     }
 
+    private fun openNativeAppLink(view: WebView, target: Uri): Boolean {
+        val appLinkIntent = Intent(Intent.ACTION_VIEW, target)
+            .addCategory(Intent.CATEGORY_BROWSABLE)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REQUIRE_NON_BROWSER)
+        return try {
+            onLeaving()
+            view.context.startActivity(appLinkIntent)
+            true
+        } catch (_: ActivityNotFoundException) {
+            false
+        } catch (_: SecurityException) {
+            false
+        }
+    }
+
     private fun openExternal(view: WebView, target: Uri) {
         val parsed = try {
-            if (target.scheme == "intent") {
+            if (target.scheme.equals("intent", ignoreCase = true)) {
                 Intent.parseUri(target.toString(), Intent.URI_INTENT_SCHEME)
             } else {
                 Intent(Intent.ACTION_VIEW, target)
@@ -271,11 +337,20 @@ private class WebViewHolder(
         } catch (_: URISyntaxException) {
             return
         }
-        val data = parsed.data ?: return
-        if (data.scheme in BlockedSchemes) return
-        val safe = Intent(Intent.ACTION_VIEW, data)
-            .addCategory(Intent.CATEGORY_BROWSABLE)
-            .setPackage(parsed.`package`)
+        val data = parsed.data
+        if (data != null && data.scheme?.lowercase() in BlockedSchemes) return
+        if (data == null && parsed.`package` == null) return
+        val safe = Intent(Intent.ACTION_VIEW).apply {
+            if (data != null) setData(data)
+            addCategory(Intent.CATEGORY_BROWSABLE)
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            setPackage(parsed.`package`)
+            parsed.extras?.let { extras ->
+                putExtras(extras)
+                removeExtra(FallbackExtra)
+                removeExtra(Intent.EXTRA_INTENT)
+            }
+        }
         try {
             onLeaving()
             view.context.startActivity(safe)
@@ -285,6 +360,13 @@ private class WebViewHolder(
         } catch (_: SecurityException) {
             return
         }
+    }
+
+    fun goBack(): Boolean {
+        val current = view ?: return false
+        if (!current.canGoBack()) return false
+        current.goBack()
+        return true
     }
 
     fun load(url: String) {

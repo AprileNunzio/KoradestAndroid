@@ -330,6 +330,7 @@ sealed interface CareerEvent {
     data class FutureDateSelected(val date: LocalDate) : CareerEvent
     data class ImportToggled(val open: Boolean) : CareerEvent
     data object ImportConfirmed : CareerEvent
+    data object ReclassifyUnclassified : CareerEvent
     data class PolisPdfChosen(val uri: String?) : CareerEvent
     data object PolisConfirmed : CareerEvent
     data object PolisDismissed : CareerEvent

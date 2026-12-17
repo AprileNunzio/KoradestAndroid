@@ -61,6 +61,9 @@ fun AmountText(
         Text(
             text = label,
             style = style,
+            maxLines = 1,
+            softWrap = false,
+            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
             modifier = Modifier.clearAndSetSemantics { },
         )
     }
