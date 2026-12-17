@@ -65,6 +65,9 @@ data object BlocchiRoute
 data object GemmeRoute
 
 @Serializable
+data object PetRoute
+
+@Serializable
 data object GiochiRoute
 
 @Serializable

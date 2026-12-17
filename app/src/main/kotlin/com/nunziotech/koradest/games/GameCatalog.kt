@@ -46,6 +46,5 @@ internal fun buildGameCatalog(): List<GameEntry> = listOf(
         title = R.string.game_pet_title,
         description = R.string.game_pet_description,
         icon = Icons.Filled.Pets,
-        available = false,
     ),
 )
