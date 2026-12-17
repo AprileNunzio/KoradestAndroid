@@ -5,7 +5,6 @@ import com.nunziotech.koradest.core.games.GameSettingsRepository
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 
@@ -22,7 +21,6 @@ class GameReminderCoordinator @Inject constructor(
         if (started) return
         started = true
         settingsRepository.settings
-            .distinctUntilChanged()
             .onEach(scheduler::apply)
             .launchIn(applicationScope)
     }
