@@ -106,7 +106,7 @@ internal class SchoolPaymentFetcher(
             if (year != null && taxCode != null && SchoolPayrollRequests.isValidYear(year)) {
                 val first = fetchRows(SchoolPayrollSection.PAYMENTS, year, taxCode, session)
                 if (session.consumeRenewal() && first.getOrNull().isNullOrEmpty()) {
-                    fetchRows(SchoolPayrollSection.PAYMENTS, year, taxCode, session)
+                    fetchRows(SchoolPayrollSection.PAYMENTS, year, taxCode, session).let { }
                 }
             }
             val outcomes = coroutineScope {
@@ -153,7 +153,7 @@ internal class SchoolPaymentFetcher(
         if (taxCode.isNotEmpty()) {
             val first = fetchRows(SchoolPayrollSection.INSTALLMENTS, year, taxCode, session)
             if (session.consumeRenewal() && first.getOrNull().isNullOrEmpty()) {
-                fetchRows(SchoolPayrollSection.INSTALLMENTS, year, taxCode, session)
+                fetchRows(SchoolPayrollSection.INSTALLMENTS, year, taxCode, session).let { }
             }
         }
         val contractId = resolveContractId(periodKey, detailRef)
@@ -295,7 +295,7 @@ internal class SchoolPaymentFetcher(
         if (!SchoolPayrollRequests.isValidYear(year) || !primedYears.add(year)) return
         val first = fetchRows(SchoolPayrollSection.PAYMENTS, year, taxCode, session)
         if (session.consumeRenewal() && first.getOrNull().isNullOrEmpty()) {
-            fetchRows(SchoolPayrollSection.PAYMENTS, year, taxCode, session)
+            fetchRows(SchoolPayrollSection.PAYMENTS, year, taxCode, session).let { }
         }
     }
 

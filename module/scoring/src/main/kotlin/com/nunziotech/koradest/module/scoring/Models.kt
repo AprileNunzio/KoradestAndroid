@@ -141,8 +141,8 @@ data class Title(
         return parsed.takeIf { ScoringValidator.grade(it) == null }
     }
 
-    private companion object {
-        val GradePattern = Regex("^\\d{1,3}(\\.\\d{1,2})?$")
+    companion object {
+        private val GradePattern = Regex("^\\d{1,3}(\\.\\d{1,2})?$")
     }
 }
 

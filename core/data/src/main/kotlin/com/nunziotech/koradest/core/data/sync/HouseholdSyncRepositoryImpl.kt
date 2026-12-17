@@ -36,6 +36,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -52,6 +53,7 @@ internal class HouseholdSyncRepositoryImpl @Inject constructor(
 
     private val mutableState = MutableStateFlow(HouseholdSyncState())
     private val syncMutex = Mutex()
+    private val connectionPermits = java.util.concurrent.Semaphore(MaxConcurrentConnections)
     private val serverSocketRef = AtomicReference<ServerSocket?>(null)
     private val serverJobRef = AtomicReference<Job?>(null)
     private val scannerRef = AtomicReference<NsdPeerScanner?>(null)
@@ -250,15 +252,26 @@ internal class HouseholdSyncRepositoryImpl @Inject constructor(
                 val client = try {
                     server.accept()
                 } catch (_: IOException) {
-                    break
+                    if (server.isClosed) break else continue
+                }
+                if (!connectionPermits.tryAcquire()) {
+                    runCatching { client.close() }
+                    continue
                 }
                 launch {
-                    runCatching {
-                        LanSyncTransport.handleServerClient(
-                            socket = client,
-                            keyResolver = { senderId -> resolveIncomingKey(senderId) },
-                            onPacket = { incoming -> handleIncomingPacket(localId, incoming) },
-                        )
+                    try {
+                        withTimeoutOrNull(ConnectionDeadlineMillis) {
+                            runCatching {
+                                LanSyncTransport.handleServerClient(
+                                    socket = client,
+                                    keyResolver = { senderId -> resolveIncomingKey(senderId) },
+                                    onPacket = { incoming -> handleIncomingPacket(localId, incoming) },
+                                )
+                            }
+                        }
+                    } finally {
+                        runCatching { client.close() }
+                        connectionPermits.release()
                     }
                 }
             }
@@ -446,6 +459,8 @@ internal class HouseholdSyncRepositoryImpl @Inject constructor(
         const val DefaultMemberName = "Membro 1"
         const val PairingTtlSeconds = 120L
         const val PairingAad = "koradest-pairing-v1"
+        const val MaxConcurrentConnections = 4
+        const val ConnectionDeadlineMillis = 30_000L
         const val AutoSyncCooldownMillis = 60_000L
     }
 }

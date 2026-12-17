@@ -49,6 +49,14 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
@@ -260,6 +268,9 @@ internal fun Kora3DWordGrid(
                 )
             }
 
+            val confirmLabel = stringResource(R.string.kora_a11y_confirm_word)
+            val tileLabelSelected = stringResource(R.string.kora_a11y_tile_selected)
+            fun tileLabel(letter: String, selected: Boolean) = if (selected) "$letter, $tileLabelSelected" else letter
             // Touch gesture layer covering the entire board
             Box(
                 modifier = Modifier
@@ -313,7 +324,22 @@ internal fun Kora3DWordGrid(
                         hintPulse = hintPulse,
                         isGoldHighlight = isSelected && isCurrentWordTheme,
                         isEmeraldHighlight = isSelected && isCurrentWordValid && !isCurrentWordTheme,
-                        modifier = Modifier.offset { IntOffset(xPx.roundToInt(), yPx.roundToInt()) },
+                        modifier = Modifier
+                            .offset { IntOffset(xPx.roundToInt(), yPx.roundToInt()) }
+                            .semantics {
+                                contentDescription = tileLabel(tile.letter.toString(), isSelected)
+                                role = Role.Button
+                                onClick {
+                                    if (latestSelected.isEmpty()) latestOnStart(tile.index) else latestOnEnter(tile.index)
+                                    true
+                                }
+                                customActions = listOf(
+                                    CustomAccessibilityAction(confirmLabel) {
+                                        latestOnEnd()
+                                        true
+                                    },
+                                )
+                            },
                     )
                 }
 

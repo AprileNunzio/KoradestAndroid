@@ -57,7 +57,8 @@ class NotificationOnboardingViewModel @Inject constructor(
         viewModelScope.launch {
             try {
                 val shown = preferences.getString(KeyOnboardingShown) == ValueTrue
-                if (!shown) {
+                val skips = preferences.getString(KeySkips)?.toIntOrNull() ?: 0
+                if (!shown && skips < MaxSkips) {
                     mutableVisible.value = true
                 }
             } catch (e: CancellationException) {
@@ -72,10 +73,14 @@ class NotificationOnboardingViewModel @Inject constructor(
         mutableVisible.value = false
         viewModelScope.launch {
             try {
-                preferences.putString(KeyOnboardingShown, ValueTrue)
                 if (enabled) {
+                    preferences.putString(KeyOnboardingShown, ValueTrue)
                     updateSettings { it.copy(reminders = true) }
                     dailyScheduler.scheduleNext()
+                } else {
+                    val skips = (preferences.getString(KeySkips)?.toIntOrNull() ?: 0) + 1
+                    preferences.putString(KeySkips, skips.toString())
+                    if (skips >= MaxSkips) preferences.putString(KeyOnboardingShown, ValueTrue)
                 }
             } catch (e: CancellationException) {
                 throw e
@@ -88,6 +93,8 @@ class NotificationOnboardingViewModel @Inject constructor(
     private companion object {
         const val KeyOnboardingShown = "notif_onboarding_shown"
         const val ValueTrue = "1"
+        const val KeySkips = "notif_onboarding_skips"
+        const val MaxSkips = 3
     }
 }
 
