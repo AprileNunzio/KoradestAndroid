@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="giochi_title">Giochi</string>
+    <string name="giochi_open_settings">Apri impostazioni Giochi</string>
+    <string name="giochi_summary_title">Le tue statistiche</string>
+    <string name="giochi_list_title">Scegli un gioco</string>
+    <plurals name="giochi_stat_plays">
+        <item quantity="one">%d partita</item>
+        <item quantity="other">%d partite</item>
+    </plurals>
+    <plurals name="giochi_stat_wins">
+        <item quantity="one">%d vittoria</item>
+        <item quantity="other">%d vittorie</item>
+    </plurals>
+    <string name="giochi_stat_minutes">%d min di gioco</string>
+    <string name="giochi_stat_games">%d giochi provati</string>
+    <string name="giochi_game_stats">%1$s · %2$d partite · %3$d vittorie · record %4$d</string>
+    <string name="giochi_coming_soon">In arrivo</string>
+    <string name="giochi_coming_soon_hint">%1$s · Disponibile presto</string>
+    <string name="giochi_settings_title">Impostazioni Giochi</string>
+    <string name="giochi_setting_reminders">Promemoria per giocare</string>
+    <string name="giochi_setting_reminders_hint">Ricevi ogni giorno una notifica di Kora che ti ricorda di fare una partita.</string>
+    <string name="giochi_setting_time">Orario del promemoria</string>
+    <string name="giochi_setting_time_hint">Scegli a che ora vuoi ricevere la notifica ogni giorno.</string>
+    <string name="giochi_setting_time_value">Ore %1$02d:%2$02d · tocca per cambiare</string>
+    <string name="giochi_setting_reduced">Effetti ridotti</string>
+    <string name="giochi_setting_reduced_hint">Disattiva animazioni e profondità 3D più pesanti per risparmiare memoria e batteria.</string>
+    <string name="giochi_action_save">Salva</string>
+    <string name="giochi_action_cancel">Annulla</string>
+</resources>

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="giochi_title">Games</string>
+    <string name="giochi_open_settings">Open Games settings</string>
+    <string name="giochi_summary_title">Your statistics</string>
+    <string name="giochi_list_title">Choose a game</string>
+    <plurals name="giochi_stat_plays">
+        <item quantity="one">%d round</item>
+        <item quantity="other">%d rounds</item>
+    </plurals>
+    <plurals name="giochi_stat_wins">
+        <item quantity="one">%d win</item>
+        <item quantity="other">%d wins</item>
+    </plurals>
+    <string name="giochi_stat_minutes">%d min played</string>
+    <string name="giochi_stat_games">%d games tried</string>
+    <string name="giochi_game_stats">%1$s · %2$d rounds · %3$d wins · best %4$d</string>
+    <string name="giochi_coming_soon">Coming soon</string>
+    <string name="giochi_coming_soon_hint">%1$s · Available soon</string>
+    <string name="giochi_settings_title">Games settings</string>
+    <string name="giochi_setting_reminders">Play reminders</string>
+    <string name="giochi_setting_reminders_hint">Get a daily notification from Kora reminding you to play a round.</string>
+    <string name="giochi_setting_time">Reminder time</string>
+    <string name="giochi_setting_time_hint">Choose what time you want to be notified every day.</string>
+    <string name="giochi_setting_time_value">At %1$02d:%2$02d · tap to change</string>
+    <string name="giochi_setting_reduced">Reduced effects</string>
+    <string name="giochi_setting_reduced_hint">Turns off heavier animations and 3D depth to save memory and battery.</string>
+    <string name="giochi_action_save">Save</string>
+    <string name="giochi_action_cancel">Cancel</string>
+</resources>

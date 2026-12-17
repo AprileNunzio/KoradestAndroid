@@ -8,6 +8,8 @@
     <string name="settings_group_legal">Documenti legali</string>
     <string name="settings_security">Sicurezza e accesso</string>
     <string name="settings_security_hint">Blocco biometrico e tempo di attesa</string>
+    <string name="settings_games">Giochi</string>
+    <string name="settings_games_hint">Promemoria per giocare, orario ed effetti</string>
     <string name="settings_appearance">Aspetto</string>
     <string name="settings_appearance_hint">Tema, colori e contrasto</string>
     <string name="settings_consents">Privacy e consensi</string>

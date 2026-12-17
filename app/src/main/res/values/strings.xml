@@ -77,4 +77,19 @@
     <string name="notif_onboarding_point_privacy">Privacy garantita: nessun importo o dato sensibile mostrato in schermata di blocco</string>
     <string name="notif_onboarding_enable">Attiva notifiche</string>
     <string name="notif_onboarding_later">Più tardi</string>
+    <string name="kora_games_label">Giochi</string>
+    <string name="game_kora_parole_title">Kora Parole</string>
+    <string name="game_kora_parole_description">Forma parole sulla scuola in una griglia 3D e impara a ogni livello</string>
+    <string name="game_scopa_title">Scopa 3D</string>
+    <string name="game_scopa_description">Il classico gioco di carte italiano con lezioni sulla scuola</string>
+    <string name="game_blocchi_title">Blocchi della Scuola</string>
+    <string name="game_blocchi_description">Incastra i blocchi e supera sfide sempre più veloci</string>
+    <string name="game_gemme_title">Gemme di Kora</string>
+    <string name="game_gemme_description">Abbina tre o più gemme in livelli sempre più difficili</string>
+    <string name="game_pet_title">Kora Pet</string>
+    <string name="game_pet_description">Prenditi cura del tuo piccolo gufo virtuale</string>
+    <string name="games_channel_name">Promemoria Giochi</string>
+    <string name="games_channel_description">Ti ricorda di fare una partita con Kora</string>
+    <string name="games_reminder_title">Kora ti aspetta!</string>
+    <string name="games_reminder_text">Una nuova sfida sulla scuola ti aspetta: fai una partita e impara qualcosa di nuovo.</string>
 </resources>

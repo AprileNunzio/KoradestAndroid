@@ -5,3 +5,7 @@ plugins {
 android {
     namespace = "com.nunziotech.koradest.feature.gioco"
 }
+
+dependencies {
+    implementation(projects.core.games)
+}

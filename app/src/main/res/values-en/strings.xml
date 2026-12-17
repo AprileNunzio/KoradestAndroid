@@ -76,4 +76,19 @@
     <string name="notif_onboarding_point_privacy">Privacy first: no amounts or sensitive data shown on the lock screen</string>
     <string name="notif_onboarding_enable">Enable notifications</string>
     <string name="notif_onboarding_later">Later</string>
+    <string name="kora_games_label">Games</string>
+    <string name="game_kora_parole_title">Kora Words</string>
+    <string name="game_kora_parole_description">Build school-themed words on a 3D grid and learn at every level</string>
+    <string name="game_scopa_title">Scopa 3D</string>
+    <string name="game_scopa_description">The classic Italian card game with school lessons</string>
+    <string name="game_blocchi_title">School Blocks</string>
+    <string name="game_blocchi_description">Stack the blocks and beat ever faster challenges</string>
+    <string name="game_gemme_title">Kora Gems</string>
+    <string name="game_gemme_description">Match three or more gems across harder and harder levels</string>
+    <string name="game_pet_title">Kora Pet</string>
+    <string name="game_pet_description">Take care of your little virtual owl</string>
+    <string name="games_channel_name">Games reminders</string>
+    <string name="games_channel_description">Reminds you to play a round with Kora</string>
+    <string name="games_reminder_title">Kora is waiting for you!</string>
+    <string name="games_reminder_text">A new school challenge is ready: play a round and learn something new.</string>
 </resources>

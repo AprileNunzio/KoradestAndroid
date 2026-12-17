@@ -52,6 +52,10 @@
             android:exported="false" />
 
         <receiver
+            android:name=".games.GameReminderReceiver"
+            android:exported="false" />
+
+        <receiver
             android:name=".reminders.BootReminderReceiver"
             android:exported="false">
             <intent-filter>

@@ -25,6 +25,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.nunziotech.koradest.core.designsystem.component.KoradestNavigationSuite
+import com.nunziotech.koradest.core.games.GameIds
 import com.nunziotech.koradest.core.designsystem.component.NavDestination
 import com.nunziotech.koradest.feature.anagrafica.AnagraficaRoute as ProfileScreenRoute
 import com.nunziotech.koradest.feature.assenze.AbsencesRoute as AbsencesScreenRoute
@@ -47,6 +48,12 @@ import com.nunziotech.koradest.navigation.BudgetRoute
 import com.nunziotech.koradest.navigation.JourneyRoute
 import com.nunziotech.koradest.navigation.CareerRoute
 import com.nunziotech.koradest.navigation.FamilyHubRoute
+import com.nunziotech.koradest.navigation.GiochiRoute
+import com.nunziotech.koradest.navigation.GiochiSettingsRoute
+import com.nunziotech.koradest.games.rememberGameCatalog
+import com.nunziotech.koradest.feature.giochi.GiochiRoute as GiochiScreenRoute
+import com.nunziotech.koradest.feature.giochi.GiochiSettingsRoute as GiochiSettingsScreenRoute
+import com.nunziotech.koradest.feature.giochi.GiochiSettingsContent
 import com.nunziotech.koradest.navigation.FamilyRoute
 import com.nunziotech.koradest.navigation.HomeRoute
 import com.nunziotech.koradest.navigation.NoipaRoute
@@ -93,6 +100,7 @@ fun KoradestApp(
     hiltViewModel<ReminderViewModel>()
     hiltViewModel<WidgetSyncViewModel>()
     com.nunziotech.koradest.notifications.NotificationOnboardingHost()
+    val gameCatalog = rememberGameCatalog()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val current = backStackEntry?.destination
     val selected = TopLevelDestination.entries.firstOrNull { top ->
@@ -172,6 +180,25 @@ fun KoradestApp(
                         composable<com.nunziotech.koradest.navigation.KoraGameRoute> {
                             com.nunziotech.koradest.feature.gioco.KoraGameRoute(onBack = navigateBack)
                         }
+                        composable<GiochiRoute> {
+                            GiochiScreenRoute(
+                                games = gameCatalog,
+                                onOpenGame = { id ->
+                                    when (id) {
+                                        GameIds.KoraParole -> navController.navigate(
+                                            com.nunziotech.koradest.navigation.KoraGameRoute,
+                                        ) { launchSingleTop = true }
+                                    }
+                                },
+                                onOpenSettings = {
+                                    navController.navigate(GiochiSettingsRoute) { launchSingleTop = true }
+                                },
+                                onBack = navigateBack,
+                            )
+                        }
+                        composable<GiochiSettingsRoute> {
+                            GiochiSettingsScreenRoute(onBack = navigateBack)
+                        }
                         composable<AutoFillRoute> { AutoFillScreenRoute(onBack = navigateBack) }
                         composable<JourneyRoute> { JourneyScreenRoute(onBack = navigateBack) }
                         composable<CareerRoute> {
@@ -197,12 +224,15 @@ fun KoradestApp(
                                 biometricAvailable = biometricAvailable,
                                 onErased = onErased,
                                 appVersion = BuildConfig.VERSION_NAME,
+                                gamesSettings = { GiochiSettingsContent() },
                             )
                         }
                     }
 
-                    val isInKoraGame = current?.hasRoute(com.nunziotech.koradest.navigation.KoraGameRoute::class) == true
-                    if (assistantMascotEnabled && !isInKoraGame) {
+                    val hideMascot = current?.hasRoute(com.nunziotech.koradest.navigation.KoraGameRoute::class) == true ||
+                        current?.hasRoute(GiochiRoute::class) == true ||
+                        current?.hasRoute(GiochiSettingsRoute::class) == true
+                    if (assistantMascotEnabled && !hideMascot) {
                         val koraTip = koraTipForDestination(current, openShortcut)
                         com.nunziotech.koradest.core.designsystem.rich.KoraAssistantOverlay(
                             mood = koraTip.mood,
@@ -210,9 +240,9 @@ fun KoradestApp(
                             message = koraTip.message,
                             actionLabel = koraTip.actionLabel,
                             onAction = koraTip.onAction,
-                            playLabel = "Gioca · Sfida Scuola",
+                            playLabel = stringResource(R.string.kora_games_label),
                             onPlay = {
-                                navController.navigate(com.nunziotech.koradest.navigation.KoraGameRoute) {
+                                navController.navigate(GiochiRoute) {
                                     launchSingleTop = true
                                 }
                             },
@@ -302,6 +332,7 @@ private fun NavHostController.open(shortcut: HomeShortcut) {
         HomeShortcut.FAMILY_HUB -> navigate(FamilyHubRoute) { launchSingleTop = true }
         HomeShortcut.SEARCH -> navigate(SearchRoute) { launchSingleTop = true }
         HomeShortcut.SETTINGS -> navigateTopLevel(TopLevelDestination.PRIVACY)
+        HomeShortcut.GAMES -> navigate(GiochiRoute) { launchSingleTop = true }
     }
 }
 

@@ -58,6 +58,12 @@ data object AdvisorRoute
 @Serializable
 data object KoraGameRoute
 
+@Serializable
+data object GiochiRoute
+
+@Serializable
+data object GiochiSettingsRoute
+
 enum class TopLevelDestination(
     val route: Any,
     @StringRes val label: Int,

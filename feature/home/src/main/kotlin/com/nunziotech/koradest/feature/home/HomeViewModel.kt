@@ -44,6 +44,7 @@ enum class HomeShortcut {
     ADVISOR,
     SEARCH,
     SETTINGS,
+    GAMES,
 }
 
 @HiltViewModel

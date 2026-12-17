@@ -31,6 +31,7 @@ import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Policy
 import androidx.compose.material.icons.filled.Security
+import androidx.compose.material.icons.filled.SportsEsports
 import androidx.compose.material.icons.filled.Storage
 import androidx.compose.material.icons.filled.ToggleOn
 import androidx.compose.material3.Icon
@@ -88,6 +89,7 @@ internal enum class SettingsPage(
     val colors: List<Color>,
     val document: LegalDocument? = null,
 ) {
+    GAMES(R.string.settings_games, R.string.settings_games_hint, Icons.Filled.SportsEsports, Gradients.Violet),
     SECURITY(R.string.settings_security, R.string.settings_security_hint, Icons.Filled.Lock, Gradients.Emerald),
     APPEARANCE(R.string.settings_appearance, R.string.settings_appearance_hint, Icons.Filled.Palette, Gradients.Berry),
     PERMISSIONS(
@@ -111,7 +113,7 @@ internal enum class SettingsPage(
 
 private val Groups = listOf(
     R.string.settings_group_app to listOf(
-        SettingsPage.SECURITY, SettingsPage.PERMISSIONS, SettingsPage.APPEARANCE,
+        SettingsPage.SECURITY, SettingsPage.PERMISSIONS, SettingsPage.APPEARANCE, SettingsPage.GAMES,
     ),
     R.string.settings_group_privacy to listOf(
         SettingsPage.CONSENTS, SettingsPage.DATA, SettingsPage.RIGHTS, SettingsPage.RETENTION, SettingsPage.EXPORT,
@@ -129,6 +131,7 @@ fun PrivacyRoute(
     onErased: () -> Unit,
     modifier: Modifier = Modifier,
     appVersion: String = "",
+    gamesSettings: @Composable () -> Unit = {},
     settingsViewModel: PrivacySettingsViewModel = hiltViewModel(),
 ) {
     var open by rememberSaveable { mutableStateOf<SettingsPage?>(null) }
@@ -191,6 +194,7 @@ fun PrivacyRoute(
                                             ExportSection()
                                             RestoreSection()
                                         }
+                                        SettingsPage.GAMES -> gamesSettings()
                                         SettingsPage.ERASURE -> ErasureSection(onErased = onErased)
                                         else -> Unit
                                     }

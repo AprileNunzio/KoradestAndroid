@@ -4,6 +4,8 @@ import android.content.Context
 import android.content.SharedPreferences
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.nunziotech.koradest.core.games.GameIds
+import com.nunziotech.koradest.core.games.GameStatsRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
@@ -116,6 +118,7 @@ data class KoraGameUiState(
 @HiltViewModel
 class KoraGameViewModel @Inject constructor(
     @ApplicationContext context: Context,
+    private val gameStats: GameStatsRepository,
 ) : ViewModel() {
 
     private val prefs: SharedPreferences =
@@ -445,6 +448,12 @@ class KoraGameViewModel @Inject constructor(
         val stars = round.currentStars
         val passed = stars >= 1
         val currentProgress = _state.value.progress
+        gameStats.record(
+            gameId = GameIds.KoraParole,
+            score = round.score,
+            won = passed,
+            playSeconds = round.level.timeLimitSeconds - round.remainingSeconds,
+        )
 
         if (!passed) {
             _state.update {
