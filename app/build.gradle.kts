@@ -84,6 +84,7 @@ dependencies {
     implementation(projects.feature.gioco)
     implementation(projects.feature.giochi)
     implementation(projects.core.games)
+    implementation(projects.core.notices)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)

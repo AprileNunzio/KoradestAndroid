@@ -101,6 +101,7 @@ fun KoradestApp(
     hiltViewModel<WidgetSyncViewModel>()
     com.nunziotech.koradest.notifications.NotificationOnboardingHost()
     val gameCatalog = rememberGameCatalog()
+    com.nunziotech.koradest.notices.MandatoryNoticeHost()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val current = backStackEntry?.destination
     val selected = TopLevelDestination.entries.firstOrNull { top ->
