@@ -4,6 +4,8 @@
     <string name="home_app_family_budget">Bilancio familiare</string>
     <string name="home_app_noipa">NoiPA</string>
     <string name="home_app_profile">Profilo Personale</string>
+    <string name="home_app_advisor">Consulente Fiscale</string>
+    <string name="home_app_advisor_hint">730, crediti, debiti, Fondo Espero e ARAN</string>
     <string name="hub_budget_subtitle">Entrate, uscite e movimenti</string>
     <string name="hub_family_title">Conti e previsioni</string>
     <string name="hub_family_subtitle">Conti, budget, obiettivi e previsioni</string>

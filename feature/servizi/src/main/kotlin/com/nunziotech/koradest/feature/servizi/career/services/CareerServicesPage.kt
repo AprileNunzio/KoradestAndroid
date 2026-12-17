@@ -86,6 +86,12 @@ internal fun LazyListScope.servicesPage(
                 pluralStringResource(R.plurals.career_unclassified_banner, unclassifiedCount, unclassifiedCount),
             )
         }
+        item(key = "reclassify-noipa") {
+            ActionButton(
+                stringResource(R.string.career_reclassify_from_noipa),
+                Icons.Filled.CloudDownload,
+            ) { onEvent(CareerEvent.ReclassifyUnclassified) }
+        }
     }
     item(key = "services-search") {
         androidx.compose.material3.OutlinedTextField(

@@ -19,7 +19,10 @@ data class InstallmentDetail(
     val periodStart: LocalDate? = null,
     val periodEnd: LocalDate? = null,
     val processingStatus: String = "",
+    val payableOn: LocalDate? = null,
     val schoolAuthDate: LocalDate? = null,
+    val expenseAuthDate: LocalDate? = null,
+    val spendingCode: String = "",
     val budgetChapter: String = "",
     val grossCents: Long? = null,
     val employeeSocialCents: Long? = null,
@@ -30,6 +33,7 @@ data class InstallmentDetail(
     val earnings: List<InstallmentDetailLine> = emptyList(),
     val withholdings: List<InstallmentDetailLine> = emptyList(),
     val reductions: List<InstallmentDetailLine> = emptyList(),
+    val adjustments: List<InstallmentDetailLine> = emptyList(),
 ) {
     val estimatedNetCents: Long?
         get() {

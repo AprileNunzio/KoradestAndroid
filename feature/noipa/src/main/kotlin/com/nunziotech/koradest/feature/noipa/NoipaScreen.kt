@@ -19,8 +19,10 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nunziotech.koradest.core.designsystem.component.ConfirmDialog
 import com.nunziotech.koradest.core.designsystem.component.message
-import com.nunziotech.koradest.core.domain.calc.SchoolRecords
+import com.nunziotech.koradest.feature.noipa.contracts.ContractDetailScreen
+import com.nunziotech.koradest.feature.noipa.declarations.SelfDeclarationRoute
 import com.nunziotech.koradest.feature.noipa.seniority.SeniorityRoute
+import com.nunziotech.koradest.feature.noipa.severance.SeveranceDetailScreen
 import com.nunziotech.koradest.feature.noipa.ui.AnalysisScreen
 import com.nunziotech.koradest.feature.noipa.ui.InstallmentDetailScreen
 import com.nunziotech.koradest.feature.noipa.ui.LoginChooserSheet
@@ -66,15 +68,22 @@ fun NoipaRoute(
 }
 
 @Composable
-internal fun NoipaScreen(state: NoipaUiState, onEvent: (NoipaEvent) -> Unit, modifier: Modifier = Modifier) {
+fun NoipaScreen(state: NoipaUiState, onEvent: (NoipaEvent) -> Unit, modifier: Modifier = Modifier) {
     val payslip = state.selectedPayslip
     val certificate = state.selectedCertificate
-    val payment = remember(state.selectedPayment, state.archive.school) {
+    val selfDeclaration = state.selectedSelfDeclaration
+    val payment = remember(state.selectedPayment, state.derived.payments) {
         state.selectedPayment?.let { reference ->
-            SchoolRecords.payments(state.archive.school).firstOrNull { it.reference == reference }
+            state.derived.payments.firstOrNull { it.reference == reference }
         }
     }
     val selectedInstallment = state.selectedInstallment
+    val selectedContract = remember(state.selectedContractId, state.derived.contracts) {
+        state.selectedContractId?.let { id -> state.derived.contracts.firstOrNull { it.detailId == id } }
+    }
+    val selectedSeverance = remember(state.selectedSeveranceId, state.derived.severance) {
+        state.selectedSeveranceId?.let { id -> state.derived.severance.firstOrNull { it.detailId == id } }
+    }
     val snackbar = remember { SnackbarHostState() }
     val saved = rememberSaveableStateHolder()
     when {
@@ -111,6 +120,9 @@ internal fun NoipaScreen(state: NoipaUiState, onEvent: (NoipaEvent) -> Unit, mod
                         detail.payableOn?.let(java.time.YearMonth::from) == payslip.referenceMonth
                 }
             }
+            val autoOpenMessageId = state.pendingMessageOpen
+                ?.takeIf { it.first == payslip.id }
+                ?.second
             PayslipDetailRoute(
                 payslip = payslip,
                 previousPayslip = previous,
@@ -122,6 +134,8 @@ internal fun NoipaScreen(state: NoipaUiState, onEvent: (NoipaEvent) -> Unit, mod
                 sameMonthPayslips = sameMonth,
                 linkedPayments = linkedPayments,
                 onSelectPayslip = { id -> onEvent(NoipaEvent.PayslipSelected(id)) },
+                autoOpenMessageId = autoOpenMessageId,
+                onAutoOpenConsumed = { onEvent(NoipaEvent.PendingMessageConsumed) },
             )
         }
         certificate != null -> {
@@ -129,6 +143,14 @@ internal fun NoipaScreen(state: NoipaUiState, onEvent: (NoipaEvent) -> Unit, mod
             CertificateRoute(
                 certificate = certificate,
                 onBack = { onEvent(NoipaEvent.CertificateSelected(null)) },
+                modifier = modifier,
+            )
+        }
+        selfDeclaration != null -> {
+            BackHandler { onEvent(NoipaEvent.SelfDeclarationSelected(null)) }
+            SelfDeclarationRoute(
+                declaration = selfDeclaration,
+                onBack = { onEvent(NoipaEvent.SelfDeclarationSelected(null)) },
                 modifier = modifier,
             )
         }
@@ -148,6 +170,30 @@ internal fun NoipaScreen(state: NoipaUiState, onEvent: (NoipaEvent) -> Unit, mod
             Feedback(state, snackbar, onEvent)
             InstallmentDetailScreen(
                 period = selectedInstallment,
+                state = state,
+                snackbar = snackbar,
+                onEvent = onEvent,
+                modifier = modifier,
+            )
+        }
+        selectedContract != null -> {
+            BackHandler { onEvent(NoipaEvent.ContractSelected(null)) }
+            Feedback(state, snackbar, onEvent)
+            ContractDetailScreen(
+                contract = selectedContract,
+                detail = state.derived.contractDetailsById[selectedContract.detailId],
+                state = state,
+                snackbar = snackbar,
+                onEvent = onEvent,
+                modifier = modifier,
+            )
+        }
+        selectedSeverance != null -> {
+            BackHandler { onEvent(NoipaEvent.SeveranceSelected(null)) }
+            Feedback(state, snackbar, onEvent)
+            SeveranceDetailScreen(
+                file = selectedSeverance,
+                detail = state.derived.severanceDetailsById[selectedSeverance.detailId],
                 state = state,
                 snackbar = snackbar,
                 onEvent = onEvent,
@@ -189,13 +235,14 @@ internal fun NoipaScreen(state: NoipaUiState, onEvent: (NoipaEvent) -> Unit, mod
 }
 
 @Composable
-private fun Feedback(state: NoipaUiState, snackbar: SnackbarHostState, onEvent: (NoipaEvent) -> Unit) {
+internal fun Feedback(state: NoipaUiState, snackbar: SnackbarHostState, onEvent: (NoipaEvent) -> Unit) {
     val failure = state.failure?.message()
     val notice = state.notice?.let {
         stringResource(
             when (it) {
                 NoipaNotice.SYNCED -> R.string.noipa_synced
                 NoipaNotice.SALARY_APPLIED -> R.string.noipa_salary_applied
+                NoipaNotice.PENDING_VERIFIED -> R.string.noipa_pending_verified
             },
         )
     }
@@ -207,7 +254,7 @@ private fun Feedback(state: NoipaUiState, snackbar: SnackbarHostState, onEvent: 
 }
 
 @Composable
-private fun Dialogs(state: NoipaUiState, onEvent: (NoipaEvent) -> Unit) {
+internal fun Dialogs(state: NoipaUiState, onEvent: (NoipaEvent) -> Unit) {
     if (state.loginChooser) {
         LoginChooserSheet(
             onSelected = { onEvent(NoipaEvent.LoginClicked(it)) },

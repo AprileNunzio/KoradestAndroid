@@ -104,7 +104,19 @@ internal class DataTestEnvironment(root: File) {
         archive = NoipaArchiveStore(streamingCipher, secureDirectory)
     }
 
-    fun noipa() = NoipaRepositoryImpl(api, sessions, webSession, database.noipaDao(), streamingCipher, secureDirectory, audit, clock, archive)
+    fun noipa() = NoipaRepositoryImpl(
+        api,
+        sessions,
+        webSession,
+        database.noipaDao(),
+        streamingCipher,
+        secureDirectory,
+        audit,
+        clock,
+        archive,
+        kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Unconfined),
+        kotlinx.coroutines.Dispatchers.Unconfined,
+    )
 
     fun consents(noipaRepository: NoipaRepository) = RoomConsentRepository(
         database.consentDao(),

@@ -3,7 +3,9 @@ package com.nunziotech.koradest.core.domain.usecase
 import java.util.concurrent.atomic.AtomicReference
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -39,7 +41,9 @@ class NoipaBackgroundSyncCoordinator private constructor(
         @Suppress("UNUSED_PARAMETER") forTests: Boolean,
     ) : this(syncNoipa, observeProgress, testDispatcher)
 
-    private val scope = CoroutineScope(SupervisorJob() + dispatcher)
+    private val scope = CoroutineScope(
+        SupervisorJob() + dispatcher + CoroutineExceptionHandler { _, _ -> },
+    )
     private val activeJob = AtomicReference<Job?>(null)
 
     /** Avvia il sync completo in background (idempotente se già in esecuzione). */
@@ -49,6 +53,10 @@ class NoipaBackgroundSyncCoordinator private constructor(
         val job = scope.launch {
             try {
                 withTimeoutOrNull(FullSyncTimeoutMillis) { syncNoipa() }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                // Keep background sync failures from crashing the app process
             } finally {
                 activeJob.compareAndSet(coroutineContext[Job], null)
             }

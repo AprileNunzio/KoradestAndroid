@@ -31,6 +31,14 @@ android {
         includeInBundle = false
     }
 
+    buildTypes {
+        getByName("release") {
+            // Includes native debug symbols in the AAB (Play Console crash/ANR symbolication).
+            ndk { debugSymbolLevel = "SYMBOL_TABLE" }
+        }
+    }
+
+
     val keystorePath = providers.environmentVariable("KORADEST_KEYSTORE_PATH").orNull
     if (keystorePath != null) {
         signingConfigs {
@@ -51,6 +59,10 @@ android {
             }
         }
     }
+
+    testOptions {
+        unitTests.isIncludeAndroidResources = true
+    }
 }
 
 dependencies {
@@ -69,6 +81,14 @@ dependencies {
     implementation(projects.feature.anagrafica)
     implementation(projects.feature.famiglia)
     implementation(projects.feature.servizi)
+    implementation(projects.feature.gioco)
+    implementation(projects.feature.giochi)
+    implementation(projects.feature.blocchi)
+    implementation(projects.feature.gemme)
+    implementation(projects.feature.scopa)
+    implementation(projects.feature.korapet)
+    implementation(projects.core.games)
+    implementation(projects.core.notices)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)
@@ -80,4 +100,8 @@ dependencies {
     implementation(libs.androidx.biometric)
     testImplementation(libs.mockk)
     testImplementation(libs.turbine)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.androidx.test.core)
+    testImplementation(libs.androidx.compose.ui.test.junit4)
+    debugImplementation(libs.androidx.compose.ui.test.manifest)
 }

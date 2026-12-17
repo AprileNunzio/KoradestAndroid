@@ -33,6 +33,7 @@ import com.nunziotech.koradest.core.designsystem.rich.ListRow
 import com.nunziotech.koradest.core.designsystem.rich.SurfaceCard
 import com.nunziotech.koradest.core.designsystem.rich.shortDate
 import com.nunziotech.koradest.core.designsystem.theme.Dimensions
+import com.nunziotech.koradest.core.designsystem.theme.ResponsiveRowOrColumn
 import com.nunziotech.koradest.core.designsystem.theme.Spacing
 import com.nunziotech.koradest.feature.servizi.R
 import com.nunziotech.koradest.feature.servizi.career.ActionButton
@@ -177,22 +178,28 @@ internal fun ApplicationFormScreen(
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
         )
-        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.Xs)) {
-            OutlinedTextField(
-                value = form.periodLabel,
-                onValueChange = { change(form.copy(periodLabel = it.take(40))) },
-                label = { Text(stringResource(R.string.career_application_period)) },
-                singleLine = true,
-                modifier = Modifier.weight(1f),
-            )
-            OutlinedTextField(
-                value = form.province,
-                onValueChange = { change(form.copy(province = it.take(80))) },
-                label = { Text(stringResource(R.string.career_application_province)) },
-                singleLine = true,
-                modifier = Modifier.weight(1f),
-            )
-        }
+        ResponsiveRowOrColumn(
+            horizontalSpacing = Spacing.Xs,
+            verticalSpacing = Spacing.Xs,
+            first = { fieldModifier ->
+                OutlinedTextField(
+                    value = form.periodLabel,
+                    onValueChange = { change(form.copy(periodLabel = it.take(40))) },
+                    label = { Text(stringResource(R.string.career_application_period)) },
+                    singleLine = true,
+                    modifier = fieldModifier,
+                )
+            },
+            second = { fieldModifier ->
+                OutlinedTextField(
+                    value = form.province,
+                    onValueChange = { change(form.copy(province = it.take(80))) },
+                    label = { Text(stringResource(R.string.career_application_province)) },
+                    singleLine = true,
+                    modifier = fieldModifier,
+                )
+            },
+        )
         DateField(
             value = form.submittedOn,
             onValueChange = { change(form.copy(submittedOn = it)) },

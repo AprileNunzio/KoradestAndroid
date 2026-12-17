@@ -43,16 +43,18 @@ import com.nunziotech.koradest.core.designsystem.component.message
 import com.nunziotech.koradest.core.designsystem.theme.Dimensions
 import com.nunziotech.koradest.core.designsystem.theme.Spacing
 import com.nunziotech.koradest.core.model.MovementType
+import com.nunziotech.koradest.feature.bilancio.household.familySyncPage
 import com.nunziotech.koradest.feature.bilancio.ui.LimitDialog
 import com.nunziotech.koradest.feature.bilancio.ui.QuickEntryScreen
 import com.nunziotech.koradest.feature.bilancio.ui.WalletFormScreen
 import com.nunziotech.koradest.feature.bilancio.ui.accountsPage
+import com.nunziotech.koradest.feature.bilancio.ui.analysisPage
 import com.nunziotech.koradest.feature.bilancio.ui.debtsPage
 import com.nunziotech.koradest.feature.bilancio.ui.loanDetail
-import com.nunziotech.koradest.feature.bilancio.ui.analysisPage
 import com.nunziotech.koradest.feature.bilancio.ui.movementsPage
 import com.nunziotech.koradest.feature.bilancio.ui.planPage
 import com.nunziotech.koradest.feature.bilancio.ui.todayPage
+import com.nunziotech.koradest.feature.bilancio.wealth.wealthPage
 
 private val FabClearance = 96.dp
 
@@ -141,6 +143,9 @@ private fun Feedback(state: BudgetUiState, snackbar: SnackbarHostState, onEvent:
                 BudgetNotice.SETTLED -> R.string.budget_notice_settled
                 BudgetNotice.FROM_NOIPA -> R.string.budget_notice_noipa
                 BudgetNotice.ACCOUNT_IN_USE -> R.string.budget_notice_account_in_use
+                BudgetNotice.SYNCED -> R.string.budget_notice_synced
+                BudgetNotice.PAIRED -> R.string.budget_notice_paired
+                BudgetNotice.CONFLICT_RESOLVED -> R.string.budget_notice_conflict_resolved
             },
         )
     }
@@ -151,14 +156,15 @@ private fun Feedback(state: BudgetUiState, snackbar: SnackbarHostState, onEvent:
     }
 }
 
-
 private fun BudgetTab.label(): Int = when (this) {
     BudgetTab.TODAY -> R.string.budget_tab_today
     BudgetTab.MOVEMENTS -> R.string.budget_tab_movements
+    BudgetTab.WEALTH -> R.string.budget_tab_wealth
     BudgetTab.ACCOUNTS -> R.string.budget_tab_accounts
     BudgetTab.DEBTS -> R.string.budget_tab_debts
     BudgetTab.ANALYSIS -> R.string.budget_tab_analysis
     BudgetTab.PLAN -> R.string.budget_tab_plan
+    BudgetTab.FAMILY_SYNC -> R.string.budget_tab_family_sync
 }
 
 @Composable
@@ -219,10 +225,12 @@ private fun Pages(state: BudgetUiState, snackbar: SnackbarHostState, onEvent: (B
                                             when (tab) {
                                                 BudgetTab.TODAY -> Guides.TODAY
                                                 BudgetTab.MOVEMENTS -> Guides.MOVEMENTS
+                                                BudgetTab.WEALTH -> Guides.WEALTH
                                                 BudgetTab.ACCOUNTS -> Guides.ACCOUNTS
                                                 BudgetTab.DEBTS -> Guides.DEBTS
                                                 BudgetTab.ANALYSIS -> Guides.ANALYSIS
                                                 BudgetTab.PLAN -> Guides.PLAN
+                                                BudgetTab.FAMILY_SYNC -> Guides.FAMILY_SYNC
                                             },
                                         )
                                     }
@@ -233,17 +241,19 @@ private fun Pages(state: BudgetUiState, snackbar: SnackbarHostState, onEvent: (B
                                             onEvent,
                                             { csvPicker.launch(arrayOf("text/csv", "text/comma-separated-values", "text/plain", "*/*")) },
                                         )
+                                        BudgetTab.WEALTH -> wealthPage(state, onEvent)
                                         BudgetTab.ACCOUNTS -> accountsPage(state, onEvent)
                                         BudgetTab.DEBTS -> debtsPage(state, onEvent)
                                         BudgetTab.ANALYSIS -> analysisPage(state, onEvent)
                                         BudgetTab.PLAN -> planPage(state, onEvent)
+                                        BudgetTab.FAMILY_SYNC -> familySyncPage(state, onEvent)
                                     }
                                 }
                             }
                         }
                     }
                 }
-                if (state.tab !in setOf(BudgetTab.TODAY, BudgetTab.ACCOUNTS, BudgetTab.DEBTS)) {
+                if (state.tab !in setOf(BudgetTab.TODAY, BudgetTab.WEALTH, BudgetTab.ACCOUNTS, BudgetTab.DEBTS, BudgetTab.FAMILY_SYNC)) {
                     ExtendedFloatingActionButton(
                         onClick = { onEvent(BudgetEvent.NewEntry(MovementType.EXPENSE)) },
                         icon = { Icon(Icons.Filled.Add, contentDescription = null) },

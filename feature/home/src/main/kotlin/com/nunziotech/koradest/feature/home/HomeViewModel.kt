@@ -41,8 +41,10 @@ enum class HomeShortcut {
     FAMILY_HUB,
     BUDGET,
     FAMILY,
+    ADVISOR,
     SEARCH,
     SETTINGS,
+    GAMES,
 }
 
 @HiltViewModel

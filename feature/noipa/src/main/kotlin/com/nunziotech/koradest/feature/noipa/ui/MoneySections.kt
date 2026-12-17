@@ -12,11 +12,13 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ReceiptLong
 import androidx.compose.material.icons.filled.AddCard
 import androidx.compose.material.icons.filled.ChevronRight
-import androidx.compose.material.icons.filled.EventRepeat
+import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Lightbulb
+import androidx.compose.material.icons.filled.MarkEmailUnread
 import androidx.compose.material.icons.filled.Payments
 import androidx.compose.material.icons.filled.PictureAsPdf
 import androidx.compose.material3.Button
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -44,7 +46,6 @@ import com.nunziotech.koradest.core.designsystem.rich.appear
 import com.nunziotech.koradest.core.designsystem.rich.monthTitle
 import com.nunziotech.koradest.core.designsystem.theme.Dimensions
 import com.nunziotech.koradest.core.designsystem.theme.Spacing
-import com.nunziotech.koradest.core.domain.calc.SchoolRecords
 import com.nunziotech.koradest.core.model.AnnualSalary
 import com.nunziotech.koradest.core.model.Payslip
 import com.nunziotech.koradest.core.model.SalaryComponent
@@ -53,6 +54,8 @@ import com.nunziotech.koradest.feature.noipa.NoipaEvent
 import com.nunziotech.koradest.feature.noipa.NoipaSection
 import com.nunziotech.koradest.feature.noipa.NoipaUiState
 import com.nunziotech.koradest.feature.noipa.R
+import com.nunziotech.koradest.feature.noipa.delegations.DelegationsCard
+import com.nunziotech.koradest.feature.noipa.delegations.FiscalYearBadgeCard
 import com.nunziotech.koradest.feature.noipa.salary.label
 import java.time.LocalDate
 
@@ -62,14 +65,32 @@ internal fun payslipsContent(
     onChoice: (Int) -> Unit,
     onEvent: (NoipaEvent) -> Unit,
 ): LazyListScope.() -> Unit = {
-    val years = state.snapshot.payslips.map { it.referenceMonth.year }.distinct().sortedDescending()
+    val years = (state.snapshot.payslips.map { it.referenceMonth.year } + state.archive.payslipYears)
+        .distinct().sortedDescending()
     if (years.isEmpty()) {
         emptySection(NoipaSection.PAYSLIPS)
     } else {
         val year = choice.takeIf { it in years } ?: years.first()
         val selected = state.snapshot.payslips.filter { it.referenceMonth.year == year }
         item(key = "analysis") { AnalysisButton { onEvent(NoipaEvent.AnalysisSelected(NoipaAnalysis.PAY)) } }
-        item(key = "years") { ChoiceChips(years, year, { it.toString() }, onChoice) }
+        item(key = "years") {
+            ChoiceChips(years, year, { it.toString() }) { picked ->
+                onChoice(picked)
+                onEvent(NoipaEvent.PayslipYearSelected(picked))
+            }
+        }
+        if (state.payslipYearLoading == year) {
+            item(key = "year-loading") {
+                Column(verticalArrangement = Arrangement.spacedBy(Spacing.Xxs)) {
+                    Text(
+                        text = stringResource(R.string.noipa_payslip_loading_year, year),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                }
+            }
+        }
         item(key = "total") {
             SummaryCard(
                 label = stringResource(R.string.noipa_year_net, year),
@@ -79,40 +100,79 @@ internal fun payslipsContent(
                 supporting = pluralStringResource(R.plurals.noipa_payslip_count, selected.size, selected.size),
             )
         }
-        val credits = SchoolRecords.creditDates(SchoolRecords.payments(state.archive.school), state.archive.payments)
+        val credits = state.derived.creditDates
         items(selected, key = { it.id }) { payslip ->
-            PayslipItem(payslip, credits[payslip.referenceMonth to payslip.netCents], state.today) {
-                onEvent(NoipaEvent.PayslipSelected(payslip.id))
-            }
+            PayslipItem(
+                payslip = payslip,
+                credit = credits[payslip.referenceMonth to payslip.netCents],
+                today = state.today,
+                onClick = { onEvent(NoipaEvent.PayslipSelected(payslip.id)) },
+                onMessageClick = {
+                    val firstId = payslip.messageIds.firstOrNull()
+                    if (firstId != null) {
+                        onEvent(NoipaEvent.PayslipMessageSelected(payslip.id, firstId))
+                    } else {
+                        onEvent(NoipaEvent.PayslipSelected(payslip.id))
+                    }
+                },
+            )
         }
     }
 }
 
 @Composable
-private fun PayslipItem(payslip: Payslip, credit: LocalDate?, today: LocalDate, onClick: () -> Unit) {
+private fun PayslipItem(
+    payslip: Payslip,
+    credit: LocalDate?,
+    today: LocalDate,
+    onClick: () -> Unit,
+    onMessageClick: () -> Unit,
+) {
+    val messageBadge = if (payslip.hasOfficialMessages) {
+        val count = payslip.messageIds.size.coerceAtLeast(1)
+        pluralStringResource(R.plurals.noipa_payslip_message_count, count, count)
+    } else {
+        null
+    }
+    val subtitle = listOfNotNull(
+        payslip.issueType.takeIf { it.isNotBlank() },
+        messageBadge,
+        payslip.messageSummary.takeIf { it.isNotBlank() }?.take(64),
+    ).joinToString(" · ")
     ListRow(
         icon = Icons.AutoMirrored.Filled.ReceiptLong,
         accent = Accent.PRIMARY,
         title = monthTitle(payslip.referenceMonth),
         leading = { MonthBadge(payslip.referenceMonth, Gradients.Emerald) },
-        subtitle = payslip.issueType,
+        subtitle = subtitle,
         highlight = credit?.let { creditLabel(it, today) },
         onClick = onClick,
+        stackTrailingOnLargeFont = true,
     ) {
-        Column(horizontalAlignment = Alignment.End) {
-            Text(
-                text = if (payslip.netCents > 0L) MoneyFormatter.format(payslip.netCents)
-                else stringResource(R.string.noipa_amount_in_pdf),
-                style = MaterialTheme.typography.titleMedium,
-            )
-            Icon(Icons.Filled.PictureAsPdf, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(Spacing.Xs),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (payslip.hasOfficialMessages) {
+                FilledTonalIconButton(onClick = onMessageClick) {
+                    Icon(
+                        imageVector = Icons.Filled.MarkEmailUnread,
+                        contentDescription = stringResource(R.string.noipa_payslip_open_message_pdf),
+                        tint = MaterialTheme.colorScheme.tertiary,
+                    )
+                }
+            }
+            Column(horizontalAlignment = Alignment.End) {
+                Text(
+                    text = if (payslip.netCents > 0L) MoneyFormatter.format(payslip.netCents)
+                    else stringResource(R.string.noipa_amount_in_pdf),
+                    style = MaterialTheme.typography.titleMedium,
+                )
+                Icon(Icons.Filled.PictureAsPdf, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+            }
         }
     }
 }
-
-private const val PaymentsTab = 0
-private const val InstallmentsTab = 1
-private const val YearFactor = 10
 
 internal fun paymentsContent(
     state: NoipaUiState,
@@ -120,15 +180,13 @@ internal fun paymentsContent(
     onChoice: (Int) -> Unit,
     onEvent: (NoipaEvent) -> Unit,
 ): LazyListScope.() -> Unit = {
-    val payments = SchoolRecords.payments(state.archive.school)
-    val installments = SchoolRecords.installments(state.archive.school)
-    val tab = choice % YearFactor
-    val chosenYear = (choice % FilterFactor) / YearFactor
-    val filterModeForYear = (choice / FilterFactor) % 3
-    if (payments.isEmpty() && installments.isEmpty()) {
+    val payments = state.derived.payments
+    val declarations = state.archive.selfDeclarations
+    if (payments.isEmpty() && declarations.isEmpty()) {
         emptySection(NoipaSection.PAYMENTS)
     } else {
-        val details = state.archive.payments.associateBy { it.reference }
+        val details = state.derived.paymentDetailsByRef
+        val hidden = state.amountsHidden
         val upcoming = payments.filter { it.isUpcoming(state.today, details[it.reference]) }.sortedBy { it.paidIn }
         items(upcoming.size, key = { "upcoming-$it" }) { index ->
             val payment = upcoming[index]
@@ -136,189 +194,72 @@ internal fun paymentsContent(
                 payment = payment,
                 detail = details[payment.reference],
                 today = state.today,
-                hidden = state.amountsHidden,
+                hidden = hidden,
                 modifier = Modifier.appear(index),
             ) { onEvent(NoipaEvent.PaymentSelected(payment.reference)) }
         }
-        item(key = "analysis") { AnalysisButton { onEvent(NoipaEvent.AnalysisSelected(NoipaAnalysis.PAYMENTS)) } }
-        item(key = "tabs") {
-            ChoiceChips(
-                options = listOf(PaymentsTab, InstallmentsTab),
-                selected = tab,
-                label = {
-                    stringResource(if (it == PaymentsTab) R.string.noipa_payments_received else R.string.noipa_installments)
-                },
-                onSelected = { onChoice(it) },
-            )
-        }
-        val hidden = state.amountsHidden
-        val years = (if (tab == PaymentsTab) payments.map { it.paidIn.year } else installments.map { it.period.year })
-            .distinct().sortedDescending()
-        if (years.isEmpty()) {
-            emptySection(NoipaSection.PAYMENTS)
-        } else {
-            val year = chosenYear.takeIf { it in years } ?: years.first()
-            item(key = "years") {
-                ChoiceChips(years, year, { it.toString() }) {
-                    onChoice(filterModeForYear * FilterFactor + it * YearFactor + tab)
+        if (payments.isNotEmpty()) {
+            item(key = "analysis") { AnalysisButton { onEvent(NoipaEvent.AnalysisSelected(NoipaAnalysis.PAYMENTS)) } }
+            val years = payments.map { it.paidIn.year }.distinct().sortedDescending()
+            val year = choice.takeIf { it in years } ?: years.first()
+            item(key = "years") { ChoiceChips(years, year, { it.toString() }, onChoice) }
+            val selected = payments.filter { it.paidIn.year == year }
+            item(key = "total") {
+                SummaryCard(
+                    label = stringResource(R.string.noipa_payments_total, year),
+                    value = formatAmount(selected.sumOf { it.amountCents }, hidden),
+                    colors = Gradients.Ocean,
+                    icon = Icons.Filled.Payments,
+                    supporting = pluralStringResource(R.plurals.noipa_payment_count, selected.size, selected.size),
+                )
+            }
+            selected.groupBy { it.paidIn }.forEach { (month, entries) ->
+                item(key = "month-$month") {
+                    GroupTitle(monthTitle(month), trailing = formatAmount(entries.sumOf { it.amountCents }, hidden))
+                }
+                items(entries.size, key = { "payment-$month-$it" }) { index ->
+                    val payment = entries[index]
+                    ListRow(
+                        icon = Icons.Filled.Payments,
+                        accent = Accent.SECONDARY,
+                        title = formatAmount(payment.amountCents, hidden),
+                        subtitle = listOf(sentence(payment.description), payment.status)
+                            .filter { it.isNotBlank() }.joinToString(" · "),
+                        highlight = details[payment.reference]?.let { it.payableOn ?: it.collectedOn }
+                            ?.let { creditLabel(it, state.today) }
+                            ?: stringResource(R.string.noipa_credit_open),
+                        onClick = payment.reference?.let { { onEvent(NoipaEvent.PaymentSelected(it)) } },
+                    ) {
+                        Icon(Icons.Filled.ChevronRight, contentDescription = null)
+                    }
                 }
             }
-            if (tab == PaymentsTab) {
-                val selected = payments.filter { it.paidIn.year == year }
-                item(key = "total") {
-                    SummaryCard(
-                        label = stringResource(R.string.noipa_payments_total, year),
-                        value = formatAmount(selected.sumOf { it.amountCents }, hidden),
-                        colors = Gradients.Ocean,
-                        icon = Icons.Filled.Payments,
-                        supporting = pluralStringResource(R.plurals.noipa_payment_count, selected.size, selected.size),
-                    )
-                }
-                selected.groupBy { it.paidIn }.forEach { (month, entries) ->
-                    item(key = "month-$month") {
-                        GroupTitle(monthTitle(month), trailing = formatAmount(entries.sumOf { it.amountCents }, hidden))
-                    }
-                    items(entries.size, key = { "payment-$month-$it" }) { index ->
-                        val payment = entries[index]
-                        ListRow(
-                            icon = Icons.Filled.Payments,
-                            accent = Accent.SECONDARY,
-                            title = formatAmount(payment.amountCents, hidden),
-                            subtitle = listOf(sentence(payment.description), payment.status)
-                                .filter { it.isNotBlank() }.joinToString(" · "),
-                            highlight = details[payment.reference]?.let { it.payableOn ?: it.collectedOn }
-                                ?.let { creditLabel(it, state.today) }
-                                ?: stringResource(R.string.noipa_credit_open),
-                            onClick = payment.reference?.let { { onEvent(NoipaEvent.PaymentSelected(it)) } },
-                        ) {
-                            Icon(Icons.Filled.ChevronRight, contentDescription = null)
-                        }
-                    }
-                }
-            } else {
-                val allReports = SchoolRecords.evaluateInstallments(
-                    rows = state.archive.school,
-                    paymentDetails = state.archive.payments,
-                    payslips = state.snapshot.payslips,
-                    today = state.today,
-                )
-                val allPending = allReports.filter { it.isPending }.sortedBy { it.period }
-                val allPaidInYear = allReports.filter { it.isPaid && it.period.year == year }.sortedByDescending { it.period }
-                val allBlockedInYear = allReports.filter {
-                    it.stage == com.nunziotech.koradest.core.domain.calc.InstallmentStage.CANCELLED_OR_BLOCKED &&
-                        it.period.year == year
-                }.sortedByDescending { it.period }
-                val filterMode = (choice / FilterFactor) % 3
-                item(key = "installments-overview") {
-                    SurfaceCard {
-                        Column(
-                            modifier = Modifier.padding(Spacing.S),
-                            verticalArrangement = Arrangement.spacedBy(Spacing.Xxs),
-                        ) {
-                            Text(
-                                text = stringResource(R.string.noipa_installments_overview_title),
-                                style = MaterialTheme.typography.titleMedium,
-                            )
-                            val pendingTotal = allPending.sumOf { it.totalAmountCents }
-                            val pendingValue = if (allPending.isEmpty()) {
-                                stringResource(R.string.noipa_installments_none_pending)
-                            } else if (pendingTotal > 0L) {
-                                "${allPending.size} · ${formatAmount(pendingTotal, hidden)}"
-                            } else {
-                                pluralStringResource(R.plurals.noipa_pending_installments_count, allPending.size, allPending.size)
-                            }
-                            LabelValue(stringResource(R.string.noipa_installments_to_pay_label), pendingValue)
-                            val paidTotal = allPaidInYear.sumOf { it.totalAmountCents }
-                            LabelValue(
-                                stringResource(R.string.noipa_installments_paid_year_label, year),
-                                "${allPaidInYear.size} · ${formatAmount(paidTotal, hidden)}",
-                            )
-                            val oldestArrears = allPending.firstOrNull { it.isArrears }
-                            if (oldestArrears != null) {
-                                Explanation(
-                                    stringResource(
-                                        R.string.noipa_installments_arrears_notice,
-                                        monthTitle(oldestArrears.period),
-                                        stringResource(installmentStageLabel(oldestArrears.stage)),
-                                    ),
-                                )
-                            }
-                        }
-                    }
-                }
-                item(key = "installments-filter") {
-                    ChoiceChips(
-                        options = listOf(FilterAll, FilterPending, FilterPaid),
-                        selected = filterMode,
-                        label = { mode ->
-                            when (mode) {
-                                FilterPending -> stringResource(R.string.noipa_installments_filter_pending, allPending.size)
-                                FilterPaid -> stringResource(R.string.noipa_installments_filter_paid, allPaidInYear.size)
-                                else -> stringResource(R.string.noipa_installments_filter_all)
-                            }
-                        },
-                        onSelected = { mode -> onChoice(mode * FilterFactor + year * YearFactor + InstallmentsTab) },
-                    )
-                }
-                item(key = "installments-hint") { Explanation(stringResource(R.string.noipa_installments_hint)) }
-
-                if (filterMode != FilterPaid && allPending.isNotEmpty()) {
-                    item(key = "group-pending") {
-                        GroupTitle(
-                            text = stringResource(R.string.noipa_installments_group_pending),
-                            trailing = allPending.sumOf { it.totalAmountCents }
-                                .takeIf { it > 0L }?.let { formatAmount(it, hidden) },
-                        )
-                    }
-                    items(allPending, key = { "pending-${it.period}" }) { report ->
-                        InstallmentReportRow(
-                            report = report,
-                            today = state.today,
-                            hidden = hidden,
-                            onClick = { onEvent(NoipaEvent.InstallmentSelected(report.period)) },
-                        )
-                    }
-                }
-
-                if (filterMode != FilterPending && allPaidInYear.isNotEmpty()) {
-                    item(key = "group-paid") {
-                        GroupTitle(
-                            text = stringResource(R.string.noipa_installments_group_paid, year),
-                            trailing = formatAmount(allPaidInYear.sumOf { it.totalAmountCents }, hidden),
-                        )
-                    }
-                    items(allPaidInYear, key = { "paid-${it.period}" }) { report ->
-                        InstallmentReportRow(
-                            report = report,
-                            today = state.today,
-                            hidden = hidden,
-                            onClick = { onEvent(NoipaEvent.InstallmentSelected(report.period)) },
-                        )
-                    }
-                }
-
-                if (filterMode == FilterAll && allBlockedInYear.isNotEmpty()) {
-                    item(key = "group-blocked") {
-                        GroupTitle(text = stringResource(R.string.noipa_installments_group_blocked))
-                    }
-                    items(allBlockedInYear, key = { "blocked-${it.period}" }) { report ->
-                        InstallmentReportRow(
-                            report = report,
-                            today = state.today,
-                            hidden = hidden,
-                            onClick = { onEvent(NoipaEvent.InstallmentSelected(report.period)) },
-                        )
-                    }
+        }
+        if (declarations.isNotEmpty()) {
+            item(key = "self-declarations-title") {
+                GroupTitle(stringResource(R.string.noipa_self_declarations_title))
+            }
+            items(declarations, key = { "decl-${it.id}" }) { declaration ->
+                ListRow(
+                    icon = Icons.Filled.Description,
+                    accent = Accent.TERTIARY,
+                    title = declaration.title.ifBlank { declaration.periodLabel },
+                    subtitle = listOfNotNull(
+                        declaration.periodLabel.takeIf { it.isNotBlank() && it != declaration.title },
+                        declaration.amountCents.takeIf { it > 0L }?.let { formatAmount(it, hidden) },
+                    ).joinToString(" · ").ifBlank { stringResource(R.string.noipa_self_declaration_open_pdf) },
+                    onClick = if (declaration.available) {
+                        { onEvent(NoipaEvent.SelfDeclarationSelected(declaration.id)) }
+                    } else {
+                        null
+                    },
+                ) {
+                    Icon(Icons.Filled.PictureAsPdf, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                 }
             }
         }
     }
 }
-
-private const val FilterFactor = 100_000
-private const val FilterAll = 0
-private const val FilterPending = 1
-private const val FilterPaid = 2
 
 internal fun installmentStageLabel(stage: com.nunziotech.koradest.core.domain.calc.InstallmentStage): Int = when (stage) {
     com.nunziotech.koradest.core.domain.calc.InstallmentStage.ELABORATING -> R.string.noipa_stage_elaborating
@@ -327,65 +268,6 @@ internal fun installmentStageLabel(stage: com.nunziotech.koradest.core.domain.ca
     com.nunziotech.koradest.core.domain.calc.InstallmentStage.PAYMENT_AUTHORIZED -> R.string.noipa_stage_payment_auth
     com.nunziotech.koradest.core.domain.calc.InstallmentStage.PAID -> R.string.noipa_stage_paid
     com.nunziotech.koradest.core.domain.calc.InstallmentStage.CANCELLED_OR_BLOCKED -> R.string.noipa_stage_blocked
-}
-
-@Composable
-private fun InstallmentReportRow(
-    report: com.nunziotech.koradest.core.domain.calc.InstallmentStatusReport,
-    today: LocalDate,
-    hidden: Boolean,
-    onClick: () -> Unit,
-) {
-    val stageText = stringResource(installmentStageLabel(report.stage))
-    val date = report.collectedOn ?: report.payableOn
-    val highlight = when {
-        report.isPaid && date != null -> creditLabel(date, today)
-        report.isArrears -> "${stringResource(R.string.noipa_installment_arrears_tag)} · $stageText"
-        date != null -> "$stageText · ${creditLabel(date, today)}"
-        else -> stageText
-    }
-    val subtitleParts = buildList {
-        if (report.rawStatus.isNotBlank() && !report.rawStatus.equals(stageText, ignoreCase = true)) {
-            add(report.rawStatus)
-        }
-        if (report.fundsAvailable == false) {
-            add(stringResource(R.string.noipa_installment_funds_missing_short))
-        } else if (report.schoolAccepted && !report.isPaid && report.fundsAvailable == null) {
-            add(stringResource(R.string.noipa_installment_school_ok_short))
-        }
-        report.linkedPayments.firstOrNull()?.let { payment ->
-            add(sentence(payment.description))
-        } ?: report.linkedContracts.firstOrNull()?.let { contract ->
-            if (contract.kind.isNotBlank()) add(contract.kind)
-        }
-    }.distinct()
-    val subtitle = subtitleParts.joinToString(" · ").ifBlank { stringResource(R.string.noipa_installment_tap) }
-    val amountText = if (report.totalAmountCents > 0L) {
-        formatAmount(report.totalAmountCents, hidden)
-    } else {
-        stringResource(R.string.noipa_installment_amount_pending)
-    }
-    ListRow(
-        icon = Icons.Filled.EventRepeat,
-        accent = when {
-            report.isPaid -> Accent.PRIMARY
-            report.isArrears || report.stage == com.nunziotech.koradest.core.domain.calc.InstallmentStage.WAITING_FUNDS ->
-                Accent.TERTIARY
-            else -> Accent.SECONDARY
-        },
-        title = monthTitle(report.period),
-        subtitle = subtitle,
-        highlight = highlight,
-        onClick = onClick,
-    ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(Spacing.Xxs),
-        ) {
-            Text(text = amountText, style = MaterialTheme.typography.titleMedium)
-            Icon(Icons.Filled.ChevronRight, contentDescription = null)
-        }
-    }
 }
 
 internal fun certificatesContent(state: NoipaUiState, onEvent: (NoipaEvent) -> Unit): LazyListScope.() -> Unit = {
@@ -423,31 +305,78 @@ internal fun salaryContent(
     onEvent: (NoipaEvent) -> Unit,
 ): LazyListScope.() -> Unit = {
     val salaries = state.archive.salaries
-    if (salaries.isEmpty()) {
+    val fiscalYear = state.archive.fiscalYearInfo
+    val delegations = state.archive.delegations
+    if (salaries.isEmpty() && fiscalYear == null && delegations.isEmpty()) {
         emptySection(NoipaSection.SALARY)
     } else {
-        val salary = salaries.firstOrNull { it.year == choice } ?: salaries.first()
-        item(key = "years") { ChoiceChips(salaries.map { it.year }, salary.year, { it.toString() }, onChoice) }
-        item(key = "chart") { SalaryOverview(salary) }
-        item(key = "analysis") { AnalysisButton { onEvent(NoipaEvent.AnalysisSelected(NoipaAnalysis.SALARY)) } }
-        if (salary.earnings.isNotEmpty()) {
-            item(key = "earnings") {
-                ComponentCard(R.string.noipa_salary_earnings, R.string.noipa_earnings_hint, salary.earnings, true)
-            }
+        if (fiscalYear != null) {
+            item(key = "fiscal-year") { FiscalYearBadgeCard(fiscalYear) }
         }
-        if (salary.withholdings.isNotEmpty()) {
-            item(key = "withholdings") {
-                ComponentCard(R.string.noipa_salary_withholdings, R.string.noipa_withholdings_hint, salary.withholdings, false)
+        if (salaries.isNotEmpty()) {
+            val salary = salaries.firstOrNull { it.year == choice } ?: salaries.first()
+            item(key = "years") { ChoiceChips(salaries.map { it.year }, salary.year, { it.toString() }, onChoice) }
+            item(key = "chart") { SalaryOverview(salary) }
+            item(key = "analysis") { AnalysisButton { onEvent(NoipaEvent.AnalysisSelected(NoipaAnalysis.SALARY)) } }
+            if (salary.earnings.isNotEmpty()) {
+                item(key = "earnings") {
+                    ComponentCard(R.string.noipa_salary_earnings, R.string.noipa_earnings_hint, salary.earnings, true)
+                }
             }
-        }
-        item(key = "apply") {
-            Button(
-                onClick = { onEvent(NoipaEvent.SalaryApplied(salary)) },
-                modifier = Modifier.fillMaxWidth().heightIn(min = Dimensions.MinTouchTarget),
-            ) {
-                Icon(Icons.Filled.AddCard, contentDescription = null, modifier = Modifier.padding(end = Spacing.Xs))
-                Text(stringResource(R.string.noipa_salary_apply_budget))
+            if (salary.withholdings.isNotEmpty()) {
+                item(key = "withholdings") {
+                    ComponentCard(R.string.noipa_salary_withholdings, R.string.noipa_withholdings_hint, salary.withholdings, false)
+                }
             }
+            if (salary.withholdingDistribution.isNotEmpty()) {
+                item(key = "withholding-distribution") {
+                    SurfaceCard {
+                        Column(modifier = Modifier.padding(Spacing.S), verticalArrangement = Arrangement.spacedBy(Spacing.Xs)) {
+                            Text(
+                                stringResource(R.string.noipa_salary_withholding_distribution),
+                                style = MaterialTheme.typography.titleMedium,
+                            )
+                            Explanation(stringResource(R.string.noipa_salary_withholding_distribution_hint))
+                            salary.withholdingDistribution.forEach { entry ->
+                                val title = if (entry.code.isNotBlank() && entry.code != entry.label) {
+                                    "${entry.code} · ${entry.label}"
+                                } else {
+                                    entry.label
+                                }
+                                LabelValue(title, MoneyFormatter.format(entry.amountCents))
+                            }
+                        }
+                    }
+                }
+            }
+            if (salary.monthlyTrend.isNotEmpty()) {
+                item(key = "monthly-trend") {
+                    SurfaceCard {
+                        Column(modifier = Modifier.padding(Spacing.S), verticalArrangement = Arrangement.spacedBy(Spacing.Xs)) {
+                            Text(stringResource(R.string.noipa_salary_monthly_trend), style = MaterialTheme.typography.titleMedium)
+                            Explanation(stringResource(R.string.noipa_salary_monthly_trend_hint))
+                            salary.monthlyTrend.forEach { point ->
+                                LabelValue(point.month, MoneyFormatter.format(point.grossCents))
+                            }
+                        }
+                    }
+                }
+            }
+            val yearDelegations = delegations.filter { it.year == 0 || it.year == salary.year }.ifEmpty { delegations }
+            if (yearDelegations.isNotEmpty()) {
+                item(key = "salary-delegations") { DelegationsCard(yearDelegations, state.amountsHidden) }
+            }
+            item(key = "apply") {
+                Button(
+                    onClick = { onEvent(NoipaEvent.SalaryApplied(salary)) },
+                    modifier = Modifier.fillMaxWidth().heightIn(min = Dimensions.MinTouchTarget),
+                ) {
+                    Icon(Icons.Filled.AddCard, contentDescription = null, modifier = Modifier.padding(end = Spacing.Xs))
+                    Text(stringResource(R.string.noipa_salary_apply_budget))
+                }
+            }
+        } else if (delegations.isNotEmpty()) {
+            item(key = "salary-delegations") { DelegationsCard(delegations, state.amountsHidden) }
         }
     }
 }

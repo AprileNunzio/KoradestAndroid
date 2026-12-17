@@ -150,12 +150,17 @@ class SettleDueUseCase @Inject constructor(
                         nextDue = Debts.following(it.nextDue, it.dueDay),
                     )
                 },
-                sources = plan.linked("$LoanPrefix:${loan.id}:${next.date}", loan.accountId),
+                sources = if (loan.withheldFromPay) {
+                    plan.sources
+                } else {
+                    plan.linked("$LoanPrefix:${loan.id}:${next.date}", loan.accountId)
+                },
             )
         }
     }
 
     private suspend fun payLease(lease: Lease, paidOn: LocalDate): Outcome<Unit> {
+        if (lease.endsOn != null && lease.nextDue.isAfter(lease.endsOn)) return missing()
         val key = "$LeasePrefix:${lease.id}:${lease.nextDue}"
         val saved = record(key, paidOn, lease.name, lease.monthlyCents, BudgetCategory.RENT_MORTGAGE)
         if (saved is Outcome.Failure) return saved

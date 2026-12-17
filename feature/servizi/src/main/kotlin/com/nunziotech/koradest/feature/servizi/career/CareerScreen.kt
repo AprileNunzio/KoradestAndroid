@@ -27,6 +27,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nunziotech.koradest.core.designsystem.component.ChoiceField
@@ -183,7 +184,14 @@ private fun Pages(
                             Tab(
                                 selected = tab == state.tab,
                                 onClick = { onEvent(CareerEvent.TabSelected(tab)) },
-                                text = { Text(stringResource(tab.label()), maxLines = 1) },
+                                text = {
+                                    Text(
+                                        stringResource(tab.label()),
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                        softWrap = false,
+                                    )
+                                },
                             )
                         }
                     }

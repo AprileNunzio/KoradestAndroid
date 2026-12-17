@@ -21,6 +21,7 @@ import com.nunziotech.koradest.core.designsystem.rich.Pill
 import com.nunziotech.koradest.core.designsystem.rich.SurfaceCard
 import com.nunziotech.koradest.core.designsystem.rich.shortDate
 import com.nunziotech.koradest.core.designsystem.theme.Spacing
+import com.nunziotech.koradest.core.designsystem.theme.isLargeFontScale
 import com.nunziotech.koradest.feature.servizi.R
 import com.nunziotech.koradest.feature.servizi.career.durationText
 import com.nunziotech.koradest.feature.servizi.career.labelRes
@@ -70,18 +71,28 @@ private fun MilestoneRow(item: Profile24MonthsMilestone) {
         Milestone24Status.IN_PROGRESS -> Accent.NEUTRAL
     }
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.Xxs)) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(Spacing.Xs),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
+        val title = "${item.profile.shortCode()} · ${stringResource(item.profile.labelRes())}"
+        if (isLargeFontScale()) {
             Text(
-                text = "${item.profile.shortCode()} · ${stringResource(item.profile.labelRes())}",
+                text = title,
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.SemiBold,
-                modifier = Modifier.weight(1f),
             )
             Pill(text = badgeText, accent = badgeAccent)
+        } else {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(Spacing.Xs),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.weight(1f),
+                )
+                Pill(text = badgeText, accent = badgeAccent)
+            }
         }
         LinearProgressIndicator(
             progress = { if (item.status == Milestone24Status.PERMANENT_ROLE) 1f else item.progress },

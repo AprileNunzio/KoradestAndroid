@@ -28,6 +28,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
 import com.nunziotech.koradest.core.designsystem.rich.GlassBadge
 import com.nunziotech.koradest.core.designsystem.rich.GradientCard
 import com.nunziotech.koradest.core.designsystem.rich.Gradients
@@ -35,6 +36,7 @@ import com.nunziotech.koradest.core.designsystem.rich.OnGradient
 import com.nunziotech.koradest.core.designsystem.rich.SurfaceCard
 import com.nunziotech.koradest.core.designsystem.rich.appear
 import com.nunziotech.koradest.core.designsystem.theme.Dimensions
+import com.nunziotech.koradest.core.designsystem.theme.FittedSingleLineText
 import com.nunziotech.koradest.core.designsystem.theme.Spacing
 import java.io.IOException
 import kotlinx.coroutines.Dispatchers
@@ -169,11 +171,12 @@ internal fun LazyListScope.aboutPage(version: String) {
         GradientCard(colors = Gradients.Hero, modifier = Modifier.appear(0), watermark = Icons.Filled.Hub) {
             Column(modifier = Modifier.padding(Spacing.S), verticalArrangement = Arrangement.spacedBy(Spacing.Xs)) {
                 GlassBadge(Icons.Filled.Hub)
-                Text(
-                    "KORADEST",
+                FittedSingleLineText(
+                    text = "KORADEST",
                     style = MaterialTheme.typography.headlineLarge,
                     fontWeight = FontWeight.Black,
                     color = OnGradient,
+                    minFontSize = 18.sp,
                 )
                 Text(
                     stringResource(R.string.settings_name_meaning),

@@ -71,4 +71,8 @@
     <string name="ds_abs_cat_former">Festività soppresse</string>
     <string name="ds_abs_cat_strike">Sciopero</string>
     <string name="ds_abs_cat_other">Altra assenza</string>
+    <string name="ds_exit_title">Uscire dalla partita?</string>
+    <string name="ds_exit_message">I progressi di questa partita non ancora salvati andranno persi.</string>
+    <string name="ds_exit_confirm">Esci</string>
+    <string name="ds_exit_cancel">Continua a giocare</string>
 </resources>

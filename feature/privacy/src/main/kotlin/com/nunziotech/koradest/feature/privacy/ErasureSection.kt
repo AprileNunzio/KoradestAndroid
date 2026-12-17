@@ -5,6 +5,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -60,7 +62,10 @@ internal fun ErasureSection(onErased: () -> Unit, viewModel: ErasureViewModel = 
             onDismissRequest = { viewModel.onEvent(ErasureEvent.Dismiss) },
             title = { Text(stringResource(R.string.erasure_dialog_title)) },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(Spacing.S)) {
+                Column(
+                    modifier = Modifier.verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(Spacing.S),
+                ) {
                     Text(stringResource(R.string.erasure_dialog_message, ErasureViewModel.ConfirmationWord))
                     KoradestTextField(
                         value = state.confirmation,

@@ -1,5 +1,6 @@
 package com.nunziotech.koradest
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.nunziotech.koradest.core.designsystem.theme.ThemeMode
@@ -11,7 +12,9 @@ import com.nunziotech.koradest.core.domain.usecase.ObserveOnboardingUseCase
 import com.nunziotech.koradest.core.domain.usecase.ObserveSettingsUseCase
 import com.nunziotech.koradest.core.model.AppSettings
 import com.nunziotech.koradest.core.model.ThemeSetting
+import com.nunziotech.koradest.feature.home.HomeShortcut
 import com.nunziotech.koradest.lock.AuthAvailability
+import com.nunziotech.koradest.lock.AuthFailure
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.Clock
 import java.time.Instant
@@ -19,6 +22,8 @@ import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
@@ -33,6 +38,7 @@ sealed interface GateState {
     data object Onboarding : GateState
     data object Locked : GateState
     data object Login : GateState
+    data object Unreadable : GateState
     data object Open : GateState
 }
 
@@ -45,20 +51,41 @@ class MainViewModel @Inject constructor(
     private val authAvailability: AuthAvailability,
     private val externalSignIn: ExternalSignInGuard,
     private val clock: Clock,
+    private val savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
 
+    private val unreadable = MutableStateFlow(false)
     private val settings = observeSettings().map<AppSettings, AppSettings?> { it }
+        .catch { unreadable.value = true }
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)
     private val onboarding = observeOnboarding().map<Boolean, Boolean?> { it }
+        .catch { unreadable.value = true }
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)
     private val locked = MutableStateFlow(true)
     private val loginDismissed = MutableStateFlow(false)
     private val authAvailable = MutableStateFlow(authAvailability.isAvailable())
+    private val mutableAuthFailure = MutableStateFlow<AuthFailure?>(null)
     private var backgroundedAt: Instant? = null
+
+    val authFailure: StateFlow<AuthFailure?> = mutableAuthFailure.asStateFlow()
+
+    val pendingShortcut: StateFlow<HomeShortcut?> = savedStateHandle
+        .getStateFlow<String?>(KeyPendingShortcut, null)
+        .map { raw -> raw?.let { name -> HomeShortcut.entries.firstOrNull { it.name == name } } }
+        .stateIn(
+            viewModelScope,
+            SharingStarted.Eagerly,
+            savedStateHandle.get<String>(KeyPendingShortcut)
+                ?.let { name -> HomeShortcut.entries.firstOrNull { it.name == name } },
+        )
 
     val themePreferences: StateFlow<ThemePreferences> = settings
         .map { (it ?: AppSettings()).toThemePreferences() }
         .stateIn(viewModelScope, SharingStarted.Eagerly, AppSettings().toThemePreferences())
+
+    val assistantMascotEnabled: StateFlow<Boolean> = settings
+        .map { (it ?: AppSettings()).assistantMascotEnabled }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, AppSettings().assistantMascotEnabled)
 
     val syncProgress: StateFlow<com.nunziotech.koradest.core.model.NoipaSyncProgress> =
         observeNoipaSyncProgress().stateIn(
@@ -67,14 +94,18 @@ class MainViewModel @Inject constructor(
             com.nunziotech.koradest.core.model.NoipaSyncProgress(),
         )
 
+    private val flags = combine(loginDismissed, unreadable) { passedLogin, broken -> passedLogin to broken }
+
     val gate: StateFlow<GateState> = combine(
         onboarding,
         settings,
         locked,
         authAvailable,
-        loginDismissed,
-    ) { completed, current, isLocked, available, passedLogin ->
+        flags,
+    ) { completed, current, isLocked, available, state ->
+        val (passedLogin, broken) = state
         when {
+            broken -> GateState.Unreadable
             completed == null || current == null -> GateState.Loading
             !completed -> GateState.Onboarding
             current.biometricLockEnabled && available && isLocked -> GateState.Locked
@@ -92,11 +123,28 @@ class MainViewModel @Inject constructor(
         }
     }
 
+    fun onShortcutReceived(shortcut: HomeShortcut) {
+        savedStateHandle[KeyPendingShortcut] = shortcut.name
+    }
+
+    fun onShortcutConsumed() {
+        savedStateHandle[KeyPendingShortcut] = null
+    }
+
     fun onOnboardingFinished() {
         locked.value = false
     }
 
+    fun onAuthenticationStarted() {
+        mutableAuthFailure.value = null
+    }
+
+    fun onAuthenticationFailed(failure: AuthFailure) {
+        mutableAuthFailure.value = failure
+    }
+
     fun onUnlocked() {
+        mutableAuthFailure.value = null
         locked.value = false
     }
 
@@ -114,6 +162,7 @@ class MainViewModel @Inject constructor(
         val returningFromSignIn = externalSignIn.consume()
         val current = settings.value ?: return
         val last = backgroundedAt ?: return
+        backgroundedAt = null
         if (returningFromSignIn) return
         val mustLock = AppLockPolicy.requiresUnlock(
             enabled = current.biometricLockEnabled,
@@ -122,7 +171,14 @@ class MainViewModel @Inject constructor(
             now = clock.instant(),
             timeoutSeconds = current.lockTimeoutSeconds,
         )
-        if (mustLock) locked.update { true }
+        if (mustLock) {
+            mutableAuthFailure.value = null
+            locked.update { true }
+        }
+    }
+
+    private companion object {
+        const val KeyPendingShortcut = "koradest_pending_shortcut"
     }
 }
 

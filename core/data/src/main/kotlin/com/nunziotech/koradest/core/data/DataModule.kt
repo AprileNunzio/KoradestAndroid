@@ -38,4 +38,5 @@ internal abstract class DataModule {
     @Binds abstract fun erasure(impl: ErasureRepositoryImpl): ErasureRepository
     @Binds abstract fun retention(impl: RetentionRepositoryImpl): RetentionRepository
     @Binds abstract fun vault(impl: VaultRepositoryImpl): VaultRepository
+    @Binds abstract fun householdSync(impl: com.nunziotech.koradest.core.data.sync.HouseholdSyncRepositoryImpl): com.nunziotech.koradest.core.domain.repository.HouseholdSyncRepository
 }

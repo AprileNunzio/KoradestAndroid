@@ -3,6 +3,7 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission
@@ -51,6 +52,10 @@
             android:exported="false" />
 
         <receiver
+            android:name=".games.GameReminderReceiver"
+            android:exported="false" />
+
+        <receiver
             android:name=".reminders.BootReminderReceiver"
             android:exported="false">
             <intent-filter>
@@ -58,6 +63,16 @@
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
             </intent-filter>
         </receiver>
+
+        <service
+            android:name=".notices.NoticeCheckJobService"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
+
+        <service
+            android:name=".notifications.DailyPaymentCheckJobService"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
 
         <service
             android:name=".privacy.PrivacyTileService"
@@ -71,12 +86,15 @@
         </service>
 
         <receiver
+            android:name=".widget.WidgetPrivacyToggleReceiver"
+            android:exported="false" />
+
+        <receiver
             android:name=".widget.KoradestWidgetProvider"
             android:exported="true"
             android:label="@string/widget_label">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-                <action android:name="com.nunziotech.koradest.WIDGET_TOGGLE_PRIVACY" />
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"

@@ -99,10 +99,15 @@ class NoipaViewModelTest {
         val observeArchive = mockk<ObserveNoipaArchiveUseCase>()
         every { observeArchive() } returns flowOf(NoipaArchive())
         val installmentDetail = mockk<com.nunziotech.koradest.core.domain.usecase.LoadInstallmentDetailUseCase>(relaxed = true)
+        val contractDetail = mockk<com.nunziotech.koradest.core.domain.usecase.LoadContractDetailUseCase>(relaxed = true)
+        val severanceDetail = mockk<com.nunziotech.koradest.core.domain.usecase.LoadSeveranceDetailUseCase>(relaxed = true)
+        val payslipsForYear = mockk<com.nunziotech.koradest.core.domain.usecase.LoadPayslipsForYearUseCase>(relaxed = true)
+        val verifyPending = mockk<com.nunziotech.koradest.core.domain.usecase.VerifyPendingInstallmentsUseCase>(relaxed = true)
         return NoipaViewModel(
             observeNoipa, observeArchive, observeSyncProgress, observeSession, observeConsents, observeSettings,
             scoring, updateSettings, capture, sync, signOut, setConsent, applySalary, paymentDetail, installmentDetail,
-            ExternalSignInGuard(clock), clock,
+            contractDetail, severanceDetail, payslipsForYear,
+            verifyPending, ExternalSignInGuard(clock), clock, UnconfinedTestDispatcher(),
         )
     }
 
@@ -276,10 +281,15 @@ class NoipaViewModelTest {
         )
         session.value = SessionState.Active(Instant.parse("2026-11-25T11:00:00Z"))
         val installmentDetail = mockk<com.nunziotech.koradest.core.domain.usecase.LoadInstallmentDetailUseCase>(relaxed = true)
+        val contractDetail = mockk<com.nunziotech.koradest.core.domain.usecase.LoadContractDetailUseCase>(relaxed = true)
+        val severanceDetail = mockk<com.nunziotech.koradest.core.domain.usecase.LoadSeveranceDetailUseCase>(relaxed = true)
+        val payslipsForYear = mockk<com.nunziotech.koradest.core.domain.usecase.LoadPayslipsForYearUseCase>(relaxed = true)
+        val verifyPending = mockk<com.nunziotech.koradest.core.domain.usecase.VerifyPendingInstallmentsUseCase>(relaxed = true)
         val model = NoipaViewModel(
             observeNoipa, observeArchive, observeSyncProgress, observeSession, observeConsents, observeSettings,
             scoring, updateSettings, capture, sync, signOut, setConsent, applySalary, paymentDetail, installmentDetail,
-            ExternalSignInGuard(clock), clock,
+            contractDetail, severanceDetail, payslipsForYear,
+            verifyPending, ExternalSignInGuard(clock), clock, UnconfinedTestDispatcher(),
         )
         model.onEvent(NoipaEvent.InstallmentSelected(java.time.YearMonth.of(2026, 11)))
         assertEquals(java.time.YearMonth.of(2026, 11), model.state.value.selectedInstallment)
@@ -317,5 +327,24 @@ class NoipaViewModelTest {
             ),
         )
         assertTrue(model.state.value.isPermanentStaff)
+    }
+
+    @Test
+    fun selectingAndClearingUpcomingPaymentUpdatesState() = runTest {
+        val model = viewModel()
+        val upcoming = com.nunziotech.koradest.core.model.UpcomingPayment(
+            installment = "202612",
+            period = java.time.YearMonth.of(2026, 12),
+            netCents = 150_000L,
+            irpefCents = 30_000L,
+            payableOn = LocalDate.of(2026, 12, 23),
+            orderNumber = "ORD-1",
+            sidiCode = "RMIS001",
+            status = "AUTORIZZATO",
+        )
+        model.onEvent(NoipaEvent.UpcomingPaymentSelected(upcoming))
+        assertEquals(upcoming, model.state.value.selectedUpcomingPayment)
+        model.onEvent(NoipaEvent.UpcomingPaymentSelected(null))
+        assertNull(model.state.value.selectedUpcomingPayment)
     }
 }

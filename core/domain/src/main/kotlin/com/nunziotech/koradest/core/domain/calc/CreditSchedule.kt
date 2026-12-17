@@ -33,6 +33,7 @@ data class CreditSchedule(
 ) {
     val pendingCount: Int get() = pendingInstallments.size
     val pendingTotalCents: Long get() = pendingInstallments.sumOf { it.amountCents }
+    val unpricedPendingCount: Int get() = pendingInstallments.count { it.amountCents <= 0L }
     val arrearsCount: Int get() = pendingInstallments.count { it.isArrears }
     val oldestPending: PendingInstallmentSummary? get() = pendingInstallments.minByOrNull { it.period }
 
@@ -70,6 +71,7 @@ data class CreditSchedule(
                 paymentDetails = archive.payments,
                 payslips = snapshot.payslips,
                 today = today,
+                installmentDetails = archive.installmentDetails,
             ).filter { it.isPending }
                 .sortedBy { it.period }
                 .map { report ->

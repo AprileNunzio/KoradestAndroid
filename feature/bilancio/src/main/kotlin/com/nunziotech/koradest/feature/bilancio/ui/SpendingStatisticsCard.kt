@@ -38,6 +38,7 @@ import com.nunziotech.koradest.core.designsystem.rich.Pill
 import com.nunziotech.koradest.core.designsystem.rich.SurfaceCard
 import com.nunziotech.koradest.core.designsystem.theme.Dimensions
 import com.nunziotech.koradest.core.designsystem.theme.Spacing
+import com.nunziotech.koradest.core.designsystem.theme.isLargeFontScale
 import com.nunziotech.koradest.core.domain.calc.MonthPicture
 import com.nunziotech.koradest.core.domain.calc.MonthlyCategoryStat
 import com.nunziotech.koradest.core.domain.calc.SeasonalExpenseForecast
@@ -245,6 +246,13 @@ private fun SeasonalRow(item: SeasonalExpenseForecast, monthLabel: String, hidde
             .padding(vertical = Spacing.Xxs),
         verticalArrangement = Arrangement.spacedBy(Spacing.Xxs),
     ) {
+        val largeFont = isLargeFontScale()
+        val pillText = if (item.recommendedReserveCents > 0L) {
+            stringResource(R.string.budget_stats_keep_aside, money(item.recommendedReserveCents, hidden))
+        } else {
+            stringResource(R.string.budget_stats_covered)
+        }
+        val pillAccent = if (item.recommendedReserveCents > 0L) Accent.SECONDARY else Accent.PRIMARY
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(Spacing.Xs),
@@ -263,15 +271,13 @@ private fun SeasonalRow(item: SeasonalExpenseForecast, monthLabel: String, hidde
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+                if (largeFont) {
+                    Pill(text = pillText, accent = pillAccent)
+                }
             }
-            Pill(
-                text = if (item.recommendedReserveCents > 0L) {
-                    stringResource(R.string.budget_stats_keep_aside, money(item.recommendedReserveCents, hidden))
-                } else {
-                    stringResource(R.string.budget_stats_covered)
-                },
-                accent = if (item.recommendedReserveCents > 0L) Accent.SECONDARY else Accent.PRIMARY,
-            )
+            if (!largeFont) {
+                Pill(text = pillText, accent = pillAccent)
+            }
             if (canExpand) {
                 Icon(
                     imageVector = if (expanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,

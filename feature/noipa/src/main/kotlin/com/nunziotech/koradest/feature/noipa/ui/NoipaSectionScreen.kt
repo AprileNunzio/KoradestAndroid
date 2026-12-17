@@ -12,6 +12,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ReceiptLong
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.DonutLarge
+import androidx.compose.material.icons.filled.EventRepeat
 import androidx.compose.material.icons.filled.Payments
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Savings
@@ -42,6 +43,7 @@ import com.nunziotech.koradest.feature.noipa.NoipaEvent
 import com.nunziotech.koradest.feature.noipa.NoipaSection
 import com.nunziotech.koradest.feature.noipa.NoipaUiState
 import com.nunziotech.koradest.feature.noipa.R
+import com.nunziotech.koradest.feature.noipa.installments.installmentsSectionContent
 
 internal data class SectionStyle(
     val icon: ImageVector,
@@ -59,6 +61,10 @@ internal fun NoipaSection.style(): SectionStyle = when (this) {
     NoipaSection.PAYMENTS -> SectionStyle(
         Icons.Filled.Payments, Accent.SECONDARY, R.string.noipa_payments, R.string.noipa_payments_hint,
         Gradients.Ocean,
+    )
+    NoipaSection.INSTALLMENTS -> SectionStyle(
+        Icons.Filled.EventRepeat, Accent.TERTIARY, R.string.noipa_installments, R.string.noipa_installments_hint,
+        Gradients.Sunset,
     )
     NoipaSection.SALARY -> SectionStyle(
         Icons.Filled.DonutLarge, Accent.TERTIARY, R.string.noipa_salary_title, R.string.noipa_salary_hint,
@@ -92,21 +98,15 @@ internal fun NoipaSectionScreen(
     val style = section.style()
     val sync = state.syncProgress
     val loadingThisSection = section.isSyncing(sync)
-    val hasPendingInstallments = section == NoipaSection.PAYMENTS &&
-        com.nunziotech.koradest.core.domain.calc.SchoolRecords.evaluateInstallments(
-            rows = state.archive.school,
-            paymentDetails = state.archive.payments,
-            payslips = state.snapshot.payslips,
-            today = state.today,
-        ).any { it.isPending }
-    var choice by rememberSaveable(section) { mutableIntStateOf(if (hasPendingInstallments) 1 else 0) }
+    var choice by rememberSaveable(section) { mutableIntStateOf(0) }
     val content: LazyListScope.() -> Unit = when (section) {
         NoipaSection.PAYSLIPS -> payslipsContent(state, choice, { choice = it }, onEvent)
         NoipaSection.PAYMENTS -> paymentsContent(state, choice, { choice = it }, onEvent)
+        NoipaSection.INSTALLMENTS -> installmentsSectionContent(state, choice, { choice = it }, onEvent)
         NoipaSection.SALARY -> salaryContent(state, choice, { choice = it }, onEvent)
         NoipaSection.CERTIFICATES -> certificatesContent(state, onEvent)
         NoipaSection.CONTRACTS -> contractsContent(state, onEvent)
-        NoipaSection.SEVERANCE -> severanceContent(state)
+        NoipaSection.SEVERANCE -> severanceContent(state, onEvent)
         NoipaSection.PERSONAL -> personalContent(state, onEvent)
     }
     ScreenScaffold(
@@ -114,28 +114,30 @@ internal fun NoipaSectionScreen(
         onBack = { onEvent(NoipaEvent.SectionSelected(null)) },
         snackbarHostState = snackbar,
     ) { padding ->
-        LazyColumn(
-            modifier = Modifier.padding(padding).fillMaxSize(),
-            contentPadding = PaddingValues(Spacing.M),
-            verticalArrangement = Arrangement.spacedBy(Spacing.S),
-        ) {
-            item(key = "banner") { SectionBanner(style) }
-            if (loadingThisSection) {
-                item(key = "section-loading") {
-                    com.nunziotech.koradest.core.designsystem.rich.SectionLoadingCard(
-                        title = stringResource(R.string.noipa_section_loading_title),
-                        detail = stringResource(R.string.noipa_section_loading_detail, stringResource(style.title)),
-                    )
+        ResponsiveDetailContainer(modifier = Modifier.padding(padding)) {
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(Spacing.M),
+                verticalArrangement = Arrangement.spacedBy(Spacing.S),
+            ) {
+                item(key = "banner") { SectionBanner(style) }
+                if (loadingThisSection) {
+                    item(key = "section-loading") {
+                        com.nunziotech.koradest.core.designsystem.rich.SectionLoadingCard(
+                            title = stringResource(R.string.noipa_section_loading_title),
+                            detail = stringResource(R.string.noipa_section_loading_detail, stringResource(style.title)),
+                        )
+                    }
                 }
+                content()
             }
-            content()
         }
     }
 }
 
 private fun NoipaSection.isSyncing(progress: com.nunziotech.koradest.core.model.NoipaSyncProgress): Boolean = when (this) {
     NoipaSection.PAYSLIPS -> progress.isLoadingPayslips
-    NoipaSection.PAYMENTS -> progress.isLoadingPayments
+    NoipaSection.PAYMENTS, NoipaSection.INSTALLMENTS -> progress.isLoadingPayments
     NoipaSection.CONTRACTS -> progress.isLoadingContracts
     NoipaSection.SALARY, NoipaSection.CERTIFICATES, NoipaSection.SEVERANCE -> progress.isLoadingDocumentsAndHistory
     NoipaSection.PERSONAL -> progress.isLoadingProfile

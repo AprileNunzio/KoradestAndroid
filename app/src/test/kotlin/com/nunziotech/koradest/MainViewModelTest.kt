@@ -54,7 +54,9 @@ class MainViewModelTest {
 
     private val guard by lazy { ExternalSignInGuard(clock) }
 
-    private fun viewModel(): MainViewModel {
+    private fun viewModel(
+        savedStateHandle: androidx.lifecycle.SavedStateHandle = androidx.lifecycle.SavedStateHandle(),
+    ): MainViewModel {
         val observeSettings = mockk<ObserveSettingsUseCase>()
         every { observeSettings() } returns settings
         val observeOnboarding = mockk<ObserveOnboardingUseCase>()
@@ -69,6 +71,7 @@ class MainViewModelTest {
             AuthAvailability { available },
             guard,
             clock,
+            savedStateHandle,
         )
     }
 
@@ -155,5 +158,34 @@ class MainViewModelTest {
         onboarding.value = true
         model.onOnboardingFinished()
         assertEquals(GateState.Login, model.gate.value)
+    }
+
+    @Test
+    fun pendingShortcutSurvivesRecreationViaSavedStateHandle() = runTest {
+        val handle = androidx.lifecycle.SavedStateHandle()
+        val first = viewModel(handle)
+        first.onShortcutReceived(com.nunziotech.koradest.feature.home.HomeShortcut.BUDGET)
+        assertEquals(com.nunziotech.koradest.feature.home.HomeShortcut.BUDGET, first.pendingShortcut.value)
+
+        val recreated = viewModel(handle)
+        assertEquals(com.nunziotech.koradest.feature.home.HomeShortcut.BUDGET, recreated.pendingShortcut.value)
+
+        recreated.onShortcutConsumed()
+        assertEquals(null, recreated.pendingShortcut.value)
+    }
+
+    @Test
+    fun authenticationFailureIsExposedAndClearedOnRetryOrUnlock() = runTest {
+        val model = viewModel()
+        val failure = com.nunziotech.koradest.lock.AuthFailure(cancelled = false, message = "Too many attempts")
+        model.onAuthenticationFailed(failure)
+        assertEquals(failure, model.authFailure.value)
+
+        model.onAuthenticationStarted()
+        assertEquals(null, model.authFailure.value)
+
+        model.onAuthenticationFailed(com.nunziotech.koradest.lock.AuthFailure(cancelled = true))
+        model.onUnlocked()
+        assertEquals(null, model.authFailure.value)
     }
 }

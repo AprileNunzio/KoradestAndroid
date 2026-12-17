@@ -35,6 +35,9 @@ data object BudgetRoute
 data object NoipaRoute
 
 @Serializable
+data object PendingPaymentsRoute
+
+@Serializable
 data object ProfileRoute
 
 @Serializable
@@ -48,6 +51,30 @@ data object FamilyHubRoute
 
 @Serializable
 data object SearchRoute
+
+@Serializable
+data object AdvisorRoute
+
+@Serializable
+data object KoraGameRoute
+
+@Serializable
+data object BlocchiRoute
+
+@Serializable
+data object ScopaRoute
+
+@Serializable
+data object GemmeRoute
+
+@Serializable
+data object PetRoute
+
+@Serializable
+data object GiochiRoute
+
+@Serializable
+data object GiochiSettingsRoute
 
 enum class TopLevelDestination(
     val route: Any,

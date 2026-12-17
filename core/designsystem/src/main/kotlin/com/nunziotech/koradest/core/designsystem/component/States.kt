@@ -6,6 +6,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material3.Button
@@ -91,8 +93,17 @@ private fun StateLayout(
     actionLabel: String?,
     onAction: (() -> Unit)?,
 ) {
-    Box(modifier = modifier.fillMaxSize().padding(Spacing.L), contentAlignment = Alignment.Center) {
+    androidx.compose.foundation.layout.BoxWithConstraints(
+        modifier = modifier.fillMaxSize().padding(Spacing.L),
+        contentAlignment = Alignment.Center,
+    ) {
+        val columnModifier = if (constraints.hasBoundedHeight) {
+            Modifier.verticalScroll(rememberScrollState())
+        } else {
+            Modifier
+        }
         Column(
+            modifier = columnModifier,
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(Spacing.S),
         ) {

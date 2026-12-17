@@ -23,6 +23,8 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -121,18 +123,21 @@ internal fun BootContent(
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onSkip)
             .clearAndSetSemantics { contentDescription = spoken },
     ) {
-        val compactHeight = maxHeight < 640.dp
-        val kernelSize = if (compactHeight) 150.dp else 210.dp
-        val titleFontSize = if (maxWidth < 360.dp || compactHeight) 32.sp else 42.sp
+        val fontScale = androidx.compose.ui.platform.LocalDensity.current.fontScale
+        val compactHeight = maxHeight < 640.dp || fontScale > 1.2f
+        val kernelSize = if (compactHeight) 140.dp else 210.dp
+        val baseTitleSp = if (maxWidth < 360.dp || compactHeight) 32f else 42f
+        val titleFontSize = (baseTitleSp / fontScale.coerceAtLeast(1f) * fontScale.coerceAtMost(1.15f)).sp
         Canvas(Modifier.fillMaxSize()) { drawBootSparks(progress, turn) }
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .safeDrawingPadding()
+                .let { if (compactHeight) it.verticalScroll(rememberScrollState()) else it }
                 .padding(horizontal = 24.dp, vertical = if (compactHeight) 16.dp else 24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Spacer(Modifier.weight(1f))
+            if (!compactHeight) Spacer(Modifier.weight(1f)) else Spacer(Modifier.height(16.dp))
             Canvas(Modifier.size(kernelSize)) { drawBootKernel(progress, turn) }
             Spacer(Modifier.height(if (compactHeight) 16.dp else 26.dp))
             Row {
@@ -167,7 +172,7 @@ internal fun BootContent(
                         translationY = (1f - shown) * 24.dp.toPx()
                     },
             )
-            Spacer(Modifier.weight(1f))
+            if (!compactHeight) Spacer(Modifier.weight(1f)) else Spacer(Modifier.height(24.dp))
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(4.dp),

@@ -55,7 +55,13 @@ object Wallet {
 
     private const val RateScale = 120_000L
 
-    fun monthlyInterest(debtCents: Long, rateBps: Int): Long = (debtCents * rateBps + RateScale / 2) / RateScale
+    fun monthlyInterest(debtCents: Long, rateBps: Int): Long {
+        if (debtCents <= 0L || rateBps <= 0) return 0L
+        return java.math.BigDecimal.valueOf(debtCents)
+            .multiply(java.math.BigDecimal.valueOf(rateBps.toLong()))
+            .divide(java.math.BigDecimal.valueOf(RateScale), 0, java.math.RoundingMode.HALF_UP)
+            .toLong()
+    }
 
     fun picture(plan: FamilyPlan, ledger: List<LedgerEntry>, today: LocalDate): WalletPicture {
         val debitCards = plan.cards.filter { it.kind == CardKind.DEBIT }.associate { it.id to it.accountId }
@@ -72,9 +78,10 @@ object Wallet {
             val transfers = plan.transfers
                 .filter { !it.date.isBefore(account.openingDate) && !it.date.isAfter(today) }
                 .sumOf { transfer ->
-                    when (account.id) {
-                        transfer.toAccountId -> transfer.amountCents
-                        transfer.fromAccountId -> -transfer.amountCents
+                    when {
+                        transfer.fromAccountId == transfer.toAccountId -> 0L
+                        account.id == transfer.toAccountId -> transfer.amountCents
+                        account.id == transfer.fromAccountId -> -transfer.amountCents
                         else -> 0L
                     }
                 }
@@ -105,7 +112,9 @@ object Wallet {
 
     private fun status(card: Card, plan: FamilyPlan, done: List<LedgerEntry>, today: LocalDate): CardStatus {
         val own = done.filter { plan.sources[it.entry.id] == card.id && !it.entry.date.isBefore(card.openingDate) }
-        val payments = plan.cardPayments.filter { it.cardId == card.id && !it.date.isAfter(today) }
+        val payments = plan.cardPayments.filter {
+            it.cardId == card.id && !it.date.isBefore(card.openingDate) && !it.date.isAfter(today)
+        }
         fun spent(from: LocalDate, until: LocalDate): Long = own
             .filter { !it.entry.date.isBefore(from) && !it.entry.date.isAfter(until) }
             .sumOf { if (it.entry.type == MovementType.EXPENSE) it.entry.amountCents else -it.entry.amountCents }

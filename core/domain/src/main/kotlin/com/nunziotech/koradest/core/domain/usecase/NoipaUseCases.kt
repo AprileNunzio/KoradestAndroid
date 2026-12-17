@@ -12,6 +12,7 @@ import com.nunziotech.koradest.core.model.NoipaArchive
 import com.nunziotech.koradest.core.model.NoipaSnapshot
 import com.nunziotech.koradest.core.model.Outcome
 import com.nunziotech.koradest.core.model.PaymentReference
+import com.nunziotech.koradest.core.model.PaymentSelfDeclaration
 import com.nunziotech.koradest.core.model.Payslip
 import com.nunziotech.koradest.core.model.TaxCertificate
 import javax.inject.Inject
@@ -49,6 +50,16 @@ class GetPayslipPdfUseCase @Inject constructor(private val repository: NoipaRepo
     suspend operator fun invoke(payslip: Payslip): Outcome<ByteArray> = repository.payslipPdf(payslip)
 }
 
+class GetPayslipMessagePdfUseCase @Inject constructor(private val repository: NoipaRepository) {
+    suspend operator fun invoke(payslip: Payslip, messageId: String): Outcome<ByteArray> =
+        repository.payslipMessagePdf(payslip, messageId)
+}
+
+class GetPaymentSelfDeclarationPdfUseCase @Inject constructor(private val repository: NoipaRepository) {
+    suspend operator fun invoke(declaration: PaymentSelfDeclaration): Outcome<ByteArray> =
+        repository.paymentSelfDeclarationPdf(declaration)
+}
+
 class GetCertificatePdfUseCase @Inject constructor(private val repository: NoipaRepository) {
     suspend operator fun invoke(certificate: TaxCertificate): Outcome<ByteArray> = repository.certificatePdf(certificate)
 }
@@ -76,6 +87,42 @@ class LoadInstallmentDetailUseCase @Inject constructor(
 ) {
     suspend operator fun invoke(periodKey: String, detailRef: List<String>): Outcome<Unit> =
         if (consents.isGranted(ConsentType.PAYROLL_SYNC)) repository.installmentDetail(periodKey, detailRef)
+        else Outcome.Failure(AppError.ConsentMissing)
+}
+
+class LoadContractDetailUseCase @Inject constructor(
+    private val repository: NoipaRepository,
+    private val consents: ConsentRepository,
+) {
+    suspend operator fun invoke(contractId: String): Outcome<Unit> =
+        if (consents.isGranted(ConsentType.PAYROLL_SYNC)) repository.contractDetail(contractId)
+        else Outcome.Failure(AppError.ConsentMissing)
+}
+
+class LoadSeveranceDetailUseCase @Inject constructor(
+    private val repository: NoipaRepository,
+    private val consents: ConsentRepository,
+) {
+    suspend operator fun invoke(tfrId: String): Outcome<Unit> =
+        if (consents.isGranted(ConsentType.PAYROLL_SYNC)) repository.severanceDetail(tfrId)
+        else Outcome.Failure(AppError.ConsentMissing)
+}
+
+class LoadPayslipsForYearUseCase @Inject constructor(
+    private val repository: NoipaRepository,
+    private val consents: ConsentRepository,
+) {
+    suspend operator fun invoke(year: Int): Outcome<Unit> =
+        if (consents.isGranted(ConsentType.PAYROLL_SYNC)) repository.loadPayslipsForYear(year)
+        else Outcome.Failure(AppError.ConsentMissing)
+}
+
+class VerifyPendingInstallmentsUseCase @Inject constructor(
+    private val repository: NoipaRepository,
+    private val consents: ConsentRepository,
+) {
+    suspend operator fun invoke(): Outcome<Int> =
+        if (consents.isGranted(ConsentType.PAYROLL_SYNC)) repository.verifyPendingInstallments()
         else Outcome.Failure(AppError.ConsentMissing)
 }
 

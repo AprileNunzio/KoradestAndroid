@@ -14,20 +14,28 @@ class ReminderScheduler @Inject constructor(
     @ApplicationContext private val context: Context,
     private val clock: Clock,
 ) {
-    private val alarms: AlarmManager
+    private val alarms: AlarmManager?
         get() = context.getSystemService(AlarmManager::class.java)
 
     fun replace(reminders: List<Reminder>) {
         cancelAll()
+        val manager = alarms ?: return
+        val nowMillis = clock.millis()
         reminders.take(Reminders.Maximum).forEachIndexed { slot, reminder ->
             val at = reminder.at.atZone(clock.zone).toInstant().toEpochMilli()
+            if (at <= nowMillis) return@forEachIndexed
             val intent = intent(slot).putExtra(ReminderReceiver.ExtraKind, reminder.kind.name)
-            alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pending(slot, intent))
+            runCatching {
+                manager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pending(slot, intent))
+            }
         }
     }
 
     fun cancelAll() {
-        repeat(Reminders.Maximum) { slot -> alarms.cancel(pending(slot, intent(slot))) }
+        val manager = alarms ?: return
+        repeat(Reminders.Maximum) { slot ->
+            runCatching { manager.cancel(pending(slot, intent(slot))) }
+        }
     }
 
     private fun intent(slot: Int): Intent = Intent(context, ReminderReceiver::class.java)

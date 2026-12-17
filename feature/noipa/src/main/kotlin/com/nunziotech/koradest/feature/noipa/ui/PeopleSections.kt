@@ -1,5 +1,6 @@
 package com.nunziotech.koradest.feature.noipa.ui
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -10,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Logout
+import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.ContactMail
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Lightbulb
@@ -46,8 +48,8 @@ import com.nunziotech.koradest.core.designsystem.rich.entranceProgress
 import com.nunziotech.koradest.core.designsystem.rich.shortDate
 import com.nunziotech.koradest.core.designsystem.theme.Dimensions
 import com.nunziotech.koradest.core.designsystem.theme.Spacing
+import com.nunziotech.koradest.core.designsystem.theme.isLargeFontScale
 import com.nunziotech.koradest.core.domain.calc.SchoolContract
-import com.nunziotech.koradest.core.domain.calc.SchoolRecords
 import com.nunziotech.koradest.core.domain.calc.SeveranceFile
 import com.nunziotech.koradest.core.domain.repository.SessionState
 import com.nunziotech.koradest.core.model.NoipaRecord
@@ -57,7 +59,11 @@ import com.nunziotech.koradest.feature.noipa.NoipaEvent
 import com.nunziotech.koradest.feature.noipa.NoipaSection
 import com.nunziotech.koradest.feature.noipa.NoipaUiState
 import com.nunziotech.koradest.feature.noipa.R
+import com.nunziotech.koradest.feature.noipa.delegations.CollectingContractsCard
+import com.nunziotech.koradest.feature.noipa.delegations.DelegationsCard
 import com.nunziotech.koradest.feature.noipa.label
+import com.nunziotech.koradest.feature.noipa.security.AccountSecurityCard
+import com.nunziotech.koradest.feature.noipa.support.SupportRequestsCard
 import java.time.LocalDate
 import java.time.Month
 import java.time.temporal.ChronoUnit
@@ -68,7 +74,7 @@ private fun schoolYear(date: LocalDate): String {
 }
 
 internal fun contractsContent(state: NoipaUiState, onEvent: (NoipaEvent) -> Unit): LazyListScope.() -> Unit = {
-    val contracts = SchoolRecords.contracts(state.archive.school)
+    val contracts = state.derived.contracts
     if (contracts.isEmpty()) {
         emptySection(NoipaSection.CONTRACTS)
     } else {
@@ -85,23 +91,35 @@ internal fun contractsContent(state: NoipaUiState, onEvent: (NoipaEvent) -> Unit
         item(key = "analysis") { AnalysisButton { onEvent(NoipaEvent.AnalysisSelected(NoipaAnalysis.CONTRACTS)) } }
         contracts.groupBy { schoolYear(it.start) }.forEach { (year, entries) ->
             item(key = "year-$year") { GroupTitle(stringResource(R.string.noipa_school_year, year)) }
-            items(entries.size, key = { "contract-$year-$it" }) { index -> ContractCard(entries[index], state.today) }
+            items(entries.size, key = { "contract-$year-$it" }) { index ->
+                val contract = entries[index]
+                ContractCard(
+                    contract = contract,
+                    today = state.today,
+                    onClick = contract.detailId.takeIf { it.isNotBlank() }?.let { id ->
+                        { onEvent(NoipaEvent.ContractSelected(id)) }
+                    },
+                )
+            }
         }
     }
 }
 
 @Composable
-private fun ContractCard(contract: SchoolContract, today: LocalDate) {
+private fun ContractCard(contract: SchoolContract, today: LocalDate, onClick: (() -> Unit)? = null) {
     val active = contract.isActive(today)
     val days = ChronoUnit.DAYS.between(contract.start, contract.end) + 1
-    SurfaceCard {
+    val largeFont = isLargeFontScale()
+    SurfaceCard(
+        modifier = if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier,
+    ) {
         Column(modifier = Modifier.padding(Spacing.S), verticalArrangement = Arrangement.spacedBy(Spacing.Xxs)) {
             Row(
                 horizontalArrangement = Arrangement.spacedBy(Spacing.S),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 IconBadge(Icons.Filled.School, Accent.SECONDARY)
-                Column(modifier = Modifier.weight(1f)) {
+                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.Xxs)) {
                     Text(
                         text = contract.kind.ifBlank { stringResource(R.string.noipa_contract) },
                         style = MaterialTheme.typography.titleMedium,
@@ -110,8 +128,10 @@ private fun ContractCard(contract: SchoolContract, today: LocalDate) {
                         text = stringResource(R.string.noipa_period, shortDate(contract.start), shortDate(contract.end)),
                         style = MaterialTheme.typography.bodyMedium,
                     )
+                    if (active && largeFont) Pill(stringResource(R.string.noipa_active_now), Accent.PRIMARY)
                 }
-                if (active) Pill(stringResource(R.string.noipa_active_now), Accent.PRIMARY)
+                if (active && !largeFont) Pill(stringResource(R.string.noipa_active_now), Accent.PRIMARY)
+                if (onClick != null) Icon(Icons.Filled.ChevronRight, contentDescription = null)
             }
             if (active) {
                 val elapsed = ChronoUnit.DAYS.between(contract.start, today) + 1
@@ -140,8 +160,8 @@ private fun ContractCard(contract: SchoolContract, today: LocalDate) {
     }
 }
 
-internal fun severanceContent(state: NoipaUiState): LazyListScope.() -> Unit = {
-    val files = SchoolRecords.severance(state.archive.school)
+internal fun severanceContent(state: NoipaUiState, onEvent: (NoipaEvent) -> Unit): LazyListScope.() -> Unit = {
+    val files = state.derived.severance
     if (files.isEmpty()) {
         emptySection(NoipaSection.SEVERANCE)
     } else {
@@ -154,13 +174,23 @@ internal fun severanceContent(state: NoipaUiState): LazyListScope.() -> Unit = {
                 more = stringResource(R.string.noipa_help_tfr_more),
             )
         }
-        items(files.size, key = { "severance-$it" }) { index -> SeveranceCard(files[index]) }
+        items(files.size, key = { "severance-$it" }) { index ->
+            val file = files[index]
+            SeveranceCard(
+                file = file,
+                onClick = file.detailId.takeIf { it.isNotBlank() }?.let { id ->
+                    { onEvent(NoipaEvent.SeveranceSelected(id)) }
+                },
+            )
+        }
     }
 }
 
 @Composable
-private fun SeveranceCard(file: SeveranceFile) {
-    SurfaceCard {
+private fun SeveranceCard(file: SeveranceFile, onClick: (() -> Unit)? = null) {
+    SurfaceCard(
+        modifier = if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier,
+    ) {
         Column(modifier = Modifier.padding(Spacing.S), verticalArrangement = Arrangement.spacedBy(Spacing.Xxs)) {
             Row(
                 horizontalArrangement = Arrangement.spacedBy(Spacing.S),
@@ -174,6 +204,7 @@ private fun SeveranceCard(file: SeveranceFile) {
                     )
                     if (file.model.isNotBlank()) Text(file.model, style = MaterialTheme.typography.bodyMedium)
                 }
+                if (onClick != null) Icon(Icons.Filled.ChevronRight, contentDescription = null)
             }
             file.details.forEach { Text(it, style = MaterialTheme.typography.bodyMedium) }
         }
@@ -203,8 +234,36 @@ internal fun personalContent(state: NoipaUiState, onEvent: (NoipaEvent) -> Unit)
             )
         }
     }
-    if (records.isEmpty()) emptySection(NoipaSection.PERSONAL)
+    val hasSupportData = state.archive.supportRequests.isNotEmpty() ||
+        state.archive.supportTaxonomy.requestTypes.isNotEmpty() ||
+        state.archive.supportTaxonomy.administrations.isNotEmpty()
+    if (records.isEmpty() &&
+        state.archive.accountSecurity == null &&
+        !hasSupportData &&
+        state.archive.collectingContracts.isEmpty() &&
+        state.archive.delegations.isEmpty()
+    ) {
+        emptySection(NoipaSection.PERSONAL)
+    }
     items(records.size, key = { "record-$it" }) { index -> RecordCard(records[index]) }
+    if (state.archive.collectingContracts.isNotEmpty()) {
+        item(key = "collecting-contracts") { CollectingContractsCard(state.archive.collectingContracts) }
+    }
+    if (state.archive.delegations.isNotEmpty()) {
+        item(key = "profile-delegations") { DelegationsCard(state.archive.delegations, state.amountsHidden) }
+    }
+    state.archive.accountSecurity?.let { security ->
+        item(key = "account-security") { AccountSecurityCard(security) }
+    }
+    if (hasSupportData) {
+        item(key = "support-requests") {
+            SupportRequestsCard(
+                requests = state.archive.supportRequests,
+                taxonomy = state.archive.supportTaxonomy,
+                hidden = state.amountsHidden,
+            )
+        }
+    }
     if (state.session is SessionState.Active) {
         item(key = "sign-out") {
             OutlinedButton(

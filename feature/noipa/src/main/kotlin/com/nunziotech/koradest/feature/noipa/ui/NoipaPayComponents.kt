@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Fingerprint
@@ -51,8 +53,10 @@ import com.nunziotech.koradest.core.designsystem.rich.appear
 import com.nunziotech.koradest.core.designsystem.rich.countingCents
 import com.nunziotech.koradest.core.designsystem.rich.monthTitle
 import com.nunziotech.koradest.core.designsystem.rich.shortMonth
+import com.nunziotech.koradest.core.designsystem.theme.FittedSingleLineText
+import com.nunziotech.koradest.core.designsystem.theme.ResponsiveRowOrColumn
 import com.nunziotech.koradest.core.designsystem.theme.Spacing
-import com.nunziotech.koradest.core.domain.calc.SchoolRecords
+import com.nunziotech.koradest.core.designsystem.theme.isLargeFontScale
 import com.nunziotech.koradest.feature.noipa.LoginProvider
 import com.nunziotech.koradest.feature.noipa.NoipaAnalysis
 import com.nunziotech.koradest.feature.noipa.NoipaEvent
@@ -63,7 +67,11 @@ import com.nunziotech.koradest.feature.noipa.R
 private const val ChartMonths = 12
 
 internal fun LazyListScope.payPage(state: NoipaUiState, onEvent: (NoipaEvent) -> Unit) {
-    sectionTiles(listOf(NoipaSection.PAYSLIPS, NoipaSection.PAYMENTS, NoipaSection.SALARY), state, onEvent)
+    sectionTiles(
+        listOf(NoipaSection.PAYSLIPS, NoipaSection.PAYMENTS, NoipaSection.INSTALLMENTS, NoipaSection.SALARY),
+        state,
+        onEvent,
+    )
     if (state.snapshot.payslips.any { it.netCents > 0L }) {
         item(key = "analysis") { AnalysisButton { onEvent(NoipaEvent.AnalysisSelected(NoipaAnalysis.PAY)) } }
         item(key = "stats") { QuickStats(state) }
@@ -87,25 +95,31 @@ private fun QuickStats(state: NoipaUiState) {
     val ofYear = paid.filter { it.referenceMonth.year == year }
     val total = ofYear.sumOf { it.netCents }
     val average = total / ofYear.map { it.referenceMonth }.distinct().size.coerceAtLeast(1)
-    Row(
-        modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Max),
-        horizontalArrangement = Arrangement.spacedBy(Spacing.S),
-    ) {
-        StatCard(
-            icon = Icons.Filled.Savings,
-            accent = Accent.PRIMARY,
-            label = stringResource(R.string.noipa_stat_year, year),
-            value = if (state.amountsHidden) HiddenAmount else MoneyFormatter.format(countingCents(total)),
-            modifier = Modifier.weight(1f).fillMaxHeight().appear(1),
-        )
-        StatCard(
-            icon = Icons.Filled.CalendarMonth,
-            accent = Accent.TERTIARY,
-            label = stringResource(R.string.noipa_stat_average),
-            value = if (state.amountsHidden) HiddenAmount else MoneyFormatter.format(countingCents(average)),
-            modifier = Modifier.weight(1f).fillMaxHeight().appear(2),
-        )
-    }
+    val largeFont = isLargeFontScale()
+    ResponsiveRowOrColumn(
+        modifier = if (largeFont) Modifier else Modifier.height(IntrinsicSize.Max),
+        stack = largeFont,
+        horizontalSpacing = Spacing.S,
+        verticalSpacing = Spacing.Xs,
+        first = { itemModifier ->
+            StatCard(
+                icon = Icons.Filled.Savings,
+                accent = Accent.PRIMARY,
+                label = stringResource(R.string.noipa_stat_year, year),
+                value = if (state.amountsHidden) HiddenAmount else MoneyFormatter.format(countingCents(total)),
+                modifier = (if (largeFont) itemModifier else itemModifier.fillMaxHeight()).appear(1),
+            )
+        },
+        second = { itemModifier ->
+            StatCard(
+                icon = Icons.Filled.CalendarMonth,
+                accent = Accent.TERTIARY,
+                label = stringResource(R.string.noipa_stat_average),
+                value = if (state.amountsHidden) HiddenAmount else MoneyFormatter.format(countingCents(average)),
+                modifier = (if (largeFont) itemModifier else itemModifier.fillMaxHeight()).appear(2),
+            )
+        },
+    )
 }
 
 @Composable
@@ -114,7 +128,7 @@ private fun StatCard(icon: ImageVector, accent: Accent, label: String, value: St
         Column(modifier = Modifier.padding(Spacing.S), verticalArrangement = Arrangement.spacedBy(Spacing.Xxs)) {
             IconBadge(icon, accent)
             Text(label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text(value, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+            FittedSingleLineText(text = value, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
         }
     }
 }
@@ -186,11 +200,12 @@ private fun SectionTile(section: NoipaSection, count: Int, modifier: Modifier = 
 
 private fun sectionCount(section: NoipaSection, state: NoipaUiState): Int = when (section) {
     NoipaSection.PAYSLIPS -> state.snapshot.payslips.size
-    NoipaSection.PAYMENTS -> SchoolRecords.payments(state.archive.school).size
+    NoipaSection.PAYMENTS -> state.derived.payments.size
+    NoipaSection.INSTALLMENTS -> state.derived.installmentReports.size
     NoipaSection.SALARY -> state.archive.salaries.size
     NoipaSection.CERTIFICATES -> state.snapshot.certificates.size
-    NoipaSection.CONTRACTS -> SchoolRecords.contracts(state.archive.school).size
-    NoipaSection.SEVERANCE -> SchoolRecords.severance(state.archive.school).size
+    NoipaSection.CONTRACTS -> state.derived.contracts.size
+    NoipaSection.SEVERANCE -> state.derived.severance.size
     NoipaSection.PERSONAL -> 0
 }
 
@@ -216,7 +231,10 @@ internal fun LoginButtons(onSelected: (LoginProvider) -> Unit) {
 internal fun LoginChooserSheet(onSelected: (LoginProvider) -> Unit, onDismiss: () -> Unit) {
     ModalBottomSheet(onDismissRequest = onDismiss) {
         Column(
-            modifier = Modifier.padding(horizontal = Spacing.L).padding(bottom = Spacing.Xl),
+            modifier = Modifier
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = Spacing.L)
+                .padding(bottom = Spacing.Xl),
             verticalArrangement = Arrangement.spacedBy(Spacing.Xs),
         ) {
             Text(
