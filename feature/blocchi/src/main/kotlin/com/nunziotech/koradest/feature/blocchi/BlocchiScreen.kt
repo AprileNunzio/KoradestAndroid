@@ -5,14 +5,16 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
@@ -56,7 +58,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nunziotech.koradest.core.designsystem.component.ExitGuard
 import com.nunziotech.koradest.core.designsystem.component.ScreenScaffold
 import com.nunziotech.koradest.core.designsystem.theme.Dimensions
+import com.nunziotech.koradest.core.designsystem.theme.LocalReduceMotion
 import com.nunziotech.koradest.core.designsystem.theme.Spacing
+import com.nunziotech.koradest.core.stage3d.tiltedStage
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -110,6 +114,7 @@ fun BlocchiScreen(
     onRestart: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val reduced = reducedEffects || LocalReduceMotion.current
     ScreenScaffold(
         title = stringResource(R.string.blocchi_title),
         modifier = modifier,
@@ -127,53 +132,47 @@ fun BlocchiScreen(
             }
         },
     ) { padding ->
-        BoxWithConstraints(modifier = Modifier.padding(padding).fillMaxSize()) {
-            val wide = maxWidth >= WideLayoutWidth
-            val boardWidth = if (wide) WideBoardWidth else (maxWidth * CompactBoardFraction).coerceAtMost(CompactBoardMax)
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
-                    .padding(Spacing.M),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(Spacing.S),
-            ) {
-                val boardDescription = stringResource(R.string.blocchi_board_description, state.score, state.level)
-                val board: @Composable () -> Unit = {
-                    BlocchiBoard(
-                        state = state,
-                        ghost = ghost,
-                        reducedEffects = reducedEffects,
-                        gridColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = GridAlpha),
-                        backgroundColor = MaterialTheme.colorScheme.surfaceContainerLowest,
-                        description = boardDescription,
-                        modifier = Modifier.widthIn(max = boardWidth),
-                    )
-                }
-                val panel: @Composable () -> Unit = {
-                    InfoPanel(state, bestScore, reducedEffects)
-                }
-                if (wide) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.L), verticalAlignment = Alignment.Top) {
-                        Box(modifier = Modifier.widthIn(max = boardWidth)) { board() }
-                        Column(
-                            modifier = Modifier.widthIn(max = WidePanelWidth),
-                            verticalArrangement = Arrangement.spacedBy(Spacing.S),
-                        ) {
-                            panel()
-                            Controls(onLeft, onRight, onRotate, onSoftDrop, onHardDrop)
-                        }
+        BoxWithConstraints(
+            modifier = Modifier
+                .padding(padding)
+                .fillMaxSize()
+                .padding(horizontal = Spacing.S, vertical = Spacing.Xs),
+        ) {
+            val wide = maxWidth > maxHeight && maxWidth >= WideLayoutWidth
+            val boardDescription = stringResource(R.string.blocchi_board_description, state.score, state.level) +
+                " " + stringResource(R.string.blocchi_hint)
+            val board: @Composable ColumnScope.() -> Unit = {
+                BoardStage(
+                    state = state,
+                    ghost = ghost,
+                    reducedEffects = reduced,
+                    description = boardDescription,
+                    modifier = Modifier.weight(1f).fillMaxWidth(),
+                )
+            }
+            if (wide) {
+                Row(
+                    modifier = Modifier.fillMaxSize(),
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.M),
+                ) {
+                    Column(modifier = Modifier.weight(1f).fillMaxHeight()) { board() }
+                    Column(
+                        modifier = Modifier.width(WidePanelWidth).fillMaxHeight(),
+                        verticalArrangement = Arrangement.spacedBy(Spacing.S, Alignment.CenterVertically),
+                    ) {
+                        InfoPanel(state, bestScore, reduced)
+                        Controls(onLeft, onRight, onRotate, onSoftDrop, onHardDrop)
                     }
-                } else {
-                    panel()
+                }
+            } else {
+                Column(
+                    modifier = Modifier.fillMaxSize(),
+                    verticalArrangement = Arrangement.spacedBy(Spacing.Xs),
+                ) {
+                    InfoPanel(state, bestScore, reduced)
                     board()
                     Controls(onLeft, onRight, onRotate, onSoftDrop, onHardDrop)
                 }
-                Text(
-                    text = stringResource(R.string.blocchi_hint),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
             }
         }
     }
@@ -186,6 +185,28 @@ fun BlocchiScreen(
 }
 
 @Composable
+private fun BoardStage(
+    state: BlocchiState,
+    ghost: ActivePiece?,
+    reducedEffects: Boolean,
+    description: String,
+    modifier: Modifier = Modifier,
+) {
+    BoxWithConstraints(modifier = modifier, contentAlignment = Alignment.Center) {
+        val ratio = BlocchiEngine.Width.toFloat() / BlocchiEngine.Height.toFloat()
+        val boardWidth = minOf(maxWidth, maxHeight * ratio)
+        Box(modifier = Modifier.size(boardWidth, boardWidth / ratio).tiltedStage()) {
+            BlocchiBoard(
+                state = state,
+                ghost = ghost,
+                reducedEffects = reducedEffects,
+                description = description,
+            )
+        }
+    }
+}
+
+@Composable
 private fun InfoPanel(state: BlocchiState, bestScore: Int, reducedEffects: Boolean) {
     Surface(
         shape = MaterialTheme.shapes.large,
@@ -194,14 +215,18 @@ private fun InfoPanel(state: BlocchiState, bestScore: Int, reducedEffects: Boole
     ) {
         Row(
             modifier = Modifier.padding(Spacing.S),
-            horizontalArrangement = Arrangement.spacedBy(Spacing.M),
+            horizontalArrangement = Arrangement.spacedBy(Spacing.S),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.Xxs)) {
-                Stat(stringResource(R.string.blocchi_score), state.score.toString())
-                Stat(stringResource(R.string.blocchi_level), state.level.toString())
-                Stat(stringResource(R.string.blocchi_lines), state.lines.toString())
-                Stat(stringResource(R.string.blocchi_best), maxOf(bestScore, state.score).toString())
+                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.S)) {
+                    Stat(stringResource(R.string.blocchi_score), state.score.toString(), Modifier.weight(1f))
+                    Stat(stringResource(R.string.blocchi_level), state.level.toString(), Modifier.weight(1f))
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.S)) {
+                    Stat(stringResource(R.string.blocchi_lines), state.lines.toString(), Modifier.weight(1f))
+                    Stat(stringResource(R.string.blocchi_best), maxOf(bestScore, state.score).toString(), Modifier.weight(1f))
+                }
             }
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(
@@ -220,12 +245,9 @@ private fun InfoPanel(state: BlocchiState, bestScore: Int, reducedEffects: Boole
 }
 
 @Composable
-private fun Stat(label: String, value: String) {
-    Row(
-        modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) {},
-        horizontalArrangement = Arrangement.SpaceBetween,
-    ) {
-        Text(text = label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+private fun Stat(label: String, value: String, modifier: Modifier = Modifier) {
+    Column(modifier = modifier.semantics(mergeDescendants = true) {}) {
+        Text(text = label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(text = value, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
     }
 }
@@ -238,20 +260,16 @@ private fun Controls(
     onSoftDrop: () -> Unit,
     onHardDrop: () -> Unit,
 ) {
-    Column(
+    Row(
         modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(Spacing.Xs),
-        horizontalAlignment = Alignment.CenterHorizontally,
+        horizontalArrangement = Arrangement.SpaceEvenly,
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.Xs)) {
-            RepeatButton(Icons.AutoMirrored.Filled.KeyboardArrowLeft, stringResource(R.string.blocchi_left), onLeft)
-            RepeatButton(Icons.AutoMirrored.Filled.RotateRight, stringResource(R.string.blocchi_rotate), onRotate, repeat = false)
-            RepeatButton(Icons.AutoMirrored.Filled.KeyboardArrowRight, stringResource(R.string.blocchi_right), onRight)
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.Xs)) {
-            RepeatButton(Icons.Filled.KeyboardArrowDown, stringResource(R.string.blocchi_soft_drop), onSoftDrop)
-            RepeatButton(Icons.Filled.VerticalAlignBottom, stringResource(R.string.blocchi_hard_drop), onHardDrop, repeat = false)
-        }
+        RepeatButton(Icons.AutoMirrored.Filled.KeyboardArrowLeft, stringResource(R.string.blocchi_left), onLeft)
+        RepeatButton(Icons.AutoMirrored.Filled.RotateRight, stringResource(R.string.blocchi_rotate), onRotate, repeat = false)
+        RepeatButton(Icons.Filled.KeyboardArrowDown, stringResource(R.string.blocchi_soft_drop), onSoftDrop)
+        RepeatButton(Icons.Filled.VerticalAlignBottom, stringResource(R.string.blocchi_hard_drop), onHardDrop, repeat = false)
+        RepeatButton(Icons.AutoMirrored.Filled.KeyboardArrowRight, stringResource(R.string.blocchi_right), onRight)
     }
 }
 
@@ -338,6 +356,7 @@ private fun PausedDialog(onResume: () -> Unit, onBack: () -> Unit) {
     AlertDialog(
         onDismissRequest = onResume,
         title = { Text(stringResource(R.string.blocchi_paused_title)) },
+        text = { Text(stringResource(R.string.blocchi_hint)) },
         confirmButton = {
             Button(onClick = onResume, modifier = Modifier.heightIn(min = Dimensions.MinTouchTarget)) {
                 Text(stringResource(R.string.blocchi_resume))
@@ -371,13 +390,9 @@ private fun GameOverDialog(state: BlocchiState, onRestart: () -> Unit, onBack: (
 }
 
 private val WideLayoutWidth = 720.dp
-private val WideBoardWidth = 320.dp
 private val WidePanelWidth = 340.dp
-private val CompactBoardMax = 300.dp
-private const val CompactBoardFraction = 0.72f
-private val PreviewSize = 72.dp
-private val ControlSize = 64.dp
-private val IconSize = 32.dp
-private const val GridAlpha = 0.5f
+private val PreviewSize = 64.dp
+private val ControlSize = 56.dp
+private val IconSize = 30.dp
 private const val RepeatDelayMillis = 260L
 private const val RepeatIntervalMillis = 75L

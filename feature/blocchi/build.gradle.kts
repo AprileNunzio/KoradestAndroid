@@ -8,4 +8,5 @@ android {
 
 dependencies {
     implementation(projects.core.games)
+    implementation(projects.core.stage3d)
 }
