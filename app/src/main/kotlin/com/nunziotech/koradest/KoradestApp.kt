@@ -50,6 +50,8 @@ import com.nunziotech.koradest.navigation.CareerRoute
 import com.nunziotech.koradest.navigation.FamilyHubRoute
 import com.nunziotech.koradest.navigation.BlocchiRoute
 import com.nunziotech.koradest.navigation.GemmeRoute
+import com.nunziotech.koradest.navigation.ScopaRoute
+import com.nunziotech.koradest.feature.scopa.ScopaRoute as ScopaScreenRoute
 import com.nunziotech.koradest.navigation.PetRoute
 import com.nunziotech.koradest.feature.korapet.PetRoute as PetScreenRoute
 import com.nunziotech.koradest.feature.gemme.GemmeRoute as GemmeScreenRoute
@@ -204,6 +206,9 @@ fun KoradestApp(
                                         GameIds.Tamagotchi -> navController.navigate(PetRoute) {
                                             launchSingleTop = true
                                         }
+                                        GameIds.Scopa -> navController.navigate(ScopaRoute) {
+                                            launchSingleTop = true
+                                        }
                                     }
                                 },
                                 onOpenSettings = {
@@ -211,6 +216,9 @@ fun KoradestApp(
                                 },
                                 onBack = navigateBack,
                             )
+                        }
+                        composable<ScopaRoute> {
+                            ScopaScreenRoute(onBack = navigateBack)
                         }
                         composable<PetRoute> {
                             PetScreenRoute(onBack = navigateBack)
@@ -259,6 +267,7 @@ fun KoradestApp(
                         current?.hasRoute(BlocchiRoute::class) == true ||
                         current?.hasRoute(GemmeRoute::class) == true ||
                         current?.hasRoute(PetRoute::class) == true ||
+                        current?.hasRoute(ScopaRoute::class) == true ||
                         current?.hasRoute(GiochiSettingsRoute::class) == true
                     if (assistantMascotEnabled && !hideMascot) {
                         val koraTip = koraTipForDestination(current, openShortcut)

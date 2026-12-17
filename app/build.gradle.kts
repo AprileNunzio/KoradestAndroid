@@ -85,6 +85,7 @@ dependencies {
     implementation(projects.feature.giochi)
     implementation(projects.feature.blocchi)
     implementation(projects.feature.gemme)
+    implementation(projects.feature.scopa)
     implementation(projects.feature.korapet)
     implementation(projects.core.games)
     implementation(projects.core.notices)

@@ -27,7 +27,6 @@ internal fun buildGameCatalog(): List<GameEntry> = listOf(
         title = R.string.game_scopa_title,
         description = R.string.game_scopa_description,
         icon = Icons.Filled.Style,
-        available = false,
     ),
     GameEntry(
         id = GameIds.Tetris,
