@@ -83,6 +83,7 @@ dependencies {
     implementation(projects.feature.servizi)
     implementation(projects.feature.gioco)
     implementation(projects.feature.giochi)
+    implementation(projects.feature.blocchi)
     implementation(projects.core.games)
     implementation(projects.core.notices)
     implementation(libs.androidx.core.ktx)

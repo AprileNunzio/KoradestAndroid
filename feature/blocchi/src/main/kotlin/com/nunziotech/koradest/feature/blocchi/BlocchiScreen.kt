@@ -1,0 +1,377 @@
+package com.nunziotech.koradest.feature.blocchi
+
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Pause
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.RotateRight
+import androidx.compose.material.icons.filled.VerticalAlignBottom
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.nunziotech.koradest.core.designsystem.component.ScreenScaffold
+import com.nunziotech.koradest.core.designsystem.theme.Dimensions
+import com.nunziotech.koradest.core.designsystem.theme.Spacing
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+
+@Composable
+fun BlocchiRoute(
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel: BlocchiViewModel = hiltViewModel(),
+) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    val best by viewModel.bestScore.collectAsStateWithLifecycle()
+    val reduced by viewModel.reducedEffects.collectAsStateWithLifecycle()
+    LifecycleEventEffect(Lifecycle.Event.ON_PAUSE) { viewModel.pauseIfPlaying() }
+    BlocchiScreen(
+        state = state,
+        ghost = BlocchiEngine.ghost(state),
+        bestScore = best,
+        reducedEffects = reduced,
+        onBack = onBack,
+        onLeft = viewModel::moveLeft,
+        onRight = viewModel::moveRight,
+        onRotate = viewModel::rotate,
+        onSoftDrop = viewModel::softDrop,
+        onHardDrop = viewModel::hardDrop,
+        onTogglePause = viewModel::togglePause,
+        onDismissLesson = viewModel::dismissLesson,
+        onRestart = viewModel::restart,
+        modifier = modifier,
+    )
+}
+
+@Composable
+fun BlocchiScreen(
+    state: BlocchiState,
+    ghost: ActivePiece?,
+    bestScore: Int,
+    reducedEffects: Boolean,
+    onBack: () -> Unit,
+    onLeft: () -> Unit,
+    onRight: () -> Unit,
+    onRotate: () -> Unit,
+    onSoftDrop: () -> Unit,
+    onHardDrop: () -> Unit,
+    onTogglePause: () -> Unit,
+    onDismissLesson: () -> Unit,
+    onRestart: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    ScreenScaffold(
+        title = stringResource(R.string.blocchi_title),
+        modifier = modifier,
+        onBack = onBack,
+        actions = {
+            val paused = state.phase == BlocchiPhase.Paused
+            IconButton(
+                onClick = onTogglePause,
+                modifier = Modifier.defaultMinSize(Dimensions.MinTouchTarget, Dimensions.MinTouchTarget),
+            ) {
+                Icon(
+                    imageVector = if (paused) Icons.Filled.PlayArrow else Icons.Filled.Pause,
+                    contentDescription = stringResource(if (paused) R.string.blocchi_resume else R.string.blocchi_pause),
+                )
+            }
+        },
+    ) { padding ->
+        BoxWithConstraints(modifier = Modifier.padding(padding).fillMaxSize()) {
+            val wide = maxWidth >= WideLayoutWidth
+            val boardWidth = if (wide) WideBoardWidth else (maxWidth * CompactBoardFraction).coerceAtMost(CompactBoardMax)
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .padding(Spacing.M),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(Spacing.S),
+            ) {
+                val boardDescription = stringResource(R.string.blocchi_board_description, state.score, state.level)
+                val board: @Composable () -> Unit = {
+                    BlocchiBoard(
+                        state = state,
+                        ghost = ghost,
+                        reducedEffects = reducedEffects,
+                        gridColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = GridAlpha),
+                        backgroundColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+                        description = boardDescription,
+                        modifier = Modifier.widthIn(max = boardWidth),
+                    )
+                }
+                val panel: @Composable () -> Unit = {
+                    InfoPanel(state, bestScore, reducedEffects)
+                }
+                if (wide) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.L), verticalAlignment = Alignment.Top) {
+                        Box(modifier = Modifier.widthIn(max = boardWidth)) { board() }
+                        Column(
+                            modifier = Modifier.widthIn(max = WidePanelWidth),
+                            verticalArrangement = Arrangement.spacedBy(Spacing.S),
+                        ) {
+                            panel()
+                            Controls(onLeft, onRight, onRotate, onSoftDrop, onHardDrop)
+                        }
+                    }
+                } else {
+                    panel()
+                    board()
+                    Controls(onLeft, onRight, onRotate, onSoftDrop, onHardDrop)
+                }
+                Text(
+                    text = stringResource(R.string.blocchi_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+    }
+    when (state.phase) {
+        BlocchiPhase.Lesson -> state.lessonLevel?.let { LessonDialog(it, onDismissLesson) }
+        BlocchiPhase.Paused -> PausedDialog(onResume = onTogglePause, onBack = onBack)
+        BlocchiPhase.GameOver -> GameOverDialog(state, onRestart, onBack)
+        BlocchiPhase.Playing -> Unit
+    }
+}
+
+@Composable
+private fun InfoPanel(state: BlocchiState, bestScore: Int, reducedEffects: Boolean) {
+    Surface(
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Row(
+            modifier = Modifier.padding(Spacing.S),
+            horizontalArrangement = Arrangement.spacedBy(Spacing.M),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.Xxs)) {
+                Stat(stringResource(R.string.blocchi_score), state.score.toString())
+                Stat(stringResource(R.string.blocchi_level), state.level.toString())
+                Stat(stringResource(R.string.blocchi_lines), state.lines.toString())
+                Stat(stringResource(R.string.blocchi_best), maxOf(bestScore, state.score).toString())
+            }
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(
+                    text = stringResource(R.string.blocchi_next),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                BlocchiPreview(
+                    type = state.next,
+                    reducedEffects = reducedEffects,
+                    modifier = Modifier.size(PreviewSize),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun Stat(label: String, value: String) {
+    Row(
+        modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) {},
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        Text(text = label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(text = value, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+    }
+}
+
+@Composable
+private fun Controls(
+    onLeft: () -> Unit,
+    onRight: () -> Unit,
+    onRotate: () -> Unit,
+    onSoftDrop: () -> Unit,
+    onHardDrop: () -> Unit,
+) {
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(Spacing.Xs),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.Xs)) {
+            RepeatButton(Icons.Filled.KeyboardArrowLeft, stringResource(R.string.blocchi_left), onLeft)
+            RepeatButton(Icons.Filled.RotateRight, stringResource(R.string.blocchi_rotate), onRotate, repeat = false)
+            RepeatButton(Icons.Filled.KeyboardArrowRight, stringResource(R.string.blocchi_right), onRight)
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.Xs)) {
+            RepeatButton(Icons.Filled.KeyboardArrowDown, stringResource(R.string.blocchi_soft_drop), onSoftDrop)
+            RepeatButton(Icons.Filled.VerticalAlignBottom, stringResource(R.string.blocchi_hard_drop), onHardDrop, repeat = false)
+        }
+    }
+}
+
+@Composable
+private fun RepeatButton(
+    icon: ImageVector,
+    description: String,
+    onAction: () -> Unit,
+    repeat: Boolean = true,
+) {
+    val scope = rememberCoroutineScope()
+    val latest by rememberUpdatedState(onAction)
+    Surface(
+        shape = CircleShape,
+        color = MaterialTheme.colorScheme.secondaryContainer,
+        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+        modifier = Modifier
+            .size(ControlSize)
+            .semantics {
+                contentDescription = description
+                role = Role.Button
+                onClick {
+                    latest()
+                    true
+                }
+            }
+            .pointerInput(repeat) {
+                detectTapGestures(
+                    onPress = {
+                        val job = scope.launch {
+                            latest()
+                            if (repeat) {
+                                delay(RepeatDelayMillis)
+                                while (true) {
+                                    latest()
+                                    delay(RepeatIntervalMillis)
+                                }
+                            }
+                        }
+                        try {
+                            awaitRelease()
+                        } finally {
+                            job.cancel()
+                        }
+                    },
+                )
+            },
+    ) {
+        Box(contentAlignment = Alignment.Center) {
+            Icon(imageVector = icon, contentDescription = null, modifier = Modifier.size(IconSize))
+        }
+    }
+}
+
+@Composable
+private fun LessonDialog(level: Int, onContinue: () -> Unit) {
+    val lesson = BlocchiLessons.forLevel(level)
+    AlertDialog(
+        onDismissRequest = {},
+        title = { Text(stringResource(R.string.blocchi_lesson_heading, level - 1)) },
+        text = {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(Spacing.S),
+            ) {
+                Text(
+                    text = stringResource(lesson.title),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                )
+                Text(text = stringResource(lesson.body), style = MaterialTheme.typography.bodyMedium)
+            }
+        },
+        confirmButton = {
+            Button(onClick = onContinue, modifier = Modifier.heightIn(min = Dimensions.MinTouchTarget)) {
+                Text(stringResource(R.string.blocchi_lesson_continue))
+            }
+        },
+    )
+}
+
+@Composable
+private fun PausedDialog(onResume: () -> Unit, onBack: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onResume,
+        title = { Text(stringResource(R.string.blocchi_paused_title)) },
+        confirmButton = {
+            Button(onClick = onResume, modifier = Modifier.heightIn(min = Dimensions.MinTouchTarget)) {
+                Text(stringResource(R.string.blocchi_resume))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onBack, modifier = Modifier.heightIn(min = Dimensions.MinTouchTarget)) {
+                Text(stringResource(R.string.blocchi_back))
+            }
+        },
+    )
+}
+
+@Composable
+private fun GameOverDialog(state: BlocchiState, onRestart: () -> Unit, onBack: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = {},
+        title = { Text(stringResource(R.string.blocchi_game_over_title)) },
+        text = { Text(stringResource(R.string.blocchi_game_over_message, state.score, state.level)) },
+        confirmButton = {
+            Button(onClick = onRestart, modifier = Modifier.heightIn(min = Dimensions.MinTouchTarget)) {
+                Text(stringResource(R.string.blocchi_new_game))
+            }
+        },
+        dismissButton = {
+            OutlinedButton(onClick = onBack, modifier = Modifier.heightIn(min = Dimensions.MinTouchTarget)) {
+                Text(stringResource(R.string.blocchi_back))
+            }
+        },
+    )
+}
+
+private val WideLayoutWidth = 720.dp
+private val WideBoardWidth = 320.dp
+private val WidePanelWidth = 340.dp
+private val CompactBoardMax = 300.dp
+private const val CompactBoardFraction = 0.72f
+private val PreviewSize = 72.dp
+private val ControlSize = 64.dp
+private val IconSize = 32.dp
+private const val GridAlpha = 0.5f
+private const val RepeatDelayMillis = 260L
+private const val RepeatIntervalMillis = 75L

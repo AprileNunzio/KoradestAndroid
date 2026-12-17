@@ -34,7 +34,6 @@ internal fun buildGameCatalog(): List<GameEntry> = listOf(
         title = R.string.game_blocchi_title,
         description = R.string.game_blocchi_description,
         icon = Icons.Filled.GridView,
-        available = false,
     ),
     GameEntry(
         id = GameIds.MatchThree,

@@ -59,6 +59,9 @@ data object AdvisorRoute
 data object KoraGameRoute
 
 @Serializable
+data object BlocchiRoute
+
+@Serializable
 data object GiochiRoute
 
 @Serializable
