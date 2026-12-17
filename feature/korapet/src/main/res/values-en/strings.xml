@@ -20,7 +20,7 @@
     <string name="pet_stat_happiness">Happiness</string>
     <string name="pet_stat_energy">Energy</string>
     <string name="pet_stat_hygiene">Cleanliness</string>
-    <string name="pet_stat_description">%1$s: %2$d percent</string>
+    <string name="pet_stat_description">%1$s: %2$d%%</string>
     <string name="pet_quiz_title">School quiz</string>
     <string name="pet_quiz_correct">Correct! Here is what you learn:</string>
     <string name="pet_quiz_wrong">Not this one. Here is the right answer:</string>

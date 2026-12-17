@@ -20,7 +20,7 @@
     <string name="pet_stat_happiness">Felicità</string>
     <string name="pet_stat_energy">Energia</string>
     <string name="pet_stat_hygiene">Pulizia</string>
-    <string name="pet_stat_description">%1$s: %2$d per cento</string>
+    <string name="pet_stat_description">%1$s: %2$d%%</string>
     <string name="pet_quiz_title">Quiz sulla scuola</string>
     <string name="pet_quiz_correct">Risposta esatta! Ecco cosa impari:</string>
     <string name="pet_quiz_wrong">Non è questa. Ecco la risposta giusta:</string>
