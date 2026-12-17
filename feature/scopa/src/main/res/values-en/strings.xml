@@ -4,9 +4,9 @@
     <string name="scopa_level">Level %1$d</string>
     <string name="scopa_score_line">You %1$d · Kora %2$d · Goal %3$d</string>
     <string name="scopa_round">Round %1$d</string>
-    <string name="scopa_table">Table</string>
-    <string name="scopa_table_empty">The table is empty</string>
-    <string name="scopa_cpu_hand">Kora\'s cards: %1$d</string>
+    <string name="scopa_deck_line">Cards in deck: %1$d</string>
+    <string name="scopa_banner_scopa">Scopa!</string>
+    <string name="scopa_banner_settebello">Settebello!</string>
     <string name="scopa_your_turn">Your turn: pick a card</string>
     <string name="scopa_cpu_turn">Kora is choosing…</string>
     <string name="scopa_captured_line">Cards captured: you %1$d, Kora %2$d</string>

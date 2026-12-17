@@ -5,6 +5,7 @@ import android.content.SharedPreferences
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.nunziotech.koradest.core.games.GameIds
+import com.nunziotech.koradest.core.games.GameSettingsRepository
 import com.nunziotech.koradest.core.games.GameStatsRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -14,6 +15,9 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 data class PendingChoice(val card: ScopaCard, val options: List<List<ScopaCard>>)
@@ -24,12 +28,15 @@ data class ScopaUiState(
     val pending: PendingChoice? = null,
     val cpuThinking: Boolean = false,
     val highestUnlocked: Int = 1,
+    val reducedEffects: Boolean = false,
+    val matchId: Int = 0,
 )
 
 @HiltViewModel
 class ScopaViewModel @Inject constructor(
     @ApplicationContext context: Context,
     private val stats: GameStatsRepository,
+    settings: GameSettingsRepository,
 ) : ViewModel() {
 
     private val prefs: SharedPreferences = context.getSharedPreferences(PrefsName, Context.MODE_PRIVATE)
@@ -37,6 +44,7 @@ class ScopaViewModel @Inject constructor(
     private var startedAtMillis = System.currentTimeMillis()
     private var recorded = false
     private var cpuJob: Job? = null
+    private var matchCounter = 0
 
     private val mutableState: MutableStateFlow<ScopaUiState>
     val state: StateFlow<ScopaUiState>
@@ -46,9 +54,19 @@ class ScopaViewModel @Inject constructor(
         val level = ScopaLevels.of(unlocked)
         engine = ScopaEngine(System.nanoTime(), level.aiTier)
         mutableState = MutableStateFlow(
-            ScopaUiState(game = engine.newMatch(level.targetPoints), level = level, highestUnlocked = unlocked),
+            ScopaUiState(
+                game = engine.newMatch(level.targetPoints),
+                level = level,
+                highestUnlocked = unlocked,
+                reducedEffects = settings.settings.value.reducedEffects,
+            ),
         )
         state = mutableState.asStateFlow()
+        viewModelScope.launch {
+            settings.settings.map { it.reducedEffects }.distinctUntilChanged().collect { reduced ->
+                mutableState.update { it.copy(reducedEffects = reduced) }
+            }
+        }
         maybeStartCpu()
     }
 
@@ -91,10 +109,13 @@ class ScopaViewModel @Inject constructor(
         engine = ScopaEngine(System.nanoTime(), level.aiTier)
         startedAtMillis = System.currentTimeMillis()
         recorded = false
+        matchCounter += 1
         mutableState.value = ScopaUiState(
             game = engine.newMatch(level.targetPoints),
             level = level,
             highestUnlocked = prefs.getInt(KeyHighest, 1).coerceIn(1, ScopaLevels.Count),
+            reducedEffects = mutableState.value.reducedEffects,
+            matchId = matchCounter,
         )
         maybeStartCpu()
     }
@@ -158,7 +179,7 @@ class ScopaViewModel @Inject constructor(
     private companion object {
         const val PrefsName = "koradest_scopa"
         const val KeyHighest = "highest_level"
-        const val ThinkMillis = 900L
+        const val ThinkMillis = 1300L
         const val MillisPerSecond = 1_000L
     }
 }
