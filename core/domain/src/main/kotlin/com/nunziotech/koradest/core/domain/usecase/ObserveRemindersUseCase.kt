@@ -11,6 +11,7 @@ import com.nunziotech.koradest.core.domain.repository.SettingsRepository
 import com.nunziotech.koradest.core.domain.repository.VaultRepository
 import java.time.Clock
 import java.time.LocalDateTime
+import java.time.LocalTime
 import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
@@ -48,6 +49,7 @@ class ObserveRemindersUseCase @Inject constructor(
                 credit = CreditSchedule.of(data.noipa, data.archive, today).next,
                 now = now,
                 extraDeadlines = extra,
+                creditTime = LocalTime.ofSecondOfDay(preferences.paymentReminderMinuteOfDay.coerceIn(0, 1439) * 60L),
             )
         }
     }

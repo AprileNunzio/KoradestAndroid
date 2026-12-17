@@ -65,8 +65,11 @@ data class AppSettings(
     val careerSummaryGuideDismissed: Boolean = false,
     val easyReading: Boolean = false,
     val assistantMascotEnabled: Boolean = true,
+    val paymentReminderMinuteOfDay: Int = DefaultPaymentReminderMinuteOfDay,
 ) {
     companion object {
+        const val DefaultPaymentReminderMinuteOfDay = 7 * 60
+        const val MinutesPerDay = 24 * 60
         val AllowedLockTimeouts = listOf(0, 30, 60, 300)
     }
 }

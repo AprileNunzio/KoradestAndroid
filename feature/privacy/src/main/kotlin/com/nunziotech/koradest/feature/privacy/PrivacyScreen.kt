@@ -184,9 +184,16 @@ fun PrivacyRoute(
                                             SecuritySection(state.settings, biometricAvailable, settingsViewModel::onEvent)
                                         SettingsPage.APPEARANCE ->
                                             AppearanceSection(state.settings, settingsViewModel::onEvent)
-                                        SettingsPage.PERMISSIONS -> PermissionsPage(state.settings.reminders) {
-                                            settingsViewModel.onEvent(PrivacySettingsEvent.RemindersChanged(it))
-                                        }
+                                        SettingsPage.PERMISSIONS -> PermissionsPage(
+                                            reminders = state.settings.reminders,
+                                            paymentReminderMinuteOfDay = state.settings.paymentReminderMinuteOfDay,
+                                            onPaymentReminderTime = {
+                                                settingsViewModel.onEvent(PrivacySettingsEvent.PaymentReminderTimeChanged(it))
+                                            },
+                                            onReminders = {
+                                                settingsViewModel.onEvent(PrivacySettingsEvent.RemindersChanged(it))
+                                            },
+                                        )
                                         SettingsPage.CONSENTS -> ConsentSection(state, settingsViewModel::onEvent)
                                         SettingsPage.RETENTION ->
                                             RetentionSection(state.settings, settingsViewModel::onEvent)

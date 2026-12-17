@@ -154,4 +154,9 @@
     <string name="restore_error_format">File non valido: scegli un backup JSON cifrato (.json.kdx)</string>
     <string name="restore_preview_vault">Documenti Cassaforte</string>
     <string name="restore_preview_pdfs">PDF NoiPA salvati</string>
+    <string name="payment_reminder_time_title">Orario notifica accredito</string>
+    <string name="payment_reminder_time_hint">Nel giorno dell\'accredito di rate e pagamenti ricevi la notifica a quest\'ora (di default le 07:00).</string>
+    <string name="payment_reminder_time_value">Ore %1$02d:%2$02d · tocca per cambiare</string>
+    <string name="payment_reminder_time_save">Salva</string>
+    <string name="payment_reminder_time_cancel">Annulla</string>
 </resources>

@@ -154,4 +154,9 @@
     <string name="restore_error_format">Invalid file: choose an encrypted JSON backup (.json.kdx)</string>
     <string name="restore_preview_vault">Vault documents</string>
     <string name="restore_preview_pdfs">Saved NoiPA PDFs</string>
+    <string name="payment_reminder_time_title">Payment notification time</string>
+    <string name="payment_reminder_time_hint">On the day an instalment or payment is credited you get the notification at this time (07:00 by default).</string>
+    <string name="payment_reminder_time_value">At %1$02d:%2$02d · tap to change</string>
+    <string name="payment_reminder_time_save">Save</string>
+    <string name="payment_reminder_time_cancel">Cancel</string>
 </resources>

@@ -34,6 +34,7 @@ internal class SecureSettingsRepository @Inject constructor(
             preferences.observeBoolean(CareerSummaryGuideDismissed, defaults.careerSummaryGuideDismissed),
             preferences.observeBoolean(EasyReading, defaults.easyReading),
             preferences.observeBoolean(AssistantMascot, defaults.assistantMascotEnabled),
+            preferences.observeLong(PaymentReminderTime),
         )
         return combine(sources) { values ->
             AppSettings(
@@ -51,6 +52,9 @@ internal class SecureSettingsRepository @Inject constructor(
                 careerSummaryGuideDismissed = values[11] as Boolean,
                 easyReading = values[12] as Boolean,
                 assistantMascotEnabled = values[13] as Boolean,
+                paymentReminderMinuteOfDay = (values[14] as Long?)?.toInt()
+                    ?.coerceIn(0, AppSettings.MinutesPerDay - 1)
+                    ?: defaults.paymentReminderMinuteOfDay,
             )
         }.distinctUntilChanged()
     }
@@ -75,6 +79,9 @@ internal class SecureSettingsRepository @Inject constructor(
             ),
             easyReading = preferences.getBoolean(EasyReading, defaults.easyReading),
             assistantMascotEnabled = preferences.getBoolean(AssistantMascot, defaults.assistantMascotEnabled),
+            paymentReminderMinuteOfDay = preferences.getLong(PaymentReminderTime)?.toInt()
+                ?.coerceIn(0, AppSettings.MinutesPerDay - 1)
+                ?: defaults.paymentReminderMinuteOfDay,
         )
         val next = transform(current)
         if (next == current) return@guardedStorage
@@ -94,6 +101,7 @@ internal class SecureSettingsRepository @Inject constructor(
                 CareerSummaryGuideDismissed to next.careerSummaryGuideDismissed.toString(),
                 EasyReading to next.easyReading.toString(),
                 AssistantMascot to next.assistantMascotEnabled.toString(),
+                PaymentReminderTime to next.paymentReminderMinuteOfDay.coerceIn(0, AppSettings.MinutesPerDay - 1).toString(),
             ),
         )
     }
@@ -113,5 +121,6 @@ internal class SecureSettingsRepository @Inject constructor(
         const val CareerSummaryGuideDismissed = "settings.career_summary_guide_dismissed"
         const val EasyReading = "settings.easy_reading"
         const val AssistantMascot = "settings.assistant_mascot"
+        const val PaymentReminderTime = "settings.payment_reminder_minute"
     }
 }

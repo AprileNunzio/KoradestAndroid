@@ -11,6 +11,18 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TimePicker
+import androidx.compose.material3.rememberTimePickerState
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -84,7 +96,13 @@ private fun Context.openSafely(intent: Intent) {
 }
 
 @Composable
-internal fun PermissionsPage(reminders: Boolean, onReminders: (Boolean) -> Unit) {
+internal fun PermissionsPage(
+    reminders: Boolean,
+    paymentReminderMinuteOfDay: Int,
+    onPaymentReminderTime: (Int) -> Unit,
+    onReminders: (Boolean) -> Unit,
+) {
+    var pickingTime by rememberSaveable { mutableStateOf(false) }
     val context = LocalContext.current
     var allowed by remember { mutableStateOf(notificationsAllowed(context)) }
     var explaining by remember { mutableStateOf(false) }
@@ -108,6 +126,29 @@ internal fun PermissionsPage(reminders: Boolean, onReminders: (Boolean) -> Unit)
                 }
             },
         )
+        if (reminders && allowed) {
+            Text(
+                text = stringResource(R.string.payment_reminder_time_title),
+                style = MaterialTheme.typography.titleSmall,
+            )
+            Text(
+                text = stringResource(R.string.payment_reminder_time_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            FilledTonalButton(
+                onClick = { pickingTime = true },
+                modifier = Modifier.fillMaxWidth().heightIn(min = Dimensions.MinTouchTarget),
+            ) {
+                Text(
+                    stringResource(
+                        R.string.payment_reminder_time_value,
+                        paymentReminderMinuteOfDay / MinutesPerHour,
+                        paymentReminderMinuteOfDay % MinutesPerHour,
+                    ),
+                )
+            }
+        }
         Pill(
             stringResource(if (allowed) R.string.permission_state_on else R.string.permission_state_off),
             if (allowed) Accent.PRIMARY else Accent.NEUTRAL,
@@ -133,6 +174,16 @@ internal fun PermissionsPage(reminders: Boolean, onReminders: (Boolean) -> Unit)
             },
             modifier = Modifier.fillMaxWidth().heightIn(min = Dimensions.MinTouchTarget).padding(top = Spacing.S),
         ) { Text(stringResource(R.string.permissions_system)) }
+    }
+    if (pickingTime) {
+        PaymentTimeDialog(
+            minuteOfDay = paymentReminderMinuteOfDay,
+            onConfirm = {
+                onPaymentReminderTime(it)
+                pickingTime = false
+            },
+            onDismiss = { pickingTime = false },
+        )
     }
     if (explaining) {
         ConfirmDialog(
@@ -162,5 +213,42 @@ private fun PermissionRow(info: PermissionInfo, accent: Accent) {
         accent = accent,
         title = stringResource(info.title),
         subtitle = stringResource(info.reason),
+    )
+}
+
+private const val MinutesPerHour = 60
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun PaymentTimeDialog(
+    minuteOfDay: Int,
+    onConfirm: (Int) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val state = rememberTimePickerState(
+        initialHour = minuteOfDay / MinutesPerHour,
+        initialMinute = minuteOfDay % MinutesPerHour,
+        is24Hour = true,
+    )
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.payment_reminder_time_title)) },
+        text = {
+            Box(modifier = Modifier.verticalScroll(rememberScrollState()), contentAlignment = Alignment.Center) {
+                TimePicker(state = state)
+            }
+        },
+        confirmButton = {
+            TextButton(
+                onClick = { onConfirm(state.hour * MinutesPerHour + state.minute) },
+                modifier = Modifier.heightIn(min = Dimensions.MinTouchTarget),
+            ) { Text(stringResource(R.string.payment_reminder_time_save)) }
+        },
+        dismissButton = {
+            TextButton(
+                onClick = onDismiss,
+                modifier = Modifier.heightIn(min = Dimensions.MinTouchTarget),
+            ) { Text(stringResource(R.string.payment_reminder_time_cancel)) }
+        },
     )
 }
