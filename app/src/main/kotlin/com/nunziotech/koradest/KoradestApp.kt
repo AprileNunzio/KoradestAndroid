@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -113,10 +112,12 @@ fun KoradestApp(
     com.nunziotech.koradest.notices.MandatoryNoticeHost()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val current = backStackEntry?.destination
-    val stack by navController.currentBackStack.collectAsState()
-    val selected = stack.asReversed().firstNotNullOfOrNull { entry ->
-        TopLevelDestination.entries.firstOrNull { top -> entry.destination.hasRoute(top.route::class) }
-    } ?: TopLevelDestination.HOME
+    val direct = TopLevelDestination.entries.firstOrNull { top ->
+        current?.hasRoute(top.route::class) == true
+    }
+    var originName by rememberSaveable { mutableStateOf(TopLevelDestination.HOME.name) }
+    LaunchedEffect(direct) { if (direct != null) originName = direct.name }
+    val selected = direct ?: TopLevelDestination.valueOf(originName)
     val labels = TopLevelDestination.entries.map { stringResource(it.label) }
     val destinations = remember(labels) {
         TopLevelDestination.entries.mapIndexed { index, top ->
