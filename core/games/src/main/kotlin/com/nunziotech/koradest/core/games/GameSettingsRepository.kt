@@ -45,7 +45,7 @@ class GameSettingsRepository @Inject constructor(
     }
 
     private fun load(): GameSettings = GameSettings(
-        remindersEnabled = prefs.getBoolean(KeyReminders, true),
+        remindersEnabled = prefs.getBoolean(KeyReminders, false),
         reminderHour = prefs.getInt(KeyHour, GameSettings.DefaultReminderHour).coerceIn(0, 23),
         reminderMinute = prefs.getInt(KeyMinute, GameSettings.DefaultReminderMinute).coerceIn(0, 59),
         reducedEffects = prefs.getBoolean(KeyReduced, false),

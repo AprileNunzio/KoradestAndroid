@@ -48,6 +48,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.nunziotech.koradest.core.designsystem.component.ExitGuard
 import com.nunziotech.koradest.core.designsystem.component.ScreenScaffold
 import com.nunziotech.koradest.core.designsystem.theme.Dimensions
 import com.nunziotech.koradest.core.designsystem.theme.Spacing
@@ -59,6 +60,7 @@ fun ScopaRoute(
     viewModel: ScopaViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    ExitGuard(enabled = state.game.phase != ScopaPhase.MatchOver, onExit = onBack)
     ScopaScreen(
         state = state,
         onBack = onBack,

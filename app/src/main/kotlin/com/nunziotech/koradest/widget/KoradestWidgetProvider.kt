@@ -28,29 +28,6 @@ class KoradestWidgetProvider : AppWidgetProvider() {
     @Inject
     lateinit var settings: SettingsRepository
 
-    override fun onReceive(context: Context, intent: Intent) {
-        if (intent.action == ActionTogglePrivacy) {
-            super.onReceive(context, intent)
-            val pending = goAsync()
-            CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
-                try {
-                    settings.update { it.copy(hideAmounts = !it.hideAmounts) }
-                    val manager = AppWidgetManager.getInstance(context)
-                    val ids = manager.getAppWidgetIds(ComponentName(context, KoradestWidgetProvider::class.java))
-                    renderWidgets(context, manager, ids)
-                } catch (e: kotlinx.coroutines.CancellationException) {
-                    throw e
-                } catch (_: Exception) {
-                    // Never crash broadcast receiver on storage/widget failure
-                } finally {
-                    pending.finish()
-                }
-            }
-            return
-        }
-        super.onReceive(context, intent)
-    }
-
     override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
         val pending = goAsync()
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
@@ -72,14 +49,14 @@ class KoradestWidgetProvider : AppWidgetProvider() {
         appWidgetIds: IntArray,
     ) {
         if (appWidgetIds.isEmpty()) return
-        val hidden = runCatching { settings.observe().first().hideAmounts }.getOrDefault(false)
+        val hidden = runCatching { settings.observe().first().hideAmounts }.getOrNull() ?: return
         val creditKey = if (hidden) KeyCreditHidden else KeyCreditVisible
         val budgetKey = if (hidden) KeyBudgetHidden else KeyBudgetVisible
-        val credit = runCatching { securePreferences.getString(creditKey) }.getOrNull()
+        val credit = runCatching { securePreferences.getString(creditKey) }.getOrElse { return }
             ?: context.getString(R.string.widget_credit_placeholder)
-        val budget = runCatching { securePreferences.getString(budgetKey) }.getOrNull()
+        val budget = runCatching { securePreferences.getString(budgetKey) }.getOrElse { return }
             ?: context.getString(R.string.widget_budget_placeholder)
-        val service = runCatching { securePreferences.getString(KeyService) }.getOrNull()
+        val service = runCatching { securePreferences.getString(KeyService) }.getOrElse { return }
             ?: context.getString(R.string.widget_tap_open)
         val privacyLabel = context.getString(
             if (hidden) R.string.widget_privacy_show else R.string.widget_privacy_hide,
@@ -94,9 +71,7 @@ class KoradestWidgetProvider : AppWidgetProvider() {
             launchIntent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
-        val toggleIntent = Intent(context, KoradestWidgetProvider::class.java).apply {
-            action = ActionTogglePrivacy
-        }
+        val toggleIntent = Intent(context, WidgetPrivacyToggleReceiver::class.java)
         val togglePending = PendingIntent.getBroadcast(
             context,
             1,
@@ -119,7 +94,6 @@ class KoradestWidgetProvider : AppWidgetProvider() {
 
     companion object {
         const val LegacyPrefsName = "koradest_widget_display"
-        const val ActionTogglePrivacy = "com.nunziotech.koradest.WIDGET_TOGGLE_PRIVACY"
         const val KeyCreditVisible = "widget.credit.visible"
         const val KeyCreditHidden = "widget.credit.hidden"
         const val KeyBudgetVisible = "widget.budget.visible"

@@ -34,6 +34,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.State
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -92,11 +93,11 @@ internal object GamePalette3D {
 @Composable
 internal fun Kora3DAmbientBackdrop(modifier: Modifier = Modifier) {
     val reduceMotion = LocalReduceMotion.current
-    val drift = if (reduceMotion) {
-        0f
+    val driftState: State<Float>? = if (reduceMotion) {
+        null
     } else {
         val transition = rememberInfiniteTransition(label = "kora_game_bg")
-        val value by transition.animateFloat(
+        transition.animateFloat(
             initialValue = 0f,
             targetValue = 1f,
             animationSpec = infiniteRepeatable(
@@ -105,10 +106,10 @@ internal fun Kora3DAmbientBackdrop(modifier: Modifier = Modifier) {
             ),
             label = "kora_bg_drift",
         )
-        value
     }
 
     Canvas(modifier = modifier.fillMaxSize()) {
+        val drift = driftState?.value ?: 0f
         drawRect(
             brush = Brush.verticalGradient(
                 colors = listOf(

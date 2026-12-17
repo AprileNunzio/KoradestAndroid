@@ -70,11 +70,16 @@ object PetRules {
         if (state.lastUpdateMillis == 0L) return state.copy(lastUpdateMillis = nowMillis)
         val elapsed = (nowMillis - state.lastUpdateMillis).coerceAtLeast(0L)
         val hours = (elapsed.toDouble() / MillisPerHour).coerceAtMost(MaxOfflineHours.toDouble())
+        val satietyLoss = (hours * SatietyPerHour).toInt()
+        val happinessLoss = (hours * HappinessPerHour).toInt()
+        val energyLoss = (hours * EnergyPerHour).toInt()
+        val hygieneLoss = (hours * HygienePerHour).toInt()
+        if (satietyLoss == 0 && happinessLoss == 0 && energyLoss == 0 && hygieneLoss == 0) return state
         return state.copy(
-            satiety = clamp(state.satiety - (hours * SatietyPerHour).toInt()),
-            happiness = clamp(state.happiness - (hours * HappinessPerHour).toInt()),
-            energy = clamp(state.energy - (hours * EnergyPerHour).toInt()),
-            hygiene = clamp(state.hygiene - (hours * HygienePerHour).toInt()),
+            satiety = clamp(state.satiety - satietyLoss),
+            happiness = clamp(state.happiness - happinessLoss),
+            energy = clamp(state.energy - energyLoss),
+            hygiene = clamp(state.hygiene - hygieneLoss),
             lastUpdateMillis = nowMillis,
         )
     }

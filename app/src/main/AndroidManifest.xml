@@ -86,12 +86,15 @@
         </service>
 
         <receiver
+            android:name=".widget.WidgetPrivacyToggleReceiver"
+            android:exported="false" />
+
+        <receiver
             android:name=".widget.KoradestWidgetProvider"
             android:exported="true"
             android:label="@string/widget_label">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-                <action android:name="com.nunziotech.koradest.WIDGET_TOGGLE_PRIVACY" />
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"

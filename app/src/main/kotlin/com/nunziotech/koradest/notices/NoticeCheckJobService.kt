@@ -37,7 +37,7 @@ class NoticeCheckJobService : JobService() {
         val job = applicationScope.launch(ioDispatcher) {
             var retry = false
             try {
-                repository.refresh().forEach(notifier::notify)
+                repository.refresh().forEach { if (notifier.notify(it)) repository.markAnnounced(it.id) }
             } catch (e: CancellationException) {
                 retry = true
                 throw e

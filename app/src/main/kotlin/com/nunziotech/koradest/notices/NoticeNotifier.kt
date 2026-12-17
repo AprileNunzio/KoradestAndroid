@@ -19,10 +19,10 @@ import javax.inject.Singleton
 class NoticeNotifier @Inject constructor(
     @ApplicationContext private val context: Context,
 ) {
-    fun notify(notice: RemoteNotice) {
-        if (context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return
-        val manager = context.getSystemService(NotificationManager::class.java) ?: return
-        runCatching {
+    fun notify(notice: RemoteNotice): Boolean {
+        if (context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return false
+        val manager = context.getSystemService(NotificationManager::class.java) ?: return false
+        return runCatching {
             val channelId = if (notice.mandatory) ChannelMandatory else ChannelOptional
             manager.createNotificationChannel(
                 NotificationChannel(
@@ -55,7 +55,8 @@ class NoticeNotifier @Inject constructor(
                 .setContentIntent(open)
                 .setAutoCancel(!notice.mandatory)
             manager.notify(id, builder.build())
-        }
+            true
+        }.getOrDefault(false)
     }
 
     private companion object {

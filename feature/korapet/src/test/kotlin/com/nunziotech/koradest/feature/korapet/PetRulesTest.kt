@@ -22,6 +22,18 @@ class PetRulesTest {
     }
 
     @Test
+    fun shortIntervalsAccumulateInsteadOfBeingLost() {
+        var state = PetState(lastUpdateMillis = 1_000L)
+        var now = 1_000L
+        repeat(30) {
+            now += 60_000L
+            state = PetRules.decay(state, now)
+        }
+        assertTrue(state.satiety < PetState.StartValue)
+        assertTrue(state.satiety >= PetState.StartValue - 3)
+    }
+
+    @Test
     fun firstOpenOnlyStampsTheTime() {
         val stamped = PetRules.decay(PetState(), 5_000L)
         assertEquals(5_000L, stamped.lastUpdateMillis)

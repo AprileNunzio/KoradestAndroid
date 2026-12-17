@@ -11,20 +11,26 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nunziotech.koradest.boot.BootScreen
 import com.nunziotech.koradest.core.designsystem.component.LoadingState
 import com.nunziotech.koradest.core.designsystem.theme.KoradestTheme
+import com.nunziotech.koradest.core.security.SecureEraser
 import com.nunziotech.koradest.core.domain.repository.HouseholdSyncRepository
 import com.nunziotech.koradest.feature.home.HomeShortcut
 import com.nunziotech.koradest.feature.privacy.OnboardingRoute
 import com.nunziotech.koradest.lock.DeviceAuthenticator
 import com.nunziotech.koradest.lock.LockScreen
 import com.nunziotech.koradest.notifications.DailyPaymentCheckScheduler
+import com.nunziotech.koradest.ui.UnreadableDataScreen
 import com.nunziotech.koradest.reminders.ReminderScheduler
 import com.nunziotech.koradest.widget.KoradestWidgetUpdater
 import dagger.hilt.android.AndroidEntryPoint
@@ -51,6 +57,9 @@ class MainActivity : FragmentActivity() {
     @Inject
     lateinit var widgetUpdater: KoradestWidgetUpdater
 
+    @Inject
+    lateinit var eraser: SecureEraser
+
     override fun onCreate(savedInstanceState: Bundle?) {
         window.setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE)
         enableEdgeToEdge()
@@ -67,28 +76,48 @@ class MainActivity : FragmentActivity() {
             KoradestTheme(preferences = theme) {
                 Surface(modifier = Modifier.fillMaxSize()) {
                     var booted by rememberSaveable { mutableStateOf(false) }
+                    var opened by remember { mutableStateOf(false) }
+                    if (gate == GateState.Open && !opened) opened = true
                     Crossfade(targetState = booted, label = "boot") { started ->
                         if (!started) {
                             BootScreen(ready = gate != GateState.Loading, onFinished = { booted = true })
                         } else {
-                            when (gate) {
-                                GateState.Loading -> LoadingState()
-                                GateState.Onboarding -> OnboardingRoute(onFinished = viewModel::onOnboardingFinished)
-                                GateState.Locked -> LockScreen(
-                                    onAuthenticate = ::authenticate,
-                                    authFailure = authFailure,
-                                )
-                                GateState.Login -> com.nunziotech.koradest.feature.noipa.login.StartupLoginRoute(
-                                    onProceed = viewModel::onLoginProceed,
-                                )
-                                GateState.Open -> KoradestApp(
+                            val locked = gate == GateState.Locked
+                            if (gate == GateState.Open || (opened && locked)) {
+                                KoradestApp(
                                     biometricAvailable = biometricAvailable,
                                     syncProgress = syncProgress,
                                     onErased = ::terminate,
+                                    modifier = if (locked) Modifier.clearAndSetSemantics { } else Modifier,
                                     assistantMascotEnabled = assistantMascotEnabled,
                                     initialShortcut = pendingShortcut,
                                     onShortcutConsumed = viewModel::onShortcutConsumed,
                                 )
+                            }
+                            when {
+                                gate == GateState.Loading -> LoadingState()
+                                gate == GateState.Onboarding -> OnboardingRoute(onFinished = viewModel::onOnboardingFinished)
+                                gate == GateState.Unreadable -> UnreadableDataScreen(
+                                    onRetry = ::recreate,
+                                    onErase = ::eraseUnreadable,
+                                )
+                                gate == GateState.Login -> com.nunziotech.koradest.feature.noipa.login.StartupLoginRoute(
+                                    onProceed = viewModel::onLoginProceed,
+                                )
+                                locked && opened -> Dialog(
+                                    onDismissRequest = {},
+                                    properties = DialogProperties(
+                                        dismissOnBackPress = false,
+                                        dismissOnClickOutside = false,
+                                        usePlatformDefaultWidth = false,
+                                        decorFitsSystemWindows = false,
+                                    ),
+                                ) {
+                                    Surface(modifier = Modifier.fillMaxSize()) {
+                                        LockScreen(onAuthenticate = ::authenticate, authFailure = authFailure)
+                                    }
+                                }
+                                locked -> LockScreen(onAuthenticate = ::authenticate, authFailure = authFailure)
                             }
                         }
                     }
@@ -114,7 +143,7 @@ class MainActivity : FragmentActivity() {
     }
 
     override fun onStop() {
-        viewModel.onBackgrounded()
+        if (!isChangingConfigurations) viewModel.onBackgrounded()
         super.onStop()
     }
 
@@ -125,6 +154,11 @@ class MainActivity : FragmentActivity() {
             onSuccess = viewModel::onUnlocked,
             onFailure = viewModel::onAuthenticationFailed,
         )
+    }
+
+    private fun eraseUnreadable() {
+        runCatching { eraser.eraseAll() }
+        terminate()
     }
 
     private fun terminate() {

@@ -23,6 +23,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
@@ -37,6 +38,7 @@ sealed interface GateState {
     data object Onboarding : GateState
     data object Locked : GateState
     data object Login : GateState
+    data object Unreadable : GateState
     data object Open : GateState
 }
 
@@ -52,9 +54,12 @@ class MainViewModel @Inject constructor(
     private val savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
 
+    private val unreadable = MutableStateFlow(false)
     private val settings = observeSettings().map<AppSettings, AppSettings?> { it }
+        .catch { unreadable.value = true }
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)
     private val onboarding = observeOnboarding().map<Boolean, Boolean?> { it }
+        .catch { unreadable.value = true }
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)
     private val locked = MutableStateFlow(true)
     private val loginDismissed = MutableStateFlow(false)
@@ -89,14 +94,18 @@ class MainViewModel @Inject constructor(
             com.nunziotech.koradest.core.model.NoipaSyncProgress(),
         )
 
+    private val flags = combine(loginDismissed, unreadable) { passedLogin, broken -> passedLogin to broken }
+
     val gate: StateFlow<GateState> = combine(
         onboarding,
         settings,
         locked,
         authAvailable,
-        loginDismissed,
-    ) { completed, current, isLocked, available, passedLogin ->
+        flags,
+    ) { completed, current, isLocked, available, state ->
+        val (passedLogin, broken) = state
         when {
+            broken -> GateState.Unreadable
             completed == null || current == null -> GateState.Loading
             !completed -> GateState.Onboarding
             current.biometricLockEnabled && available && isLocked -> GateState.Locked
@@ -153,6 +162,7 @@ class MainViewModel @Inject constructor(
         val returningFromSignIn = externalSignIn.consume()
         val current = settings.value ?: return
         val last = backgroundedAt ?: return
+        backgroundedAt = null
         if (returningFromSignIn) return
         val mustLock = AppLockPolicy.requiresUnlock(
             enabled = current.biometricLockEnabled,

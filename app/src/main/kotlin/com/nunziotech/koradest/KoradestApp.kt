@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -112,8 +113,9 @@ fun KoradestApp(
     com.nunziotech.koradest.notices.MandatoryNoticeHost()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val current = backStackEntry?.destination
-    val selected = TopLevelDestination.entries.firstOrNull { top ->
-        current?.hasRoute(top.route::class) == true
+    val stack by navController.currentBackStack.collectAsState()
+    val selected = stack.asReversed().firstNotNullOfOrNull { entry ->
+        TopLevelDestination.entries.firstOrNull { top -> entry.destination.hasRoute(top.route::class) }
     } ?: TopLevelDestination.HOME
     val labels = TopLevelDestination.entries.map { stringResource(it.label) }
     val destinations = remember(labels) {
@@ -300,46 +302,47 @@ private data class KoraTip(
     val onAction: (() -> Unit)? = null,
 )
 
+@Composable
 private fun koraTipForDestination(
     destination: androidx.navigation.NavDestination?,
     openShortcut: (HomeShortcut) -> Unit,
 ): KoraTip = when {
     destination?.hasRoute(com.nunziotech.koradest.navigation.AdvisorRoute::class) == true -> KoraTip(
         mood = com.nunziotech.koradest.core.designsystem.rich.KoraMood.CELEBRATING,
-        title = "Sei nel tuo Consulente Fiscale!",
-        message = "Qui confronto tutte le tue CU, i cedolini, i servizi e le spese mediche per dirti se hai diritto a un rimborso, se rischi un conguaglio e se ti conviene il Fondo Espero.",
+        title = stringResource(R.string.kora_tip_advisor_title),
+        message = stringResource(R.string.kora_tip_advisor_message),
     )
     destination?.hasRoute(NoipaRoute::class) == true -> KoraTip(
         mood = com.nunziotech.koradest.core.designsystem.rich.KoraMood.THINKING,
-        title = "Cedolini e CU NoiPA",
-        message = "Sincronizza cedolini e Certificazioni Uniche: li leggerò automaticamente per verificare lo stipendio sulle tabelle ARAN e stimare il tuo 730.",
-        actionLabel = "Apri Consulente Fiscale",
+        title = stringResource(R.string.kora_tip_noipa_title),
+        message = stringResource(R.string.kora_tip_noipa_message),
+        actionLabel = stringResource(R.string.kora_tip_action_advisor),
         onAction = { openShortcut(HomeShortcut.ADVISOR) },
     )
     destination?.hasRoute(BudgetRoute::class) == true -> KoraTip(
         mood = com.nunziotech.koradest.core.designsystem.rich.KoraMood.HAPPY,
-        title = "Spese mediche e 730",
-        message = "Ricorda: farmaci, dispositivi CE e visite pagate con carta/bancomat superati i 129,11 € ti restituiscono il 19% sul 730. Puoi registrarle qui o nel Consulente!",
-        actionLabel = "Controlla detrazioni 730",
+        title = stringResource(R.string.kora_tip_budget_title),
+        message = stringResource(R.string.kora_tip_budget_message),
+        actionLabel = stringResource(R.string.kora_tip_budget_action),
         onAction = { openShortcut(HomeShortcut.ADVISOR) },
     )
     destination?.hasRoute(CareerRoute::class) == true -> KoraTip(
         mood = com.nunziotech.koradest.core.designsystem.rich.KoraMood.THINKING,
-        title = "Servizi e fascia di anzianità",
-        message = "I servizi e le assenze inseriti qui servono anche per calcolare automaticamente la tua fascia stipendiale ARAN (0, 9, 15, 21, 28, 35 anni).",
-        actionLabel = "Verifica stipendio ARAN",
+        title = stringResource(R.string.kora_tip_career_title),
+        message = stringResource(R.string.kora_tip_career_message),
+        actionLabel = stringResource(R.string.kora_tip_career_action),
         onAction = { openShortcut(HomeShortcut.ADVISOR) },
     )
     destination?.hasRoute(PrivacyRoute::class) == true -> KoraTip(
         mood = com.nunziotech.koradest.core.designsystem.rich.KoraMood.HAPPY,
-        title = "Preferenze e Assistente Kora",
-        message = "In questa pagina puoi anche attivare o disattivare la mia presenza in qualsiasi momento con lo switch \"Assistente Kora\" nella sezione Aspetto.",
+        title = stringResource(R.string.kora_tip_privacy_title),
+        message = stringResource(R.string.kora_tip_privacy_message),
     )
     else -> KoraTip(
         mood = com.nunziotech.koradest.core.designsystem.rich.KoraMood.HAPPY,
-        title = "Ciao! Sono Kora, il tuo consulente",
-        message = "Vuoi sapere subito se hai diritto a un rimborso 730, se devi soldi allo Stato o se ti conviene davvero il Fondo Espero? Apriamo insieme il Consulente!",
-        actionLabel = "Apri Consulente Fiscale",
+        title = stringResource(R.string.kora_tip_default_title),
+        message = stringResource(R.string.kora_tip_default_message),
+        actionLabel = stringResource(R.string.kora_tip_action_advisor),
         onAction = { openShortcut(HomeShortcut.ADVISOR) },
     )
 }

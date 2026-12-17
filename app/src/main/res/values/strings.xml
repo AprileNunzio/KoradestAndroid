@@ -96,4 +96,27 @@
     <string name="notice_channel_optional">Novità e consigli</string>
     <string name="notice_acknowledge">Ho letto</string>
     <string name="notice_open_link">Apri dettagli</string>
+    <string name="unreadable_title">Dati non leggibili</string>
+    <string name="unreadable_message">Koradest non riesce a leggere i dati salvati su questo dispositivo, ad esempio dopo un ripristino o una modifica della sicurezza del telefono. Puoi riprovare oppure cancellare i dati locali e ricominciare.</string>
+    <string name="unreadable_retry">Riprova</string>
+    <string name="unreadable_erase">Cancella i dati locali</string>
+    <string name="unreadable_erase_title">Cancellare tutti i dati?</string>
+    <string name="unreadable_erase_message">Tutti i dati di Koradest su questo dispositivo verranno eliminati in modo definitivo. L\'operazione non si può annullare.</string>
+    <string name="unreadable_erase_confirm">Cancella</string>
+    <string name="unreadable_cancel">Annulla</string>
+    <string name="kora_tip_advisor_title">Sei nel tuo Consulente Fiscale!</string>
+    <string name="kora_tip_advisor_message">Qui confronto tutte le tue CU, i cedolini, i servizi e le spese mediche per dirti se hai diritto a un rimborso, se rischi un conguaglio e se ti conviene il Fondo Espero.</string>
+    <string name="kora_tip_noipa_title">Cedolini e CU NoiPA</string>
+    <string name="kora_tip_noipa_message">Sincronizza cedolini e Certificazioni Uniche: li leggerò automaticamente per verificare lo stipendio sulle tabelle ARAN e stimare il tuo 730.</string>
+    <string name="kora_tip_action_advisor">Apri Consulente Fiscale</string>
+    <string name="kora_tip_budget_title">Spese mediche e 730</string>
+    <string name="kora_tip_budget_message">Ricorda: farmaci, dispositivi CE e visite pagate con carta o bancomat, superati i 129,11 €, ti restituiscono il 19 per cento sul 730. Puoi registrarle qui o nel Consulente!</string>
+    <string name="kora_tip_budget_action">Controlla detrazioni 730</string>
+    <string name="kora_tip_career_title">Servizi e fascia di anzianità</string>
+    <string name="kora_tip_career_message">I servizi e le assenze inseriti qui servono anche per calcolare automaticamente la tua fascia stipendiale ARAN (0, 9, 15, 21, 28, 35 anni).</string>
+    <string name="kora_tip_career_action">Verifica stipendio ARAN</string>
+    <string name="kora_tip_privacy_title">Preferenze e Assistente Kora</string>
+    <string name="kora_tip_privacy_message">In questa pagina puoi anche attivare o disattivare la mia presenza in qualsiasi momento con l\'interruttore \"Assistente Kora\" nella sezione Aspetto.</string>
+    <string name="kora_tip_default_title">Ciao! Sono Kora, il tuo consulente</string>
+    <string name="kora_tip_default_message">Vuoi sapere subito se hai diritto a un rimborso 730, se devi soldi allo Stato o se ti conviene davvero il Fondo Espero? Apriamo insieme il Consulente!</string>
 </resources>

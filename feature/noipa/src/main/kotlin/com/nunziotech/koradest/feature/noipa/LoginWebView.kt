@@ -37,6 +37,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -95,7 +96,6 @@ internal fun LoginScreen(
     onExternalSignIn: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    BackHandler(onBack = onCancelled)
     val pageReached by rememberUpdatedState(onPageReached)
     val leaving by rememberUpdatedState(onExternalSignIn)
     val snackbar = remember { SnackbarHostState() }
@@ -120,9 +120,11 @@ internal fun LoginScreen(
         }
     }
     val context = LocalContext.current
+    var started by rememberSaveable { mutableStateOf(false) }
     val holder = remember {
         WebViewHolder(
             loginUrl = provider.url,
+            fresh = !started,
             onSignedInPage = { pageReached() },
             onLeaving = { leaving() },
             onCie = { url ->
@@ -136,6 +138,10 @@ internal fun LoginScreen(
             },
         )
     }
+    BackHandler {
+        if (!holder.goBack()) onCancelled()
+    }
+    LaunchedEffect(Unit) { started = true }
     LaunchedEffect(returned) {
         returned?.let {
             holder.load(it)
@@ -198,6 +204,7 @@ internal fun LoginScreen(
 
 private class WebViewHolder(
     private val loginUrl: String,
+    private val fresh: Boolean,
     private val onSignedInPage: () -> Unit,
     private val onLeaving: () -> Unit,
     private val onCie: (String) -> Unit,
@@ -294,7 +301,7 @@ private class WebViewHolder(
             }
         }
         view = webView
-        startClean(webView)
+        if (fresh) startClean(webView) else webView.loadUrl(loginUrl)
         return webView
     }
 
@@ -353,6 +360,13 @@ private class WebViewHolder(
         } catch (_: SecurityException) {
             return
         }
+    }
+
+    fun goBack(): Boolean {
+        val current = view ?: return false
+        if (!current.canGoBack()) return false
+        current.goBack()
+        return true
     }
 
     fun load(url: String) {

@@ -99,6 +99,19 @@ class BlocchiViewModel @Inject constructor(
         }
     }
 
+    override fun onCleared() {
+        val last = mutableState.value
+        if (!recorded && last.score > 0) {
+            recorded = true
+            stats.record(
+                gameId = GameIds.Tetris,
+                score = last.score,
+                won = false,
+                playSeconds = (playedMillis / MillisPerSecond).toInt(),
+            )
+        }
+    }
+
     private companion object {
         const val StopTimeoutMillis = 5_000L
         const val MillisPerSecond = 1_000L

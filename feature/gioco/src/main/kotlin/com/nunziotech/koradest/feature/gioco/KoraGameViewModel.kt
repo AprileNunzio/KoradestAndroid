@@ -5,6 +5,7 @@ import android.content.SharedPreferences
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.nunziotech.koradest.core.games.GameIds
+import com.nunziotech.koradest.core.games.GameSettingsRepository
 import com.nunziotech.koradest.core.games.GameStatsRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -12,8 +13,11 @@ import javax.inject.Inject
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -119,6 +123,7 @@ data class KoraGameUiState(
 class KoraGameViewModel @Inject constructor(
     @ApplicationContext context: Context,
     private val gameStats: GameStatsRepository,
+    settings: GameSettingsRepository,
 ) : ViewModel() {
 
     private val prefs: SharedPreferences =
@@ -128,6 +133,10 @@ class KoraGameViewModel @Inject constructor(
         KoraGameUiState(progress = loadProgress()),
     )
     val state: StateFlow<KoraGameUiState> = _state.asStateFlow()
+
+    val reducedEffects: StateFlow<Boolean> = settings.settings
+        .map { it.reducedEffects }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000L), settings.settings.value.reducedEffects)
 
     private var timerJob: Job? = null
     private var feedbackCounter = 0L
@@ -164,6 +173,17 @@ class KoraGameViewModel @Inject constructor(
                 phase = KoraGamePhase.LEVEL_MAP,
                 round = null,
             )
+        }
+    }
+
+    fun pauseTimer() {
+        if (_state.value.phase == KoraGamePhase.PLAYING) timerJob?.cancel()
+    }
+
+    fun resumeTimer() {
+        val current = _state.value
+        if (current.phase == KoraGamePhase.PLAYING && current.round != null && timerJob?.isActive != true) {
+            startTimer()
         }
     }
 

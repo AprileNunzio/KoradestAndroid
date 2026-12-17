@@ -95,4 +95,27 @@
     <string name="notice_channel_optional">News and tips</string>
     <string name="notice_acknowledge">I have read this</string>
     <string name="notice_open_link">Open details</string>
+    <string name="unreadable_title">Data unreadable</string>
+    <string name="unreadable_message">Koradest cannot read the data saved on this device, for example after a restore or a change to the phone\'s security. You can try again or erase the local data and start over.</string>
+    <string name="unreadable_retry">Try again</string>
+    <string name="unreadable_erase">Erase local data</string>
+    <string name="unreadable_erase_title">Erase all data?</string>
+    <string name="unreadable_erase_message">All Koradest data on this device will be permanently deleted. This cannot be undone.</string>
+    <string name="unreadable_erase_confirm">Erase</string>
+    <string name="unreadable_cancel">Cancel</string>
+    <string name="kora_tip_advisor_title">You are in your Tax Advisor!</string>
+    <string name="kora_tip_advisor_message">Here I compare all your CU forms, payslips, services and medical expenses to tell you whether you are entitled to a refund, whether you risk an adjustment and whether the Espero Fund is worth it.</string>
+    <string name="kora_tip_noipa_title">NoiPA payslips and CU</string>
+    <string name="kora_tip_noipa_message">Sync payslips and Certificazioni Uniche: I will read them automatically to check your salary against the ARAN tables and estimate your 730.</string>
+    <string name="kora_tip_action_advisor">Open Tax Advisor</string>
+    <string name="kora_tip_budget_title">Medical expenses and 730</string>
+    <string name="kora_tip_budget_message">Remember: medicines, CE devices and visits paid by card above €129.11 give you back 19 percent on your 730. You can record them here or in the Advisor!</string>
+    <string name="kora_tip_budget_action">Check 730 deductions</string>
+    <string name="kora_tip_career_title">Services and seniority band</string>
+    <string name="kora_tip_career_message">The services and absences entered here are also used to automatically calculate your ARAN salary band (0, 9, 15, 21, 28, 35 years).</string>
+    <string name="kora_tip_career_action">Check ARAN salary</string>
+    <string name="kora_tip_privacy_title">Preferences and Kora Assistant</string>
+    <string name="kora_tip_privacy_message">On this page you can also turn my presence on or off at any time with the \"Kora Assistant\" switch in the Appearance section.</string>
+    <string name="kora_tip_default_title">Hi! I am Kora, your advisor</string>
+    <string name="kora_tip_default_message">Want to know right away whether you are entitled to a 730 refund, whether you owe the State money or whether the Espero Fund is really worth it? Let us open the Advisor together!</string>
 </resources>

@@ -6,6 +6,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import java.time.Clock
 import java.time.Instant
 import javax.inject.Inject
+import java.util.concurrent.atomic.AtomicLong
 import javax.inject.Singleton
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -20,6 +21,7 @@ class NoticeRepository @Inject constructor(
 ) {
     private val prefs: SharedPreferences = context.getSharedPreferences(PrefsName, Context.MODE_PRIVATE)
     private val lock = Any()
+    private val lastFetchMillis = AtomicLong(0L)
 
     private var cached: List<RemoteNotice> = NoticeFeedParser.parse(prefs.getString(KeyFeed, null).orEmpty())
 
@@ -27,8 +29,9 @@ class NoticeRepository @Inject constructor(
     val pendingMandatory: StateFlow<List<RemoteNotice>> = _pendingMandatory.asStateFlow()
 
     fun refresh(): List<RemoteNotice> {
+        lastFetchMillis.set(clock.millis())
         val raw = fetcher.fetch() ?: return emptyList()
-        val parsed = NoticeFeedParser.parse(raw)
+        val parsed = NoticeFeedParser.parseOrNull(raw) ?: return emptyList()
         synchronized(lock) {
             cached = parsed
             prefs.edit().apply {
@@ -36,15 +39,24 @@ class NoticeRepository @Inject constructor(
                 apply()
             }
             _pendingMandatory.update { computePending() }
-            val due = NoticeSelection.toAnnounce(parsed, Instant.now(clock), ids(KeyAnnounced))
-            if (due.isNotEmpty()) {
-                val updated = (ids(KeyAnnounced) + due.map { it.id }).keepNewest()
-                prefs.edit().apply {
-                    putStringSet(KeyAnnounced, updated)
-                    apply()
-                }
+            return NoticeSelection.toAnnounce(parsed, Instant.now(clock), ids(KeyAnnounced))
+        }
+    }
+
+    fun refreshIfStale(): List<RemoteNotice> {
+        val now = clock.millis()
+        val previous = lastFetchMillis.get()
+        if (now - previous < StaleMillis || !lastFetchMillis.compareAndSet(previous, now)) return emptyList()
+        return refresh()
+    }
+
+    fun markAnnounced(id: String) {
+        synchronized(lock) {
+            val updated = (ids(KeyAnnounced) + id).keepNewest()
+            prefs.edit().apply {
+                putStringSet(KeyAnnounced, updated)
+                apply()
             }
-            return due
         }
     }
 
@@ -77,5 +89,6 @@ class NoticeRepository @Inject constructor(
         const val KeyAnnounced = "announced"
         const val KeyAcknowledged = "acknowledged"
         const val MaxStoredIds = 500
+        const val StaleMillis = 15L * 60L * 1000L
     }
 }

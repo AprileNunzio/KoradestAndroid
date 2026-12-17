@@ -47,6 +47,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.nunziotech.koradest.core.designsystem.component.ExitGuard
 import com.nunziotech.koradest.core.designsystem.component.ScreenScaffold
 import com.nunziotech.koradest.core.designsystem.theme.Dimensions
 import com.nunziotech.koradest.core.designsystem.theme.Spacing
@@ -59,6 +60,10 @@ fun GemmeRoute(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val reduced by viewModel.reducedEffects.collectAsStateWithLifecycle()
+    ExitGuard(
+        enabled = state.movesLeft < state.level.moves && state.phase != GemmePhase.Won && state.phase != GemmePhase.Lost,
+        onExit = onBack,
+    )
     GemmeScreen(
         state = state,
         reducedEffects = reduced,

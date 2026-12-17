@@ -6,12 +6,11 @@ import java.time.format.DateTimeParseException
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
-
-@Serializable
-internal data class NoticeFeedDto(
-    val version: Int = 0,
-    val notices: List<NoticeDto> = emptyList(),
-)
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.intOrNull
 
 @Serializable
 internal data class NoticeDto(
@@ -41,21 +40,35 @@ object NoticeFeedParser {
 
     private val idPattern = Regex("^[A-Za-z0-9._-]+$")
 
-    fun parse(raw: String): List<RemoteNotice> {
-        val feed = try {
-            json.decodeFromString(NoticeFeedDto.serializer(), raw)
+    fun parse(raw: String): List<RemoteNotice> = parseOrNull(raw).orEmpty()
+
+    fun parseOrNull(raw: String): List<RemoteNotice>? {
+        val root = try {
+            json.parseToJsonElement(raw)
         } catch (_: SerializationException) {
-            return emptyList()
+            return null
         } catch (_: IllegalArgumentException) {
-            return emptyList()
+            return null
         }
-        if (feed.version != SupportedVersion) return emptyList()
-        return feed.notices
+        val feed = root as? JsonObject ?: return null
+        val version = (feed["version"] as? JsonPrimitive)?.intOrNull ?: return null
+        if (version != SupportedVersion) return null
+        val items = feed["notices"] as? JsonArray ?: return emptyList()
+        return items
             .asSequence()
             .take(MaxNotices)
+            .mapNotNull(::decodeItem)
             .mapNotNull(::toNotice)
             .distinctBy { it.id }
             .toList()
+    }
+
+    private fun decodeItem(element: JsonElement): NoticeDto? = try {
+        json.decodeFromJsonElement(NoticeDto.serializer(), element)
+    } catch (_: SerializationException) {
+        null
+    } catch (_: IllegalArgumentException) {
+        null
     }
 
     private fun toNotice(dto: NoticeDto): RemoteNotice? {

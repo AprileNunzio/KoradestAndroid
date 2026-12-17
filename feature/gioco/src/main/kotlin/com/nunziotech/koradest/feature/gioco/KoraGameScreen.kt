@@ -54,6 +54,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -68,10 +69,14 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.nunziotech.koradest.core.designsystem.component.ExitGuard
 import com.nunziotech.koradest.core.designsystem.rich.KoraMascotAvatar
 import com.nunziotech.koradest.core.designsystem.rich.KoraMood
 import com.nunziotech.koradest.core.designsystem.theme.Dimensions
+import com.nunziotech.koradest.core.designsystem.theme.LocalReduceMotion
 import com.nunziotech.koradest.core.designsystem.theme.Spacing
 
 @Composable
@@ -81,21 +86,30 @@ fun KoraGameRoute(
     viewModel: KoraGameViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    KoraGameScreen(
-        state = state,
-        onBack = onBack,
-        onStartLevel = viewModel::startLevel,
-        onReturnToMap = viewModel::returnToMap,
-        onSwipeStart = viewModel::onTileSwipeStart,
-        onSwipeEnter = viewModel::onTileSwipeEnter,
-        onSwipeEnd = viewModel::onTileSwipeEnd,
-        onUseHint = viewModel::useHint,
-        onShuffle = viewModel::shuffleBoard,
-        onFinishEarly = viewModel::finishRoundEarly,
-        onOpenLesson = viewModel::openLessonReview,
-        onCloseLesson = viewModel::closeLessonReview,
-        modifier = modifier,
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { viewModel.pauseTimer() }
+    LifecycleEventEffect(Lifecycle.Event.ON_START) { viewModel.resumeTimer() }
+    ExitGuard(
+        enabled = state.phase == KoraGamePhase.PLAYING,
+        onExit = viewModel::returnToMap,
     )
+    val reduced by viewModel.reducedEffects.collectAsStateWithLifecycle()
+    CompositionLocalProvider(LocalReduceMotion provides (LocalReduceMotion.current || reduced)) {
+        KoraGameScreen(
+            state = state,
+            onBack = onBack,
+            onStartLevel = viewModel::startLevel,
+            onReturnToMap = viewModel::returnToMap,
+            onSwipeStart = viewModel::onTileSwipeStart,
+            onSwipeEnter = viewModel::onTileSwipeEnter,
+            onSwipeEnd = viewModel::onTileSwipeEnd,
+            onUseHint = viewModel::useHint,
+            onShuffle = viewModel::shuffleBoard,
+            onFinishEarly = viewModel::finishRoundEarly,
+            onOpenLesson = viewModel::openLessonReview,
+            onCloseLesson = viewModel::closeLessonReview,
+            modifier = modifier,
+        )
+    }
 }
 
 @Composable

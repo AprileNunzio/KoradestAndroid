@@ -1,7 +1,7 @@
 package com.nunziotech.koradest.core.games
 
 data class GameSettings(
-    val remindersEnabled: Boolean = true,
+    val remindersEnabled: Boolean = false,
     val reminderHour: Int = DefaultReminderHour,
     val reminderMinute: Int = DefaultReminderMinute,
     val reducedEffects: Boolean = false,

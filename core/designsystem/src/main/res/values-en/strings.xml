@@ -71,4 +71,8 @@
     <string name="ds_abs_cat_former">Former holidays</string>
     <string name="ds_abs_cat_strike">Strike</string>
     <string name="ds_abs_cat_other">Other absence</string>
+    <string name="ds_exit_title">Leave the game?</string>
+    <string name="ds_exit_message">Progress in this game that has not been saved yet will be lost.</string>
+    <string name="ds_exit_confirm">Leave</string>
+    <string name="ds_exit_cancel">Keep playing</string>
 </resources>

@@ -53,6 +53,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.nunziotech.koradest.core.designsystem.component.ExitGuard
 import com.nunziotech.koradest.core.designsystem.component.ScreenScaffold
 import com.nunziotech.koradest.core.designsystem.theme.Dimensions
 import com.nunziotech.koradest.core.designsystem.theme.Spacing
@@ -69,6 +70,11 @@ fun BlocchiRoute(
     val best by viewModel.bestScore.collectAsStateWithLifecycle()
     val reduced by viewModel.reducedEffects.collectAsStateWithLifecycle()
     LifecycleEventEffect(Lifecycle.Event.ON_PAUSE) { viewModel.pauseIfPlaying() }
+    ExitGuard(
+        enabled = state.phase != BlocchiPhase.GameOver,
+        onExit = onBack,
+        onAsked = viewModel::pauseIfPlaying,
+    )
     BlocchiScreen(
         state = state,
         ghost = BlocchiEngine.ghost(state),

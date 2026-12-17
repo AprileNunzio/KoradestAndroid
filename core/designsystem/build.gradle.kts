@@ -19,6 +19,7 @@ dependencies {
     api(libs.androidx.compose.material.icons.extended)
     api(libs.kotlinx.collections.immutable)
     implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.activity.compose)
     testImplementation(libs.robolectric)
     testImplementation(libs.androidx.test.core)
     testImplementation(libs.androidx.compose.ui.test.junit4)
