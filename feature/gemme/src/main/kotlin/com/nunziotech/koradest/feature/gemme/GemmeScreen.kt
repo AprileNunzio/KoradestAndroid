@@ -1,18 +1,26 @@
 package com.nunziotech.koradest.feature.gemme
 
-import androidx.compose.foundation.background
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -28,6 +36,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
@@ -35,6 +44,15 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -43,6 +61,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -50,7 +69,13 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nunziotech.koradest.core.designsystem.component.ExitGuard
 import com.nunziotech.koradest.core.designsystem.component.ScreenScaffold
 import com.nunziotech.koradest.core.designsystem.theme.Dimensions
+import com.nunziotech.koradest.core.designsystem.theme.LocalReduceMotion
 import com.nunziotech.koradest.core.designsystem.theme.Spacing
+import com.nunziotech.koradest.core.stage3d.drawSoftShadow
+import com.nunziotech.koradest.core.stage3d.lighten
+import com.nunziotech.koradest.core.stage3d.tiltedStage
+import kotlin.math.abs
+import kotlinx.coroutines.launch
 
 @Composable
 fun GemmeRoute(
@@ -87,29 +112,36 @@ fun GemmeScreen(
     onNext: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val reduced = reducedEffects || LocalReduceMotion.current
     ScreenScaffold(
         title = stringResource(R.string.gemme_title),
         modifier = modifier,
         onBack = onBack,
     ) { padding ->
-        BoxWithConstraints(modifier = Modifier.padding(padding).fillMaxSize()) {
-            val boardSize = (maxWidth - Spacing.M * 2).coerceAtMost(MaxBoardSize)
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
-                    .padding(Spacing.M),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(Spacing.S),
-            ) {
-                Header(state, boardSize)
-                Board(state, reducedEffects, boardSize, onTap, onSwipe)
-                Text(
-                    text = stringResource(R.string.gemme_hint),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.widthIn(max = boardSize),
-                )
+        BoxWithConstraints(
+            modifier = Modifier
+                .padding(padding)
+                .fillMaxSize()
+                .padding(horizontal = Spacing.S, vertical = Spacing.Xs),
+        ) {
+            val wide = maxWidth > maxHeight && maxWidth >= WideLayoutWidth
+            if (wide) {
+                Row(modifier = Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(Spacing.M)) {
+                    BoardStage(state, reduced, onTap, onSwipe, Modifier.weight(1f).fillMaxHeight())
+                    Column(
+                        modifier = Modifier.width(WidePanelWidth).fillMaxHeight(),
+                        verticalArrangement = Arrangement.spacedBy(Spacing.S, Alignment.CenterVertically),
+                    ) {
+                        Header(state)
+                        Hint()
+                    }
+                }
+            } else {
+                Column(modifier = Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(Spacing.Xs)) {
+                    Header(state)
+                    BoardStage(state, reduced, onTap, onSwipe, Modifier.weight(1f).fillMaxWidth())
+                    Hint()
+                }
             }
         }
     }
@@ -121,13 +153,24 @@ fun GemmeScreen(
 }
 
 @Composable
-private fun Header(state: GemmeState, width: Dp) {
+private fun Hint() {
+    Text(
+        text = stringResource(R.string.gemme_hint),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        maxLines = HintMaxLines,
+        overflow = TextOverflow.Ellipsis,
+    )
+}
+
+@Composable
+private fun Header(state: GemmeState) {
     Surface(
         shape = MaterialTheme.shapes.large,
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        modifier = Modifier.widthIn(max = width).fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth(),
     ) {
-        Column(modifier = Modifier.padding(Spacing.S), verticalArrangement = Arrangement.spacedBy(Spacing.Xs)) {
+        Column(modifier = Modifier.padding(Spacing.S), verticalArrangement = Arrangement.spacedBy(Spacing.Xxs)) {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Text(
                     text = stringResource(R.string.gemme_level, state.level.number),
@@ -153,6 +196,22 @@ private fun Header(state: GemmeState, width: Dp) {
 }
 
 @Composable
+private fun BoardStage(
+    state: GemmeState,
+    reducedEffects: Boolean,
+    onTap: (Int) -> Unit,
+    onSwipe: (Int, Int) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    BoxWithConstraints(modifier = modifier, contentAlignment = Alignment.Center) {
+        val side = minOf(maxWidth, maxHeight)
+        Box(modifier = Modifier.size(side).tiltedStage(degrees = TiltDegrees)) {
+            Board(state, reducedEffects, side, onTap, onSwipe)
+        }
+    }
+}
+
+@Composable
 private fun Board(
     state: GemmeState,
     reducedEffects: Boolean,
@@ -169,7 +228,7 @@ private fun Board(
     Column(
         modifier = Modifier
             .size(boardSize)
-            .background(MaterialTheme.colorScheme.surfaceContainerLowest, MaterialTheme.shapes.large)
+            .drawBehind { drawWell(reducedEffects) }
             .pointerInput(boardSize) {
                 val cellPx = size.width.toFloat() / GemmeEngine.Size
                 detectDragGestures(
@@ -191,11 +250,12 @@ private fun Board(
                         val from = dragFrom.toInt()
                         val row = from / GemmeEngine.Size
                         val col = from % GemmeEngine.Size
+                        val horizontal = abs(dragX) >= abs(dragY)
                         val target = when {
-                            kotlin.math.abs(dragX) >= kotlin.math.abs(dragY) && dragX >= threshold && col + 1 < GemmeEngine.Size -> from + 1
-                            kotlin.math.abs(dragX) >= kotlin.math.abs(dragY) && dragX <= -threshold && col > 0 -> from - 1
-                            kotlin.math.abs(dragY) > kotlin.math.abs(dragX) && dragY >= threshold && row + 1 < GemmeEngine.Size -> from + GemmeEngine.Size
-                            kotlin.math.abs(dragY) > kotlin.math.abs(dragX) && dragY <= -threshold && row > 0 -> from - GemmeEngine.Size
+                            horizontal && dragX >= threshold && col + 1 < GemmeEngine.Size -> from + 1
+                            horizontal && dragX <= -threshold && col > 0 -> from - 1
+                            !horizontal && dragY >= threshold && row + 1 < GemmeEngine.Size -> from + GemmeEngine.Size
+                            !horizontal && dragY <= -threshold && row > 0 -> from - GemmeEngine.Size
                             else -> null
                         }
                         if (target != null) {
@@ -213,28 +273,147 @@ private fun Board(
                     val gem = state.board[index]
                     val name = stringResource(gemName(gem))
                     val description = stringResource(R.string.gemme_cell, name, row + 1, col + 1)
-                    Box(
+                    val partner = state.swap?.let { (a, b) ->
+                        when (index) {
+                            a -> b
+                            b -> a
+                            else -> null
+                        }
+                    }
+                    GemCell(
+                        type = gem,
+                        index = index,
+                        partner = partner,
+                        swapToken = state.swapToken,
+                        selected = state.selected == index,
+                        highlighted = index in state.highlight,
+                        reducedEffects = reducedEffects,
+                        selectionColor = selectionColor,
                         modifier = Modifier
                             .size(cell)
                             .semantics {
                                 contentDescription = description
                                 selected = state.selected == index
                             }
-                            .clickable(role = Role.Button) { onTap(index) },
-                    ) {
-                        GemView(
-                            type = gem,
-                            selected = state.selected == index,
-                            highlighted = index in state.highlight,
-                            reducedEffects = reducedEffects,
-                            selectionColor = selectionColor,
-                            modifier = Modifier.fillMaxSize(),
-                        )
-                    }
+                            .clickable(
+                                interactionSource = remember { MutableInteractionSource() },
+                                indication = null,
+                                role = Role.Button,
+                            ) { onTap(index) },
+                    )
                 }
             }
         }
     }
+}
+
+@Composable
+private fun GemCell(
+    type: Int,
+    index: Int,
+    partner: Int?,
+    swapToken: Int,
+    selected: Boolean,
+    highlighted: Boolean,
+    reducedEffects: Boolean,
+    selectionColor: Color,
+    modifier: Modifier = Modifier,
+) {
+    val shiftX = remember { Animatable(0f) }
+    val shiftY = remember { Animatable(0f) }
+    val tracker = remember { CellTracker(type) }
+    val emphasis by animateFloatAsState(
+        targetValue = when {
+            reducedEffects -> 1f
+            highlighted -> HighlightScale
+            selected -> SelectedScale
+            else -> 1f
+        },
+        animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium),
+        label = "gemEmphasis",
+    )
+
+    LaunchedEffect(type) {
+        val previous = tracker.type
+        tracker.type = type
+        if (type == previous || type == 0 || reducedEffects) {
+            shiftX.snapTo(0f)
+            shiftY.snapTo(0f)
+            return@LaunchedEffect
+        }
+        val swapped = partner != null && swapToken != tracker.handledToken
+        if (swapped && partner != null) {
+            tracker.handledToken = swapToken
+            val size = GemmeEngine.Size
+            shiftX.snapTo(((partner % size) - (index % size)).toFloat())
+            shiftY.snapTo(((partner / size) - (index / size)).toFloat())
+            launch { shiftX.animateTo(0f, tween(SwapMillis, easing = FastOutSlowInEasing)) }
+            shiftY.animateTo(0f, tween(SwapMillis, easing = FastOutSlowInEasing))
+        } else {
+            shiftX.snapTo(0f)
+            shiftY.snapTo(-FallCells)
+            shiftY.animateTo(
+                0f,
+                spring(dampingRatio = Spring.DampingRatioLowBouncy, stiffness = Spring.StiffnessMediumLow),
+            )
+        }
+    }
+
+    Box(modifier = modifier) {
+        GemView(
+            type = type,
+            selected = selected,
+            highlighted = highlighted,
+            reducedEffects = reducedEffects,
+            selectionColor = selectionColor,
+            modifier = Modifier
+                .fillMaxSize()
+                .graphicsLayer {
+                    translationX = shiftX.value * size.width
+                    translationY = shiftY.value * size.height
+                    scaleX = emphasis
+                    scaleY = emphasis
+                },
+        )
+    }
+}
+
+private class CellTracker(var type: Int) {
+    var handledToken: Int = 0
+}
+
+private fun DrawScope.drawWell(flat: Boolean) {
+    val corner = size.width * WellCorner
+    drawSoftShadow(
+        topLeft = Offset(size.width * 0.02f, size.width * 0.05f),
+        size = size,
+        cornerRadius = corner,
+        soft = !flat,
+        alpha = 0.14f,
+    )
+    drawRoundRect(
+        brush = Brush.verticalGradient(listOf(WellTop, WellBottom)),
+        size = size,
+        cornerRadius = CornerRadius(corner),
+    )
+    val cell = size.width / GemmeEngine.Size
+    for (row in 0 until GemmeEngine.Size) {
+        for (col in 0 until GemmeEngine.Size) {
+            if ((row + col) % 2 == 0) {
+                drawRect(
+                    color = Color.White.copy(alpha = if (flat) 0.1f else 0.05f),
+                    topLeft = Offset(col * cell, row * cell),
+                    size = Size(cell, cell),
+                )
+            }
+        }
+    }
+    drawRoundRect(
+        color = WellTop.lighten(0.35f),
+        size = size,
+        cornerRadius = CornerRadius(corner),
+        style = Stroke(width = cell * 0.08f),
+    )
 }
 
 private fun gemName(type: Int): Int = when (type) {
@@ -316,7 +495,17 @@ private fun LostDialog(state: GemmeState, onRetry: () -> Unit, onBack: () -> Uni
     )
 }
 
-private val MaxBoardSize = 420.dp
+private val WideLayoutWidth = 720.dp
+private val WidePanelWidth = 320.dp
+private val WellTop = Color(0xFF2A1B4D)
+private val WellBottom = Color(0xFF120A26)
+private const val WellCorner = 0.04f
+private const val TiltDegrees = 14f
+private const val HintMaxLines = 3
+private const val HighlightScale = 1.22f
+private const val SelectedScale = 1.12f
+private const val SwapMillis = 160
+private const val FallCells = 1.6f
 private const val NoCell = -1f
 private const val SwipeThreshold = 0.45f
 private const val StarMax = 3

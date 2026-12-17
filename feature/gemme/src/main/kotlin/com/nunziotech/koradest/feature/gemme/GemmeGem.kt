@@ -4,11 +4,15 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import com.nunziotech.koradest.core.stage3d.darken
+import com.nunziotech.koradest.core.stage3d.drawExtruded
+import com.nunziotech.koradest.core.stage3d.lighten
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
@@ -40,21 +44,40 @@ internal fun GemView(
         if (type == 0) return@Canvas
         val base = GemmePalette.forType(type)
         val radius = size.minDimension * GemRadiusRatio
-        val center = Offset(size.width / 2f, size.height / 2f)
+        val depth = radius * DepthRatio
+        val center = Offset(size.width / 2f, size.height / 2f - depth * 0.5f)
+        val fill = if (highlighted) base.lighten(HighlightMix) else base
         val path = shapePath(type, center, radius)
-        val fill = if (highlighted) Color.White else base
-        if (reducedEffects) {
-            drawPath(path, fill)
-        } else {
+        if (!reducedEffects) {
+            drawOval(
+                color = Color.Black.copy(alpha = GroundShadowAlpha),
+                topLeft = Offset(center.x - radius * 0.9f, center.y + radius * 0.75f + depth),
+                size = Size(radius * 1.8f, radius * 0.5f),
+            )
+        }
+        drawExtruded(
+            path = path,
+            depth = depth,
+            sideColor = fill.darken(SideShade),
+            faceBrush = Brush.radialGradient(
+                colors = listOf(fill.lighten(FaceLight), fill, fill.darken(ShadeMix)),
+                center = Offset(center.x - radius * ShineOffset, center.y - radius * ShineOffset),
+                radius = radius * 2f,
+            ),
+            flat = reducedEffects,
+        )
+        if (!reducedEffects) {
+            drawPath(path, fill.darken(EdgeMix), style = Stroke(width = radius * EdgeWidthRatio))
+            val facet = shapePath(type, center, radius * FacetRatio)
             drawPath(
-                path,
-                Brush.radialGradient(
-                    colors = listOf(mix(fill, Color.White, HighlightMix), fill, mix(fill, Color.Black, ShadeMix)),
-                    center = Offset(center.x - radius * ShineOffset, center.y - radius * ShineOffset),
-                    radius = radius * 2f,
+                facet,
+                Brush.linearGradient(
+                    colors = listOf(Color.White.copy(alpha = FacetAlpha), Color.Transparent),
+                    start = Offset(center.x - radius, center.y - radius),
+                    end = Offset(center.x + radius, center.y + radius),
                 ),
             )
-            drawPath(path, mix(fill, Color.Black, EdgeMix), style = Stroke(width = radius * EdgeWidthRatio))
+            drawPath(facet, Color.White.copy(alpha = FacetEdgeAlpha), style = Stroke(width = radius * FacetEdgeWidth))
             drawCircle(
                 Color.White.copy(alpha = ShineAlpha),
                 radius * ShineRadiusRatio,
@@ -62,7 +85,12 @@ internal fun GemView(
             )
         }
         if (selected) {
-            drawCircle(selectionColor, size.minDimension * SelectionRatio, center, style = Stroke(width = size.minDimension * SelectionWidthRatio))
+            drawCircle(
+                selectionColor,
+                size.minDimension * SelectionRatio,
+                Offset(size.width / 2f, size.height / 2f),
+                style = Stroke(width = size.minDimension * SelectionWidthRatio),
+            )
         }
     }
 }
@@ -105,15 +133,16 @@ private fun Path.star(center: Offset, radius: Float) {
     close()
 }
 
-private fun mix(from: Color, to: Color, amount: Float): Color = Color(
-    red = from.red + (to.red - from.red) * amount,
-    green = from.green + (to.green - from.green) * amount,
-    blue = from.blue + (to.blue - from.blue) * amount,
-    alpha = from.alpha,
-)
-
 private const val GemRadiusRatio = 0.4f
 private const val HighlightMix = 0.55f
+private const val FaceLight = 0.5f
+private const val SideShade = 0.42f
+private const val DepthRatio = 0.3f
+private const val GroundShadowAlpha = 0.28f
+private const val FacetRatio = 0.6f
+private const val FacetAlpha = 0.5f
+private const val FacetEdgeAlpha = 0.35f
+private const val FacetEdgeWidth = 0.03f
 private const val ShadeMix = 0.35f
 private const val EdgeMix = 0.45f
 private const val EdgeWidthRatio = 0.08f

@@ -32,6 +32,8 @@ data class GemmeState(
     val phase: GemmePhase = GemmePhase.Playing,
     val stars: Int = 0,
     val highestUnlocked: Int = 1,
+    val swap: Pair<Int, Int>? = null,
+    val swapToken: Int = 0,
 )
 
 @HiltViewModel
@@ -107,6 +109,8 @@ class GemmeViewModel @Inject constructor(
             selected = null,
             movesLeft = current.movesLeft - 1,
             phase = GemmePhase.Resolving,
+            swap = a to b,
+            swapToken = current.swapToken + 1,
         )
         resolveJob?.cancel()
         resolveJob = viewModelScope.launch { resolve(first) }
