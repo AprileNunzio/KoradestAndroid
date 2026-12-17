@@ -341,8 +341,7 @@ private fun GemCell(
             shiftY.snapTo(0f)
             return@LaunchedEffect
         }
-        val swapped = partner != null && swapToken != tracker.handledToken
-        if (swapped && partner != null) {
+        if (partner != null && swapToken != tracker.handledToken) {
             tracker.handledToken = swapToken
             val size = GemmeEngine.Size
             shiftX.snapTo(((partner % size) - (index % size)).toFloat())
