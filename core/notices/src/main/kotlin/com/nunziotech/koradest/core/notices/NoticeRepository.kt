@@ -31,12 +31,18 @@ class NoticeRepository @Inject constructor(
         val parsed = NoticeFeedParser.parse(raw)
         synchronized(lock) {
             cached = parsed
-            prefs.edit().putString(KeyFeed, raw).apply()
+            prefs.edit().apply {
+                putString(KeyFeed, raw)
+                apply()
+            }
             _pendingMandatory.update { computePending() }
             val due = NoticeSelection.toAnnounce(parsed, Instant.now(clock), ids(KeyAnnounced))
             if (due.isNotEmpty()) {
                 val updated = (ids(KeyAnnounced) + due.map { it.id }).keepNewest()
-                prefs.edit().putStringSet(KeyAnnounced, updated).apply()
+                prefs.edit().apply {
+                    putStringSet(KeyAnnounced, updated)
+                    apply()
+                }
             }
             return due
         }
@@ -45,7 +51,10 @@ class NoticeRepository @Inject constructor(
     fun acknowledge(id: String) {
         synchronized(lock) {
             val updated = (ids(KeyAcknowledged) + id).keepNewest()
-            prefs.edit().putStringSet(KeyAcknowledged, updated).apply()
+            prefs.edit().apply {
+                putStringSet(KeyAcknowledged, updated)
+                apply()
+            }
             _pendingMandatory.update { computePending() }
         }
     }

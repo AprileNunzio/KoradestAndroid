@@ -30,14 +30,20 @@ class GameStatsRepository @Inject constructor(
                 playSeconds = playSeconds,
                 nowEpochMillis = System.currentTimeMillis(),
             )
-            prefs.edit().putString(KeyPrefix + gameId, updated.encode()).apply()
+            prefs.edit().apply {
+                putString(KeyPrefix + gameId, updated.encode())
+                apply()
+            }
             _stats.update { it + (gameId to updated) }
         }
     }
 
     fun reset(gameId: String) {
         synchronized(lock) {
-            prefs.edit().remove(KeyPrefix + gameId).apply()
+            prefs.edit().apply {
+                remove(KeyPrefix + gameId)
+                apply()
+            }
             _stats.update { it - gameId }
         }
     }

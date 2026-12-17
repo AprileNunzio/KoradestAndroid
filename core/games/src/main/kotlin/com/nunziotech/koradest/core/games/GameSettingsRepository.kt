@@ -38,7 +38,10 @@ class GameSettingsRepository @Inject constructor(
     }
 
     private inline fun edit(block: SharedPreferences.Editor.() -> Unit) {
-        prefs.edit().apply(block).apply()
+        prefs.edit().apply {
+            block()
+            apply()
+        }
     }
 
     private fun load(): GameSettings = GameSettings(
