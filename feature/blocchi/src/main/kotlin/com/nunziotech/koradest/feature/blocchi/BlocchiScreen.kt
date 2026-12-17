@@ -17,12 +17,12 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.automirrored.filled.RotateRight
 import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.KeyboardArrowLeft
-import androidx.compose.material.icons.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.RotateRight
 import androidx.compose.material.icons.filled.VerticalAlignBottom
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -238,9 +238,9 @@ private fun Controls(
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(Spacing.Xs)) {
-            RepeatButton(Icons.Filled.KeyboardArrowLeft, stringResource(R.string.blocchi_left), onLeft)
-            RepeatButton(Icons.Filled.RotateRight, stringResource(R.string.blocchi_rotate), onRotate, repeat = false)
-            RepeatButton(Icons.Filled.KeyboardArrowRight, stringResource(R.string.blocchi_right), onRight)
+            RepeatButton(Icons.AutoMirrored.Filled.KeyboardArrowLeft, stringResource(R.string.blocchi_left), onLeft)
+            RepeatButton(Icons.AutoMirrored.Filled.RotateRight, stringResource(R.string.blocchi_rotate), onRotate, repeat = false)
+            RepeatButton(Icons.AutoMirrored.Filled.KeyboardArrowRight, stringResource(R.string.blocchi_right), onRight)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(Spacing.Xs)) {
             RepeatButton(Icons.Filled.KeyboardArrowDown, stringResource(R.string.blocchi_soft_drop), onSoftDrop)
