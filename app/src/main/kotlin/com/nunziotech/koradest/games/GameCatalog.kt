@@ -40,7 +40,6 @@ internal fun buildGameCatalog(): List<GameEntry> = listOf(
         title = R.string.game_gemme_title,
         description = R.string.game_gemme_description,
         icon = Icons.Filled.Diamond,
-        available = false,
     ),
     GameEntry(
         id = GameIds.Tamagotchi,

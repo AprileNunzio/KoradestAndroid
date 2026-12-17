@@ -6,7 +6,7 @@
     <string name="blocchi_lines">Lines</string>
     <string name="blocchi_best">Best</string>
     <string name="blocchi_next">Next</string>
-    <string name="blocchi_board_description">Game board, %1$d points, level %2$d</string>
+    <string name="blocchi_board_description">Game board. Score: %1$d. Level: %2$d.</string>
     <string name="blocchi_left">Move left</string>
     <string name="blocchi_right">Move right</string>
     <string name="blocchi_rotate">Rotate the block</string>
@@ -16,10 +16,10 @@
     <string name="blocchi_resume">Resume</string>
     <string name="blocchi_paused_title">Game paused</string>
     <string name="blocchi_game_over_title">Game over</string>
-    <string name="blocchi_game_over_message">You scored %1$d points and reached level %2$d.</string>
+    <string name="blocchi_game_over_message">Score: %1$d. Level reached: %2$d.</string>
     <string name="blocchi_new_game">New game</string>
     <string name="blocchi_back">Back to games</string>
-    <string name="blocchi_lesson_heading">Level %1$d cleared! School lesson</string>
+    <string name="blocchi_lesson_heading">School lesson. Level cleared: %1$d</string>
     <string name="blocchi_lesson_continue">Keep playing</string>
     <string name="blocchi_hint">Complete rows to level up: every level teaches you something about school.</string>
     <string name="blocchi_lesson_1_title">The Teachers\' Assembly</string>

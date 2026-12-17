@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gemme_title">Kora Gems</string>
+    <string name="gemme_level">Level %1$d</string>
+    <plurals name="gemme_moves">
+        <item quantity="one">%d move</item>
+        <item quantity="other">%d moves</item>
+    </plurals>
+    <string name="gemme_score">Score: %1$d / %2$d</string>
+    <string name="gemme_hint">Tap a gem and then a neighbouring one, or drag it, to swap them. Line up three or more matching gems to clear them.</string>
+    <string name="gemme_cell">%1$s, row %2$d, column %3$d</string>
+    <string name="gemme_gem_red">Red round gem</string>
+    <string name="gemme_gem_blue">Blue diamond gem</string>
+    <string name="gemme_gem_green">Green square gem</string>
+    <string name="gemme_gem_yellow">Yellow triangular gem</string>
+    <string name="gemme_gem_purple">Purple hexagonal gem</string>
+    <string name="gemme_gem_orange">Orange star gem</string>
+    <string name="gemme_won_title">Level cleared: %1$d</string>
+    <string name="gemme_lesson_heading">School lesson</string>
+    <string name="gemme_next_level">Next level</string>
+    <string name="gemme_back">Back to games</string>
+    <string name="gemme_lost_title">Out of moves</string>
+    <string name="gemme_lost_message">Score: %1$d. Target: %2$d. Try again!</string>
+    <string name="gemme_retry">Retry level</string>
+    <string name="gemme_lesson_1_title">The head teacher</string>
+    <string name="gemme_lesson_1_body">They lead the school, are its legal representative and organise activities within the rules. They coordinate teachers and staff and answer for how the service is run.</string>
+    <string name="gemme_lesson_2_title">Working hours</string>
+    <string name="gemme_lesson_2_body">In secondary school a teacher usually gives 18 teaching hours a week, plus functional activities such as meetings and planning set by the contract.</string>
+    <string name="gemme_lesson_3_title">The RAV self-assessment</string>
+    <string name="gemme_lesson_3_body">The Self-Assessment Report is the document in which each school analyses its strengths and weaknesses and from which improvement goals are drawn.</string>
+    <string name="gemme_lesson_4_title">The probation year</string>
+    <string name="gemme_lesson_4_body">Newly hired teachers go through a training and probation period: at least 180 days of service are needed, 120 of them teaching, with a tutor teacher to support them.</string>
+    <string name="gemme_lesson_5_title">The PEI</string>
+    <string name="gemme_lesson_5_body">The Individualised Educational Plan sets goals, tools and support for a pupil with a disability. It is drawn up together by school, family and specialists.</string>
+    <string name="gemme_lesson_6_title">The PDP</string>
+    <string name="gemme_lesson_6_body">The Personalised Learning Plan lists compensatory tools and exemptions for pupils with specific learning disorders, under law 170 of 2010.</string>
+    <string name="gemme_lesson_7_title">Civic education</string>
+    <string name="gemme_lesson_7_body">It is a cross-curricular subject with at least 33 hours a year: it covers the Constitution, sustainable development and digital citizenship, and is assessed like other subjects.</string>
+    <string name="gemme_lesson_8_title">The electronic register</string>
+    <string name="gemme_lesson_8_body">It replaces the paper register for attendance, marks, homework and messages. Families read it online, and personal data must be handled respecting privacy.</string>
+</resources>

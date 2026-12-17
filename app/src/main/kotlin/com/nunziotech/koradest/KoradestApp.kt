@@ -49,6 +49,8 @@ import com.nunziotech.koradest.navigation.JourneyRoute
 import com.nunziotech.koradest.navigation.CareerRoute
 import com.nunziotech.koradest.navigation.FamilyHubRoute
 import com.nunziotech.koradest.navigation.BlocchiRoute
+import com.nunziotech.koradest.navigation.GemmeRoute
+import com.nunziotech.koradest.feature.gemme.GemmeRoute as GemmeScreenRoute
 import com.nunziotech.koradest.feature.blocchi.BlocchiRoute as BlocchiScreenRoute
 import com.nunziotech.koradest.navigation.GiochiRoute
 import com.nunziotech.koradest.navigation.GiochiSettingsRoute
@@ -194,6 +196,9 @@ fun KoradestApp(
                                         GameIds.Tetris -> navController.navigate(BlocchiRoute) {
                                             launchSingleTop = true
                                         }
+                                        GameIds.MatchThree -> navController.navigate(GemmeRoute) {
+                                            launchSingleTop = true
+                                        }
                                     }
                                 },
                                 onOpenSettings = {
@@ -201,6 +206,9 @@ fun KoradestApp(
                                 },
                                 onBack = navigateBack,
                             )
+                        }
+                        composable<GemmeRoute> {
+                            GemmeScreenRoute(onBack = navigateBack)
                         }
                         composable<BlocchiRoute> {
                             BlocchiScreenRoute(onBack = navigateBack)
@@ -241,6 +249,7 @@ fun KoradestApp(
                     val hideMascot = current?.hasRoute(com.nunziotech.koradest.navigation.KoraGameRoute::class) == true ||
                         current?.hasRoute(GiochiRoute::class) == true ||
                         current?.hasRoute(BlocchiRoute::class) == true ||
+                        current?.hasRoute(GemmeRoute::class) == true ||
                         current?.hasRoute(GiochiSettingsRoute::class) == true
                     if (assistantMascotEnabled && !hideMascot) {
                         val koraTip = koraTipForDestination(current, openShortcut)
