@@ -142,8 +142,8 @@ private fun SummaryCard(state: GiochiUiState) {
             ) {
                 StatChip(pluralStringResource(R.plurals.giochi_stat_plays, state.totalPlays, state.totalPlays))
                 StatChip(pluralStringResource(R.plurals.giochi_stat_wins, state.totalWins, state.totalWins))
-                StatChip(stringResource(R.string.giochi_stat_minutes, state.totalPlayMinutes))
-                StatChip(stringResource(R.string.giochi_stat_games, state.playedGames))
+                StatChip(pluralStringResource(R.plurals.giochi_stat_minutes, state.totalPlayMinutes, state.totalPlayMinutes))
+                StatChip(pluralStringResource(R.plurals.giochi_stat_games, state.playedGames, state.playedGames))
             }
         }
     }

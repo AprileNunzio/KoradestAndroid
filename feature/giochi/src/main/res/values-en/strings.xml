@@ -12,9 +12,15 @@
         <item quantity="one">%d win</item>
         <item quantity="other">%d wins</item>
     </plurals>
-    <string name="giochi_stat_minutes">%d min played</string>
-    <string name="giochi_stat_games">%d games tried</string>
-    <string name="giochi_game_stats">%1$s · %2$d rounds · %3$d wins · best %4$d</string>
+    <plurals name="giochi_stat_minutes">
+        <item quantity="one">%d minute played</item>
+        <item quantity="other">%d minutes played</item>
+    </plurals>
+    <plurals name="giochi_stat_games">
+        <item quantity="one">%d game tried</item>
+        <item quantity="other">%d games tried</item>
+    </plurals>
+    <string name="giochi_game_stats">%1$s · rounds %2$d · wins %3$d · best %4$d</string>
     <string name="giochi_coming_soon">Coming soon</string>
     <string name="giochi_coming_soon_hint">%1$s · Available soon</string>
     <string name="giochi_settings_title">Games settings</string>
