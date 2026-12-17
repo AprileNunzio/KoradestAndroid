@@ -2,10 +2,9 @@
 <resources>
     <string name="pet_title">Kora Pet</string>
     <string name="pet_action_feed">Dai da mangiare</string>
-    <string name="pet_action_sleep">Fai riposare</string>
     <string name="pet_action_clean">Pulisci</string>
     <string name="pet_action_quiz">Quiz di Kora</string>
-    <string name="pet_hint">Prenditi cura di Kora ogni giorno: se la trascuri si sentirà giù. Il quiz sulla scuola le dà energia e la fa crescere.</string>
+    <string name="pet_hint">Prenditi cura di Kora ogni giorno con le monete che guadagni giocando: più giochi, più monete ricevi (fino a un limite giornaliero). Usale per cibo, albergo, allenamento e bagnetto. Il quiz sulla scuola dà energia, esperienza e qualche moneta.</string>
     <string name="pet_stage_chick">Kora cucciolo</string>
     <string name="pet_stage_young">Kora giovane</string>
     <string name="pet_stage_adult">Kora adulta</string>
@@ -87,4 +86,25 @@
     <string name="pet_q12_b">Un corso di formazione</string>
     <string name="pet_q12_c">Un incarico a tempo determinato per sostituire un docente assente</string>
     <string name="pet_q12_e">È un incarico temporaneo per sostituire un docente assente, affidato di solito dalle graduatorie.</string>
+    <string name="pet_action_hotel">Albergo</string>
+    <string name="pet_action_train">Allenamento</string>
+    <string name="pet_activity_feed">Kora sta mangiando di gusto.</string>
+    <string name="pet_activity_hotel">Kora dorme nell\'albergo.</string>
+    <string name="pet_activity_train">Kora si allena sudando.</string>
+    <string name="pet_activity_clean">Kora fa il bagnetto tra le bolle.</string>
+    <string name="pet_notice_coins">Non hai abbastanza monete. Gioca agli altri giochi per guadagnarne ancora!</string>
+    <string name="pet_notice_tired">Kora è troppo stanca per allenarsi: portala in albergo a riposare.</string>
+    <string name="pet_notice_hungry">Kora ha troppa fame per allenarsi: comprale da mangiare.</string>
+    <plurals name="pet_wallet">
+        <item quantity="one">Hai %d moneta</item>
+        <item quantity="other">Hai %d monete</item>
+    </plurals>
+    <plurals name="pet_cost">
+        <item quantity="one">Costa %d moneta</item>
+        <item quantity="other">Costa %d monete</item>
+    </plurals>
+    <plurals name="pet_quiz_reward">
+        <item quantity="one">Vinci %d moneta</item>
+        <item quantity="other">Vinci %d monete</item>
+    </plurals>
 </resources>

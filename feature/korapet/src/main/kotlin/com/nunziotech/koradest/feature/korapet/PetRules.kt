@@ -45,19 +45,36 @@ enum class PetStage(val minXp: Int) {
     }
 }
 
-enum class PetAction { Feed, Sleep, Clean }
+enum class PetAction(val cost: Int) {
+    Feed(12),
+    Hotel(30),
+    Train(18),
+    Clean(8),
+}
+
+enum class PetBlock { TooTired, TooHungry }
 
 object PetRules {
 
     private const val MillisPerHour = 3_600_000L
     private const val MaxOfflineHours = 48L
-    private const val SatietyPerHour = 6
-    private const val HappinessPerHour = 4
-    private const val EnergyPerHour = 3
-    private const val HygienePerHour = 3
-    private const val FeedGain = 30
-    private const val SleepGain = 45
-    private const val CleanGain = 45
+    private const val SatietyPerHour = 7
+    private const val HappinessPerHour = 5
+    private const val EnergyPerHour = 4
+    private const val HygienePerHour = 4
+    private const val FeedGain = 35
+    private const val HotelEnergyGain = 70
+    private const val HotelHygieneGain = 10
+    private const val HotelHappinessGain = 5
+    private const val CleanGain = 50
+    private const val TrainXp = 15
+    private const val TrainEnergyCost = 22
+    private const val TrainSatietyCost = 12
+    private const val TrainHygieneCost = 10
+    private const val TrainHappinessGain = 6
+    const val TrainMinEnergy = 25
+    const val TrainMinSatiety = 20
+    const val QuizCoinReward = 6
     private const val FeedHygieneCost = 5
     private const val CareXp = 5
     private const val NoCareXpAbove = 90
@@ -90,15 +107,31 @@ object PetRules {
             hygiene = clamp(state.hygiene - FeedHygieneCost),
             xp = state.xp + careXp(state.satiety),
         )
-        PetAction.Sleep -> state.copy(
-            energy = clamp(state.energy + SleepGain),
+        PetAction.Hotel -> state.copy(
+            energy = clamp(state.energy + HotelEnergyGain),
+            hygiene = clamp(state.hygiene + HotelHygieneGain),
+            happiness = clamp(state.happiness + HotelHappinessGain),
             xp = state.xp + careXp(state.energy),
+        )
+        PetAction.Train -> state.copy(
+            energy = clamp(state.energy - TrainEnergyCost),
+            satiety = clamp(state.satiety - TrainSatietyCost),
+            hygiene = clamp(state.hygiene - TrainHygieneCost),
+            happiness = clamp(state.happiness + TrainHappinessGain),
+            xp = state.xp + TrainXp,
         )
         PetAction.Clean -> state.copy(
             hygiene = clamp(state.hygiene + CleanGain),
             happiness = clamp(state.happiness + FeedHygieneCost),
             xp = state.xp + careXp(state.hygiene),
         )
+    }
+
+    fun blockedBy(state: PetState, action: PetAction): PetBlock? = when {
+        action != PetAction.Train -> null
+        state.energy < TrainMinEnergy -> PetBlock.TooTired
+        state.satiety < TrainMinSatiety -> PetBlock.TooHungry
+        else -> null
     }
 
     fun answerQuiz(state: PetState, correct: Boolean): PetState = state.copy(

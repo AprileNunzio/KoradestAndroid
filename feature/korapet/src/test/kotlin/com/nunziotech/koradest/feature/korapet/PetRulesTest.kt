@@ -14,8 +14,8 @@ class PetRulesTest {
     fun statsDecayWithTimeAndAreCapped() {
         val start = PetState(lastUpdateMillis = 1_000L)
         val later = PetRules.decay(start, 1_000L + 2 * hour)
-        assertEquals(PetState.StartValue - 12, later.satiety)
-        assertEquals(PetState.StartValue - 8, later.happiness)
+        assertEquals(PetState.StartValue - 14, later.satiety)
+        assertEquals(PetState.StartValue - 10, later.happiness)
         val longAbsence = PetRules.decay(start, 1_000L + 500 * hour)
         assertTrue(longAbsence.satiety in 0..PetState.Max)
         assertEquals(0, longAbsence.satiety)
@@ -44,7 +44,7 @@ class PetRulesTest {
     fun careActionsRaiseStatsButNeverAboveMax() {
         val hungry = PetState(satiety = 10)
         val fed = PetRules.perform(hungry, PetAction.Feed)
-        assertEquals(40, fed.satiety)
+        assertEquals(45, fed.satiety)
         assertTrue(fed.xp > 0)
         val full = PetRules.perform(PetState(satiety = 95), PetAction.Feed)
         assertEquals(PetState.Max, full.satiety)
@@ -71,5 +71,29 @@ class PetRulesTest {
     @Test
     fun everyQuestionHasAValidCorrectOption() {
         PetQuiz.questions.forEach { assertTrue(it.correctIndex in it.options.indices) }
+    }
+
+    @Test
+    fun hotelRestoresEnergyAndCostsCoins() {
+        val tired = PetState(energy = 10)
+        val rested = PetRules.perform(tired, PetAction.Hotel)
+        assertEquals(80, rested.energy)
+        assertTrue(PetAction.Hotel.cost > PetAction.Feed.cost)
+    }
+
+    @Test
+    fun trainingNeedsEnergyAndFood() {
+        assertEquals(PetBlock.TooTired, PetRules.blockedBy(PetState(energy = 10), PetAction.Train))
+        assertEquals(PetBlock.TooHungry, PetRules.blockedBy(PetState(satiety = 5), PetAction.Train))
+        assertNull(PetRules.blockedBy(PetState(), PetAction.Train))
+        assertNull(PetRules.blockedBy(PetState(energy = 0), PetAction.Feed))
+        val trained = PetRules.perform(PetState(), PetAction.Train)
+        assertEquals(15, trained.xp)
+        assertTrue(trained.energy < PetState.StartValue)
+    }
+
+    @Test
+    fun everyActionHasAPositiveCost() {
+        PetAction.entries.forEach { assertTrue(it.cost > 0) }
     }
 }

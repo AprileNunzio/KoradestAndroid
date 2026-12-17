@@ -4,7 +4,9 @@ import android.content.Context
 import android.content.SharedPreferences
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.nunziotech.koradest.core.coins.CoinWallet
 import com.nunziotech.koradest.core.games.GameIds
+import com.nunziotech.koradest.core.games.GameSettingsRepository
 import com.nunziotech.koradest.core.games.GameStatsRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -13,7 +15,9 @@ import kotlin.random.Random
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
@@ -28,12 +32,21 @@ data class PetUiState(
     val pet: PetState = PetState(),
     val quiz: QuizState? = null,
     val evolvedTo: PetStage? = null,
+    val coins: Int = 0,
+    val reducedEffects: Boolean = false,
+    val activity: PetAction? = null,
+    val activityToken: Int = 0,
+    val notice: PetNotice? = null,
 )
+
+enum class PetNotice { NotEnoughCoins, TooTired, TooHungry }
 
 @HiltViewModel
 class PetViewModel @Inject constructor(
     @ApplicationContext context: Context,
     private val stats: GameStatsRepository,
+    private val wallet: CoinWallet,
+    settings: GameSettingsRepository,
 ) : ViewModel() {
 
     private val prefs: SharedPreferences = context.getSharedPreferences(PrefsName, Context.MODE_PRIVATE)
@@ -42,7 +55,9 @@ class PetViewModel @Inject constructor(
     private var sessionStartMillis = System.currentTimeMillis()
 
     private val mutableState = MutableStateFlow(PetUiState(pet = PetRules.decay(load(), System.currentTimeMillis())))
-    val state: StateFlow<PetUiState> = mutableState.asStateFlow()
+    val state: StateFlow<PetUiState> = combine(mutableState, wallet.state, settings.settings) { ui, coins, game ->
+        ui.copy(coins = coins.balance, reducedEffects = game.reducedEffects)
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(StopTimeoutMillis), mutableState.value)
 
     init {
         save(mutableState.value.pet)
@@ -55,11 +70,31 @@ class PetViewModel @Inject constructor(
     }
 
     fun perform(action: PetAction) {
-        mutate { current ->
-            val updated = PetRules.perform(current.pet, action)
-            current.copy(pet = updated, evolvedTo = PetRules.stageUp(current.pet, updated))
+        val before = mutableState.value.pet
+        val block = PetRules.blockedBy(before, action)
+        if (block != null) {
+            mutate { it.copy(notice = if (block == PetBlock.TooTired) PetNotice.TooTired else PetNotice.TooHungry) }
+            return
+        }
+        viewModelScope.launch {
+            if (!wallet.spend(action.cost)) {
+                mutate { it.copy(notice = PetNotice.NotEnoughCoins) }
+                return@launch
+            }
+            mutate { current ->
+                val updated = PetRules.perform(current.pet, action)
+                current.copy(
+                    pet = updated,
+                    evolvedTo = PetRules.stageUp(current.pet, updated),
+                    notice = null,
+                    activity = action,
+                    activityToken = current.activityToken + 1,
+                )
+            }
         }
     }
+
+    fun dismissNotice() = mutate { it.copy(notice = null) }
 
     fun startQuiz() {
         val index = PetQuiz.next(lastQuestion, random)
@@ -80,6 +115,7 @@ class PetViewModel @Inject constructor(
                 evolvedTo = PetRules.stageUp(state.pet, updated),
             )
         }
+        if (correct) viewModelScope.launch { wallet.earn(PetRules.QuizCoinReward) }
         stats.record(
             gameId = GameIds.Tamagotchi,
             score = if (correct) PetRules.QuizCorrectXp else 0,
@@ -141,6 +177,7 @@ class PetViewModel @Inject constructor(
         const val KeyCorrect = "quiz_correct"
         const val KeyLastUpdate = "last_update"
         const val TickMillis = 60_000L
+        const val StopTimeoutMillis = 5_000L
         const val MillisPerSecond = 1_000L
     }
 }
