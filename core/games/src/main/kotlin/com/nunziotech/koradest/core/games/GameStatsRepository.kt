@@ -2,6 +2,7 @@ package com.nunziotech.koradest.core.games
 
 import android.content.Context
 import android.content.SharedPreferences
+import com.nunziotech.koradest.core.coins.CoinWallet
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -13,6 +14,7 @@ import kotlinx.coroutines.flow.update
 @Singleton
 class GameStatsRepository @Inject constructor(
     @ApplicationContext context: Context,
+    private val wallet: CoinWallet,
 ) {
     private val prefs: SharedPreferences =
         context.getSharedPreferences(PrefsName, Context.MODE_PRIVATE)
@@ -22,6 +24,7 @@ class GameStatsRepository @Inject constructor(
 
     fun record(gameId: String, score: Int, won: Boolean, playSeconds: Int) {
         if (gameId.isBlank() || gameId.length > MaxIdLength) return
+        wallet.reward(playSeconds, won)
         synchronized(lock) {
             val current = _stats.value[gameId] ?: GameStats(gameId)
             val updated = current.withRound(

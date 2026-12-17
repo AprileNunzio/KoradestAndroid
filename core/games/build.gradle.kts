@@ -9,5 +9,6 @@ android {
 
 dependencies {
     implementation(libs.kotlinx.coroutines.android)
+    implementation(projects.core.coins)
     implementation(libs.javax.inject)
 }

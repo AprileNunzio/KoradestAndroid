@@ -71,6 +71,7 @@ dependencies {
     implementation(projects.core.data)
     implementation(projects.core.database)
     implementation(projects.core.network)
+    implementation(projects.core.coins)
     implementation(projects.core.security)
     implementation(projects.core.designsystem)
     implementation(projects.feature.home)
