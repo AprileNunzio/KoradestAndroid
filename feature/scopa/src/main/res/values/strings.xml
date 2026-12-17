@@ -12,7 +12,6 @@
     <string name="scopa_captured_line">Carte prese: tu %1$d, Kora %2$d</string>
     <string name="scopa_scope_line">Scope: tu %1$d, Kora %2$d</string>
     <string name="scopa_card_description">%1$s di %2$s</string>
-    <string name="scopa_card_hidden">Carta coperta</string>
     <string name="scopa_suit_coins">denari</string>
     <string name="scopa_suit_cups">coppe</string>
     <string name="scopa_suit_swords">spade</string>
@@ -39,8 +38,6 @@
     <string name="scopa_round_title">Fine della mano</string>
     <string name="scopa_round_cards">Carte: tu %1$d, Kora %2$d</string>
     <string name="scopa_round_coins">Denari: tu %1$d, Kora %2$d</string>
-    <string name="scopa_round_settebello">Settebello</string>
-    <string name="scopa_round_primiera">Primiera</string>
     <string name="scopa_round_scope">Scope: tu %1$d, Kora %2$d</string>
     <string name="scopa_round_winner_player">a te</string>
     <string name="scopa_round_winner_cpu">a Kora</string>

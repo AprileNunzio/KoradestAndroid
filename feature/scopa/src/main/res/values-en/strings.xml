@@ -12,7 +12,6 @@
     <string name="scopa_captured_line">Cards captured: you %1$d, Kora %2$d</string>
     <string name="scopa_scope_line">Sweeps: you %1$d, Kora %2$d</string>
     <string name="scopa_card_description">%1$s of %2$s</string>
-    <string name="scopa_card_hidden">Face-down card</string>
     <string name="scopa_suit_coins">coins</string>
     <string name="scopa_suit_cups">cups</string>
     <string name="scopa_suit_swords">swords</string>
@@ -39,8 +38,6 @@
     <string name="scopa_round_title">End of the round</string>
     <string name="scopa_round_cards">Cards: you %1$d, Kora %2$d</string>
     <string name="scopa_round_coins">Coins: you %1$d, Kora %2$d</string>
-    <string name="scopa_round_settebello">Seven of coins</string>
-    <string name="scopa_round_primiera">Primiera</string>
     <string name="scopa_round_scope">Sweeps: you %1$d, Kora %2$d</string>
     <string name="scopa_round_winner_player">you</string>
     <string name="scopa_round_winner_cpu">Kora</string>
