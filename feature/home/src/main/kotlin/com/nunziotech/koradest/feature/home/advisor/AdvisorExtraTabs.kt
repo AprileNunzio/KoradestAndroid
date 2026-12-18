@@ -1,5 +1,7 @@
 package com.nunziotech.koradest.feature.home.advisor
 
+import androidx.compose.ui.res.stringResource
+import com.nunziotech.koradest.feature.home.R
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -121,7 +123,7 @@ internal fun LazyListScope.iseeChecklistItems(checklist: IseeChecklistSummary?) 
                 ) {
                     Icon(Icons.AutoMirrored.Filled.FactCheck, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                     Text(
-                        text = "Checklist DSU ISEE & Giacenza Media",
+                        text = stringResource(R.string.advisor_ui_checklist_dsu_isee_giacenza_media),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.weight(1f),
@@ -177,16 +179,16 @@ private fun AranAuditSection(
                 modifier = Modifier.fillMaxWidth().padding(Spacing.M),
                 verticalArrangement = Arrangement.spacedBy(Spacing.Xs),
             ) {
-                Text("Verifica Stipendio vs Tabelle ARAN · $badge", style = MaterialTheme.typography.labelLarge, color = OnGradient)
+                Text(stringResource(R.string.advisor_ui_verifica_stipendio_vs_tabelle_aran, badge), style = MaterialTheme.typography.labelLarge, color = OnGradient)
                 FittedSingleLineText(
-                    text = "${MoneyFormatter.format(audit.expectedMonthlyGrossTotalCents)}/mese",
+                    text = stringResource(R.string.advisor_ui_mese, MoneyFormatter.format(audit.expectedMonthlyGrossTotalCents)),
                     style = MaterialTheme.typography.displaySmall,
                     fontWeight = FontWeight.Bold,
                     color = OnGradient,
                     minFontSize = 18.sp,
                 )
                 Text(
-                    text = "Tabellare ${MoneyFormatter.format(audit.expectedMonthlyBaseCents)} + ${audit.allowanceLabel} ${MoneyFormatter.format(audit.expectedMonthlyAllowanceCents)}",
+                    text = stringResource(R.string.advisor_ui_tabellare, MoneyFormatter.format(audit.expectedMonthlyBaseCents), audit.allowanceLabel, MoneyFormatter.format(audit.expectedMonthlyAllowanceCents)),
                     style = MaterialTheme.typography.bodyMedium,
                     color = OnGradient.copy(alpha = 0.92f),
                 )
@@ -198,14 +200,14 @@ private fun AranAuditSection(
                 modifier = Modifier.fillMaxWidth().padding(Spacing.M),
                 verticalArrangement = Arrangement.spacedBy(Spacing.S),
             ) {
-                Text("Profilo e Fascia ARAN", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.advisor_ui_profilo_e_fascia_aran), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
                 ChoiceChips(
                     options = AranRoleGroup.entries,
                     selected = audit.roleGroup,
                     label = { it.label },
                     onSelected = { onSelectAranProfile(it, null) },
                 )
-                Text("Fascia di anzianità (anni):", style = MaterialTheme.typography.labelLarge)
+                Text(stringResource(R.string.advisor_ui_fascia_di_anzianita_anni), style = MaterialTheme.typography.labelLarge)
                 if (autoDetectedStepYears != null) {
                     Text(
                         text = if (audit.seniorityStepYears == autoDetectedStepYears) {
@@ -251,7 +253,7 @@ private fun WhatIfExtraTaskCard(
             verticalArrangement = Arrangement.spacedBy(Spacing.S),
         ) {
             Text(
-                text = "Simulatore: quanto entra NETTO da PNRR / FIS / Esami?",
+                text = stringResource(R.string.advisor_ui_simulatore_quanto_entra_netto_da),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
             )
@@ -275,7 +277,7 @@ private fun WhatIfExtraTaskCard(
                 ) {
                     Icon(Icons.Filled.Warning, contentDescription = null, tint = MaterialTheme.colorScheme.error)
                     Text(
-                        text = "Questo compenso fa sconfinare una parte del reddito nello scaglione IRPEF superiore: tieni conto del conguaglio.",
+                        text = stringResource(R.string.advisor_ui_questo_compenso_fa_sconfinare_una),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.error,
                     )
@@ -299,7 +301,7 @@ private fun WhatIfEsperoTopUpCard(
             verticalArrangement = Arrangement.spacedBy(Spacing.S),
         ) {
             Text(
-                text = "Simulatore: versamento volontario Fondo Espero entro il 31/12",
+                text = stringResource(R.string.advisor_ui_simulatore_versamento_volontario_fondo_espero),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
             )
@@ -312,7 +314,7 @@ private fun WhatIfEsperoTopUpCard(
             LabelValue("Risparmio IRPEF immediato (${sim.marginalRatePercent}%)", "+${MoneyFormatter.format(sim.irpefSavingCents)}")
             LabelValue("Costo reale netto di tasca tua", MoneyFormatter.format(sim.realNetCostCents))
             Text(
-                text = "Quota deducibile applicata: ${MoneyFormatter.format(sim.deductiblePortionCents)} (entro il tetto annuo di 5.164,57 €).",
+                text = stringResource(R.string.advisor_ui_quota_deducibile_applicata_entro_il, MoneyFormatter.format(sim.deductiblePortionCents)),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

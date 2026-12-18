@@ -6,11 +6,6 @@ import com.nunziotech.koradest.module.scoring.RuleSource
 import com.nunziotech.koradest.module.scoring.ServiceKind
 import java.time.LocalDate
 
-/**
- * Tabella di valutazione titoli ATA terza fascia per il triennio 2017/2021 (D.M. 640 del 30 agosto 2017).
- * Introduce il dimezzamento delle certificazioni informatiche (0,60 AA/AT, 0,30 CS e assimilati)
- * con ricalcolo obbligatorio anche sui titoli dichiarati nei trienni anteriori.
- */
 object Dm640_2017Table {
 
     private val fullService = DecreeServiceRate(monthlyMilli = 500, yearCapMilli = 6000)

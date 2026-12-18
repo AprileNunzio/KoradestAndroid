@@ -5,7 +5,6 @@ import com.nunziotech.koradest.module.scoring.ServicePeriod
 import com.nunziotech.koradest.module.scoring.mobility.MobilityKind
 import java.time.LocalDate
 
-/** Coppia di servizi in conflitto con l'intervallo di sovrapposizione. */
 data class ServiceOverlap(
     val first: ServicePeriod,
     val second: ServicePeriod,
@@ -13,11 +12,6 @@ data class ServiceOverlap(
     val to: LocalDate,
 )
 
-/**
- * Rileva sovrapposizioni non ammesse tra servizi. È legittima solo la coesistenza tra un
- * contratto a tempo indeterminato e una supplenza su profilo diverso (art. 59 CCNL 2007 /
- * art. 70 CCNL 2019-21, mantenimento della titolarità): ogni altro incrocio è un errore di inserimento.
- */
 object ServiceOverlapDetector {
 
     fun detect(services: List<ServicePeriod>): List<ServiceOverlap> {
@@ -41,12 +35,10 @@ object ServiceOverlapDetector {
         return aPermanent != bPermanent && a.role != b.role
     }
 
-    /** Spezzoni orari su più scuole (completamento) entro l'orario pieno del profilo. */
     private fun isPartTimeCompletion(a: ServicePeriod, b: ServicePeriod): Boolean =
         a.weeklyHours < a.fullHours && b.weeklyHours < b.fullHours &&
             a.weeklyHours + b.weeklyHours <= maxOf(a.fullHours, b.fullHours)
 
-    /** Titolarità con trasferimento/assegnazione provvisoria registrata come periodo distinto. */
     private fun isMobility(a: ServicePeriod, b: ServicePeriod): Boolean =
         a.mobilityKind != MobilityKind.NONE || b.mobilityKind != MobilityKind.NONE
 }

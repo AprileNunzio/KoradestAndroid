@@ -3,31 +3,22 @@ package com.nunziotech.koradest.core.domain.calc
 import com.nunziotech.koradest.core.model.RentContractType
 import kotlin.math.roundToLong
 
-/**
- * Versioned Italian fiscal rules (TUIR, Legge di Bilancio 2024-2026, D.Lgs. 230/2021).
- * All monetary amounts are in euro cents.
- */
 object FiscalRules {
 
-    const val MedicalFranchiseCents = 12_911L // €129,11 (art. 15 c.1 lett. c TUIR)
-    const val MortgageInterestCapCents = 400_000L // €4.000,00 (art. 15 c.1 lett. b TUIR)
-    const val InsuranceCapCents = 53_000L // €530,00 (art. 15 c.1 lett. f TUIR)
-    const val TransportCapCents = 25_000L // €250,00 (art. 15 c.1 lett. i-decies TUIR)
-    const val ChildSportCapPerChildCents = 21_000L // €210,00 per figlio 5-18 anni (art. 15 c.1 lett. i-quinquies TUIR)
-    const val VeterinaryFranchiseCents = 12_911L // €129,11
-    const val VeterinaryCapCents = 55_000L // €550,00 (art. 15 c.1 lett. c-bis TUIR)
-    const val FondoEsperoDeductibleCapCents = 516_457L // €5.164,57 (art. 8 c.4 D.Lgs. 252/2005)
-    const val CartaDocenteAnnualCents = 50_000L // €500,00 (L. 107/2015, estesa 31/08 e 30/06)
-    const val IntegrativeTreatmentMaxCents = 120_000L // €1.200,00 (D.L. 3/2020)
+    const val MedicalFranchiseCents = 12_911L
+    const val MortgageInterestCapCents = 400_000L
+    const val InsuranceCapCents = 53_000L
+    const val TransportCapCents = 25_000L
+    const val ChildSportCapPerChildCents = 21_000L
+    const val VeterinaryFranchiseCents = 12_911L
+    const val VeterinaryCapCents = 55_000L
+    const val FondoEsperoDeductibleCapCents = 516_457L
+    const val CartaDocenteAnnualCents = 50_000L
+    const val IntegrativeTreatmentMaxCents = 120_000L
 
     fun educationCapPerChildCents(taxYear: Int): Long =
-        if (taxYear >= 2025) 100_000L else 80_000L // €1.000 dal 2025 (L. 207/2024), €800 fino al 2024
+        if (taxYear >= 2025) 100_000L else 80_000L
 
-    /**
-     * Progressive gross IRPEF (art. 11 TUIR).
-     * 2024-2025: 23% up to €28k, 35% €28k-€50k, 43% >€50k (D.Lgs. 216/2023 & L. 207/2024).
-     * 2026+: 23% up to €28k, 33% €28k-€50k, 43% >€50k (Legge di Bilancio 2026).
-     */
     fun grossIrpefCents(taxableIncomeCents: Long, taxYear: Int): Long {
         if (taxableIncomeCents <= 0L) return 0L
         val middleRate = if (taxYear >= 2026) 33L else 35L
@@ -43,9 +34,6 @@ object FiscalRules {
         else -> 43
     }
 
-    /**
-     * Employment income tax deduction (art. 13 TUIR, riforma 2024+).
-     */
     fun employmentDeductionCents(
         taxableIncomeCents: Long,
         workDays: Int = 365,
@@ -72,11 +60,6 @@ object FiscalRules {
         return (annualBase * ratio).roundToLong() + extra65
     }
 
-    /**
-     * New Cuneo Fiscale 2025+ (L. 207/2024, art. 1 commi 4-9):
-     * - Income <= €20.000: tax-free cash bonus (7.1% / 5.3% / 4.8%)
-     * - Income €20.000 - €40.000: additional IRPEF deduction (€1.000 up to €32k, tapering to €0 at €40k)
-     */
     fun cuneo2025AdditionalDeductionCents(taxableIncomeCents: Long, taxYear: Int): Long {
         if (taxYear < 2025 || taxableIncomeCents <= 2_000_000L || taxableIncomeCents > 4_000_000L) return 0L
         if (taxableIncomeCents <= 3_200_000L) return 100_000L
@@ -94,12 +77,6 @@ object FiscalRules {
         return (taxableIncomeCents * rateThousandths) / 1_000L
     }
 
-    /**
-     * Trattamento Integrativo (ex Bonus Renzi, D.L. 3/2020):
-     * - Full €1.200 if income <= €15.000 and gross IRPEF > (employment deduction - €75)
-     * - Between €15.000 and €28.000 only if specific deductions exceed gross IRPEF (up to €1.200)
-     * - €0 above €28.000
-     */
     fun integrativeTreatmentEntitlementCents(
         taxableIncomeCents: Long,
         grossIrpefCents: Long,
@@ -118,9 +95,6 @@ object FiscalRules {
         }
     }
 
-    /**
-     * Rent tax deduction (art. 16 TUIR).
-     */
     fun rentDeductionCents(
         taxableIncomeCents: Long,
         annualRentCents: Long,
@@ -128,8 +102,8 @@ object FiscalRules {
         userAge: Int?,
     ): Long {
         if (annualRentCents <= 0L || taxableIncomeCents <= 0L) return 0L
-        val lowThreshold = 1_549_371L // €15.493,71
-        val highThreshold = 3_098_741L // €30.987,41
+        val lowThreshold = 1_549_371L
+        val highThreshold = 3_098_741L
         return when (rentType) {
             RentContractType.UNDER_31 -> {
                 if ((userAge != null && userAge >= 31) || taxableIncomeCents > lowThreshold) 0L
@@ -153,9 +127,6 @@ object FiscalRules {
         }
     }
 
-    /**
-     * Spouse dependent deduction (art. 12 c.1 lett. a TUIR, simplified).
-     */
     fun spouseDeductionCents(taxableIncomeCents: Long): Long = when {
         taxableIncomeCents <= 0L || taxableIncomeCents >= 8_000_000L -> 0L
         taxableIncomeCents <= 1_500_000L -> {
@@ -165,9 +136,6 @@ object FiscalRules {
         else -> (69_000.0 * ((8_000_000.0 - taxableIncomeCents.toDouble()) / 4_000_000.0)).roundToLong()
     }
 
-    /**
-     * Dependent child >= 21 years old deduction (art. 12 c.1 lett. c TUIR, post-AUU).
-     */
     fun childOver21DeductionCents(taxableIncomeCents: Long, childrenOver21Count: Int): Long {
         if (childrenOver21Count <= 0 || taxableIncomeCents <= 0L) return 0L
         val threshold = 9_500_000L + (childrenOver21Count - 1) * 1_500_000L
@@ -176,9 +144,6 @@ object FiscalRules {
         return (perChild * childrenOver21Count).coerceAtLeast(0L)
     }
 
-    /**
-     * Estimated monthly Assegno Unico Universale (D.Lgs. 230/2021, 2025-2026 ISTAT-indexed values).
-     */
     fun estimateMonthlyAuuCents(
         iseeCents: Long?,
         minorChildrenCount: Int,
@@ -188,13 +153,13 @@ object FiscalRules {
     ): Long {
         val totalEligible = minorChildrenCount + adultChildren18To20Count
         if (totalEligible <= 0) return 0L
-        val isee = iseeCents ?: Long.MAX_VALUE // Without ISEE, INPS pays minimum tier
+        val isee = iseeCents ?: Long.MAX_VALUE
         val minorBase = when {
-            isee <= 1_722_733L -> 20_100L // ~€201/mese
+            isee <= 1_722_733L -> 20_100L
             isee <= 2_500_000L -> 16_000L
             isee <= 3_500_000L -> 11_500L
             isee <= 4_550_000L -> 7_500L
-            else -> 5_750L // minimo senza ISEE o >€45.500
+            else -> 5_750L
         }
         val adultBase = when {
             isee <= 1_722_733L -> 9_770L
@@ -208,8 +173,8 @@ object FiscalRules {
         } else {
             0L
         }
-        val under1Bonus = under1ChildrenCount * (minorBase / 2L) // +50% per figli <1 anno
-        val disabilityBonus = disabledChildrenCount * 10_500L // maggiorazione media disabilità
+        val under1Bonus = under1ChildrenCount * (minorBase / 2L)
+        val disabilityBonus = disabledChildrenCount * 10_500L
         return minorChildrenCount * minorBase +
             adultChildren18To20Count * adultBase +
             thirdChildBonus +

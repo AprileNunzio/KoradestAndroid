@@ -1,5 +1,7 @@
 package com.nunziotech.koradest.feature.home.advisor
 
+import androidx.compose.ui.res.stringResource
+import com.nunziotech.koradest.feature.home.R
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -224,7 +226,7 @@ fun AdvisorScreen(
 
                 item(key = "disclaimer") {
                     Text(
-                        text = "Nota informativa: i calcoli sono stime basate su TUIR, Leggi di Bilancio, INPS e accordi ARAN/CCNL vigenti e sui dati presenti in Koradest. Non sostituiscono la dichiarazione ufficiale tramite CAF, commercialista o 730 precompilato Agenzia delle Entrate.",
+                        text = stringResource(R.string.advisor_ui_nota_informativa_i_calcoli_sono),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.fillMaxWidth().padding(top = Spacing.Xs, bottom = Spacing.L),

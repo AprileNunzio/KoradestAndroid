@@ -10,13 +10,10 @@ import com.nunziotech.koradest.core.model.StaffCategory
 import java.time.LocalDate
 
 enum class SummerFinancialOutcome {
-    /** Stipendio regolare tutto l'anno (ruolo o contratto al 31/08). */
     CONTINUOUS_SALARY,
 
-    /** Aspettativa ex art. 70 / art. 59: al 30/06 rientra sul profilo di ruolo con stipendio regolare in estate. */
     RETURN_TO_TENURE,
 
-    /** Contratto a termine al 30/06 o supplenza breve: possibili ferie monetizzate + domanda NASpI. */
     CONTRACT_END_NASPI_AND_LEAVE,
 }
 
@@ -32,14 +29,9 @@ data class AbsenceFinancialImpact(
     val seniorityInterruptedDays: Int,
 )
 
-/**
- * Calcola l'impatto economico sul bilancio personale delle assenze dell'anno scolastico
- * e la proiezione estiva (stipendio continuo, rientro sul ruolo ex art. 70 oppure fine contratto/NASpI).
- */
 object AbsenceFinancialImpactCalculator {
 
     private const val DaysPerSalaryMonth = 30L
-    // Stima conservativa indennità accessoria giornaliera (CIA ATA / RPD Docenti) soggetta a trattenuta Brunetta
     private const val DefaultBrunettaAtaDailyCents = 450L
     private const val DefaultBrunettaTeacherDailyCents = 750L
 

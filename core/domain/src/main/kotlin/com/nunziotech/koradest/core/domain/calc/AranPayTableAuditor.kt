@@ -24,7 +24,7 @@ data class AranPayAuditResult(
     val roleGroup: AranRoleGroup,
     val seniorityStepYears: Int,
     val expectedMonthlyBaseCents: Long,
-    val expectedMonthlyAllowanceCents: Long, // RPD or CIA
+    val expectedMonthlyAllowanceCents: Long,
     val allowanceLabel: String,
     val expectedMonthlyGrossTotalCents: Long,
     val observedMonthlyGrossCents: Long?,
@@ -35,15 +35,10 @@ data class AranPayAuditResult(
     val legalReference: String,
 )
 
-/**
- * Official CCNL Istruzione e Ricerca (ARAN 2019-2021 / 2022-2024) monthly gross tabular pay
- * (1/12 of annual tabular salary) + RPD/CIA allowances by seniority bracket (0, 9, 15, 21, 28, 35).
- */
 object AranPayTableAuditor {
 
     val Steps = listOf(0, 9, 15, 21, 28, 35)
 
-    // Indicative monthly tabular gross (annual / 12) in euro cents, CCNL Istruzione e Ricerca
     private val MonthlyBaseTable: Map<AranRoleGroup, Map<Int, Long>> = mapOf(
         AranRoleGroup.DOCENTE_INFANZIA_PRIMARIA to mapOf(
             0 to 176_800L, 9 to 195_100L, 15 to 213_600L, 21 to 232_200L, 28 to 251_000L, 35 to 263_500L,
@@ -152,7 +147,7 @@ object AranPayTableAuditor {
                 "compenso individuale" in desc || "indennita" in desc || "indennità" in desc
         }
         val observed = latestOrdinary.grossCents
-        val underpaidThreshold = (expectedTotal * 88L) / 100L // tolerance for part-time/absences
+        val underpaidThreshold = (expectedTotal * 88L) / 100L
 
         val (status, summary) = when {
             !hasAllowanceLine -> AranAuditStatus.MISSING_ALLOWANCE to

@@ -20,10 +20,6 @@ import com.nunziotech.koradest.core.designsystem.theme.Spacing
 import com.nunziotech.koradest.core.model.NoipaSyncProgress
 import com.nunziotech.koradest.core.model.NoipaSyncStage
 
-/**
- * Barra discreta in cima all'app visibile solo durante la sincronizzazione NoiPA in background,
- * per mostrare in tempo reale l'avanzamento mentre l'utente naviga liberamente.
- */
 @Composable
 internal fun NoipaLiveSyncBar(
     progress: NoipaSyncProgress,

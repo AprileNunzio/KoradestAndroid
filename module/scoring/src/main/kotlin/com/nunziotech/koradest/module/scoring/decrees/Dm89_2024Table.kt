@@ -6,13 +6,6 @@ import com.nunziotech.koradest.module.scoring.RuleSource
 import com.nunziotech.koradest.module.scoring.ServiceKind
 import java.time.LocalDate
 
-/**
- * Tabella di valutazione titoli ATA terza fascia per il triennio 2024/2027 (D.M. 89 del 21 maggio 2024).
- * - Introduce il profilo Operatore Scolastico (A/6) e il requisito CIAD (obbligatorio per tutti i profili tranne CS).
- * - Uniforma le nuove certificazioni informatiche a 0,25 punti su tutti i profili.
- * - Applica la clausola di salvaguardia (Nota L, Allegato A): i titoli informatici già valutati sullo stesso
- *   profilo fino al D.M. 50/2021 incluso conservano il punteggio acquisito (0,60 AA/AT; 0,30 CS e assimilati).
- */
 object Dm89_2024Table {
 
     private val fullService = DecreeServiceRate(monthlyMilli = 500, yearCapMilli = 6000)

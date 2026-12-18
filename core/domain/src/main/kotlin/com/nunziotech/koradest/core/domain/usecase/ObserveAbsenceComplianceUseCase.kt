@@ -15,7 +15,6 @@ import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 
-/** Stato contrattuale usato dalla sezione Assenze per abilitare l'inserimento e segnalare anomalie. */
 data class AbsenceCompliance(
     val inService: Boolean,
     val current: CurrentService?,

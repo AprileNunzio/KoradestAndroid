@@ -1,5 +1,6 @@
 package com.nunziotech.koradest.core.designsystem.rich
 
+import androidx.compose.ui.res.stringResource
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -78,9 +79,6 @@ import com.nunziotech.koradest.core.designsystem.theme.LocalReduceMotion
 import com.nunziotech.koradest.core.designsystem.theme.Spacing
 import kotlin.math.roundToInt
 
-/**
- * Emotional state for Kora, Koradest's original teal-owl financial & school mentor.
- */
 enum class KoraMood {
     HAPPY,
     THINKING,
@@ -96,10 +94,6 @@ private fun KoraMood.drawableRes(): Int = when (this) {
     KoraMood.CELEBRATING -> R.drawable.mascot_kora_celebrating
 }
 
-/**
- * Animated Kora owl avatar with gentle floating/breathing motion.
- * Automatically disables animation when [LocalReduceMotion] is enabled.
- */
 @Composable
 fun KoraMascotAvatar(
     mood: KoraMood,
@@ -171,12 +165,6 @@ fun KoraMascotAvatar(
     )
 }
 
-/**
- * Floating contextual Kora assistant overlay.
- * Renders a compact animated owl button that can be freely dragged anywhere on screen
- * and expands into an accessible speech-bubble card with contextual tips, an optional
- * section action, and a "Gioca" button for the built-in school word challenge.
- */
 @Composable
 fun KoraAssistantOverlay(
     mood: KoraMood,
@@ -218,7 +206,6 @@ fun KoraAssistantOverlay(
         val currentX = marginPx + posXFraction.coerceIn(0f, 1f) * maxOffsetX
         val currentY = marginPx + posYFraction.coerceIn(0f, 1f) * maxOffsetY
 
-        // Dismiss scrim + centered popup card when expanded
         AnimatedVisibility(
             visible = expanded,
             enter = fadeIn(tween(180)),
@@ -269,7 +256,7 @@ fun KoraAssistantOverlay(
                             )
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = "Kora · Consulente",
+                                    text = stringResource(R.string.kora_mascot_kora_consulente),
                                     style = MaterialTheme.typography.labelMedium,
                                     color = MaterialTheme.colorScheme.primary,
                                     fontWeight = FontWeight.SemiBold,
@@ -286,7 +273,7 @@ fun KoraAssistantOverlay(
                             ) {
                                 Icon(
                                     imageVector = Icons.Filled.Close,
-                                    contentDescription = "Chiudi consiglio di Kora",
+                                    contentDescription = stringResource(R.string.kora_mascot_chiudi_consiglio_di_kora),
                                 )
                             }
                         }
@@ -335,7 +322,7 @@ fun KoraAssistantOverlay(
                             }
                         }
                         Text(
-                            text = "Suggerimento: tieni premuto e trascina Kora ovunque sullo schermo.",
+                            text = stringResource(R.string.kora_mascot_suggerimento_tieni_premuto_e_trascina),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.75f),
                         )
@@ -344,7 +331,6 @@ fun KoraAssistantOverlay(
             }
         }
 
-        // Compact freely-draggable floating Kora launcher button
         Surface(
             shape = CircleShape,
             color = MaterialTheme.colorScheme.surfaceContainerHighest,

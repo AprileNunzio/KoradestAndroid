@@ -75,4 +75,7 @@
     <string name="ds_exit_message">I progressi di questa partita non ancora salvati andranno persi.</string>
     <string name="ds_exit_confirm">Esci</string>
     <string name="ds_exit_cancel">Continua a giocare</string>
+    <string name="kora_mascot_kora_consulente">Kora · Consulente</string>
+    <string name="kora_mascot_chiudi_consiglio_di_kora">Chiudi consiglio di Kora</string>
+    <string name="kora_mascot_suggerimento_tieni_premuto_e_trascina">Suggerimento: tieni premuto e trascina Kora ovunque sullo schermo.</string>
 </resources>

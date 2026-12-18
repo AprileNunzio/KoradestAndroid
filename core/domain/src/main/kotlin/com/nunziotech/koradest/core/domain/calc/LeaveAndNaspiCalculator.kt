@@ -121,8 +121,6 @@ object LeaveAndNaspiCalculator {
         val isArt70 = currentService?.isArt70Leave == true
         val personalLimit = if (isShortSub) ShortSubUnpaidPersonalLeaveLimit else PaidPersonalLeaveLimit
         val personalPaid = !isShortSub
-        // Ex art. 59 / art. 70: al termine della supplenza al 30/06 il dipendente di ruolo non cessa il
-        // rapporto ma rientra sulla sede di titolarità, quindi le ferie residue si fruiscono e non si monetizzano.
         val monetizable = !isArt70 && contract in setOf(
             ContractType.FIXED_TERM_UNTIL_30_JUNE,
             ContractType.SHORT_SUBSTITUTION,

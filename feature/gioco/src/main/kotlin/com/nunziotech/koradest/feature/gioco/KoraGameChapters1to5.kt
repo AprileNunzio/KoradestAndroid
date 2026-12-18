@@ -17,7 +17,6 @@ internal data class LevelSeed(
 internal object KoraGameChapters1to5 {
 
     val seeds: List<LevelSeed> = listOf(
-        // ==================== CAPITOLO 1: PRIMI PASSI & NOIPA (1-10) ====================
         LevelSeed(
             1, 1, "Il Cedolino NoiPA", "Le voci base dello stipendio", LevelChallenge.CLASSIC,
             listOf("NOIPA", "NETTO", "LORDO", "IRPEF", "PAGA"),
@@ -139,7 +138,6 @@ internal object KoraGameChapters1to5 {
             "Ottimo lavoro! Sei pronto per il Capitolo 2 dedicato al Contratto Collettivo CCNL.",
         ),
 
-        // ==================== CAPITOLO 2: CCNL & ORARIO DI SERVIZIO (11-20) ====================
         LevelSeed(
             11, 2, "Orario Frontale", "Le ore di lezione per ordine", LevelChallenge.CLASSIC,
             listOf("ORARIO", "CLASSE", "SCUOLA", "LEZIONE", "ORE"),
@@ -261,7 +259,6 @@ internal object KoraGameChapters1to5 {
             "Capitolo 2 completato! Ti aspetta ora il Capitolo 3 su GPS, Supplenze e Concorsi.",
         ),
 
-        // ==================== CAPITOLO 3: GPS, SUPPLENZE & CONCORSI (21-30) ====================
         LevelSeed(
             21, 3, "GPS Prima e Seconda", "Come funzionano le graduatorie", LevelChallenge.CLASSIC,
             listOf("PUNTI", "FASCIA", "BANDO", "TITOLI", "SCUOLA"),
@@ -383,7 +380,6 @@ internal object KoraGameChapters1to5 {
             "Fantastico! Ora nel Capitolo 4 scopriamo tutti i segreti di Ferie, Permessi e Legge 104.",
         ),
 
-        // ==================== CAPITOLO 4: FERIE, PERMESSI & LEGGE 104 (31-40) ====================
         LevelSeed(
             31, 4, "30 o 32 Giorni Ferie", "Come maturano le ferie a scuola", LevelChallenge.CLASSIC,
             listOf("FERIE", "ESTATE", "RIPOSO", "GIORNI", "ANNO"),
@@ -505,7 +501,6 @@ internal object KoraGameChapters1to5 {
             "Straordinario! Nel Capitolo 5 entriamo nel cuore di Fisco, 730 e ISEE.",
         ),
 
-        // ==================== CAPITOLO 5: FISCO, 730 & ISEE (41-50) ====================
         LevelSeed(
             41, 5, "Spese Mediche 19%", "La franchigia di 129,11 €", LevelChallenge.CLASSIC,
             listOf("MEDICO", "SPESE", "CURA", "FISCO", "CREDITO"),

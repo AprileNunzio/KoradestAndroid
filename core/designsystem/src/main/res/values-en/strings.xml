@@ -75,4 +75,7 @@
     <string name="ds_exit_message">Progress in this game that has not been saved yet will be lost.</string>
     <string name="ds_exit_confirm">Leave</string>
     <string name="ds_exit_cancel">Keep playing</string>
+    <string name="kora_mascot_kora_consulente">Kora · Advisor</string>
+    <string name="kora_mascot_chiudi_consiglio_di_kora">Close Kora\'s tip</string>
+    <string name="kora_mascot_suggerimento_tieni_premuto_e_trascina">Tip: press and hold, then drag Kora anywhere on the screen.</string>
 </resources>

@@ -85,7 +85,6 @@ class NotificationOnboardingViewModel @Inject constructor(
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
-                // Keep preference/scheduling errors from crashing the app
             }
         }
     }

@@ -4,9 +4,6 @@ import com.nunziotech.koradest.module.scoring.AtaProfile
 import java.time.LocalDate
 import kotlinx.serialization.Serializable
 
-/**
- * Evento di mobilità o stato particolare associato a un periodo di servizio scolastico.
- */
 @Serializable
 enum class MobilityKind {
     NONE,
@@ -17,10 +14,6 @@ enum class MobilityKind {
     ROLE_TRANSITION,
 }
 
-/**
- * Segmento temporale effettivo e disgiunto dopo la risoluzione di aspettative Art. 70
- * (ex Art. 59) e passaggi di ruolo.
- */
 data class EffectiveServiceSegment(
     val sourcePeriodId: String,
     val role: AtaProfile?,
@@ -33,10 +26,6 @@ data class EffectiveServiceSegment(
     val keptTenureRole: AtaProfile? = null,
 )
 
-/**
- * Finestra di supplenza su altro profilo/ordine svolta in aspettativa Art. 70 (ex Art. 59)
- * con conservazione della titolarità sul profilo di ruolo [tenureRole].
- */
 data class Art70Window(
     val tenureRole: AtaProfile?,
     val substitutionRole: AtaProfile?,
@@ -46,9 +35,6 @@ data class Art70Window(
     val summerReturnOn: LocalDate?,
 )
 
-/**
- * Passaggio di ruolo definitivo da un profilo precedente [fromRole] a un nuovo profilo [toRole].
- */
 data class RoleTransition(
     val fromRole: AtaProfile?,
     val toRole: AtaProfile?,

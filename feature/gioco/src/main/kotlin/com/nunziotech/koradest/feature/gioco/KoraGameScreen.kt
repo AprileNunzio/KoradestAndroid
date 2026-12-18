@@ -1,5 +1,6 @@
 package com.nunziotech.koradest.feature.gioco
 
+import androidx.compose.ui.res.stringResource
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -228,13 +229,13 @@ private fun LevelMapContent(
                 ) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = "Torna indietro",
+                        contentDescription = stringResource(R.string.kora_game_torna_indietro),
                         tint = GamePalette3D.TextPrimary,
                     )
                 }
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "Kora Parole · 100 Livelli",
+                        text = stringResource(R.string.kora_game_kora_parole_100_livelli),
                         color = GamePalette3D.TextPrimary,
                         fontSize = 20.sp,
                         fontWeight = FontWeight.ExtraBold,
@@ -242,7 +243,7 @@ private fun LevelMapContent(
                         overflow = TextOverflow.Ellipsis,
                     )
                     Text(
-                        text = "10 Capitoli, sfide sempre nuove e 100 Pillole di Scuola!",
+                        text = stringResource(R.string.kora_game_10_capitoli_sfide_sempre_nuove),
                         color = GamePalette3D.TextSecondary,
                         fontSize = 12.sp,
                         maxLines = 2,
@@ -251,7 +252,6 @@ private fun LevelMapContent(
             }
         }
 
-        // 3D Hero Rank & XP Card
         item {
             val xpFraction = (progress.totalXp.toFloat() / progress.nextRankXp.toFloat()).coerceIn(0f, 1f)
             Surface(
@@ -296,7 +296,7 @@ private fun LevelMapContent(
                                 fontWeight = FontWeight.ExtraBold,
                             )
                             Text(
-                                text = "${progress.totalXp} XP · Livello ${progress.highestUnlockedLevel}/${KoraGameCatalog.levels.size}",
+                                text = stringResource(R.string.kora_game_xp_livello, progress.totalXp, progress.highestUnlockedLevel, KoraGameCatalog.levels.size),
                                 color = GamePalette3D.TextSecondary,
                                 fontSize = 13.sp,
                                 fontWeight = FontWeight.Medium,
@@ -347,7 +347,6 @@ private fun LevelMapContent(
             }
         }
 
-        // Mode switcher: Level Map vs School Notebook
         item {
             Row(
                 modifier = Modifier
@@ -376,7 +375,6 @@ private fun LevelMapContent(
         }
 
         if (selectedTab == 0) {
-            // 10 Chapter Selector Pills
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(Spacing.S)) {
                     Row(
@@ -408,7 +406,7 @@ private fun LevelMapContent(
                                     .padding(horizontal = 14.dp, vertical = 8.dp),
                             ) {
                                 Text(
-                                    text = "Cap. ${ch.number}",
+                                    text = stringResource(R.string.kora_game_cap, ch.number),
                                     color = when {
                                         isSelected -> Color(0xFF041418)
                                         chapterUnlocked -> GamePalette3D.TextPrimary
@@ -428,13 +426,13 @@ private fun LevelMapContent(
                     ) {
                         Column(modifier = Modifier.padding(horizontal = Spacing.M, vertical = Spacing.S)) {
                             Text(
-                                text = "Capitolo ${activeChapter.number} · ${activeChapter.title}",
+                                text = stringResource(R.string.kora_game_capitolo, activeChapter.number, activeChapter.title),
                                 color = GamePalette3D.NeonCyan,
                                 fontSize = 14.sp,
                                 fontWeight = FontWeight.ExtraBold,
                             )
                             Text(
-                                text = "${activeChapter.subtitle} (Livelli ${(activeChapter.number - 1) * 10 + 1}–${activeChapter.number * 10})",
+                                text = stringResource(R.string.kora_game_livelli, activeChapter.subtitle, (activeChapter.number - 1) * 10 + 1, activeChapter.number * 10),
                                 color = GamePalette3D.TextSecondary,
                                 fontSize = 12.sp,
                             )
@@ -472,13 +470,13 @@ private fun LevelMapContent(
                         ) {
                             KoraMascotAvatar(mood = KoraMood.THINKING, size = 64.dp, contentDescription = null)
                             Text(
-                                text = "Nessuna Pillola di Scuola ancora sbloccata",
+                                text = stringResource(R.string.kora_game_nessuna_pillola_di_scuola_ancora),
                                 color = GamePalette3D.TextPrimary,
                                 fontWeight = FontWeight.Bold,
                                 textAlign = TextAlign.Center,
                             )
                             Text(
-                                text = "Supera il Livello 1 per sbloccare la prima scheda normativa sulla scuola e aggiungerla al tuo Quaderno!",
+                                text = stringResource(R.string.kora_game_supera_il_livello_1_per),
                                 color = GamePalette3D.TextSecondary,
                                 fontSize = 13.sp,
                                 textAlign = TextAlign.Center,
@@ -487,7 +485,7 @@ private fun LevelMapContent(
                                 onClick = { onStartLevel(1) },
                                 colors = ButtonDefaults.buttonColors(containerColor = GamePalette3D.NeonTeal),
                             ) {
-                                Text("Gioca Livello 1", fontWeight = FontWeight.Bold, color = Color(0xFF04101B))
+                                Text(stringResource(R.string.kora_game_gioca_livello_1), fontWeight = FontWeight.Bold, color = Color(0xFF04101B))
                             }
                         }
                     }
@@ -522,7 +520,7 @@ private fun LevelMapContent(
                             }
                             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                 Text(
-                                    text = "Livello ${level.number} · ${level.lesson.title}",
+                                    text = stringResource(R.string.kora_game_livello, level.number, level.lesson.title),
                                     color = GamePalette3D.TextPrimary,
                                     fontWeight = FontWeight.Bold,
                                     fontSize = 14.sp,
@@ -580,7 +578,6 @@ private fun LevelCard3D(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(Spacing.M),
             ) {
-                // 3D Level Number Medallion
                 Box(
                     modifier = Modifier
                         .size(50.dp)
@@ -604,7 +601,7 @@ private fun LevelCard3D(
                     } else {
                         Icon(
                             imageVector = Icons.Filled.Lock,
-                            contentDescription = "Bloccato",
+                            contentDescription = stringResource(R.string.kora_game_bloccato),
                             tint = Color.White.copy(alpha = 0.45f),
                         )
                     }
@@ -683,7 +680,7 @@ private fun LevelCard3D(
                     ) {
                         Icon(
                             imageVector = Icons.Filled.PlayArrow,
-                            contentDescription = "Gioca livello ${level.number}",
+                            contentDescription = stringResource(R.string.kora_game_gioca_livello, level.number),
                             tint = Color(0xFF041221),
                         )
                     }
@@ -707,7 +704,7 @@ private fun LevelCard3D(
                         modifier = Modifier.size(16.dp),
                     )
                     Text(
-                        text = "Rileggi Pillola: ${level.lesson.title}",
+                        text = stringResource(R.string.kora_game_rileggi_pillola, level.lesson.title),
                         color = GamePalette3D.NeonEmerald,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.SemiBold,
@@ -751,7 +748,6 @@ private fun ActivePlayContent(
             .padding(horizontal = Spacing.M, vertical = Spacing.S),
         verticalArrangement = Arrangement.spacedBy(Spacing.S),
     ) {
-        // Top HUD Bar
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
@@ -766,13 +762,13 @@ private fun ActivePlayContent(
             ) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = "Torna alla mappa",
+                    contentDescription = stringResource(R.string.kora_game_torna_alla_mappa),
                     tint = GamePalette3D.TextPrimary,
                 )
             }
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "Liv. ${round.level.number} · ${round.level.title}",
+                    text = stringResource(R.string.kora_game_liv, round.level.number, round.level.title),
                     color = GamePalette3D.TextPrimary,
                     fontSize = 14.sp,
                     fontWeight = FontWeight.ExtraBold,
@@ -797,7 +793,6 @@ private fun ActivePlayContent(
                     overflow = TextOverflow.Ellipsis,
                 )
             }
-            // Timer Pill
             Row(
                 modifier = Modifier
                     .clip(CircleShape)
@@ -828,7 +823,6 @@ private fun ActivePlayContent(
             }
         }
 
-        // Score + Combo + Early-Complete Bar
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
@@ -885,7 +879,7 @@ private fun ActivePlayContent(
                         modifier = Modifier.size(16.dp),
                     )
                     Spacer(modifier = Modifier.width(4.dp))
-                    Text("Sblocca Pillola", fontSize = 12.sp, fontWeight = FontWeight.ExtraBold)
+                    Text(stringResource(R.string.kora_game_sblocca_pillola), fontSize = 12.sp, fontWeight = FontWeight.ExtraBold)
                 }
             } else {
                 Star3DRow(stars = round.currentStars, starSize = 20.dp)
@@ -899,7 +893,6 @@ private fun ActivePlayContent(
             threeStarScore = round.level.threeStarScore,
         )
 
-        // Live Word Preview / Feedback Pill
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -953,7 +946,7 @@ private fun ActivePlayContent(
                 }
             } else {
                 Text(
-                    text = "Trascina il dito sulle lettere adiacenti per formare parole",
+                    text = stringResource(R.string.kora_game_trascina_il_dito_sulle_lettere),
                     color = GamePalette3D.TextSecondary.copy(alpha = 0.8f),
                     fontSize = 12.sp,
                     textAlign = TextAlign.Center,
@@ -961,7 +954,6 @@ private fun ActivePlayContent(
             }
         }
 
-        // Centerpiece 3D Word Grid (clamped width for tablets)
         Box(
             modifier = Modifier.fillMaxWidth(),
             contentAlignment = Alignment.Center,
@@ -981,7 +973,6 @@ private fun ActivePlayContent(
             )
         }
 
-        // Power-up Dock: Hint & Shuffle
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(Spacing.S),
@@ -1005,7 +996,7 @@ private fun ActivePlayContent(
                 )
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(
-                    text = "Indizio (${round.hintsRemaining})",
+                    text = stringResource(R.string.kora_game_indizio, round.hintsRemaining),
                     color = if (round.hintsRemaining > 0) GamePalette3D.NeonGold else GamePalette3D.TextSecondary,
                     fontWeight = FontWeight.Bold,
                 )
@@ -1029,14 +1020,13 @@ private fun ActivePlayContent(
                 )
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(
-                    text = "Mescola (${round.shufflesRemaining})",
+                    text = stringResource(R.string.kora_game_mescola, round.shufflesRemaining),
                     color = if (round.shufflesRemaining > 0) GamePalette3D.NeonCyan else GamePalette3D.TextSecondary,
                     fontWeight = FontWeight.Bold,
                 )
             }
         }
 
-        // Found words ticker
         if (round.foundWords.isNotEmpty()) {
             Row(
                 modifier = Modifier
@@ -1087,7 +1077,7 @@ private fun VictoryContent(
         KoraMascotAvatar(mood = KoraMood.CELEBRATING, size = 86.dp, contentDescription = null)
 
         Text(
-            text = "Livello ${round.level.number} Superato!",
+            text = stringResource(R.string.kora_game_livello_superato, round.level.number),
             color = GamePalette3D.NeonGold,
             fontSize = 24.sp,
             fontWeight = FontWeight.Black,
@@ -1105,7 +1095,6 @@ private fun VictoryContent(
             StatBadge3D("Parole", "${round.foundWords.size}", GamePalette3D.NeonEmerald)
         }
 
-        // Unlocked School Lesson 3D Knowledge Card
         SchoolLessonCard3D(
             levelNumber = round.level.number,
             lesson = lesson,
@@ -1129,7 +1118,7 @@ private fun VictoryContent(
                 ) {
                     Icon(Icons.Filled.PlayArrow, contentDescription = null)
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text("Livello ${round.level.number + 1}", fontWeight = FontWeight.ExtraBold)
+                    Text(stringResource(R.string.kora_game_livello_2, round.level.number + 1), fontWeight = FontWeight.ExtraBold)
                 }
             }
             Row(
@@ -1145,7 +1134,7 @@ private fun VictoryContent(
                 ) {
                     Icon(Icons.Filled.Refresh, contentDescription = null, tint = GamePalette3D.NeonCyan)
                     Spacer(modifier = Modifier.width(4.dp))
-                    Text("Rigioca", color = GamePalette3D.NeonCyan, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.kora_game_rigioca), color = GamePalette3D.NeonCyan, fontWeight = FontWeight.Bold)
                 }
                 OutlinedButton(
                     onClick = onReturnToMap,
@@ -1154,7 +1143,7 @@ private fun VictoryContent(
                         .weight(1f)
                         .heightIn(min = Dimensions.MinTouchTarget),
                 ) {
-                    Text("Mappa Livelli", color = GamePalette3D.TextPrimary, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.kora_game_mappa_livelli), color = GamePalette3D.TextPrimary, fontWeight = FontWeight.Bold)
                 }
             }
         }
@@ -1177,14 +1166,14 @@ private fun TimeUpContent(
         KoraMascotAvatar(mood = KoraMood.CONCERNED, size = 88.dp, contentDescription = null)
         Spacer(modifier = Modifier.height(Spacing.M))
         Text(
-            text = "Tempo scaduto!",
+            text = stringResource(R.string.kora_game_tempo_scaduto),
             color = GamePalette3D.NeonCoral,
             fontSize = 24.sp,
             fontWeight = FontWeight.Black,
         )
         Spacer(modifier = Modifier.height(Spacing.Xs))
         Text(
-            text = "Hai totalizzato ${round.score} punti su ${round.level.targetScore} necessari per superare il Livello ${round.level.number} e sbloccare la Pillola di Scuola.",
+            text = stringResource(R.string.kora_game_hai_totalizzato_punti_su_necessari, round.score, round.level.targetScore, round.level.number),
             color = GamePalette3D.TextSecondary,
             fontSize = 14.sp,
             textAlign = TextAlign.Center,
@@ -1202,7 +1191,7 @@ private fun TimeUpContent(
         ) {
             Icon(Icons.Filled.Refresh, contentDescription = null)
             Spacer(modifier = Modifier.width(6.dp))
-            Text("Riprova subito", fontWeight = FontWeight.ExtraBold)
+            Text(stringResource(R.string.kora_game_riprova_subito), fontWeight = FontWeight.ExtraBold)
         }
         Spacer(modifier = Modifier.height(Spacing.S))
         OutlinedButton(
@@ -1212,7 +1201,7 @@ private fun TimeUpContent(
                 .fillMaxWidth()
                 .heightIn(min = Dimensions.MinTouchTarget),
         ) {
-            Text("Torna alla Mappa", color = GamePalette3D.TextPrimary, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.kora_game_torna_alla_mappa_2), color = GamePalette3D.TextPrimary, fontWeight = FontWeight.Bold)
         }
     }
 }
@@ -1256,7 +1245,7 @@ private fun SchoolLessonCard3D(
                 )
             }
             Text(
-                text = "Livello $levelNumber · ${lesson.title}",
+                text = stringResource(R.string.kora_game_livello, levelNumber, lesson.title),
                 color = GamePalette3D.TextPrimary,
                 fontSize = 17.sp,
                 fontWeight = FontWeight.ExtraBold,
@@ -1295,7 +1284,7 @@ private fun SchoolLessonCard3D(
                     .padding(Spacing.S),
             ) {
                 Text(
-                    text = "Consiglio di Kora: ${lesson.proTip}",
+                    text = stringResource(R.string.kora_game_consiglio_di_kora, lesson.proTip),
                     color = GamePalette3D.NeonGold,
                     fontSize = 12.sp,
                     fontWeight = FontWeight.SemiBold,
@@ -1333,7 +1322,7 @@ private fun LessonReviewDialog(
                     .fillMaxWidth()
                     .heightIn(min = Dimensions.MinTouchTarget),
             ) {
-                Text("Chiudi", fontWeight = FontWeight.ExtraBold)
+                Text(stringResource(R.string.kora_game_chiudi), fontWeight = FontWeight.ExtraBold)
             }
         }
     }

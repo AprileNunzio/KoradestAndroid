@@ -34,7 +34,6 @@ data class Filed730Record(
     val taxYear: Int,
     val totalIncomeCents: Long,
     val totalDeductionsCents: Long = 0L,
-    /** Positive = refund/credit received; negative = tax debt paid. */
     val outcomeCents: Long,
     val accontoPaidCents: Long = 0L,
     val notes: String = "",
@@ -64,9 +63,7 @@ enum class RentContractType {
 
 @Serializable
 data class EsperoProfile(
-    /** Null = auto-detect from NoiPA payslips / delegations. */
     val enrolled: Boolean? = null,
-    /** Employee voluntary contribution in basis points (100 = 1%, 200 = 2%). */
     val employeePercentBps: Int = 100,
     val compartment: EsperoCompartment = EsperoCompartment.CRESCITA,
     val hiredAfter2019: Boolean = false,

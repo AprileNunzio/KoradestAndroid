@@ -34,9 +34,6 @@ data class IseeChecklistSummary(
     val items: List<IseeChecklistItem>,
 )
 
-/**
- * Generates personalized Italian fiscal & school deadlines and DSU ISEE checklist.
- */
 object FiscalDeadlinesAndIsee {
 
     fun upcomingDeadlines(
@@ -66,7 +63,6 @@ object FiscalDeadlinesAndIsee {
             list += FiscalDeadline(id, title, desc, date, days, urgency, ref)
         }
 
-        // 1. Rinnovo ISEE (28 febbraio)
         if (hasChildren || plan.fiscalDossier.isee.valueCents != null) {
             addDeadline(
                 id = "dl_isee_feb28",
@@ -77,7 +73,6 @@ object FiscalDeadlinesAndIsee {
             )
         }
 
-        // 2. Disponibilità CU NoiPA & INPS (16 marzo)
         addDeadline(
             id = "dl_cu_mar16",
             title = "Disponibilità Certificazione Unica (CU)",
@@ -86,7 +81,6 @@ object FiscalDeadlinesAndIsee {
             ref = "D.P.R. 322/1998",
         )
 
-        // 3. Scadenza 730 precompilato / CAF (30 settembre)
         addDeadline(
             id = "dl_730_sep30",
             title = "Presentazione Modello 730",
@@ -95,7 +89,6 @@ object FiscalDeadlinesAndIsee {
             ref = "D.Lgs. 175/2014 (730 Precompilato)",
         )
 
-        // 4. Carta del Docente scadenza biennale (31 agosto)
         if (isTeacher && contract in setOf(ContractType.PERMANENT, ContractType.FIXED_TERM_UNTIL_31_AUGUST, ContractType.FIXED_TERM_UNTIL_30_JUNE)) {
             addDeadline(
                 id = "dl_carta_docente_aug31",
@@ -106,7 +99,6 @@ object FiscalDeadlinesAndIsee {
             )
         }
 
-        // 5. Finestra domanda NASpI (entro 68 giorni dal 30 giugno per precari)
         if (contract in setOf(ContractType.FIXED_TERM_UNTIL_30_JUNE, ContractType.SHORT_SUBSTITUTION)) {
             val naspiDeadline = nextOccurrence(6, 30).plusDays(68)
             addDeadline(
@@ -118,7 +110,6 @@ object FiscalDeadlinesAndIsee {
             )
         }
 
-        // 6. Secondo acconto IRPEF (30 novembre, se multi-CU)
         if (hasMultiCu) {
             addDeadline(
                 id = "dl_acconto_nov30",
@@ -129,7 +120,6 @@ object FiscalDeadlinesAndIsee {
             )
         }
 
-        // 7. Chiusura anno fiscale (31 dicembre)
         addDeadline(
             id = "dl_year_end_dec31",
             title = "Ultimo giorno spese 730 & Fondo Espero",

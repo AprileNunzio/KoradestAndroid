@@ -26,10 +26,6 @@ import com.nunziotech.koradest.core.model.ComplianceIssue
 import com.nunziotech.koradest.core.model.IssueCode
 import com.nunziotech.koradest.core.model.IssueSeverity
 
-/**
- * Riquadro unico delle segnalazioni normative (CCNL Scuola / ARAN): le anomalie sono ordinate
- * per gravità e ciascuna spiega cosa non va e come correggerla.
- */
 @Composable
 fun ComplianceIssuesCard(
     issues: List<ComplianceIssue>,

@@ -12,10 +12,6 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import kotlin.math.abs
 
-/**
- * Generates a clean, multi-page CAF/730 PDF dossier organized by Modello 730 line codes
- * (E1, E7, E8-E10, E27, E71), CU summary, and itemized traceable deductible expenses.
- */
 internal object CafDossierPdfExporter {
 
     private const val PageWidth = 595
@@ -76,7 +72,6 @@ internal object CafDossierPdfExporter {
         drawLine("Fascicolo Fiscale 730 / CAF — Anno d'imposta $year (Koradest)", titlePaint, 20f)
         drawLine("Generato il ${DateFmt.format(today)} · Stima informativa di supporto alla dichiarazione", bodyPaint, 18f)
 
-        // Section 1: CU & Redditi
         drawLine("1. Quadro C — Redditi e Certificazioni Uniche ($year)", sectionPaint, 18f)
         if (snap != null) {
             drawLine("Numero CU rilevate: ${snap.cuCount} (NoiPA + eventuali CU extra)", bodyPaint)
@@ -90,7 +85,6 @@ internal object CafDossierPdfExporter {
             drawLine("Esito 730 stimato: $outcomeLabel", bodyPaint, 18f)
         }
 
-        // Section 2: Quadro E — Oneri e Spese
         drawLine("2. Quadro E — Detrazioni e Deduzioni stimate ($year)", sectionPaint, 18f)
         if (report.deductionLines.isEmpty()) {
             drawLine("Nessuna spesa detraibile registrata per l'anno $year.", bodyPaint, 16f)
@@ -120,7 +114,6 @@ internal object CafDossierPdfExporter {
             )
         }
 
-        // Section 3: Elenco analitico spese tracciabili
         val yearEntries = entries
             .filter { it.date.year == year && Tax730Calculator.isDeductible(it) && Tax730Calculator.isTraceableEligible(it) }
             .sortedBy { it.date }
@@ -136,7 +129,6 @@ internal object CafDossierPdfExporter {
             }
         }
 
-        // Section 4: Avvisi & Crediti rilevati
         if (report.debtsAndRisks.isNotEmpty()) {
             drawLine("4. Segnalazioni e rischi da verificare al CAF", sectionPaint, 18f)
             report.debtsAndRisks.forEach { risk ->

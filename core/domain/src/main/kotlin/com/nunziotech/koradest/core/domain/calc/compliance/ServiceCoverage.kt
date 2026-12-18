@@ -3,18 +3,10 @@ package com.nunziotech.koradest.core.domain.calc.compliance
 import com.nunziotech.koradest.core.model.CurrentService
 import java.time.LocalDate
 
-/**
- * Regole di copertura del servizio: senza un contratto in corso non matura alcun diritto
- * (ferie, permessi, malattia retribuita) e non è possibile registrare nuove assenze.
- */
 object ServiceCoverage {
 
     fun isInService(current: CurrentService?, today: LocalDate): Boolean = current?.isRunning(today) == true
 
-    /**
-     * Giorni di servizio (unione dei periodi, inclusi quelli già programmati) compresi nell'anno
-     * scolastico (1/9 – 31/8) di [today]; in assenza di periodi usa il contratto in corso.
-     */
     fun contractDaysInSchoolYear(
         current: CurrentService?,
         today: LocalDate,
@@ -40,7 +32,6 @@ object ServiceCoverage {
         return total.toInt()
     }
 
-    /** `true` se ogni giorno di [start]..[end] ricade in almeno un periodo di servizio. */
     fun covers(intervals: List<ClosedRange<LocalDate>>, start: LocalDate, end: LocalDate): Boolean {
         if (end.isBefore(start)) return false
         var cursor = start

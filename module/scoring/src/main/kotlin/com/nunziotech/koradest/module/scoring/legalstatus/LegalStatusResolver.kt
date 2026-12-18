@@ -12,9 +12,6 @@ import com.nunziotech.koradest.module.scoring.ThirdBandEngine
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 
-/**
- * Snapshot dello stato giuridico dedotto automaticamente dai servizi dichiarati alla data [asOf].
- */
 data class ResolvedLegalStatus(
     val activePeriod: ServicePeriod,
     val effectiveContract: ContractType,
@@ -41,17 +38,6 @@ data class ResolvedLegalStatus(
     )
 }
 
-/**
- * Motore di riconoscimento automatico dello stato giuridico (CCNL Scuola 2019/2021).
- *
- * - Deduce automaticamente il tipo di contratto anche se non compilato esplicitamente
- *   (supplenza breve, 30/06, 31/08, tempo indeterminato).
- * - Rileva automaticamente l'aspettativa ex art. 59 / art. 70 CCNL quando coesistono un contratto
- *   a tempo indeterminato (ruolo) e una supplenza annuale/al 30/06 su un profilo o ordine diverso,
- *   calcolando la data di rientro estivo sul profilo di ruolo (01/07) per le supplenze al 30/06.
- * - Calcola automaticamente lo scatto ferie 30 -> 32 giorni (dopo 3 anni di servizio scolastico
- *   valido, anche non continuativo, o in presenza di contratto a tempo indeterminato).
- */
 object LegalStatusResolver {
 
     private const val ValidYearDays = 180
@@ -136,10 +122,6 @@ object LegalStatusResolver {
         )
     }
 
-    /**
-     * Verifica la maturazione di oltre 3 anni di servizio scolastico (art. 13 c. 2-3 CCNL Scuola),
-     * requisito per lo scatto da 30 a 32 giorni annui di ferie anche per il personale a tempo determinato.
-     */
     fun hasThreeValidServiceYears(services: List<ServicePeriod>, asOf: LocalDate): Boolean {
         val schoolServices = services.filter {
             it.isClassified &&

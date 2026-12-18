@@ -1,5 +1,7 @@
 package com.nunziotech.koradest.feature.home.advisor
 
+import androidx.compose.ui.res.stringResource
+import com.nunziotech.koradest.feature.home.R
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -46,14 +48,14 @@ internal fun IseeDialog(
     }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Valore ISEE") },
+        title = { Text(stringResource(R.string.advisor_ui_valore_isee)) },
         text = {
             Column(
                 modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(Spacing.S),
             ) {
                 Text(
-                    text = "Inserisci il valore dell'attestazione ISEE (es. 16500) per calcolare Assegno Unico, Bonus Nido e agevolazioni.",
+                    text = stringResource(R.string.advisor_ui_inserisci_il_valore_dell_attestazione),
                     style = MaterialTheme.typography.bodyMedium,
                 )
                 KoradestTextField(
@@ -78,9 +80,9 @@ internal fun IseeDialog(
                     onSave(cents, if (cents != null) yr else null)
                     onDismiss()
                 },
-            ) { Text("Salva") }
+            ) { Text(stringResource(R.string.advisor_ui_salva)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Annulla") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.advisor_ui_annulla)) } },
     )
 }
 
@@ -123,20 +125,20 @@ internal fun AddExtraCuDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Aggiungi altra CU") },
+        title = { Text(stringResource(R.string.advisor_ui_aggiungi_altra_cu)) },
         text = {
             Column(
                 modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(Spacing.S),
             ) {
                 Text(
-                    text = "Importa il PDF della CU INPS/NASpI o inserisci i dati manualmente per calcolare il rischio conguaglio.",
+                    text = stringResource(R.string.advisor_ui_importa_il_pdf_della_cu),
                     style = MaterialTheme.typography.bodyMedium,
                 )
                 FilledTonalButton(
                     onClick = { pdfPicker.launch(arrayOf("application/pdf")) },
                     modifier = Modifier.fillMaxWidth(),
-                ) { Text("Importa automaticamente da PDF CU") }
+                ) { Text(stringResource(R.string.advisor_ui_importa_automaticamente_da_pdf_cu)) }
                 if (importNote != null) {
                     Text(
                         text = importNote!!,
@@ -207,9 +209,9 @@ internal fun AddExtraCuDialog(
                     onSave(yr, issuerText, source, income, irpef, integrative)
                     onDismiss()
                 },
-            ) { Text("Aggiungi") }
+            ) { Text(stringResource(R.string.advisor_ui_aggiungi)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Annulla") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.advisor_ui_annulla)) } },
     )
 }
 
@@ -253,20 +255,20 @@ internal fun AddFiled730Dialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Registra 730 presentato") },
+        title = { Text(stringResource(R.string.advisor_ui_registra_730_presentato)) },
         text = {
             Column(
                 modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(Spacing.S),
             ) {
                 Text(
-                    text = "Importa il PDF del tuo 730 passato o inserisci i valori per confrontare tutta la tua storia fiscale.",
+                    text = stringResource(R.string.advisor_ui_importa_il_pdf_del_tuo),
                     style = MaterialTheme.typography.bodyMedium,
                 )
                 FilledTonalButton(
                     onClick = { pdfPicker.launch(arrayOf("application/pdf")) },
                     modifier = Modifier.fillMaxWidth(),
-                ) { Text("Importa automaticamente da PDF 730") }
+                ) { Text(stringResource(R.string.advisor_ui_importa_automaticamente_da_pdf_730)) }
                 if (importNote != null) {
                     Text(
                         text = importNote!!,
@@ -335,9 +337,9 @@ internal fun AddFiled730Dialog(
                     )
                     onDismiss()
                 },
-            ) { Text("Salva") }
+            ) { Text(stringResource(R.string.advisor_ui_salva)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Annulla") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.advisor_ui_annulla)) } },
     )
 }
 
@@ -361,13 +363,13 @@ internal fun QuickMedicalExpenseDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Aggiungi spesa medica / farmaco") },
+        title = { Text(stringResource(R.string.advisor_ui_aggiungi_spesa_medica_farmaco)) },
         text = {
             Column(
                 modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(Spacing.S),
             ) {
-                Text("Tipologia spesa:", style = MaterialTheme.typography.labelLarge)
+                Text(stringResource(R.string.advisor_ui_tipologia_spesa), style = MaterialTheme.typography.labelLarge)
                 ChoiceChips(
                     options = MedicalReceiptKind.entries,
                     selected = kind,
@@ -389,7 +391,7 @@ internal fun QuickMedicalExpenseDialog(
                     errorMessage = error,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 )
-                Text("Metodo di pagamento:", style = MaterialTheme.typography.labelLarge)
+                Text(stringResource(R.string.advisor_ui_metodo_di_pagamento), style = MaterialTheme.typography.labelLarge)
                 ChoiceChips(
                     options = listOf(false, true),
                     selected = paidInCash,
@@ -424,9 +426,9 @@ internal fun QuickMedicalExpenseDialog(
                     onSave(description.trim().ifBlank { kind.defaultDesc }, cents, date, paidInCash)
                     onDismiss()
                 },
-            ) { Text("Salva nel 730") }
+            ) { Text(stringResource(R.string.advisor_ui_salva_nel_730)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Annulla") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.advisor_ui_annulla)) } },
     )
 }
 

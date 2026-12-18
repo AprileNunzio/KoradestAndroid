@@ -17,14 +17,10 @@ data class Parsed730Result(
     val taxYear: Int?,
     val totalIncomeCents: Long?,
     val totalDeductionsCents: Long?,
-    val outcomeCents: Long?, // + credit, - debt
+    val outcomeCents: Long?,
     val extractedLinesCount: Int,
 )
 
-/**
- * 100% offline parser for Italian Certificazione Unica (CU INPS / other employers)
- * and Modello 730 PDF documents, reusing Koradest's pure-Kotlin PdfTextExtractor.
- */
 object FiscalPdfParser {
 
     private val AmountRegex = Regex("(?<![\\d,])(\\d{1,3}(?:\\.\\d{3})*,\\d{2})(?![\\d,])")

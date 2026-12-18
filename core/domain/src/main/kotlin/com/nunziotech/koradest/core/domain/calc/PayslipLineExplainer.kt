@@ -1,9 +1,5 @@
 package com.nunziotech.koradest.core.domain.calc
 
-/**
- * Categoria semantica di una singola voce del cedolino NoiPA, usata per offrire
- * spiegazioni chiare in linguaggio semplice (e riferimenti normativi per gli esperti).
- */
 enum class PayslipLineTopic {
     BASE_PAY,
     IIS,
@@ -25,9 +21,6 @@ enum class PayslipLineTopic {
     GENERIC,
 }
 
-/**
- * Traduce la descrizione tecnica di una voce NoiPA in un [PayslipLineTopic] comprensibile.
- */
 object PayslipLineExplainer {
 
     private val Rules: List<Pair<PayslipLineTopic, List<String>>> = listOf(

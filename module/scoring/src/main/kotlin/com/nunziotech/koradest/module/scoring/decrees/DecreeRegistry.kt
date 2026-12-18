@@ -4,10 +4,6 @@ import com.nunziotech.koradest.module.scoring.CareerApplication
 import com.nunziotech.koradest.module.scoring.RankingType
 import java.time.LocalDate
 
-/**
- * Registro centralizzato delle tabelle di valutazione per Decreto Ministeriale.
- * Per supportare futuri bandi (es. D.M. 2027/2030) è sufficiente registrare qui una nuova tabella.
- */
 object DecreeRegistry {
 
     private val tables: Map<DecreeId, MinisterialDecreeTable> = mapOf(
@@ -26,11 +22,6 @@ object DecreeRegistry {
     fun thirdBandTables(): List<MinisterialDecreeTable> =
         DecreeId.ThirdBandOrdered.map(::table)
 
-    /**
-     * Deduce il Decreto Ministeriale di riferimento da una domanda inserita dall'utente,
-     * usando prima il campo esplicito [CareerApplication.decreeId], poi l'etichetta di triennio
-     * e infine la data di invio.
-     */
     fun resolveForApplication(application: CareerApplication): DecreeId {
         application.decreeId?.let { return it }
         if (application.rankingType == RankingType.PERMANENT_24_MONTHS) {

@@ -6,10 +6,6 @@ import com.nunziotech.koradest.module.scoring.RuleSource
 import com.nunziotech.koradest.module.scoring.ServiceKind
 import java.time.LocalDate
 
-/**
- * Tabella di valutazione titoli ATA terza fascia per il triennio 2021/2024 (D.M. 50 del 3 marzo 2021).
- * Conferma i punteggi delle certificazioni informatiche a 0,60 punti per AA/AT e 0,30 punti per CS e assimilati.
- */
 object Dm50_2021Table {
 
     private val fullService = DecreeServiceRate(monthlyMilli = 500, yearCapMilli = 6000)

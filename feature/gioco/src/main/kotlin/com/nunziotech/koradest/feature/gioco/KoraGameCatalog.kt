@@ -69,10 +69,6 @@ object KoraGameCatalog {
         return (0 until total).shuffled(rng).take(level.frozenTileCount).toSet()
     }
 
-    /**
-     * Generates a playable board for [level] with all unfound [priorityWords] embedded along
-     * valid 8-directional adjacent paths (reusing intersecting letters where possible).
-     */
     fun generateBoard(
         level: GameLevel,
         seed: Int,
@@ -111,14 +107,12 @@ object KoraGameCatalog {
             }
         }
 
-        // Fill remaining empty cells with Italian-weighted letters
         for (i in 0 until total) {
             if (bestGrid[i] == '\u0000') {
                 bestGrid[i] = KoraWordBank.ITALIAN_FILLER_POOL[rng.nextInt(KoraWordBank.ITALIAN_FILLER_POOL.length)]
             }
         }
 
-        // Assign strategic bonus tiles (more bonuses on higher levels for big combos)
         val bonusMap = assignBonuses(size, level.number, rng)
         val tiles = List(total) { index ->
             GameTile(
@@ -140,7 +134,6 @@ object KoraGameCatalog {
     ): List<Int>? {
         val total = size * size
         val startOrder = (0 until total).shuffled(rng)
-        // Prefer starting cells that already match word[0] to maximize intersections
         val sortedStarts = startOrder.sortedByDescending { idx ->
             when (grid[idx]) {
                 word[0] -> 2
@@ -178,7 +171,6 @@ object KoraGameCatalog {
                 }
             }
             neighbors.shuffle(rng)
-            // Prefer intersecting existing matching letters
             neighbors.sortByDescending { if (grid[it] == word[pos + 1]) 1 else 0 }
             for (next in neighbors) {
                 if (dfs(pos + 1, next)) return true

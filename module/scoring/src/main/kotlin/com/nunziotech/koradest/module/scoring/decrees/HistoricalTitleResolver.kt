@@ -8,21 +8,6 @@ import com.nunziotech.koradest.module.scoring.Title
 import com.nunziotech.koradest.module.scoring.TitleKind
 import java.time.LocalDate
 
-/**
- * Motore di storicizzazione dei titoli culturali e delle certificazioni informatiche.
- *
- * Determina il punteggio esatto di ogni [CultureItem] per un dato [AtaProfile] e [DecreeId],
- * incrociando:
- * 1. Eventuali override convalidati dalla scuola capofila ([Title.validatedScoreOverrideMilli]);
- * 2. Il primo decreto in cui il titolo è stato inserito su quello specifico profilo — ricavato sia
- *    dalle domande storiche ([ScoringProfile.applications]) sia dal campo esplicito del titolo
- *    ([Title.firstDeclaredDecreeByProfile]);
- * 3. La politica di transizione del decreto vigente:
- *    - D.M. 640/2017 e D.M. 50/2021: ricalcolo obbligatorio al ribasso (es. 1,20 → 0,60; 0,60 → 0,30);
- *    - D.M. 89/2024 (Nota L Allegato A): clausola di salvaguardia — chi aveva già dichiarato
- *      la certificazione sul medesimo profilo entro il D.M. 50/2021 conserva 0,60 (AA/AT) o 0,30 (CS),
- *      mentre i nuovi inserimenti o nuovi profili 2024 prendono 0,25.
- */
 object HistoricalTitleResolver {
 
     fun resolveCultureLines(
@@ -49,8 +34,6 @@ object HistoricalTitleResolver {
             if (resolved != null) lines += resolved
         }
 
-        // Nel D.M. 89/2024 la CIAD (DIGITAL_LITERACY) vale 0,25 pt per CS se non già conteggiata
-        // una certificazione informatica con punteggio superiore (max 1 certificazione digitale).
         val ciadBonus = table.ciadBonusMilli(profile)
         val hasCiad = eligibleTitles.any { it.kind == TitleKind.DIGITAL_LITERACY }
         if (ciadBonus > 0 && hasCiad) {
@@ -67,10 +50,6 @@ object HistoricalTitleResolver {
         return lines
     }
 
-    /**
-     * Risolve il punteggio di un singolo [CultureItem] scegliendo il titolo più favorevole
-     * posseduto dall'utente nella categoria (poiché in III fascia si valuta un solo titolo per voce).
-     */
     private fun resolveItem(
         profile: AtaProfile,
         item: CultureItem,
@@ -81,7 +60,6 @@ object HistoricalTitleResolver {
         val baseMilli = table.cultureMilli(profile, item) ?: return null
         val matchingTitles = eligibleTitles.filter { it.kind.culture == item }
 
-        // Se esiste un punteggio convalidato manualmente dalla scuola capofila, ha priorità massima.
         val overrideMilli = matchingTitles
             .mapNotNull { it.validatedScoreOverrideMilli[profile] }
             .maxOrNull()
@@ -121,10 +99,6 @@ object HistoricalTitleResolver {
         )
     }
 
-    /**
-     * Individua il decreto più antico in cui [title] è stato dichiarato per lo specifico [profile],
-     * combinando il campo esplicito del titolo con lo storico delle domande inserite.
-     */
     fun earliestDeclaredDecree(
         title: Title,
         profile: AtaProfile,

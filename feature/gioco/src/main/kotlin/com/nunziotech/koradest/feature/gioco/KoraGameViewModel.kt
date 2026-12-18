@@ -220,7 +220,6 @@ class KoraGameViewModel @Inject constructor(
             val lastIdx = selected.last()
             if (tileIndex == lastIdx) return@update current
 
-            // Backtrack if player drags back to the penultimate tile
             if (selected.size >= 2 && selected[selected.lastIndex - 1] == tileIndex) {
                 return@update current.copy(
                     round = round.copy(selectedIndices = selected.dropLast(1)),
@@ -357,7 +356,6 @@ class KoraGameViewModel @Inject constructor(
 
         _state.update { it.copy(round = updatedRound) }
 
-        // Auto-complete with instant celebration if 3 stars AND all theme words found
         val allThemeFound = level.themeWords.all { tw ->
             newFoundWords.any { it.word.equals(tw, ignoreCase = true) }
         }

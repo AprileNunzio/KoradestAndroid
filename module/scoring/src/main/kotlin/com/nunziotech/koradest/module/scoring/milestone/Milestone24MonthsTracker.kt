@@ -10,16 +10,12 @@ import com.nunziotech.koradest.module.scoring.legalstatus.LegalStatusResolver
 import java.time.LocalDate
 
 enum class Milestone24Status {
-    /** L'utente ha già ottenuto il ruolo (tempo indeterminato) su questo profilo. */
     PERMANENT_ROLE,
 
-    /** Maturati almeno 23 mesi e 16 giorni (706 giorni commerciali): accesso alla I fascia 24 mesi! */
     REACHED,
 
-    /** Traguardo vicino (<= 90 giorni mancanti oppure raggiunto entro la fine del contratto in corso). */
     ALMOST_THERE,
 
-    /** Servizio in accumulo verso i 24 mesi. */
     IN_PROGRESS,
 }
 
@@ -35,10 +31,6 @@ data class Profile24MonthsMilestone(
     val reachedOn: LocalDate? get() = requirement.reachedOn
 }
 
-/**
- * Monitora contemporaneamente la maturazione dei 24 mesi (706 giorni commerciali = 23 mesi e 16 giorni)
- * su ogni singolo profilo ATA in cui l'utente ha prestato servizio o presentato domanda.
- */
 object Milestone24MonthsTracker {
 
     private const val AlmostThereThresholdDays = 90

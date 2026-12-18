@@ -95,7 +95,6 @@ object ContractEntitlementsCalculator {
         val isAta = staffCategory == StaffCategory.ATA
 
         val list = buildList {
-            // 1. Health
             add(
                 ContractEntitlement(
                     key = EntitlementKey.SICK_LEAVE,
@@ -136,7 +135,6 @@ object ContractEntitlementsCalculator {
                 ),
             )
 
-            // 2. Leave & Permits
             val proRataDays = contractDaysInSchoolYear?.takeIf {
                 !isPermanent && effectiveContract != ContractType.FIXED_TERM_UNTIL_31_AUGUST
             }
@@ -237,7 +235,6 @@ object ContractEntitlementsCalculator {
                 )
             }
 
-            // 3. Civic & Study
             add(
                 ContractEntitlement(
                     key = EntitlementKey.BLOOD_DONATION,
@@ -280,7 +277,6 @@ object ContractEntitlementsCalculator {
                 ),
             )
 
-            // 4. Gravidanza (donna)
             if (familyContext.isPregnant) {
                 add(
                     ContractEntitlement(
@@ -320,7 +316,6 @@ object ContractEntitlementsCalculator {
                 }
             }
 
-            // 5. Paternità obbligatoria (uomo padre o in attesa)
             val showPaternityDedicated = familyContext.isMale && (hasChildren || familyContext.expectingChildAsFather)
             if (showPaternityDedicated) {
                 add(
@@ -337,7 +332,6 @@ object ContractEntitlementsCalculator {
                 )
             }
 
-            // 6. Family & Children (when user declares having children or expecting)
             if (hasChildren || familyContext.expectingChildAsFather) {
                 add(
                     ContractEntitlement(
@@ -410,10 +404,6 @@ object ContractEntitlementsCalculator {
         )
     }
 
-    /**
-     * Quota maturata in proporzione ai mesi di servizio nell'anno scolastico: la frazione di mese
-     * pari o superiore a 15 giorni vale come mese intero; arrotondamento all'unità più vicina.
-     */
     fun proRataQuota(annualBase: Int, contractDays: Int): Int {
         val months = ((contractDays.coerceAtLeast(0) + HalfMonthDays) / MonthDays).coerceAtMost(MonthsInYear)
         return Math.round(annualBase * months / MonthsInYear.toDouble()).toInt()

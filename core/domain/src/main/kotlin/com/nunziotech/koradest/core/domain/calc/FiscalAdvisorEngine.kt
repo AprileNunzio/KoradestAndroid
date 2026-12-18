@@ -71,7 +71,7 @@ data class YearlyTaxSnapshot(
     val estimatedIrpefDueCents: Long,
     val effectiveTaxRatePercent: Double,
     val total730RecoveryCents: Long,
-    val estimated730OutcomeCents: Long, // + credit, - debt
+    val estimated730OutcomeCents: Long,
     val filed730: Filed730Record?,
     val fondoEsperoCents: Long,
     val severanceCents: Long,
@@ -112,8 +112,8 @@ object FiscalAdvisorEngine {
 
     private val SportKeywords = listOf("sport", "piscin", "palestr", "calcio", "danza", "nuoto", "basket", "volley", "tennis", "ginnastic")
     private val NidoKeywords = listOf("nido", "asilo")
-    private const val RpdMonthlyEstimateCents = 19_450L // ~€194,50/mese docente (CCNL 2019-21/2022-24)
-    private const val CiaMonthlyEstimateCents = 7_500L // ~€75,00/mese ATA (CCNL 2019-21/2022-24)
+    private const val RpdMonthlyEstimateCents = 19_450L
+    private const val CiaMonthlyEstimateCents = 7_500L
 
     fun analyze(
         payslips: List<Payslip>,
@@ -278,7 +278,6 @@ object FiscalAdvisorEngine {
         val has104 = person.personalLaw104 || person.dependents.any { it.hasLaw104 }
         val lines = mutableListOf<DeductionLine>()
 
-        // 1. Spese mediche & farmaci (art. 15 c.1 lett. c TUIR)
         val medicalSpent = traceableExpenses.filter { it.category == BudgetCategory.HEALTH }.sumOf { it.amountCents }
         val medicalEligible = if (has104) medicalSpent else (medicalSpent - FiscalRules.MedicalFranchiseCents).coerceAtLeast(0L)
         val medicalRecovery = (medicalEligible * 19L) / 100L
@@ -301,7 +300,6 @@ object FiscalAdvisorEngine {
             )
         }
 
-        // 2. Interessi mutuo prima casa (da FamilyPlan.loans)
         val base730 = Tax730Calculator.summarize(budgetEntries, plan, emptyList(), year, payslips)
         if (base730.mortgageInterestCents > 0L) {
             val rec = (base730.mortgageInterestCents * 19L) / 100L
@@ -316,7 +314,6 @@ object FiscalAdvisorEngine {
             )
         }
 
-        // 3. Canone di affitto (da FamilyPlan.leases, art. 16 TUIR)
         val annualRent = plan.leases.sumOf { it.rentCents * 12L }
         val rentDeduction = FiscalRules.rentDeductionCents(
             taxableIncomeCents = totalIncomeCents,
@@ -340,7 +337,6 @@ object FiscalAdvisorEngine {
             )
         }
 
-        // 4. Istruzione e asilo nido
         val educationSpent = traceableExpenses.filter { it.category == BudgetCategory.EDUCATION }.sumOf { it.amountCents }
         val childrenCount = person.dependents.count { it.isChild }.coerceAtLeast(1)
         val educationCap = FiscalRules.educationCapPerChildCents(year) * childrenCount
@@ -361,7 +357,6 @@ object FiscalAdvisorEngine {
             )
         }
 
-        // 5. Trasporto pubblico (abbonamenti)
         val transportSpent = traceableExpenses.filter { it.category == BudgetCategory.TRANSPORT }.sumOf { it.amountCents }
         val transportEligible = transportSpent.coerceAtMost(FiscalRules.TransportCapCents)
         val transportRecovery = (transportEligible * 19L) / 100L
@@ -377,7 +372,6 @@ object FiscalAdvisorEngine {
             )
         }
 
-        // 6. Sport figli 5-18 anni
         val children5To18 = person.dependents.count { dep ->
             dep.isChild && dep.birthDate?.let { Period.between(it, today).years in 5..18 } == true
         }
@@ -402,7 +396,6 @@ object FiscalAdvisorEngine {
             )
         }
 
-        // 7. Assicurazioni vita/infortuni
         val insuranceSpent = traceableExpenses.filter { it.category == BudgetCategory.INSURANCE }.sumOf { it.amountCents }
         val insuranceEligible = insuranceSpent.coerceAtMost(FiscalRules.InsuranceCapCents)
         val insuranceRecovery = (insuranceEligible * 19L) / 100L
@@ -418,7 +411,6 @@ object FiscalAdvisorEngine {
             )
         }
 
-        // 8. Spese veterinarie
         val vetSpent = traceableExpenses.filter { it.category == BudgetCategory.PETS }.sumOf { it.amountCents }
         val vetEligible = (vetSpent.coerceAtMost(FiscalRules.VeterinaryCapCents) - FiscalRules.VeterinaryFranchiseCents).coerceAtLeast(0L)
         val vetRecovery = (vetEligible * 19L) / 100L
@@ -434,7 +426,6 @@ object FiscalAdvisorEngine {
             )
         }
 
-        // 9. Altre spese taggate #730
         if (base730.otherDeductibleCents > 0L) {
             val rec = (base730.otherDeductibleCents * 19L) / 100L
             lines += DeductionLine(
@@ -448,7 +439,6 @@ object FiscalAdvisorEngine {
             )
         }
 
-        // 10. Fondo Espero (deduzione dal reddito imponibile)
         val esperoAnnual = PayslipAuditor.totalFondoEsperoCents(payslips, year)
             .coerceAtMost(FiscalRules.FondoEsperoDeductibleCapCents)
         val marginalRate = FiscalRules.marginalRatePercent(totalIncomeCents, year)
@@ -465,7 +455,6 @@ object FiscalAdvisorEngine {
             )
         }
 
-        // 11. Familiari a carico (coniuge + figli >= 21 anni)
         val hasDependentSpouse = person.dependents.any { it.isSpouse && it.taxDependent }
         val childrenOver21 = person.dependents.count { dep ->
             dep.isChild && dep.taxDependent && dep.birthDate?.let { Period.between(it, today).years >= 21 } == true
@@ -606,7 +595,6 @@ object FiscalAdvisorEngine {
         person: FiscalPersonContext,
         today: LocalDate,
     ): List<AdvisorFinding> = buildList {
-        // 1. Stima rimborso 730
         if (snap.estimated730OutcomeCents >= 5_000L) {
             add(
                 AdvisorFinding(
@@ -621,7 +609,6 @@ object FiscalAdvisorEngine {
             )
         }
 
-        // 2. Carta del Docente (€500/anno)
         val isTeacher = (person.schoolProfile?.staffCategory ?: person.currentService?.staffCategory) == StaffCategory.TEACHER
         val contract = person.currentService?.contract ?: person.schoolProfile?.contractType
         if (isTeacher && contract in setOf(ContractType.PERMANENT, ContractType.FIXED_TERM_UNTIL_31_AUGUST, ContractType.FIXED_TERM_UNTIL_30_JUNE)) {
@@ -643,7 +630,6 @@ object FiscalAdvisorEngine {
             )
         }
 
-        // 3. Arretrati RPD / CIA su supplenze brevi (prescrizione 5 anni)
         if (contract == ContractType.SHORT_SUBSTITUTION) {
             val missingRpdCount = payslips.count { slip ->
                 slip.referenceMonth.year >= today.year - 5 &&
@@ -671,7 +657,6 @@ object FiscalAdvisorEngine {
             }
         }
 
-        // 4. Trattamento Integrativo / Cuneo Fiscale 2025+ non percepito
         val noipaCu = certificates.firstOrNull { it.taxYear == year }
         if (snap.totalIncomeCents in 850_000L..1_500_000L && (noipaCu?.integrativeTreatmentCents ?: 0L) == 0L) {
             add(
@@ -701,7 +686,6 @@ object FiscalAdvisorEngine {
             )
         }
 
-        // 5. Ferie non godute su contratto 30/06
         if (contract == ContractType.FIXED_TERM_UNTIL_30_JUNE) {
             val takenVacationDays = absences
                 .filter { it.category == AbsenceCategory.ANNUAL_LEAVE && it.startDate.year == year }
@@ -720,7 +704,6 @@ object FiscalAdvisorEngine {
             }
         }
 
-        // 6. Assegno Unico Universale (AUU)
         val minorChildren = person.dependents.count { dep ->
             dep.isChild && dep.birthDate?.let { Period.between(it, today).years < 18 } == true
         }
@@ -757,7 +740,6 @@ object FiscalAdvisorEngine {
             )
         }
 
-        // 7. Detrazioni familiari a carico (coniuge / figli >= 21)
         if (deductions.dependentDeductionCents > 0L) {
             add(
                 AdvisorFinding(
@@ -781,7 +763,6 @@ object FiscalAdvisorEngine {
         plan: FamilyPlan,
         today: LocalDate,
     ): List<AdvisorFinding> = buildList {
-        // 1. Allerta Multi-CU (NoiPA + NASpI / più datori di lavoro)
         if (snap.multiCuRisk) {
             val estimatedDebt = (-snap.estimated730OutcomeCents).coerceAtLeast(0L)
             add(
@@ -814,7 +795,6 @@ object FiscalAdvisorEngine {
             )
         }
 
-        // 2. Rischio restituzione Trattamento Integrativo
         val noipaCu = certificates.firstOrNull { it.taxYear == year }
         val extraIntegrative = plan.fiscalDossier.extraCus.filter { it.taxYear == year }.sumOf { it.integrativeTreatmentCents }
         val totalIntegrative = (noipaCu?.integrativeTreatmentCents ?: 0L) + extraIntegrative
@@ -832,7 +812,6 @@ object FiscalAdvisorEngine {
             )
         }
 
-        // 3. Incapienza IRPEF
         if (deductions.incapienzaLostCents > 0L) {
             add(
                 AdvisorFinding(
@@ -847,7 +826,6 @@ object FiscalAdvisorEngine {
             )
         }
 
-        // 4. Spese in contanti escluse dal 730
         if (deductions.untraceableCashCents > 0L) {
             add(
                 AdvisorFinding(
@@ -862,7 +840,6 @@ object FiscalAdvisorEngine {
             )
         }
 
-        // 5. Anomalia riconciliazione cedolini vs CU
         if (snap.payslipVsCuMismatch) {
             add(
                 AdvisorFinding(
@@ -876,7 +853,6 @@ object FiscalAdvisorEngine {
             )
         }
 
-        // 6. Promemoria conguaglio fiscale NoiPA (ottobre–febbraio)
         if (year == today.year && today.monthValue in listOf(10, 11, 12, 1, 2)) {
             add(
                 AdvisorFinding(
@@ -899,7 +875,6 @@ object FiscalAdvisorEngine {
         person: FiscalPersonContext,
         today: LocalDate,
     ): List<AdvisorFinding> = buildList {
-        // 1. Spese mediche & farmaci (sempre mostrato per guidare l'utente!)
         val medicalAdvice = when {
             deductions.medicalSpentCents == 0L -> AdvisorFinding(
                 id = "relief_medical_start",
@@ -933,7 +908,6 @@ object FiscalAdvisorEngine {
         }
         add(medicalAdvice)
 
-        // 2. Avviso incompatibilità Asilo Nido vs Bonus Nido INPS
         if (deductions.nidoSpentCents > 0L) {
             add(
                 AdvisorFinding(
@@ -947,7 +921,6 @@ object FiscalAdvisorEngine {
             )
         }
 
-        // 3. Agevolazioni Legge 104
         if (deductions.hasLaw104Exemption) {
             add(
                 AdvisorFinding(
@@ -961,7 +934,6 @@ object FiscalAdvisorEngine {
             )
         }
 
-        // 4. Agevolazioni basate su ISEE
         val isee = plan.fiscalDossier.isee.valueCents
         val iseeExpired = plan.fiscalDossier.isee.expiresOn?.isBefore(today) == true
         if (isee == null || iseeExpired) {
@@ -997,7 +969,6 @@ object FiscalAdvisorEngine {
             }
         }
 
-        // 5. Margine deducibilità Fondo Espero
         val esperoHeadroom = (FiscalRules.FondoEsperoDeductibleCapCents - deductions.esperoAnnualCents).coerceAtLeast(0L)
         if (deductions.esperoAnnualCents > 0L && esperoHeadroom > 50_000L && snap.totalIncomeCents > 1_500_000L) {
             val marginal = FiscalRules.marginalRatePercent(snap.totalIncomeCents, year)

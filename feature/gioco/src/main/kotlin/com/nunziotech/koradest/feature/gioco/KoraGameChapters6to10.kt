@@ -3,7 +3,6 @@ package com.nunziotech.koradest.feature.gioco
 internal object KoraGameChapters6to10 {
 
     val seeds: List<LevelSeed> = listOf(
-        // ==================== CAPITOLO 6: ESPERO, TFR & CARRIERA ARAN (51-60) ====================
         LevelSeed(
             51, 6, "Fondo Espero 1%+1%", "Il contributo gratis dello Stato", LevelChallenge.CLASSIC,
             listOf("ESPERO", "FONDO", "QUOTA", "STATO", "FUTURO"),
@@ -125,7 +124,6 @@ internal object KoraGameChapters6to10 {
             "Sei un vero esperto previdenziale! Nel Capitolo 7 esploriamo Salute, Malattia e Genitorialità.",
         ),
 
-        // ==================== CAPITOLO 7: SALUTE, MALATTIA & GENITORIALITÀ (61-70) ====================
         LevelSeed(
             61, 7, "Malattia e Comporto", "I 18 mesi di conservazione posto", LevelChallenge.CLASSIC,
             listOf("SALUTE", "MEDICO", "MESI", "TUTELA", "POSTO"),
@@ -247,7 +245,6 @@ internal object KoraGameChapters6to10 {
             "Grande traguardo! Ora nel Capitolo 8 entriamo nella Governance, Didattica e Inclusione.",
         ),
 
-        // ==================== CAPITOLO 8: GOVERNANCE, DIDATTICA & INCLUSIONE (71-80) ====================
         LevelSeed(
             71, 8, "Il PTOF Triennale", "La carta d'identità della scuola", LevelChallenge.CLASSIC,
             listOf("PTOF", "PIANO", "SCUOLA", "OFFERTA", "PROGET"),
@@ -369,7 +366,6 @@ internal object KoraGameChapters6to10 {
             "Fenomenale! Nel Capitolo 9 affrontiamo Mobilità, Vincoli, Sicurezza e Privacy GDPR.",
         ),
 
-        // ==================== CAPITOLO 9: MOBILITÀ, VINCOLI & SICUREZZA (81-90) ====================
         LevelSeed(
             81, 9, "Vincolo Triennale", "Come funziona la permanenza in sede", LevelChallenge.CLASSIC,
             listOf("SEDE", "VINCOL", "ANNI", "RUOLO", "SCUOLA"),
@@ -491,7 +487,6 @@ internal object KoraGameChapters6to10 {
             "Incredibile! Ultimo capitolo (91–100): diventa una vera Leggenda della Scuola!",
         ),
 
-        // ==================== CAPITOLO 10: RSU, PENSIONE & ALTA MAESTRIA (91-100) ====================
         LevelSeed(
             91, 10, "Elezioni RSU", "La voce dei lavoratori a scuola", LevelChallenge.CLASSIC,
             listOf("RSU", "VOTO", "SCUOLA", "DIRITTI", "ACCORD"),

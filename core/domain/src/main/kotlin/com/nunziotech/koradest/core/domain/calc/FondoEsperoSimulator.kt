@@ -52,15 +52,11 @@ data class EsperoSimulationResult(
     val cons: List<String>,
 )
 
-/**
- * Personalized simulator comparing Fondo Espero (previdenza complementare scuola,
- * D.Lgs. 252/2005 & Accordo ARAN 16/11/2023) against leaving TFR in INPS.
- */
 object FondoEsperoSimulator {
 
-    private const val EmployerMatchBps = 100 // 1% gratuito a carico dello Stato (ARAN)
-    private const val TfrRate = 0.0691 // 6,91% della retribuzione utile TFR
-    private const val TfrAnnualRevaluation = 0.026 // 1,5% + 75% ISTAT medio storico (~2,6%)
+    private const val EmployerMatchBps = 100
+    private const val TfrRate = 0.0691
+    private const val TfrAnnualRevaluation = 0.026
 
     fun simulate(
         annualGrossCents: Long,
@@ -72,7 +68,7 @@ object FondoEsperoSimulator {
         val detected = payslipEsperoAnnualCents > 0L
         val enrolled = profile.enrolled ?: detected
         val gross = annualGrossCents.coerceAtLeast(0L)
-        val effectiveGross = if (gross > 0L) gross else 2_400_000L // fallback €24.000 per simulazione indicativa
+        val effectiveGross = if (gross > 0L) gross else 2_400_000L
         val employeeBps = profile.employeePercentBps.coerceIn(100, 1000)
         val years = profile.yearsToRetirement.coerceIn(1, 40)
 
@@ -99,14 +95,10 @@ object FondoEsperoSimulator {
             EsperoCompartment.DINAMICO -> 0.052
         }
 
-        // Future value of annual contributions (annuity formula)
         val totalEsperoAnnual = employeeAnnual + employerMatch + tfrQuota
         val esperoGrossFuture = futureValueAnnuity(totalEsperoAnnual.toDouble(), esperoReturn, years)
         val tfrGrossFuture = futureValueAnnuity(tfrQuota.toDouble(), TfrAnnualRevaluation, years)
 
-        // Taxation at retirement:
-        // - Fondo Espero: 15% reduced by 0.3% per year after year 15 down to 9% (D.Lgs. 252/2005)
-        // - TFR in INPS: separate IRPEF taxation (at least 23%, often 25%-27%)
         val esperoTaxRate = (15.0 - ((years - 15).coerceAtLeast(0) * 0.3)).coerceAtLeast(9.0)
         val tfrTaxRate = maxOf(23, marginalRate)
 

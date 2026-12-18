@@ -36,7 +36,6 @@ class KoradestWidgetProvider : AppWidgetProvider() {
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
             } catch (_: Exception) {
-                // Never crash widget update broadcast
             } finally {
                 pending.finish()
             }

@@ -61,11 +61,6 @@ private const val RefusedPage = "navigazione-non-consentita"
 private val WebViewTokenRegex = Regex(";\\s*wv\\b", RegexOption.IGNORE_CASE)
 private val WebViewVersionRegex = Regex("\\bVersion/\\d+(?:\\.\\d+)*\\s*", RegexOption.IGNORE_CASE)
 
-/**
- * Strips the WebView-specific `; wv` and `Version/x.y` tokens from the default User-Agent
- * so SPID Identity Providers (e.g. PosteID) expose the native "Apri app" quick sign-in option
- * just like in standard mobile Chrome.
- */
 internal fun sanitizeWebViewUserAgent(defaultUserAgent: String): String =
     defaultUserAgent
         .replace(WebViewTokenRegex, "")

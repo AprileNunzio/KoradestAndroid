@@ -18,10 +18,6 @@ import kotlinx.coroutines.withTimeoutOrNull
 private const val FullSyncTimeoutMillis = 150_000L
 private const val InitialStageMaxWaitMillis = 3_500L
 
-/**
- * Coordina la sincronizzazione NoiPA in background a livello applicativo, così che continui
- * anche dopo la chiusura della schermata di login e aggiorni in tempo reale tutte le pagine.
- */
 @Singleton
 class NoipaBackgroundSyncCoordinator private constructor(
     private val syncNoipa: SyncNoipaUseCase,
@@ -46,7 +42,6 @@ class NoipaBackgroundSyncCoordinator private constructor(
     )
     private val activeJob = AtomicReference<Job?>(null)
 
-    /** Avvia il sync completo in background (idempotente se già in esecuzione). */
     fun start() {
         val existing = activeJob.get()
         if (existing != null && existing.isActive) return
@@ -56,7 +51,6 @@ class NoipaBackgroundSyncCoordinator private constructor(
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
-                // Keep background sync failures from crashing the app process
             } finally {
                 activeJob.compareAndSet(coroutineContext[Job], null)
             }
@@ -64,10 +58,6 @@ class NoipaBackgroundSyncCoordinator private constructor(
         activeJob.set(job)
     }
 
-    /**
-     * Avvia il sync in background e attende solo i primi dati essenziali (profilo + ultimi cedolini,
-     * Stage 1) entro [maxWaitMillis], poi lascia proseguire l'app mentre gli altri stadi completano.
-     */
     suspend fun startAndAwaitInitialData(maxWaitMillis: Long = InitialStageMaxWaitMillis) {
         start()
         withTimeoutOrNull(maxWaitMillis) {

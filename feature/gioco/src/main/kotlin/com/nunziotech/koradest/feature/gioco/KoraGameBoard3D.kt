@@ -95,9 +95,6 @@ internal object GamePalette3D {
     val TileGoldSlab = Color(0xFF78350F)
 }
 
-/**
- * Animated deep-space 3D ambient backdrop with softly drifting aurora light orbs.
- */
 @Composable
 internal fun Kora3DAmbientBackdrop(modifier: Modifier = Modifier) {
     val reduceMotion = LocalReduceMotion.current
@@ -127,7 +124,6 @@ internal fun Kora3DAmbientBackdrop(modifier: Modifier = Modifier) {
                 ),
             ),
         )
-        // Top-left cyan aurora orb
         drawCircle(
             brush = Brush.radialGradient(
                 colors = listOf(
@@ -140,7 +136,6 @@ internal fun Kora3DAmbientBackdrop(modifier: Modifier = Modifier) {
             radius = size.width * 0.65f,
             center = Offset(size.width * (0.15f + 0.08f * drift), size.height * (0.12f + 0.04f * drift)),
         )
-        // Mid-right violet nebula orb
         drawCircle(
             brush = Brush.radialGradient(
                 colors = listOf(
@@ -153,7 +148,6 @@ internal fun Kora3DAmbientBackdrop(modifier: Modifier = Modifier) {
             radius = size.width * 0.58f,
             center = Offset(size.width * (0.88f - 0.08f * drift), size.height * (0.48f - 0.05f * drift)),
         )
-        // Bottom emerald glow
         drawCircle(
             brush = Brush.radialGradient(
                 colors = listOf(
@@ -169,10 +163,6 @@ internal fun Kora3DAmbientBackdrop(modifier: Modifier = Modifier) {
     }
 }
 
-/**
- * Interactive 3D beveled letter grid with 8-directional swipe gesture detection
- * and a live multi-layer neon beam trail connecting selected tiles.
- */
 @Composable
 internal fun Kora3DWordGrid(
     gridSize: Int,
@@ -211,7 +201,6 @@ internal fun Kora3DWordGrid(
         value
     }
 
-    // Outer 3D glassmorphic board tray
     Box(
         modifier = modifier
             .fillMaxWidth()
@@ -271,7 +260,6 @@ internal fun Kora3DWordGrid(
             val confirmLabel = stringResource(R.string.kora_a11y_confirm_word)
             val tileLabelSelected = stringResource(R.string.kora_a11y_tile_selected)
             fun tileLabel(letter: String, selected: Boolean) = if (selected) "$letter, $tileLabelSelected" else letter
-            // Touch gesture layer covering the entire board
             Box(
                 modifier = Modifier
                     .fillMaxSize()
@@ -306,7 +294,6 @@ internal fun Kora3DWordGrid(
                         }
                     },
             ) {
-                // 3D Tiles
                 tiles.forEach { tile ->
                     val xPx = tile.col * (cellSizePx + spacingPx)
                     val yPx = tile.row * (cellSizePx + spacingPx)
@@ -343,7 +330,6 @@ internal fun Kora3DWordGrid(
                     )
                 }
 
-                // Luminous 3D Neon Beam Trail drawn over tile centers
                 if (selectedIndices.isNotEmpty()) {
                     val beamColor = when {
                         isCurrentWordTheme -> GamePalette3D.NeonGold
@@ -354,7 +340,6 @@ internal fun Kora3DWordGrid(
                         for (i in 0 until selectedIndices.lastIndex) {
                             val a = tileCenter(selectedIndices[i])
                             val b = tileCenter(selectedIndices[i + 1])
-                            // Outer neon bloom
                             drawLine(
                                 color = beamColor.copy(alpha = 0.28f),
                                 start = a,
@@ -362,7 +347,6 @@ internal fun Kora3DWordGrid(
                                 strokeWidth = 22f,
                                 cap = StrokeCap.Round,
                             )
-                            // Mid glow
                             drawLine(
                                 color = beamColor.copy(alpha = 0.65f),
                                 start = a,
@@ -370,7 +354,6 @@ internal fun Kora3DWordGrid(
                                 strokeWidth = 10f,
                                 cap = StrokeCap.Round,
                             )
-                            // Bright laser core
                             drawLine(
                                 color = Color.White.copy(alpha = 0.92f),
                                 start = a,
@@ -379,7 +362,6 @@ internal fun Kora3DWordGrid(
                                 cap = StrokeCap.Round,
                             )
                         }
-                        // Node halos at start and tip
                         val tip = tileCenter(selectedIndices.last())
                         drawCircle(
                             color = beamColor.copy(alpha = 0.45f),
@@ -460,14 +442,12 @@ private fun Tile3D(
                 scaleY = scale
             },
     ) {
-        // Custom 3D extruded tile canvas (bottom slab + top beveled face + specular highlight)
         Canvas(modifier = Modifier.fillMaxSize()) {
             val cornerPx = cornerDp.toPx()
             val slabPx = slabDepthDp.toPx()
             val pressOffsetPx = slabPx * 0.68f * pressProgress
             val faceHeight = size.height - slabPx
 
-            // Ambient glow when selected or hinted
             if (isSelected || isHinted) {
                 val glowColor = when {
                     isGoldHighlight || isHinted -> GamePalette3D.NeonGold
@@ -482,7 +462,6 @@ private fun Tile3D(
                 )
             }
 
-            // 1. 3D Extruded Bottom Slab
             drawRoundRect(
                 color = slabColor,
                 topLeft = Offset(0f, slabPx),
@@ -490,7 +469,6 @@ private fun Tile3D(
                 cornerRadius = CornerRadius(cornerPx, cornerPx),
             )
 
-            // 2. Top Beveled Face
             drawRoundRect(
                 brush = Brush.verticalGradient(
                     colors = listOf(faceTopColor, faceBottomColor),
@@ -502,7 +480,6 @@ private fun Tile3D(
                 cornerRadius = CornerRadius(cornerPx, cornerPx),
             )
 
-            // 3. Top Specular Glass Reflection
             drawRoundRect(
                 brush = Brush.verticalGradient(
                     colors = listOf(
@@ -517,7 +494,6 @@ private fun Tile3D(
                 cornerRadius = CornerRadius(cornerPx - 2f, cornerPx - 2f),
             )
 
-            // 4. Crisp 3D Rim Border
             drawRoundRect(
                 color = rimColor,
                 topLeft = Offset(1f, pressOffsetPx + 1f),
@@ -527,7 +503,6 @@ private fun Tile3D(
             )
         }
 
-        // Tile content shifted with 3D press offset
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -536,7 +511,6 @@ private fun Tile3D(
                     translationY = slabDepthDp.toPx() * 0.68f * pressProgress
                 },
         ) {
-            // Bonus multiplier badge (top-left)
             if (tile.bonus != TileBonus.NONE) {
                 val badgeBg = when (tile.bonus) {
                     TileBonus.DOUBLE_LETTER -> Color(0xFF0284C7)
@@ -563,7 +537,6 @@ private fun Tile3D(
                 }
             }
 
-            // Frozen crystal indicator (top-right)
             if (isFrozen) {
                 Text(
                     text = "❄",
@@ -575,7 +548,6 @@ private fun Tile3D(
                 )
             }
 
-            // Center bold letter
             Text(
                 text = tile.letter.toString(),
                 color = GamePalette3D.TextPrimary,
@@ -584,7 +556,6 @@ private fun Tile3D(
                 modifier = Modifier.align(Alignment.Center),
             )
 
-            // Letter point value subscript (bottom-right)
             Text(
                 text = KoraGameCatalog.letterScore(tile.letter).toString(),
                 color = GamePalette3D.TextSecondary.copy(alpha = 0.8f),
@@ -657,7 +628,6 @@ internal fun ScoreProgress3DBar(
                 .background(Color(0x99081026))
                 .border(1.dp, GamePalette3D.GlassBorder, CircleShape),
         ) {
-            // Gradient fill
             Box(
                 modifier = Modifier
                     .fillMaxWidth(animatedFraction)
@@ -673,7 +643,6 @@ internal fun ScoreProgress3DBar(
                         ),
                     ),
             )
-            // Milestone markers for 1★ and 2★
             Canvas(modifier = Modifier.fillMaxSize()) {
                 val x1 = size.width * m1
                 val x2 = size.width * m2

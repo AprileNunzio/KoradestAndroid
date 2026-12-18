@@ -36,7 +36,6 @@ class ReminderViewModel @Inject constructor(
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
-                // Keep scheduling errors from crashing the app
             }
         }
         viewModelScope.launch {
@@ -47,13 +46,11 @@ class ReminderViewModel @Inject constructor(
                     } catch (e: CancellationException) {
                         throw e
                     } catch (_: Exception) {
-                        // Keep alarm scheduling errors from crashing the app
                     }
                 }
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
-                // Keep reminder observation errors from crashing the app
             }
         }
         viewModelScope.launch {
@@ -65,14 +62,12 @@ class ReminderViewModel @Inject constructor(
                         } catch (e: CancellationException) {
                             throw e
                         } catch (_: Exception) {
-                            // Keep notification evaluation errors from crashing the app
                         }
                     }
                 }
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
-                // Keep archive observation errors from crashing the app
             }
         }
     }

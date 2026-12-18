@@ -1,11 +1,5 @@
 package com.nunziotech.koradest.feature.gioco
 
-/**
- * Progressive 100-level Italian school campaign organized into 10 themed chapters.
- * Every level combines a distinct school law/topic with escalating difficulty and
- * rotating challenge modifiers (Speed Blitz, Theme Hunter, Frozen 3D Tiles, Combo Fever,
- * Long Words, No Hints, and Chapter Boss Exams).
- */
 internal object KoraGameLevels {
 
     val chapters: List<GameChapter> = listOf(
@@ -35,14 +29,12 @@ internal object KoraGameLevels {
             else -> "Leggenda"
         }
 
-        // Grid grows from 4x4 to 5x5 from level 25+ (and on every Boss level!)
         val gridSize = when {
             seed.challenge == LevelChallenge.BOSS_EXAM -> 5
             n >= 25 -> 5
             else -> 4
         }
 
-        // Minimum word length scales up on LONG_WORDS challenges and high levels
         val minWordLength = when {
             seed.challenge == LevelChallenge.LONG_WORDS && n >= 55 -> 4
             seed.challenge == LevelChallenge.LONG_WORDS -> 4
@@ -50,13 +42,11 @@ internal object KoraGameLevels {
             else -> 3
         }
 
-        // Progressive target score curve across 100 levels
         val baseTarget = 240 + (n - 1) * 20 + (if (seed.challenge == LevelChallenge.BOSS_EXAM) 180 else 0)
         val targetScore = (baseTarget / 10) * 10
         val twoStarScore = ((targetScore * 1.48f).toInt() / 10) * 10
         val threeStarScore = ((targetScore * 2.05f).toInt() / 10) * 10
 
-        // Countdown timer tuned to challenge type and level tier
         val baseTime = when {
             n <= 20 -> 120
             n <= 50 -> 115

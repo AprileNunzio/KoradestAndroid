@@ -73,7 +73,6 @@ internal class NoipaDocumentPrefetcher(
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
             } catch (_: Exception) {
-                // Best-effort PDF prefetch must never crash the app
             } finally {
                 activeJob.compareAndSet(coroutineContext[Job], null)
             }

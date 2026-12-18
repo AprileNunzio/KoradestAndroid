@@ -37,7 +37,6 @@ android {
 
     buildTypes {
         getByName("release") {
-            // Includes native debug symbols in the AAB (Play Console crash/ANR symbolication).
             ndk { debugSymbolLevel = "SYMBOL_TABLE" }
         }
     }

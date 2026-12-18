@@ -24,7 +24,6 @@ import kotlinx.coroutines.flow.Flow
 interface CurrentServiceSource {
     fun observe(): Flow<CurrentService?>
 
-    /** Tutti i periodi di servizio dichiarati (lista vuota = copertura non verificabile). */
     fun observeServiceIntervals(): Flow<List<ClosedRange<java.time.LocalDate>>> =
         kotlinx.coroutines.flow.flowOf(emptyList())
 }

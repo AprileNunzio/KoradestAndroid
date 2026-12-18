@@ -2,4 +2,34 @@
 <resources>
     <string name="kora_a11y_confirm_word">Conferma la parola</string>
     <string name="kora_a11y_tile_selected">selezionata</string>
+    <string name="kora_game_torna_indietro">Torna indietro</string>
+    <string name="kora_game_kora_parole_100_livelli">Kora Parole · 100 Livelli</string>
+    <string name="kora_game_10_capitoli_sfide_sempre_nuove">10 Capitoli, sfide sempre nuove e 100 Pillole di Scuola!</string>
+    <string name="kora_game_xp_livello">%1$s XP · Livello %2$s/%3$s</string>
+    <string name="kora_game_cap">Cap. %1$s</string>
+    <string name="kora_game_capitolo">Capitolo %1$s · %2$s</string>
+    <string name="kora_game_livelli">%1$s (Livelli %2$s–%3$s)</string>
+    <string name="kora_game_nessuna_pillola_di_scuola_ancora">Nessuna Pillola di Scuola ancora sbloccata</string>
+    <string name="kora_game_supera_il_livello_1_per">Supera il Livello 1 per sbloccare la prima scheda normativa sulla scuola e aggiungerla al tuo Quaderno!</string>
+    <string name="kora_game_gioca_livello_1">Gioca Livello 1</string>
+    <string name="kora_game_livello">Livello %1$s · %2$s</string>
+    <string name="kora_game_bloccato">Bloccato</string>
+    <string name="kora_game_gioca_livello">Gioca livello %1$s</string>
+    <string name="kora_game_rileggi_pillola">Rileggi Pillola: %1$s</string>
+    <string name="kora_game_torna_alla_mappa">Torna alla mappa</string>
+    <string name="kora_game_liv">Liv. %1$s · %2$s</string>
+    <string name="kora_game_sblocca_pillola">Sblocca Pillola</string>
+    <string name="kora_game_trascina_il_dito_sulle_lettere">Trascina il dito sulle lettere adiacenti per formare parole</string>
+    <string name="kora_game_indizio">Indizio (%1$s)</string>
+    <string name="kora_game_mescola">Mescola (%1$s)</string>
+    <string name="kora_game_livello_superato">Livello %1$s Superato!</string>
+    <string name="kora_game_livello_2">Livello %1$s</string>
+    <string name="kora_game_rigioca">Rigioca</string>
+    <string name="kora_game_mappa_livelli">Mappa Livelli</string>
+    <string name="kora_game_tempo_scaduto">Tempo scaduto!</string>
+    <string name="kora_game_hai_totalizzato_punti_su_necessari">Hai totalizzato %1$s punti su %2$s necessari per superare il Livello %3$s e sbloccare la Pillola di Scuola.</string>
+    <string name="kora_game_riprova_subito">Riprova subito</string>
+    <string name="kora_game_torna_alla_mappa_2">Torna alla Mappa</string>
+    <string name="kora_game_consiglio_di_kora">Consiglio di Kora: %1$s</string>
+    <string name="kora_game_chiudi">Chiudi</string>
 </resources>

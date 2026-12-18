@@ -5,10 +5,6 @@ import com.nunziotech.koradest.module.scoring.decrees.DecreeRegistry
 
 internal data class ServiceRate(val monthlyMilli: Int, val yearCapMilli: Int)
 
-/**
- * Facade retrocompatibile sulle tabelle dichiarative per Decreto Ministeriale ([DecreeRegistry]).
- * Tutti i punteggi e massimali risiedono esclusivamente nelle tabelle isolate per decreto.
- */
 object ThirdBandRules {
     const val MaxMonthsPerYear = 12
     const val FractionThresholdDays = 15

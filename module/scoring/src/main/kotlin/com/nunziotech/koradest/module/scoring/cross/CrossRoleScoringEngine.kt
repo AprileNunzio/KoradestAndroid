@@ -20,9 +20,6 @@ import com.nunziotech.koradest.module.scoring.milestone.Milestone24MonthsTracker
 import com.nunziotech.koradest.module.scoring.milestone.Profile24MonthsMilestone
 import java.time.LocalDate
 
-/**
- * Conversione di un singolo [ServicePeriod] verso ciascun profilo ATA e verso GPS Docenti.
- */
 data class ServiceCrossValue(
     val period: ServicePeriod,
     val ataPointsByProfileMilli: Map<AtaProfile, Int>,
@@ -30,18 +27,12 @@ data class ServiceCrossValue(
     val gpsAspecificMilli: Int,
 )
 
-/**
- * Risultato completo del calcolo incrociato ATA / Docenti sull'intera carriera dell'utente.
- */
 data class CrossRoleReport(
     val ataResults: Map<AtaProfile, ThirdBandResult>,
     val teacherSummary: TeacherScoringSummary,
     val milestones24Months: List<Profile24MonthsMilestone>,
 )
 
-/**
- * Risultato della simulazione "Cosa succede se accetto questa supplenza?" (What-If).
- */
 data class SubstitutionSimulation(
     val candidate: ServicePeriod,
     val triggersArt70Leave: Boolean,
@@ -54,14 +45,6 @@ data class SubstitutionSimulation(
     val gpsSpecificDeltaMilli: Int,
 )
 
-/**
- * Motore di calcolo incrociato ATA <-> Docenti e simulatore di scelte di carriera.
- *
- * Consente di valutare lo stesso storico di servizi (ATA multi-profilo, Docente, PA)
- * applicando i coefficienti di conversione corretti per ciascuna graduatoria e simulando
- * l'impatto di una nuova supplenza (inclusa l'aspettativa ex art. 70 CCNL) su punteggi,
- * traguardo 24 mesi e stato giuridico.
- */
 object CrossRoleScoringEngine {
 
     fun evaluateCareer(
@@ -82,10 +65,6 @@ object CrossRoleScoringEngine {
         )
     }
 
-    /**
-     * Spiega quanto vale un singolo [period] (es. una supplenza da Docente o da AT)
-     * in termini di punteggio su ciascun profilo ATA e nelle GPS Docenti.
-     */
     fun evaluateSingleService(
         period: ServicePeriod,
         profiles: List<AtaProfile> = AtaProfile.entries,
@@ -116,11 +95,6 @@ object CrossRoleScoringEngine {
         )
     }
 
-    /**
-     * Simula l'accettazione di una supplenza [candidate] sulla carriera attuale [base],
-     * calcolando delta punteggi su tutti i profili attivi, avanzamento 24 mesi,
-     * eventuale attivazione dell'aspettativa Art. 70 e rientro estivo sul ruolo.
-     */
     fun simulateSubstitution(
         base: ScoringProfile,
         candidate: ServicePeriod,

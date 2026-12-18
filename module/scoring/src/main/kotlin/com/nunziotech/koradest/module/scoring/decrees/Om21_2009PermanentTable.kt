@@ -6,9 +6,6 @@ import com.nunziotech.koradest.module.scoring.RuleSource
 import com.nunziotech.koradest.module.scoring.ServiceKind
 import java.time.LocalDate
 
-/**
- * Tabella di valutazione per le Graduatorie Permanenti (I fascia ATA — 24 mesi, O.M. 23 febbraio 2009 n. 21).
- */
 object Om21_2009PermanentTable {
 
     private val fullService = DecreeServiceRate(monthlyMilli = 500, yearCapMilli = 6000)

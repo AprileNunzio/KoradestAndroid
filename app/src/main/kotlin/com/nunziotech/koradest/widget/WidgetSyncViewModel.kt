@@ -32,13 +32,11 @@ class WidgetSyncViewModel @Inject constructor(
                         } catch (e: CancellationException) {
                             throw e
                         } catch (_: Exception) {
-                            // Keep widget sync errors from crashing the app
                         }
                     }
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
-                // Keep flow errors from crashing the app
             }
         }
     }

@@ -2,4 +2,34 @@
 <resources>
     <string name="kora_a11y_confirm_word">Confirm word</string>
     <string name="kora_a11y_tile_selected">selected</string>
+    <string name="kora_game_torna_indietro">Go back</string>
+    <string name="kora_game_kora_parole_100_livelli">Kora Words · 100 Levels</string>
+    <string name="kora_game_10_capitoli_sfide_sempre_nuove">10 Chapters, always new challenges and 100 School Pills!</string>
+    <string name="kora_game_xp_livello">%1$s XP · Level %2$s/%3$s</string>
+    <string name="kora_game_cap">Ch. %1$s</string>
+    <string name="kora_game_capitolo">Chapter %1$s · %2$s</string>
+    <string name="kora_game_livelli">%1$s (Levels %2$s–%3$s)</string>
+    <string name="kora_game_nessuna_pillola_di_scuola_ancora">No School Pill unlocked yet</string>
+    <string name="kora_game_supera_il_livello_1_per">Pass Level 1 to unlock the first school regulation card and add it to your Notebook!</string>
+    <string name="kora_game_gioca_livello_1">Play Level 1</string>
+    <string name="kora_game_livello">Level %1$s · %2$s</string>
+    <string name="kora_game_bloccato">Locked</string>
+    <string name="kora_game_gioca_livello">Play level %1$s</string>
+    <string name="kora_game_rileggi_pillola">Reread Pill: %1$s</string>
+    <string name="kora_game_torna_alla_mappa">Back to the map</string>
+    <string name="kora_game_liv">Lv. %1$s · %2$s</string>
+    <string name="kora_game_sblocca_pillola">Unlock Pill</string>
+    <string name="kora_game_trascina_il_dito_sulle_lettere">Drag your finger over adjacent letters to form words</string>
+    <string name="kora_game_indizio">Hint (%1$s)</string>
+    <string name="kora_game_mescola">Shuffle (%1$s)</string>
+    <string name="kora_game_livello_superato">Level %1$s Passed!</string>
+    <string name="kora_game_livello_2">Level %1$s</string>
+    <string name="kora_game_rigioca">Play again</string>
+    <string name="kora_game_mappa_livelli">Level Map</string>
+    <string name="kora_game_tempo_scaduto">Time is up!</string>
+    <string name="kora_game_hai_totalizzato_punti_su_necessari">You scored %1$s points out of %2$s needed to pass Level %3$s and unlock the School Pill.</string>
+    <string name="kora_game_riprova_subito">Try again now</string>
+    <string name="kora_game_torna_alla_mappa_2">Back to the Map</string>
+    <string name="kora_game_consiglio_di_kora">Kora\'s tip: %1$s</string>
+    <string name="kora_game_chiudi">Close</string>
 </resources>

@@ -6,11 +6,6 @@ import com.nunziotech.koradest.module.scoring.RuleSource
 import com.nunziotech.koradest.module.scoring.ServiceKind
 import java.time.LocalDate
 
-/**
- * Tabella storica pre-2017 (D.M. 59/2008, D.M. 104/2011, D.M. 716/2014).
- * Le certificazioni informatiche (EIPASS, ECDL Specialised, PEKIT, EUCIP, IC3, CISCO)
- * erano valutate 1,20 punti per AA/AT e 0,60 punti per CS e profili assimilati.
- */
 object Dm716_2014Table {
 
     private val fullService = DecreeServiceRate(monthlyMilli = 500, yearCapMilli = 6000)

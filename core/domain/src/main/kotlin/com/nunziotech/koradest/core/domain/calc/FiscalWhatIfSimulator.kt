@@ -20,15 +20,10 @@ data class EsperoTopUpSimulation(
     val marginalRatePercent: Int,
 )
 
-/**
- * Interactive "What-If" fiscal & salary simulator ("Quanto mi resta davvero in tasca?"):
- * - Extra school assignments (FIS, PNRR, ore eccedenti, esami di Stato)
- * - Year-end voluntary Fondo Espero top-up
- */
 object FiscalWhatIfSimulator {
 
-    private const val InpsEmployeeRate = 0.0915 // 9,15% contributi lavoratore dipendente PA
-    private const val AvgSurtaxRate = 0.020 // ~2% addizionali regionale + comunale medie
+    private const val InpsEmployeeRate = 0.0915
+    private const val AvgSurtaxRate = 0.020
 
     fun simulateExtraTask(
         grossExtraCents: Long,

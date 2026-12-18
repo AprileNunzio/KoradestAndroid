@@ -1,5 +1,7 @@
 package com.nunziotech.koradest.feature.home.advisor
 
+import androidx.compose.ui.res.stringResource
+import com.nunziotech.koradest.feature.home.R
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -136,7 +138,7 @@ internal fun LazyListScope.overviewTabItems(
                 Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = OnGradient.copy(alpha = 0.92f))
                 if (report.potentialExtraRightsCents > 0L) {
                     Text(
-                        text = "Altri diritti/agevolazioni stimati: ${MoneyFormatter.format(report.potentialExtraRightsCents)}",
+                        text = stringResource(R.string.advisor_ui_altri_diritti_agevolazioni_stimati, MoneyFormatter.format(report.potentialExtraRightsCents)),
                         style = MaterialTheme.typography.labelLarge,
                         color = OnGradient,
                     )
@@ -152,13 +154,13 @@ internal fun LazyListScope.overviewTabItems(
                     Button(
                         onClick = onOpenMedical,
                         modifier = mod.heightIn(min = Dimensions.MinTouchTarget),
-                    ) { Text("+ Farmaco / Visita") }
+                    ) { Text(stringResource(R.string.advisor_ui_farmaco_visita)) }
                 },
                 second = { mod ->
                     FilledTonalButton(
                         onClick = onOpenExtraCu,
                         modifier = mod.heightIn(min = Dimensions.MinTouchTarget),
-                    ) { Text("+ Altra CU / PDF") }
+                    ) { Text(stringResource(R.string.advisor_ui_altra_cu_pdf)) }
                 },
             )
             ResponsiveRowOrColumn(
@@ -166,13 +168,13 @@ internal fun LazyListScope.overviewTabItems(
                     OutlinedButton(
                         onClick = onExportCafPdf,
                         modifier = mod.heightIn(min = Dimensions.MinTouchTarget),
-                    ) { Text("Esporta Fascicolo CAF (PDF)") }
+                    ) { Text(stringResource(R.string.advisor_ui_esporta_fascicolo_caf_pdf)) }
                 },
                 second = { mod ->
                     OutlinedButton(
                         onClick = onOpenIsee,
                         modifier = mod.heightIn(min = Dimensions.MinTouchTarget),
-                    ) { Text("Imposta ISEE") }
+                    ) { Text(stringResource(R.string.advisor_ui_imposta_isee)) }
                 },
             )
         }
@@ -185,7 +187,7 @@ internal fun LazyListScope.overviewTabItems(
         item(key = "no_credits") {
             SurfaceCard {
                 Text(
-                    text = "Nessun credito extra rilevato per il ${report.selectedYear}. Inserisci le spese mediche nel Bilancio e completa Anagrafica/Carriera per un'analisi completa.",
+                    text = stringResource(R.string.advisor_ui_nessun_credito_extra_rilevato_per, report.selectedYear),
                     style = MaterialTheme.typography.bodyMedium,
                     modifier = Modifier.padding(Spacing.M),
                 )
@@ -204,7 +206,7 @@ internal fun LazyListScope.overviewTabItems(
         item(key = "no_debts") {
             SurfaceCard {
                 Text(
-                    text = "Nessun rischio conguaglio o debito rilevato per il ${report.selectedYear}. Se hai percepito NASpI o altri redditi, aggiungi la seconda CU per una verifica esatta.",
+                    text = stringResource(R.string.advisor_ui_nessun_rischio_conguaglio_o_debito, report.selectedYear),
                     style = MaterialTheme.typography.bodyMedium,
                     modifier = Modifier.padding(Spacing.M),
                 )
@@ -242,7 +244,7 @@ internal fun LazyListScope.reliefsTabItems(
                 ) {
                     Icon(Icons.Filled.MedicalServices, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                     Text(
-                        text = "Medicine & Spese Mediche (${report.selectedYear})",
+                        text = stringResource(R.string.advisor_ui_medicine_spese_mediche, report.selectedYear),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.weight(1f),
@@ -264,13 +266,13 @@ internal fun LazyListScope.reliefsTabItems(
                         Button(
                             onClick = onOpenMedical,
                             modifier = mod.heightIn(min = Dimensions.MinTouchTarget),
-                        ) { Text("+ Registra farmaco") }
+                        ) { Text(stringResource(R.string.advisor_ui_registra_farmaco)) }
                     },
                     second = { mod ->
                         OutlinedButton(
                             onClick = onExportCafPdf,
                             modifier = mod.heightIn(min = Dimensions.MinTouchTarget),
-                        ) { Text("Esporta PDF CAF") }
+                        ) { Text(stringResource(R.string.advisor_ui_esporta_pdf_caf)) }
                     },
                 )
             }
@@ -283,7 +285,7 @@ internal fun LazyListScope.reliefsTabItems(
                 modifier = Modifier.fillMaxWidth().padding(Spacing.M),
                 verticalArrangement = Arrangement.spacedBy(Spacing.S),
             ) {
-                Text("ISEE e Contratto di Affitto", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.advisor_ui_isee_e_contratto_di_affitto), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                 LabelValue(
                     "ISEE attuale",
                     dossier.isee.valueCents?.let { "${MoneyFormatter.format(it)} (${dossier.isee.year ?: ""})" } ?: "Non inserito",
@@ -291,9 +293,9 @@ internal fun LazyListScope.reliefsTabItems(
                 FilledTonalButton(
                     onClick = onOpenIsee,
                     modifier = Modifier.fillMaxWidth().heightIn(min = Dimensions.MinTouchTarget),
-                ) { Text("Aggiorna valore ISEE") }
+                ) { Text(stringResource(R.string.advisor_ui_aggiorna_valore_isee)) }
                 Text(
-                    text = "Tipologia contratto di affitto (art. 16 TUIR):",
+                    text = stringResource(R.string.advisor_ui_tipologia_contratto_di_affitto_art),
                     style = MaterialTheme.typography.labelLarge,
                 )
                 ChoiceChips(
@@ -356,7 +358,7 @@ internal fun LazyListScope.esperoTabItems(
                 ) {
                     KoraMascotAvatar(mood = mood, size = 56.dp, contentDescription = null)
                     Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.Xxs)) {
-                        Pill(text = "A te conviene davvero? · $badgeText", accent = pillAccent)
+                        Pill(text = stringResource(R.string.advisor_ui_a_te_conviene_davvero, badgeText), accent = pillAccent)
                         Text(
                             text = sim.verdictTitle,
                             style = MaterialTheme.typography.titleMedium,
@@ -380,12 +382,12 @@ internal fun LazyListScope.esperoTabItems(
                 verticalArrangement = Arrangement.spacedBy(Spacing.Xs),
             ) {
                 Text(
-                    text = "In parole semplicissime (coi tuoi numeri)",
+                    text = stringResource(R.string.advisor_ui_in_parole_semplicissime_coi_tuoi),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                 )
                 Text(
-                    text = "Ecco cosa succede concretamente ogni mese sul tuo cedolino se aderisci al Fondo Espero:",
+                    text = stringResource(R.string.advisor_ui_ecco_cosa_succede_concretamente_ogni),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -428,7 +430,7 @@ internal fun LazyListScope.esperoTabItems(
                     minFontSize = 18.sp,
                 )
                 Text(
-                    text = "Vantaggio netto stimato in ${sim.yearsToRetirement} anni rispetto al TFR lasciato in INPS (incl. +1% gratis dello Stato e risparmio IRPEF).",
+                    text = stringResource(R.string.advisor_ui_vantaggio_netto_stimato_in_anni, sim.yearsToRetirement),
                     style = MaterialTheme.typography.bodyMedium,
                     color = OnGradient.copy(alpha = 0.92f),
                 )
@@ -470,8 +472,8 @@ internal fun LazyListScope.esperoTabItems(
                 modifier = Modifier.fillMaxWidth().padding(Spacing.M),
                 verticalArrangement = Arrangement.spacedBy(Spacing.S),
             ) {
-                Text("Personalizza la simulazione", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                Text("Comparto di investimento:", style = MaterialTheme.typography.labelLarge)
+                Text(stringResource(R.string.advisor_ui_personalizza_la_simulazione), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.advisor_ui_comparto_di_investimento), style = MaterialTheme.typography.labelLarge)
                 ChoiceChips(
                     options = EsperoCompartment.entries,
                     selected = sim.compartment,
@@ -484,14 +486,14 @@ internal fun LazyListScope.esperoTabItems(
                     },
                     onSelected = { onUpdateEspero(it, null, null, null) },
                 )
-                Text("Tuo contributo mensile:", style = MaterialTheme.typography.labelLarge)
+                Text(stringResource(R.string.advisor_ui_tuo_contributo_mensile), style = MaterialTheme.typography.labelLarge)
                 ChoiceChips(
                     options = listOf(100, 200, 300, 500),
                     selected = sim.employeePercentBps,
                     label = { "${it / 100}%" },
                     onSelected = { onUpdateEspero(null, it, null, null) },
                 )
-                Text("Anni mancanti alla pensione:", style = MaterialTheme.typography.labelLarge)
+                Text(stringResource(R.string.advisor_ui_anni_mancanti_alla_pensione), style = MaterialTheme.typography.labelLarge)
                 ChoiceChips(
                     options = listOf(5, 10, 15, 20, 30),
                     selected = sim.yearsToRetirement,
@@ -504,7 +506,7 @@ internal fun LazyListScope.esperoTabItems(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
-                        text = "Assunto di ruolo dal 2019 in poi (silenzio-assenso 9 mesi)",
+                        text = stringResource(R.string.advisor_ui_assunto_di_ruolo_dal_2019),
                         style = MaterialTheme.typography.bodyMedium,
                         modifier = Modifier.weight(1f),
                     )
@@ -528,7 +530,7 @@ internal fun LazyListScope.esperoTabItems(
                 verticalArrangement = Arrangement.spacedBy(Spacing.S),
             ) {
                 Text(
-                    text = "Confronto diretto: Fondo Espero vs TFR in INPS",
+                    text = stringResource(R.string.advisor_ui_confronto_diretto_fondo_espero_vs),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                 )
@@ -541,12 +543,12 @@ internal fun LazyListScope.esperoTabItems(
                             fontWeight = FontWeight.SemiBold,
                         )
                         Text(
-                            text = "Fondo Espero: ${row.esperoValue}",
+                            text = stringResource(R.string.advisor_ui_fondo_espero, row.esperoValue),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.primary,
                         )
                         Text(
-                            text = "TFR in INPS: ${row.tfrInpsValue}",
+                            text = stringResource(R.string.advisor_ui_tfr_in_inps, row.tfrInpsValue),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -562,7 +564,7 @@ internal fun LazyListScope.esperoTabItems(
                 modifier = Modifier.fillMaxWidth().padding(Spacing.M),
                 verticalArrangement = Arrangement.spacedBy(Spacing.Xs),
             ) {
-                Text("Pro reali del Fondo Espero", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.advisor_ui_pro_reali_del_fondo_espero), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                 sim.pros.forEach { pro ->
                     Text("• $pro", style = MaterialTheme.typography.bodyMedium)
                 }
@@ -576,7 +578,7 @@ internal fun LazyListScope.esperoTabItems(
                 modifier = Modifier.fillMaxWidth().padding(Spacing.M),
                 verticalArrangement = Arrangement.spacedBy(Spacing.Xs),
             ) {
-                Text("Contro e aspetti da valutare", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.advisor_ui_contro_e_aspetti_da_valutare), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                 sim.cons.forEach { con ->
                     Text("• $con", style = MaterialTheme.typography.bodyMedium)
                 }
@@ -591,7 +593,7 @@ internal fun LazyListScope.esperoTabItems(
                 verticalArrangement = Arrangement.spacedBy(Spacing.S),
             ) {
                 Text(
-                    text = "Domande frequenti (spiegate semplice)",
+                    text = stringResource(R.string.advisor_ui_domande_frequenti_spiegate_semplice),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                 )
@@ -631,7 +633,7 @@ internal fun LazyListScope.historyTabItems(
                     modifier = mod.heightIn(min = Dimensions.MinTouchTarget),
                 ) {
                     Icon(Icons.Filled.Add, contentDescription = null)
-                    Text(" Altra CU (NASpI)")
+                    Text(stringResource(R.string.advisor_ui_altra_cu_naspi))
                 }
             },
             second = { mod ->
@@ -640,7 +642,7 @@ internal fun LazyListScope.historyTabItems(
                     modifier = mod.heightIn(min = Dimensions.MinTouchTarget),
                 ) {
                     Icon(Icons.Filled.Add, contentDescription = null)
-                    Text(" Registra 730")
+                    Text(stringResource(R.string.advisor_ui_registra_730))
                 }
             },
         )
@@ -667,13 +669,13 @@ internal fun LazyListScope.historyTabItems(
                     Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.Xxs)) {
                         Text("${cu.taxYear} · ${cu.issuerName}", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
                         Text(
-                            text = "Reddito: ${MoneyFormatter.format(cu.employmentIncomeCents)} · IRPEF: ${MoneyFormatter.format(cu.irpefWithheldCents)}",
+                            text = stringResource(R.string.advisor_ui_reddito_irpef, MoneyFormatter.format(cu.employmentIncomeCents), MoneyFormatter.format(cu.irpefWithheldCents)),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                     IconButton(onClick = { onRemoveExtraCu(cu.id) }) {
-                        Icon(Icons.Filled.Delete, contentDescription = "Elimina CU")
+                        Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.advisor_ui_elimina_cu))
                     }
                 }
             }
@@ -694,9 +696,9 @@ internal fun LazyListScope.historyTabItems(
                     Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.Xxs)) {
                         val outcomeStr = if (rec.outcomeCents >= 0L) "+${MoneyFormatter.format(rec.outcomeCents)} (credito)"
                         else "−${MoneyFormatter.format(abs(rec.outcomeCents))} (debito)"
-                        Text("730 anno ${rec.taxYear} · $outcomeStr", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                        Text(stringResource(R.string.advisor_ui_730_anno, rec.taxYear, outcomeStr), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
                         Text(
-                            text = "Reddito: ${MoneyFormatter.format(rec.totalIncomeCents)} · Detrazioni: ${MoneyFormatter.format(rec.totalDeductionsCents)}",
+                            text = stringResource(R.string.advisor_ui_reddito_detrazioni, MoneyFormatter.format(rec.totalIncomeCents), MoneyFormatter.format(rec.totalDeductionsCents)),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -705,7 +707,7 @@ internal fun LazyListScope.historyTabItems(
                         }
                     }
                     IconButton(onClick = { onRemoveFiled730(rec.taxYear) }) {
-                        Icon(Icons.Filled.Delete, contentDescription = "Elimina 730")
+                        Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.advisor_ui_elimina_730))
                     }
                 }
             }
@@ -783,13 +785,13 @@ private fun FindingCard(finding: AdvisorFinding) {
             }
             Text(finding.summary, style = MaterialTheme.typography.bodyMedium)
             Text(
-                text = "Cosa fare: ${finding.actionHint}",
+                text = stringResource(R.string.advisor_ui_cosa_fare, finding.actionHint),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.primary,
                 fontWeight = FontWeight.SemiBold,
             )
             Text(
-                text = "Riferimento: ${finding.legalReference}",
+                text = stringResource(R.string.advisor_ui_riferimento, finding.legalReference),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -806,7 +808,7 @@ private fun DeductionLineCard(line: DeductionLine) {
         ) {
             LabelValue(line.label, "+${MoneyFormatter.format(line.estimatedRecoveryCents)}")
             Text(
-                text = "Speso: ${MoneyFormatter.format(line.spentCents)} · Ammissibile: ${MoneyFormatter.format(line.eligibleCents)}",
+                text = stringResource(R.string.advisor_ui_speso_ammissibile, MoneyFormatter.format(line.spentCents), MoneyFormatter.format(line.eligibleCents)),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -829,7 +831,7 @@ private fun YearSnapshotCard(snap: YearlyTaxSnapshot) {
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Icon(Icons.AutoMirrored.Filled.TrendingUp, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                Text("Anno ${snap.taxYear}", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                Text(stringResource(R.string.advisor_ui_anno, snap.taxYear), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                 if (snap.multiCuRisk) {
                     Pill("${snap.cuCount} CU", Accent.TERTIARY)
                 } else if (snap.cuCount > 0) {
@@ -861,7 +863,7 @@ private fun YearSnapshotCard(snap: YearlyTaxSnapshot) {
             }
             if (snap.payslipVsCuMismatch) {
                 Text(
-                    text = "Nota: scostamento tra somma cedolini (${snap.payslipCount}) e CU.",
+                    text = stringResource(R.string.advisor_ui_nota_scostamento_tra_somma_cedolini, snap.payslipCount),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.error,
                 )

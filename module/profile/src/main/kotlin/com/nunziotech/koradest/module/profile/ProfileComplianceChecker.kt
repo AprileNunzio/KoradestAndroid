@@ -5,9 +5,6 @@ import com.nunziotech.koradest.core.model.IssueCode
 import com.nunziotech.koradest.core.model.IssueSeverity
 import java.time.LocalDate
 
-/**
- * Controlli automatici di coerenza sul Profilo Personale (dati anagrafici, famiglia e documenti).
- */
 object ProfileComplianceChecker {
 
     fun check(profile: PersonalProfile, today: LocalDate): List<ComplianceIssue> = buildList {

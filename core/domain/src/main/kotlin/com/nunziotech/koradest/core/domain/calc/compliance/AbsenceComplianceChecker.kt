@@ -11,16 +11,8 @@ import com.nunziotech.koradest.core.model.IssueCode
 import com.nunziotech.koradest.core.model.IssueSeverity
 import java.time.LocalDate
 
-/**
- * Verifica automatica delle assenze rispetto al contratto in essere (CCNL Scuola / ARAN):
- * copertura del servizio, massimali annui, retribuzione e comporto per malattia.
- */
 object AbsenceComplianceChecker {
 
-    /**
-     * Voci con massimale annuo univoco (giorni, o ore per le visite ATA) confrontabile
-     * direttamente con quanto registrato nell'anno scolastico.
-     */
     private val annualQuotaKeys: Map<EntitlementKey, AbsenceCategory> = mapOf(
         EntitlementKey.ANNUAL_VACATION to AbsenceCategory.ANNUAL_LEAVE,
         EntitlementKey.FORMER_HOLIDAYS to AbsenceCategory.FORMER_HOLIDAYS,

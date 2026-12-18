@@ -233,7 +233,6 @@ internal class HouseholdSyncRepositoryImpl @Inject constructor(
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
-                // Keep peer discovery failures from crashing background sync
             }
         }
     }

@@ -9,16 +9,6 @@ import com.nunziotech.koradest.module.scoring.ServicePeriod
 import com.nunziotech.koradest.module.scoring.legalstatus.LegalStatusResolver
 import java.time.LocalDate
 
-/**
- * Motore di ricostruzione per carriere miste e mobilità scolastica.
- *
- * Risolve automaticamente:
- * 1. Passaggi di ruolo (es. Ruolo CS -> Ruolo AT): chiude il vecchio ruolo al giorno precedente
- *    la decorrenza giuridica del nuovo ruolo.
- * 2. Aspettative Art. 70 (ex Art. 59 CCNL): sospende il profilo di ruolo nei mesi coperti dalla
- *    supplenza su altro profilo/ordine (es. 01/09-30/06 su AT) e riattiva automaticamente il
- *    rientro estivo sul ruolo (01/07-31/08 su CS), evitando doppi conteggi.
- */
 object MixedCareerTimelineEngine {
 
     fun build(
@@ -36,7 +26,6 @@ object MixedCareerTimelineEngine {
         val permanentPeriods = valid.filter { LegalStatusResolver.inferContractType(it) == ContractType.PERMANENT }
         val nonPermanentPeriods = valid.filter { LegalStatusResolver.inferContractType(it) != ContractType.PERMANENT }
 
-        // 1. Individua i passaggi di ruolo e calcola la finestra effettiva di ciascun ruolo
         val transitions = mutableListOf<RoleTransition>()
         val permanentEndById = mutableMapOf<String, LocalDate>()
         var previousTenure: ServicePeriod? = null
@@ -66,7 +55,6 @@ object MixedCareerTimelineEngine {
             }
         }
 
-        // 2. Identifica le finestre Art. 70 (supplenza su altro profilo/ordine durante un ruolo attivo)
         val art70Windows = mutableListOf<Art70Window>()
         val suspensionByPermanentId = mutableMapOf<String, MutableList<Interval>>()
         val keptTenureBySubId = mutableMapOf<String, AtaProfile?>()
@@ -98,7 +86,6 @@ object MixedCareerTimelineEngine {
             }
         }
 
-        // 3. Produce i segmenti disgiunti per ruoli (sottraendo le sospensioni Art. 70) e supplenze
         val segments = mutableListOf<EffectiveServiceSegment>()
         for (perm in permanentPeriods) {
             val permEnd = permanentEndById[perm.id] ?: continue

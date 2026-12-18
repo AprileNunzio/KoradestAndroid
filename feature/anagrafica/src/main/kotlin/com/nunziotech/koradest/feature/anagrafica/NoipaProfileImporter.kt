@@ -243,7 +243,6 @@ internal object NoipaProfileImporter {
             try {
                 return LocalDate.parse(cleaned, format)
             } catch (_: DateTimeParseException) {
-                // try next format
             }
         }
         return null
