@@ -13,8 +13,13 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
@@ -27,6 +32,7 @@ import com.nunziotech.koradest.core.designsystem.theme.Spacing
 @Composable
 internal fun PushDiagnosticsSection(viewModel: PushDiagnosticsViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    var tokenMessage by rememberSaveable { mutableStateOf<Int?>(null) }
     SectionHeader(stringResource(R.string.push_diag_title))
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.S)) {
         Text(
@@ -59,6 +65,21 @@ internal fun PushDiagnosticsSection(viewModel: PushDiagnosticsViewModel = hiltVi
             onClick = viewModel::retrySubscription,
             modifier = Modifier.fillMaxWidth().heightIn(min = Dimensions.MinTouchTarget),
         ) { Text(stringResource(R.string.push_diag_retry)) }
+        OutlinedButton(
+            onClick = {
+                viewModel.copyToken { copied ->
+                    tokenMessage = if (copied) R.string.push_diag_token_copied else R.string.push_diag_token_failed
+                }
+            },
+            modifier = Modifier.fillMaxWidth().heightIn(min = Dimensions.MinTouchTarget),
+        ) { Text(stringResource(R.string.push_diag_copy_token)) }
+        tokenMessage?.let {
+            Text(
+                text = stringResource(it),
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.padding(horizontal = Spacing.M).semantics { liveRegion = LiveRegionMode.Polite },
+            )
+        }
         OutlinedButton(
             onClick = viewModel::refresh,
             modifier = Modifier.fillMaxWidth().heightIn(min = Dimensions.MinTouchTarget),

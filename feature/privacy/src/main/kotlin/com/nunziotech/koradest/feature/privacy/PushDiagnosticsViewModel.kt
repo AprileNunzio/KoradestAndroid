@@ -19,6 +19,8 @@ class PushDiagnosticsViewModel @Inject constructor(
     private val _state = MutableStateFlow(reader.read())
     val state: StateFlow<PushDiagnostics> = _state.asStateFlow()
 
+    fun copyToken(onResult: (Boolean) -> Unit) = reader.copyToken(onResult)
+
     fun refresh() {
         _state.value = reader.read()
     }

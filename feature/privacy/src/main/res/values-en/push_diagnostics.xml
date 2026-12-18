@@ -16,4 +16,7 @@
     <string name="push_diag_ko">Needs attention</string>
     <string name="push_diag_retry">Retry subscription</string>
     <string name="push_diag_refresh">Refresh status</string>
+    <string name="push_diag_copy_token">Copy token for testing</string>
+    <string name="push_diag_token_copied">Token copied to the clipboard. Do not share it with anyone.</string>
+    <string name="push_diag_token_failed">Could not get the token. Check your connection and try again.</string>
 </resources>

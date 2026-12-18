@@ -16,4 +16,15 @@ class PushCommandTest {
         assertNull(PushCommand.from(mapOf("type" to "altro")))
         assertNull(PushCommand.from(emptyMap()))
     }
+
+    @Test
+    fun alertCarriesTitleBodyAndId() {
+        val command = PushCommand.from(mapOf("type" to "alert", "title" to "Urgente", "body" to "Testo", "id" to "a1"))
+        assertEquals(PushCommand.Alert("a1", "Urgente", "Testo"), command)
+    }
+
+    @Test
+    fun emptyAlertIsIgnored() {
+        assertNull(PushCommand.from(mapOf("type" to "alert")))
+    }
 }

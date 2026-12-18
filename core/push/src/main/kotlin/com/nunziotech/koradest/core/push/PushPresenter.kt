@@ -4,38 +4,36 @@ import android.app.Notification
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
+import android.content.Intent
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.os.Build
-import com.google.firebase.messaging.RemoteMessage
 
-internal object ForegroundPushPresenter {
+internal object PushPresenter {
     private const val IconMetaKey = "com.google.firebase.messaging.default_notification_icon"
 
-    fun show(context: Context, notification: RemoteMessage.Notification, messageId: String?) {
+    fun show(context: Context, key: String, title: String, body: String, unread: Int, intent: Intent) {
         val manager = context.getSystemService(NotificationManager::class.java) ?: return
         if (!manager.areNotificationsEnabled()) return
         PushChannels.ensure(context)
-        val launch = context.packageManager.getLaunchIntentForPackage(context.packageName)
-        val id = (messageId ?: System.nanoTime().toString()).hashCode() and Int.MAX_VALUE
+        val id = key.hashCode() and Int.MAX_VALUE
+        val open = PendingIntent.getActivity(
+            context,
+            id,
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
         val builder = Notification.Builder(context, PushConfig.UrgentChannelId)
             .setSmallIcon(iconResource(context))
-            .setContentTitle(notification.title)
-            .setContentText(notification.body)
-            .setStyle(Notification.BigTextStyle().bigText(notification.body))
+            .setContentTitle(title)
+            .setContentText(body)
+            .setStyle(Notification.BigTextStyle().bigText(body))
             .setCategory(Notification.CATEGORY_MESSAGE)
             .setVisibility(Notification.VISIBILITY_PRIVATE)
+            .setNumber(unread)
+            .setBadgeIconType(Notification.BADGE_ICON_SMALL)
+            .setContentIntent(open)
             .setAutoCancel(true)
-        if (launch != null) {
-            builder.setContentIntent(
-                PendingIntent.getActivity(
-                    context,
-                    id,
-                    launch,
-                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-                ),
-            )
-        }
         runCatching { manager.notify(id, builder.build()) }
     }
 

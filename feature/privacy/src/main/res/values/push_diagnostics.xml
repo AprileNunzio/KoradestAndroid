@@ -16,4 +16,7 @@
     <string name="push_diag_ko">Da controllare</string>
     <string name="push_diag_retry">Riprova iscrizione</string>
     <string name="push_diag_refresh">Aggiorna stato</string>
+    <string name="push_diag_copy_token">Copia token per il test</string>
+    <string name="push_diag_token_copied">Token copiato negli appunti. Non condividerlo con nessuno.</string>
+    <string name="push_diag_token_failed">Impossibile ottenere il token. Controlla la connessione e riprova.</string>
 </resources>

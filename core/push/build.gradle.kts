@@ -8,6 +8,7 @@ android {
 }
 
 dependencies {
+    implementation(projects.core.inbox)
     implementation(libs.androidx.core.ktx)
     implementation(libs.firebase.messaging)
     implementation(libs.javax.inject)
