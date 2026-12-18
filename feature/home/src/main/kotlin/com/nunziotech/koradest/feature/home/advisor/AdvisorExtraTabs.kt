@@ -59,6 +59,7 @@ internal fun LazyListScope.simulatorAndAranTabItems(
     report: FiscalAdvisoryReport,
     aranAudit: AranPayAuditResult?,
     autoDetectedStepYears: Int?,
+    surtaxRate: Double?,
     onSelectAranProfile: (AranRoleGroup?, Int?) -> Unit,
 ) {
     if (aranAudit != null) {
@@ -76,6 +77,7 @@ internal fun LazyListScope.simulatorAndAranTabItems(
         WhatIfExtraTaskCard(
             baseIncomeCents = currentIncome,
             taxYear = report.selectedYear,
+            surtaxRate = surtaxRate,
         )
     }
 
@@ -244,9 +246,15 @@ private fun AranAuditSection(
 private fun WhatIfExtraTaskCard(
     baseIncomeCents: Long,
     taxYear: Int,
+    surtaxRate: Double?,
 ) {
     var selectedGrossCents by rememberSaveable { mutableLongStateOf(100_000L) }
-    val sim = FiscalWhatIfSimulator.simulateExtraTask(selectedGrossCents, baseIncomeCents, taxYear)
+    val sim = FiscalWhatIfSimulator.simulateExtraTask(
+        selectedGrossCents,
+        baseIncomeCents,
+        taxYear,
+        surtaxRate ?: FiscalWhatIfSimulator.DefaultSurtaxRate,
+    )
     SurfaceCard {
         Column(
             modifier = Modifier.fillMaxWidth().padding(Spacing.M),

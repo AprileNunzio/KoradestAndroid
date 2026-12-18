@@ -125,11 +125,17 @@ object SchoolRecords {
     private val PaidKeywords = listOf("pagat", "riscoss", "accreditat", "estint")
     private val PaymentAuthKeywords = listOf("autorizzato pagamento", "in pagamento", "emess", "liquidabil", "da liquidare", "liquidat")
     private val WaitingFundsKeywords = listOf("attesa fondi", "attesa di fondi", "risorse", "fondi", "capitol", "non disponibil", "copertura")
-    private val SchoolAuthKeywords = listOf("autorizzato scuola", "autorizzata scuola", "autorizzato ds", "autorizzato dsga", "accettat", "convalidat", "visto", "approvat")
+    private val SchoolAuthKeywords = listOf("autorizzato scuola", "autorizzata scuola", "autorizzato ds", "autorizzato dsga", "accettat", "convalidat", "approvat")
 
     fun isCancelledStatus(statusLower: String): Boolean = CancelledKeywords.any { it in statusLower }
 
-    fun isPaidStatus(statusLower: String): Boolean = PaidKeywords.any { it in statusLower }
+    private val NegatedPaid = Regex("\\bnon\\s+(pagat|riscoss|accreditat|estint)")
+
+    fun isPaidStatus(statusLower: String): Boolean =
+        PaidKeywords.any { it in statusLower } && !NegatedPaid.containsMatchIn(statusLower)
+
+    private fun mentionsSchoolAuthorization(text: String): Boolean =
+        SchoolAuthKeywords.any { it in text } || text.containsWord("visto")
 
     fun isWaitingStatus(statusLower: String): Boolean =
         WaitingFundsKeywords.any { it in statusLower } || "in attesa" in statusLower || "elaborat" in statusLower
@@ -288,7 +294,7 @@ object SchoolRecords {
             payableOn != null && !payableOn.isAfter(today) && (primaryPayment != null || matchingPayslip != null) ->
                 InstallmentStage.PAID to
                     if (primaryDetail != null) InstallmentVerification.VERIFIED_ORDER else InstallmentVerification.VERIFIED_PAYSLIP
-            PaidKeywords.any { it in combinedText } -> InstallmentStage.PAID to
+            isPaidStatus(combinedText) -> InstallmentStage.PAID to
                 if (installmentDetail != null) InstallmentVerification.VERIFIED_INSTALLMENT_DETAIL else InstallmentVerification.UNVERIFIED
             hasPastPayslip -> InstallmentStage.PAID to InstallmentVerification.VERIFIED_PAYSLIP
             hasHistoricalSettledPayment -> InstallmentStage.PAID to InstallmentVerification.SETTLED_HISTORICAL
@@ -297,7 +303,7 @@ object SchoolRecords {
             primaryPayment != null || hasPaymentAuthKeyword ->
                 InstallmentStage.PAYMENT_AUTHORIZED to
                     if (primaryDetail != null) InstallmentVerification.VERIFIED_ORDER else InstallmentVerification.UNVERIFIED
-            schoolAuthDate != null || SchoolAuthKeywords.any { it in combinedText } ->
+            schoolAuthDate != null || mentionsSchoolAuthorization(combinedText) ->
                 InstallmentStage.SCHOOL_AUTHORIZED to
                     if (installmentDetail != null) InstallmentVerification.VERIFIED_INSTALLMENT_DETAIL else InstallmentVerification.UNVERIFIED
             else -> InstallmentStage.ELABORATING to

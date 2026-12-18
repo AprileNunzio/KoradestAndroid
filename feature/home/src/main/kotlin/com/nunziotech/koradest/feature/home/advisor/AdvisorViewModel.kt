@@ -15,6 +15,7 @@ import com.nunziotech.koradest.core.domain.calc.FiscalDeadlinesAndIsee
 import com.nunziotech.koradest.core.domain.calc.FiscalPersonContext
 import com.nunziotech.koradest.core.domain.calc.IseeChecklistSummary
 import com.nunziotech.koradest.core.domain.calc.RoleCoverage
+import com.nunziotech.koradest.core.domain.calc.SurtaxRate
 import com.nunziotech.koradest.core.domain.calc.Tax730Calculator
 import com.nunziotech.koradest.core.domain.repository.AbsenceRepository
 import com.nunziotech.koradest.core.domain.repository.BudgetRepository
@@ -54,6 +55,7 @@ data class AdvisorUiState(
     val plan: FamilyPlan = FamilyPlan(),
     val entries: List<BudgetEntry> = emptyList(),
     val aranAudit: AranPayAuditResult? = null,
+    val surtaxRate: Double? = null,
     val autoDetectedStepYears: Int? = null,
     val deadlines: List<FiscalDeadline> = emptyList(),
     val iseeChecklist: IseeChecklistSummary? = null,
@@ -184,6 +186,7 @@ class AdvisorViewModel @Inject constructor(
             plan = a.plan,
             entries = a.budgetEntries,
             aranAudit = aranAudit,
+            surtaxRate = SurtaxRate.effective(a.certificates),
             autoDetectedStepYears = autoStepYears,
             deadlines = deadlines,
             iseeChecklist = iseeChecklist,

@@ -202,6 +202,7 @@ fun AdvisorScreen(
                     AdvisorTab.SIMULATOR -> simulatorAndAranTabItems(
                         report = report,
                         aranAudit = state.aranAudit,
+                        surtaxRate = state.surtaxRate,
                         autoDetectedStepYears = state.autoDetectedStepYears,
                         onSelectAranProfile = onSelectAranProfile,
                     )

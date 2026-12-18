@@ -23,12 +23,14 @@ data class EsperoTopUpSimulation(
 object FiscalWhatIfSimulator {
 
     private const val InpsEmployeeRate = 0.0915
-    private const val AvgSurtaxRate = 0.020
+    const val DefaultSurtaxRate = 0.020
+    private const val AvgSurtaxRate = DefaultSurtaxRate
 
     fun simulateExtraTask(
         grossExtraCents: Long,
         currentAnnualTaxableIncomeCents: Long,
         taxYear: Int,
+        surtaxRate: Double = AvgSurtaxRate,
     ): ExtraTaskSimulation {
         val gross = grossExtraCents.coerceAtLeast(0L)
         if (gross == 0L) {
@@ -42,7 +44,7 @@ object FiscalWhatIfSimulator {
         val afterIrpef = FiscalRules.netIrpefCents(baseIncome + taxableExtra, taxYear)
         val irpefDelta = (afterIrpef - beforeIrpef).coerceAtLeast(0L)
 
-        val surtax = (taxableExtra * AvgSurtaxRate).roundToLong()
+        val surtax = (taxableExtra * surtaxRate).roundToLong()
         val net = (gross - inps - irpefDelta - surtax).coerceAtLeast(0L)
         val effectiveTax = ((gross - net).toDouble() / gross.toDouble()) * 100.0
 

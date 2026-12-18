@@ -290,7 +290,7 @@ object FiscalAdvisorEngine {
                 eligibleCents = medicalEligible,
                 estimatedRecoveryCents = medicalRecovery,
                 note = if (has104) {
-                    "Con Legge 104 le spese sanitarie specifiche sono detraibili senza franchigia."
+                    "Con Legge 104 le spese mediche specifiche per disabili sono deducibili dal reddito (art. 10 TUIR) e senza franchigia: l'importo mostrato è una stima prudente al 19%, da confermare con il CAF."
                 } else if (franchiseRemaining > 0L) {
                     "Mancano ${euros(franchiseRemaining)} per superare la franchigia di 129,11 €."
                 } else {

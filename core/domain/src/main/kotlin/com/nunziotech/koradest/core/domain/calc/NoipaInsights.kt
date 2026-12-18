@@ -126,22 +126,38 @@ object NoipaInsights {
         ?.key
 
     fun serviceYears(contracts: List<SchoolContract>, today: LocalDate): List<ServiceYear> {
-        val days = HashSet<LocalDate>()
-        contracts.forEach { contract ->
-            val last = minOf(contract.end, today)
-            var day = contract.start
-            var guard = 0
-            while (!day.isAfter(last) && guard < MaxContractDays) {
-                days += day
-                day = day.plusDays(1)
-                guard++
+        val merged = ArrayList<Pair<LocalDate, LocalDate>>()
+        contracts
+            .map { it.start to minOf(it.end, today) }
+            .filter { !it.second.isBefore(it.first) }
+            .sortedBy { it.first }
+            .forEach { range ->
+                val last = merged.lastOrNull()
+                if (last != null && !range.first.isAfter(last.second.plusDays(1))) {
+                    merged[merged.lastIndex] = last.first to maxOf(last.second, range.second)
+                } else {
+                    merged += range
+                }
+            }
+        val perYear = HashMap<Int, Int>()
+        merged.forEach { (start, end) ->
+            var year = schoolYearOf(start)
+            while (true) {
+                val yearStart = LocalDate.of(year, 9, 1)
+                val yearEnd = LocalDate.of(year + 1, 8, 31)
+                if (yearStart.isAfter(end)) break
+                val from = maxOf(start, yearStart)
+                val to = minOf(end, yearEnd)
+                if (!to.isBefore(from)) {
+                    perYear.merge(year, ChronoUnit.DAYS.between(from, to).toInt() + 1, Int::plus)
+                }
+                year++
             }
         }
-        return days.groupingBy { if (it.month >= Month.SEPTEMBER) it.year else it.year - 1 }
-            .eachCount()
-            .map { (year, count) -> ServiceYear(year, count) }
-            .sortedBy { it.firstYear }
+        return perYear.map { (year, count) -> ServiceYear(year, count) }.sortedBy { it.firstYear }
     }
+
+    private fun schoolYearOf(date: LocalDate): Int = if (date.month >= Month.SEPTEMBER) date.year else date.year - 1
 
     fun advice(input: AdviceInput): List<Advice> = listOfNotNull(
         nextPayment(input),
@@ -217,5 +233,4 @@ object NoipaInsights {
         return if (month == Month.NOVEMBER || month == Month.DECEMBER) Advice(AdviceKind.THIRTEENTH) else null
     }
 
-    private const val MaxContractDays = 800
 }
