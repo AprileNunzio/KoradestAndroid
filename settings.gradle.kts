@@ -34,6 +34,7 @@ rootProject.name = "Koradest"
 include(":app")
 include(":core:model")
 include(":core:domain")
+include(":core:payslip")
 include(":core:data")
 include(":core:database")
 include(":core:network")
