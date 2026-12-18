@@ -189,7 +189,7 @@ object LeaveAndNaspiCalculator {
             raw.coerceAtMost(params.naspiCapCents)
         }
         val schedule = estimatedMonthly?.let { initial ->
-            buildDecalageSchedule(initial, durationWeeks, over55 = birthDate != null && java.time.Period.between(birthDate, contractEnd).years >= Over55Age)
+            buildDecalageSchedule(initial, durationWeeks, over55 = (birthDate ?: ArchiveIdentity.birthDate(archive))?.let { java.time.Period.between(it, contractEnd).years >= Over55Age } == true)
         }.orEmpty()
 
         return NaspiEstimate(
