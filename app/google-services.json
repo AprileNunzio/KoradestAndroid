@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "53382846780",
+    "project_id": "koradest-nunziotech",
+    "storage_bucket": "koradest-nunziotech.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:53382846780:android:febdc70bb8b04e4508a639",
+        "android_client_info": {
+          "package_name": "com.nunziotech.koradest"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAbBD2Y7iTu1d-mNU4Ibu2u6qwLPkjwD-g"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
