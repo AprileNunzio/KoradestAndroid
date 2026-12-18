@@ -7,12 +7,14 @@ import com.nunziotech.koradest.core.domain.calc.AdvisorDependent
 import com.nunziotech.koradest.core.domain.calc.AranPayAuditResult
 import com.nunziotech.koradest.core.domain.calc.AranPayTableAuditor
 import com.nunziotech.koradest.core.domain.calc.AranRoleGroup
+import com.nunziotech.koradest.core.domain.calc.CoverageLevel
 import com.nunziotech.koradest.core.domain.calc.FiscalAdvisorEngine
 import com.nunziotech.koradest.core.domain.calc.FiscalAdvisoryReport
 import com.nunziotech.koradest.core.domain.calc.FiscalDeadline
 import com.nunziotech.koradest.core.domain.calc.FiscalDeadlinesAndIsee
 import com.nunziotech.koradest.core.domain.calc.FiscalPersonContext
 import com.nunziotech.koradest.core.domain.calc.IseeChecklistSummary
+import com.nunziotech.koradest.core.domain.calc.RoleCoverage
 import com.nunziotech.koradest.core.domain.calc.Tax730Calculator
 import com.nunziotech.koradest.core.domain.repository.AbsenceRepository
 import com.nunziotech.koradest.core.domain.repository.BudgetRepository
@@ -154,11 +156,16 @@ class AdvisorViewModel @Inject constructor(
         val autoStepYears = Seniority.status(career, today, unpaid)?.current?.fromYears
         val effectiveStepYears = aranSel.stepYears ?: autoStepYears ?: 0
         val roleGroup = aranSel.roleGroup ?: AranPayTableAuditor.detectRoleGroup(b.person.schoolProfile)
-        val aranAudit = AranPayTableAuditor.audit(
-            payslips = a.payslips,
-            roleGroup = roleGroup,
-            stepYears = effectiveStepYears,
-        )
+        val payAuditSupported = RoleCoverage.coverage(b.person.schoolProfile).payAudit != CoverageLevel.NONE
+        val aranAudit = if (payAuditSupported) {
+            AranPayTableAuditor.audit(
+                payslips = a.payslips,
+                roleGroup = roleGroup,
+                stepYears = effectiveStepYears,
+            )
+        } else {
+            null
+        }
         val hasMultiCu = report.yearlyHistory.any { it.multiCuRisk }
         val deadlines = FiscalDeadlinesAndIsee.upcomingDeadlines(
             today = today,
