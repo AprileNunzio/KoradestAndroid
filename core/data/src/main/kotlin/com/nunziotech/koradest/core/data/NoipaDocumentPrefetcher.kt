@@ -160,8 +160,13 @@ internal class NoipaDocumentPrefetcher(
             is Outcome.Failure -> downloaded
             is Outcome.Success -> guardedStorage {
                 cipher.encrypt(downloaded.value.inputStream(), target.file, target.associatedData)
-                if (target is Target.PayslipDoc) {
-                    dao.setPdfStored(target.payslip.id, true)
+                when (target) {
+                    is Target.PayslipDoc -> {
+                        dao.setPdfStored(target.payslip.id, true)
+                        DocumentEnrichment.payslip(dao, target.payslip, downloaded.value)
+                    }
+                    is Target.CertificateDoc -> DocumentEnrichment.certificate(dao, target.certificate, downloaded.value)
+                    is Target.PayslipMessageDoc -> Unit
                 }
             }
         }

@@ -125,7 +125,7 @@ abstract class NoipaDao {
     @Transaction
     open suspend fun upsertCertificates(certificates: List<TaxCertificateEntity>) {
         if (certificates.isEmpty()) return
-        insertCertificates(certificates)
+        insertCertificates(keepingReadAmounts(certificates))
     }
 
     @Transaction
@@ -143,7 +143,7 @@ abstract class NoipaDao {
         insertPayslips(payslips.map { it.payslip.copy(pdfStored = it.payslip.id in storedPdfs) })
         insertLines(payslips.flatMap { it.lines })
         restoreBreakdowns(preserved, payslips)
-        insertCertificates(certificates)
+        insertCertificates(keepingReadAmounts(certificates))
         clearUpcoming()
         insertUpcoming(upcoming)
     }
@@ -155,6 +155,16 @@ abstract class NoipaDao {
         clearPayslips()
         clearProfile()
     }
+
+    private suspend fun keepingReadAmounts(incoming: List<TaxCertificateEntity>): List<TaxCertificateEntity> {
+        val stored = getAllCertificates().associateBy { it.id }
+        return incoming.map { fresh ->
+            val old = stored[fresh.id]
+            if (old != null && !fresh.hasReadAmounts() && old.hasReadAmounts()) old else fresh
+        }
+    }
+
+    private fun TaxCertificateEntity.hasReadAmounts(): Boolean = employmentIncomeCents > 0L || irpefWithheldCents > 0L
 
     private suspend fun preservedBreakdowns(ids: List<String>): List<PayslipWithLines> =
         ids.chunked(SqlVariableChunk).flatMap { getPayslipsByIds(it) }.filter { it.hasBreakdown() }

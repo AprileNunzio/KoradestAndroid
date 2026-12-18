@@ -134,6 +134,25 @@ class DaoTest {
     }
 
     @Test
+    fun readCertificateAmountsSurviveApiResync() = runBlocking {
+        val dao = db.noipaDao()
+        val read = Fixtures.certificate("c1", 2025)
+        val empty = read.copy(
+            employmentIncomeCents = 0L,
+            irpefWithheldCents = 0L,
+            regionalSurtaxCents = 0L,
+            municipalSurtaxCents = 0L,
+            municipalAdvanceCents = 0L,
+        )
+        dao.upsertCertificates(listOf(empty.toEntity()))
+        dao.upsertCertificates(listOf(read.toEntity()))
+        dao.upsertCertificates(listOf(empty.toEntity()))
+        assertEquals(read.employmentIncomeCents, dao.getAllCertificates().single().employmentIncomeCents)
+        dao.replaceSnapshot(null, emptyList(), listOf(empty.toEntity()), emptyList())
+        assertEquals(read.irpefWithheldCents, dao.getAllCertificates().single().irpefWithheldCents)
+    }
+
+    @Test
     fun resyncWithDifferentNetDropsStaleBreakdown() = runBlocking {
         val dao = db.noipaDao()
         val month = YearMonth.of(2026, 5)
