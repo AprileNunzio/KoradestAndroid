@@ -20,6 +20,7 @@ class KoradestMessagingService : FirebaseMessagingService() {
     }
 
     override fun onMessageReceived(message: RemoteMessage) {
+        message.notification?.let { ForegroundPushPresenter.show(this, it, message.messageId) }
         when (PushCommand.from(message.data)) {
             PushCommand.RefreshNotices -> runCatching { noticeSync.refreshNow() }
             null -> Unit
