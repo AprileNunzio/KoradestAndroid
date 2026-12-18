@@ -1,8 +1,7 @@
 package com.nunziotech.koradest.core.appupdate
 
 import android.content.Context
-import androidx.activity.result.ActivityResultLauncher
-import androidx.activity.result.IntentSenderRequest
+import android.app.Activity
 import com.google.android.play.core.appupdate.AppUpdateManagerFactory
 import com.google.android.play.core.ktx.AppUpdateResult
 import com.google.android.play.core.ktx.isFlexibleUpdateAllowed
@@ -30,14 +29,14 @@ class InAppUpdateController @Inject constructor(
 
     val state: StateFlow<AppUpdateState> = mutableState.asStateFlow()
 
-    fun start(scope: CoroutineScope, launcher: ActivityResultLauncher<IntentSenderRequest>) {
+    fun start(scope: CoroutineScope, activity: Activity) {
         val manager = manager ?: return
         if (job?.isActive == true) return
         job = scope.launch {
             try {
                 manager.requestUpdateFlow().collect { result ->
                     when (result) {
-                        is AppUpdateResult.Available -> offerOnce(result, launcher)
+                        is AppUpdateResult.Available -> offerOnce(result, activity)
                         is AppUpdateResult.Downloaded -> {
                             pendingInstall = result
                             mutableState.value = AppUpdateState.ReadyToInstall
@@ -69,12 +68,16 @@ class InAppUpdateController @Inject constructor(
         mutableState.value = AppUpdateState.Idle
     }
 
+    private companion object {
+        const val RequestCode = 7301
+    }
+
     private fun offerOnce(
         result: AppUpdateResult.Available,
-        launcher: ActivityResultLauncher<IntentSenderRequest>,
+        activity: Activity,
     ) {
         if (offered || !result.updateInfo.isFlexibleUpdateAllowed) return
         offered = true
-        runCatching { result.startFlexibleUpdate(launcher) }
+        runCatching { result.startFlexibleUpdate(activity, RequestCode) }
     }
 }

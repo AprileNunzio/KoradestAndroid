@@ -4,7 +4,6 @@ import android.app.NotificationManager
 import android.os.Bundle
 import android.view.WindowManager
 import androidx.activity.compose.setContent
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.animation.Crossfade
@@ -67,14 +66,12 @@ class MainActivity : FragmentActivity() {
     @Inject
     lateinit var appUpdates: InAppUpdateController
 
-    private val updateLauncher = registerForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) {}
-
     override fun onCreate(savedInstanceState: Bundle?) {
         window.setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE)
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         consumeShortcut(intent)
-        appUpdates.start(lifecycleScope, updateLauncher)
+        appUpdates.start(lifecycleScope, this)
         setContent {
             val theme by viewModel.themePreferences.collectAsStateWithLifecycle()
             val gate by viewModel.gate.collectAsStateWithLifecycle()
