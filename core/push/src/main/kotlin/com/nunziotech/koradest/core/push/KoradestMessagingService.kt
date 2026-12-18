@@ -30,7 +30,7 @@ class KoradestMessagingService : FirebaseMessagingService() {
     override fun onMessageReceived(message: RemoteMessage) {
         getSharedPreferences(PushPrefs.Name, MODE_PRIVATE).edit { putLong(PushPrefs.KeyLastMessage, System.currentTimeMillis()) }
         val command = PushCommand.from(message.data)
-        if (command is PushCommand.RefreshNotices) runCatching { noticeSync.refreshNow() }
+        if (command is PushCommand.Alert && command.mandatory) runCatching { noticeSync.register(command) }
         val visible = when {
             command is PushCommand.Alert -> Triple(command.id, command.title, command.body)
             message.notification != null -> Triple(

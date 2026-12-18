@@ -2,7 +2,7 @@ package com.nunziotech.koradest
 
 import android.app.Application
 import com.nunziotech.koradest.games.GameReminderCoordinator
-import com.nunziotech.koradest.notices.NoticeCheckScheduler
+import com.nunziotech.koradest.notices.LegacyNoticeCleanup
 import com.nunziotech.koradest.core.push.PushChannels
 import com.nunziotech.koradest.core.push.PushTopicSubscriber
 import dagger.hilt.android.HiltAndroidApp
@@ -15,7 +15,7 @@ class KoradestApplication : Application() {
     lateinit var gameReminders: GameReminderCoordinator
 
     @Inject
-    lateinit var noticeScheduler: NoticeCheckScheduler
+    lateinit var legacyNoticeCleanup: LegacyNoticeCleanup
 
     @Inject
     lateinit var pushTopics: PushTopicSubscriber
@@ -23,7 +23,7 @@ class KoradestApplication : Application() {
     override fun onCreate() {
         super.onCreate()
         gameReminders.start()
-        noticeScheduler.ensureScheduled()
+        legacyNoticeCleanup.run()
         PushChannels.ensure(this)
         pushTopics.ensureSubscribed()
     }

@@ -92,8 +92,6 @@
     <string name="games_channel_description">Ti ricorda di fare una partita con Kora</string>
     <string name="games_reminder_title">Kora ti aspetta!</string>
     <string name="games_reminder_text">Una nuova sfida sulla scuola ti aspetta: fai una partita e impara qualcosa di nuovo.</string>
-    <string name="notice_channel_mandatory">Avvisi importanti</string>
-    <string name="notice_channel_optional">Novità e consigli</string>
     <string name="notice_acknowledge">Ho letto</string>
     <string name="notice_open_link">Apri dettagli</string>
     <string name="unreadable_title">Dati non leggibili</string>

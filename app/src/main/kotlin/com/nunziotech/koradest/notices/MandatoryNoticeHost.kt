@@ -16,41 +16,24 @@ import androidx.compose.ui.res.stringResource
 import androidx.core.net.toUri
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nunziotech.koradest.R
 import com.nunziotech.koradest.core.designsystem.theme.Dimensions
-import com.nunziotech.koradest.core.domain.IoDispatcher
 import com.nunziotech.koradest.core.notices.NoticeRepository
 import com.nunziotech.koradest.core.notices.RemoteNotice
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.launch
 
 @HiltViewModel
 class MandatoryNoticeViewModel @Inject constructor(
     private val repository: NoticeRepository,
-    private val notifier: NoticeNotifier,
-    @IoDispatcher private val ioDispatcher: CoroutineDispatcher,
 ) : ViewModel() {
     val pending: StateFlow<List<RemoteNotice>> = repository.pendingMandatory
 
     fun acknowledge(id: String) = repository.acknowledge(id)
 
-    fun recheck() {
-        repository.refreshPending()
-        viewModelScope.launch(ioDispatcher) {
-            try {
-                repository.refreshIfStale().forEach { if (notifier.notify(it)) repository.markAnnounced(it.id) }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (_: Exception) {
-            }
-        }
-    }
+    fun recheck() = repository.refreshPending()
 }
 
 @Composable
