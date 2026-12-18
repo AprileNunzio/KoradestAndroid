@@ -14,6 +14,7 @@ class KoradestMessagingService : FirebaseMessagingService() {
     @Inject
     lateinit var topicSubscriber: PushTopicSubscriber
 
+    @Deprecated("Il token non viene usato: l'iscrizione al topic resta valida")
     override fun onNewToken(token: String) {
         topicSubscriber.ensureSubscribed()
     }
