@@ -84,7 +84,8 @@ object FondoEsperoSimulator {
         val deductibleNow = (employeeAnnual + employerMatch).coerceAtMost(deductionCap)
         val deductibleEmployee = employeeAnnual.coerceAtMost((deductionCap - employerMatch).coerceAtLeast(0L))
         val marginalRate = FiscalRules.marginalRatePercent(effectiveGross, taxYear)
-        val annualTaxSaving = (deductibleEmployee * marginalRate) / 100L
+        val annualTaxSaving = (FiscalRules.netIrpefCents(effectiveGross, taxYear) -
+            FiscalRules.netIrpefCents((effectiveGross - deductibleEmployee).coerceAtLeast(0L), taxYear)).coerceAtLeast(0L)
         val remainingHeadroom = (deductionCap - deductibleNow).coerceAtLeast(0L)
 
         val monthlyEmployee = employeeAnnual / 12L
@@ -144,7 +145,7 @@ object FondoEsperoSimulator {
             ),
             EsperoComparisonRow(
                 topic = "Sconto IRPEF ogni anno",
-                esperoValue = "Sì, fino a 5.164,57 €/anno (~${formatEuro(annualTaxSaving)}/anno)",
+                esperoValue = "Sì, fino a ${formatEuro(deductionCap)}/anno (~${formatEuro(annualTaxSaving)}/anno)",
                 tfrInpsValue = "Nessuna deduzione fiscale",
             ),
             EsperoComparisonRow(
@@ -180,7 +181,7 @@ object FondoEsperoSimulator {
 
         val pros = buildList {
             add("Contributo gratuito dello Stato (+1%): circa ${formatEuro(employerMatch)}/anno in più che altrimenti perdi.")
-            add("Risparmio IRPEF immediato: i versamenti (fino a 5.164,57 €/anno) abbattono il reddito imponibile (stima ${formatEuro(annualTaxSaving)}/anno al $marginalRate%).")
+            add("Risparmio IRPEF immediato: i versamenti (fino a ${formatEuro(deductionCap)}/anno) abbattono il reddito imponibile (stima ${formatEuro(annualTaxSaving)}/anno al $marginalRate%).")
             add("Tassazione finale agevolata dal 15% fino al 9% (contro almeno il 23% del TFR lasciato in INPS).")
             add("Puoi chiedere anticipi fino al 75% per spese sanitarie gravi o acquisto/ristrutturazione prima casa (dopo 8 anni), o fino al 30% senza motivazione.")
         }

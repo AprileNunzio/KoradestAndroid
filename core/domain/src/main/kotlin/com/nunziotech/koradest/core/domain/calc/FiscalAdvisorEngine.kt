@@ -440,7 +440,7 @@ object FiscalAdvisorEngine {
         }
 
         val esperoAnnual = PayslipAuditor.totalFondoEsperoCents(payslips, year)
-            .coerceAtMost(FiscalRules.FondoEsperoDeductibleCapCents)
+            .coerceAtMost(FiscalRules.pensionFundDeductionCapCents(year))
         val marginalRate = FiscalRules.marginalRatePercent(totalIncomeCents, year)
         val esperoSaving = (esperoAnnual * marginalRate) / 100L
         if (esperoAnnual > 0L) {
@@ -450,7 +450,7 @@ object FiscalAdvisorEngine {
                 spentCents = esperoAnnual,
                 eligibleCents = esperoAnnual,
                 estimatedRecoveryCents = esperoSaving,
-                note = "Deducibile fino a 5.164,57 €/anno: risparmio IRPEF al $marginalRate%.",
+                note = "Deducibile fino a ${euros(FiscalRules.pensionFundDeductionCapCents(year))}/anno: risparmio IRPEF al $marginalRate%.",
                 legalReference = "Art. 8 c.4 D.Lgs. 252/2005",
             )
         }
@@ -976,14 +976,14 @@ object FiscalAdvisorEngine {
             }
         }
 
-        val esperoHeadroom = (FiscalRules.FondoEsperoDeductibleCapCents - deductions.esperoAnnualCents).coerceAtLeast(0L)
+        val esperoHeadroom = (FiscalRules.pensionFundDeductionCapCents(year) - deductions.esperoAnnualCents).coerceAtLeast(0L)
         if (deductions.esperoAnnualCents > 0L && esperoHeadroom > 50_000L && snap.totalIncomeCents > 1_500_000L) {
             val marginal = FiscalRules.marginalRatePercent(snap.totalIncomeCents, year)
             add(
                 AdvisorFinding(
                     id = "relief_espero_headroom",
                     title = "Spazio fiscale Fondo Espero ancora disponibile",
-                    summary = "Hai versato ${euros(deductions.esperoAnnualCents)} su 5.164,57 € deducibili: hai ancora ${euros(esperoHeadroom)} di capienza. Ogni 1.000 € versati entro il 31 dicembre ti fanno risparmiare ${marginal * 10} € di IRPEF.",
+                    summary = "Hai versato ${euros(deductions.esperoAnnualCents)} su ${euros(FiscalRules.pensionFundDeductionCapCents(year))} deducibili: hai ancora ${euros(esperoHeadroom)} di capienza. Ogni 1.000 € versati entro il 31 dicembre ti fanno risparmiare ${marginal * 10} € di IRPEF.",
                     actionHint = "Apri la scheda Fondo Espero qui nel Consulente per simulare l'impatto sul tuo TFR e sulla pensione.",
                     legalReference = "Art. 8 c.4 D.Lgs. 252/2005",
                     severity = AdvisorSeverity.INFO,
@@ -1001,7 +1001,7 @@ object FiscalAdvisorEngine {
             bullets = listOf(
                 "A cosa serve: trasforma il tuo TFR futuro in una pensione integrativa gestita da un fondo negoziale senza scopo di lucro (costi molto più bassi di banche e assicurazioni).",
                 "Il grande vantaggio: se versi almeno l'1% dello stipendio, lo Stato aggiunge un altro 1% GRATIS ogni mese, più il 6,91% del TFR.",
-                "Tasse ridotte: i contributi si deducono dal reddito fino a 5.164,57 €/anno (risparmi il 23%–43% subito) e alla pensione paghi tra il 15% e il 9% di tasse (contro almeno il 23% del TFR INPS).",
+                "Tasse ridotte: i contributi si deducono dal reddito fino al limite annuo di legge (risparmi il 23%–43% subito) e alla pensione paghi tra il 15% e il 9% di tasse (contro almeno il 23% del TFR INPS).",
                 "Silenzio-assenso (Accordo ARAN 16/11/2023): chi è stato assunto a tempo indeterminato dopo il 1° gennaio 2019 riceve l'informativa dalla scuola e ha 9 mesi per decidere; se non dice nulla viene iscritto automaticamente al comparto Garanzia.",
                 "Contro da sapere: la scelta è irreversibile (il TFR non torna in INPS), il capitale oscilla coi mercati e alla pensione il ritiro 100% in contanti dipende dall'importo accumulato.",
             ),

@@ -38,8 +38,8 @@ object FiscalWhatIfSimulator {
         val inps = (gross * InpsEmployeeRate).roundToLong()
         val taxableExtra = (gross - inps).coerceAtLeast(0L)
 
-        val beforeIrpef = FiscalRules.grossIrpefCents(baseIncome, taxYear)
-        val afterIrpef = FiscalRules.grossIrpefCents(baseIncome + taxableExtra, taxYear)
+        val beforeIrpef = FiscalRules.netIrpefCents(baseIncome, taxYear)
+        val afterIrpef = FiscalRules.netIrpefCents(baseIncome + taxableExtra, taxYear)
         val irpefDelta = (afterIrpef - beforeIrpef).coerceAtLeast(0L)
 
         val surtax = (taxableExtra * AvgSurtaxRate).roundToLong()
@@ -67,7 +67,7 @@ object FiscalWhatIfSimulator {
         taxYear: Int,
     ): EsperoTopUpSimulation {
         val extra = extraVoluntaryCents.coerceAtLeast(0L)
-        val headroom = (FiscalRules.FondoEsperoDeductibleCapCents - alreadyContributedCents.coerceAtLeast(0L))
+        val headroom = (FiscalRules.pensionFundDeductionCapCents(taxYear) - alreadyContributedCents.coerceAtLeast(0L))
             .coerceAtLeast(0L)
         val deductible = extra.coerceAtMost(headroom)
         val marginal = FiscalRules.marginalRatePercent(currentAnnualTaxableIncomeCents.coerceAtLeast(0L), taxYear)

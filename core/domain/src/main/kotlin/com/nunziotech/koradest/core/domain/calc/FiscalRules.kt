@@ -32,6 +32,10 @@ object FiscalRules {
         return (firstBracket * rules.firstRatePercent + secondBracket * rules.secondRatePercent + thirdBracket * rules.thirdRatePercent) / 100L
     }
 
+    fun netIrpefCents(taxableIncomeCents: Long, taxYear: Int, workDays: Int = 365, fixedTerm: Boolean = false): Long =
+        (grossIrpefCents(taxableIncomeCents, taxYear) - employmentDeductionCents(taxableIncomeCents, workDays, fixedTerm))
+            .coerceAtLeast(0L)
+
     fun marginalRatePercent(taxableIncomeCents: Long, taxYear: Int): Int {
         val rules = FiscalYearRulesRegistry.forYear(taxYear)
         return when {
