@@ -50,7 +50,7 @@ object SecurityModule {
             scope = CoroutineScope(SupervisorJob() + Dispatchers.IO),
             produceFile = { File(context.noBackupFilesDir, "security/secure_preferences.preferences_pb") },
         )
-        return SecurePreferences(store, AeadCipher(vault.aead(PreferencesKeyset)))
+        return SecurePreferences(store, AeadCipher { vault.aead(PreferencesKeyset) })
     }
 
     @Provides
@@ -58,7 +58,7 @@ object SecurityModule {
     fun databasePassphraseProvider(@ApplicationContext context: Context, vault: KeysetVault): DatabasePassphraseProvider =
         DatabasePassphraseProvider(
             file = File(context.noBackupFilesDir, "security/database_passphrase.bin"),
-            cipher = AeadCipher(vault.aead(DatabaseKeyset)),
+            cipher = AeadCipher { vault.aead(DatabaseKeyset) },
         )
 
     @Provides
@@ -74,7 +74,7 @@ object SecurityModule {
     @Provides
     @Singleton
     fun streamingFileCipher(vault: KeysetVault): StreamingFileCipher =
-        StreamingFileCipher(vault.streamingAead(FilesKeyset))
+        StreamingFileCipher { vault.streamingAead(FilesKeyset) }
 
     @Provides
     @Singleton

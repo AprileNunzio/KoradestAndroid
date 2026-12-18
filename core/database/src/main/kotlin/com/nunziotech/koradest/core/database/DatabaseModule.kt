@@ -33,7 +33,10 @@ object DatabaseModule {
         passphraseProvider: DatabasePassphraseProvider,
     ): KoradestDatabase {
         System.loadLibrary("sqlcipher")
-        val factory = SupportOpenHelperFactory(passphraseProvider.obtain(), null, true)
+        val factory = LazyOpenHelperFactory(
+            delegateFactory = { passphrase -> SupportOpenHelperFactory(passphrase, null, true) },
+            passphrase = passphraseProvider::obtain,
+        )
         return Room.databaseBuilder(context, KoradestDatabase::class.java, KoradestDatabase.Name)
             .openHelperFactory(factory)
             .addMigrations(AbsenceDetailsMigration, PayslipMessagesMigration)

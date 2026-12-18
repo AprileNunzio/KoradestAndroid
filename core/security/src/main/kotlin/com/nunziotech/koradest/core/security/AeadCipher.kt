@@ -3,7 +3,11 @@ package com.nunziotech.koradest.core.security
 import com.google.crypto.tink.Aead
 import java.util.Base64
 
-class AeadCipher(private val aead: Aead) {
+class AeadCipher(source: () -> Aead) {
+
+    constructor(aead: Aead) : this({ aead })
+
+    private val aead: Aead by lazy(source)
 
     fun encrypt(plain: ByteArray, associatedData: String): ByteArray =
         aead.encrypt(plain, associatedData.toByteArray(Charsets.UTF_8))

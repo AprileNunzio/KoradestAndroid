@@ -6,7 +6,11 @@ import java.io.InputStream
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
 
-class StreamingFileCipher(private val streamingAead: StreamingAead) {
+class StreamingFileCipher(source: () -> StreamingAead) {
+
+    constructor(streamingAead: StreamingAead) : this({ streamingAead })
+
+    private val streamingAead: StreamingAead by lazy(source)
 
     fun encrypt(source: InputStream, target: File, associatedData: String) {
         val parent = checkNotNull(target.parentFile) { "target without parent" }
