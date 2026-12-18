@@ -36,7 +36,7 @@ internal fun PushDiagnosticsSection(viewModel: PushDiagnosticsViewModel = hiltVi
             modifier = Modifier.padding(horizontal = Spacing.M),
         )
         DiagnosticRow(stringResource(R.string.push_diag_firebase), state.firebaseReady)
-        DiagnosticRow(stringResource(R.string.push_diag_permission), state.permissionGranted && state.notificationsEnabled)
+        DiagnosticRow(stringResource(R.string.push_diag_permission), state.notificationsEnabled)
         DiagnosticRow(stringResource(R.string.push_diag_channel), state.urgentChannelActive)
         DiagnosticRow(stringResource(R.string.push_diag_topic), state.topicSubscribed)
         state.lastError?.let {

@@ -1,6 +1,5 @@
 package com.nunziotech.koradest.core.push
 
-import android.Manifest
 import android.app.Notification
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -14,8 +13,8 @@ internal object ForegroundPushPresenter {
     private const val IconMetaKey = "com.google.firebase.messaging.default_notification_icon"
 
     fun show(context: Context, notification: RemoteMessage.Notification, messageId: String?) {
-        if (context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return
         val manager = context.getSystemService(NotificationManager::class.java) ?: return
+        if (!manager.areNotificationsEnabled()) return
         PushChannels.ensure(context)
         val launch = context.packageManager.getLaunchIntentForPackage(context.packageName)
         val id = (messageId ?: System.nanoTime().toString()).hashCode() and Int.MAX_VALUE

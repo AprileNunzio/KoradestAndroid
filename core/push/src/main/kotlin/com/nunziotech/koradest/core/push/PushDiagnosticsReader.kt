@@ -1,9 +1,7 @@
 package com.nunziotech.koradest.core.push
 
-import android.Manifest
 import android.app.NotificationManager
 import android.content.Context
-import android.content.pm.PackageManager
 import com.google.firebase.FirebaseApp
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
@@ -19,7 +17,6 @@ class PushDiagnosticsReader @Inject constructor(
         val channel = manager?.getNotificationChannel(PushConfig.UrgentChannelId)
         return PushDiagnostics(
             firebaseReady = FirebaseApp.getApps(context).isNotEmpty(),
-            permissionGranted = context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED,
             notificationsEnabled = manager?.areNotificationsEnabled() == true,
             urgentChannelActive = channel != null && channel.importance != NotificationManager.IMPORTANCE_NONE,
             topicSubscribed = prefs.getBoolean(PushPrefs.KeySubscribed, false),
