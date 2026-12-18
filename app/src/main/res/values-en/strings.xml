@@ -118,4 +118,6 @@
     <string name="kora_tip_privacy_message">On this page you can also turn my presence on or off at any time with the \"Kora Assistant\" switch in the Appearance section.</string>
     <string name="kora_tip_default_title">Hi! I am Kora, your advisor</string>
     <string name="kora_tip_default_message">Want to know right away whether you are entitled to a 730 refund, whether you owe the State money or whether the Espero Fund is really worth it? Let us open the Advisor together!</string>
+    <string name="app_update_ready_message">Update downloaded. Restart to finish installing.</string>
+    <string name="app_update_restart_action">Restart</string>
 </resources>

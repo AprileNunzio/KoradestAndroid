@@ -90,6 +90,7 @@ dependencies {
     implementation(projects.feature.korapet)
     implementation(projects.core.games)
     implementation(projects.core.notices)
+    implementation(projects.core.appupdate)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)

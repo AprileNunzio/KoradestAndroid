@@ -4,6 +4,7 @@ import android.app.NotificationManager
 import android.os.Bundle
 import android.view.WindowManager
 import androidx.activity.compose.setContent
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.animation.Crossfade
@@ -20,7 +21,9 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.lifecycleScope
 import com.nunziotech.koradest.boot.BootScreen
+import com.nunziotech.koradest.core.appupdate.InAppUpdateController
 import com.nunziotech.koradest.core.designsystem.component.LoadingState
 import com.nunziotech.koradest.core.designsystem.theme.KoradestTheme
 import com.nunziotech.koradest.core.security.SecureEraser
@@ -32,6 +35,7 @@ import com.nunziotech.koradest.lock.LockScreen
 import com.nunziotech.koradest.notifications.DailyPaymentCheckScheduler
 import com.nunziotech.koradest.ui.UnreadableDataScreen
 import com.nunziotech.koradest.reminders.ReminderScheduler
+import com.nunziotech.koradest.update.AppUpdateSnackbarHost
 import com.nunziotech.koradest.widget.KoradestWidgetUpdater
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
@@ -60,11 +64,17 @@ class MainActivity : FragmentActivity() {
     @Inject
     lateinit var eraser: SecureEraser
 
+    @Inject
+    lateinit var appUpdates: InAppUpdateController
+
+    private val updateLauncher = registerForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) {}
+
     override fun onCreate(savedInstanceState: Bundle?) {
         window.setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE)
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         consumeShortcut(intent)
+        appUpdates.start(lifecycleScope, updateLauncher)
         setContent {
             val theme by viewModel.themePreferences.collectAsStateWithLifecycle()
             val gate by viewModel.gate.collectAsStateWithLifecycle()
@@ -121,6 +131,7 @@ class MainActivity : FragmentActivity() {
                             }
                         }
                     }
+                    if (booted && gate == GateState.Open) AppUpdateSnackbarHost()
                 }
             }
         }

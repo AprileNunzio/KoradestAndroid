@@ -119,4 +119,6 @@
     <string name="kora_tip_privacy_message">In questa pagina puoi anche attivare o disattivare la mia presenza in qualsiasi momento con l\'interruttore \"Assistente Kora\" nella sezione Aspetto.</string>
     <string name="kora_tip_default_title">Ciao! Sono Kora, il tuo consulente</string>
     <string name="kora_tip_default_message">Vuoi sapere subito se hai diritto a un rimborso 730, se devi soldi allo Stato o se ti conviene davvero il Fondo Espero? Apriamo insieme il Consulente!</string>
+    <string name="app_update_ready_message">Aggiornamento scaricato. Riavvia per completare l\'installazione.</string>
+    <string name="app_update_restart_action">Riavvia</string>
 </resources>
