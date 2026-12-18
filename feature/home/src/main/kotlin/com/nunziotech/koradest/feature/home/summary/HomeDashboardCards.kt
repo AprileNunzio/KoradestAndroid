@@ -17,6 +17,9 @@ import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Icon
+import androidx.compose.material3.BadgedBox
+import androidx.compose.material3.Badge
+import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -43,6 +46,8 @@ import com.nunziotech.koradest.core.domain.usecase.Dashboard
 import com.nunziotech.koradest.feature.home.R
 import java.time.YearMonth
 
+private const val MaxBadgeCount = 99
+
 @Composable
 internal fun HomeTopBar(
     userName: String,
@@ -50,6 +55,8 @@ internal fun HomeTopBar(
     onToggleAmounts: () -> Unit,
     onOpenSearch: () -> Unit,
     modifier: Modifier = Modifier,
+    unreadAlerts: Int = 0,
+    onOpenInbox: () -> Unit = {},
 ) {
     val firstName = userName.trim().substringBefore(' ').takeIf { it.isNotBlank() }
     Row(
@@ -68,6 +75,20 @@ internal fun HomeTopBar(
             modifier = Modifier.weight(1f),
         )
         Row(verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = onOpenInbox) {
+                BadgedBox(
+                    badge = {
+                        if (unreadAlerts > 0) {
+                            Badge { Text(if (unreadAlerts > MaxBadgeCount) "$MaxBadgeCount+" else unreadAlerts.toString()) }
+                        }
+                    },
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.Notifications,
+                        contentDescription = pluralStringResource(R.plurals.home_inbox_unread, unreadAlerts, unreadAlerts),
+                    )
+                }
+            }
             IconButton(onClick = onOpenSearch) {
                 Icon(Icons.Filled.Search, contentDescription = stringResource(R.string.search_title))
             }

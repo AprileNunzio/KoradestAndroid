@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="inbox_title">Alerts inbox</string>
+    <string name="inbox_empty_title">No alerts</string>
+    <string name="inbox_empty_message">Received alerts will appear here, even after you dismiss the notification.</string>
+    <string name="inbox_mark_all_read">Mark all as read</string>
+    <string name="inbox_clear">Clear all</string>
+    <string name="inbox_clear_title">Clear the inbox?</string>
+    <string name="inbox_clear_message">All alerts stored on this phone will be deleted.</string>
+    <string name="inbox_delete">Delete alert</string>
+    <string name="inbox_new">New · %1$s</string>
+</resources>

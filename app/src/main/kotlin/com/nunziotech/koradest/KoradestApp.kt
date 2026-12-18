@@ -22,6 +22,7 @@ import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.nunziotech.koradest.core.designsystem.component.KoradestNavigationSuite
@@ -69,6 +70,9 @@ import com.nunziotech.koradest.navigation.PendingPaymentsRoute
 import com.nunziotech.koradest.navigation.PrivacyRoute
 import com.nunziotech.koradest.navigation.ProfileRoute
 import com.nunziotech.koradest.navigation.SearchRoute
+import com.nunziotech.koradest.navigation.InboxRoute
+import com.nunziotech.koradest.feature.inbox.InboxRoute as InboxScreenRoute
+import com.nunziotech.koradest.feature.inbox.InboxBadgeViewModel
 import com.nunziotech.koradest.navigation.TopLevelDestination
 import com.nunziotech.koradest.reminders.ReminderViewModel
 import com.nunziotech.koradest.widget.WidgetSyncViewModel
@@ -110,6 +114,7 @@ fun KoradestApp(
     com.nunziotech.koradest.notifications.NotificationOnboardingHost()
     val gameCatalog = rememberGameCatalog()
     com.nunziotech.koradest.notices.MandatoryNoticeHost()
+    val unreadAlerts by hiltViewModel<InboxBadgeViewModel>().unreadCount.collectAsStateWithLifecycle()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val current = backStackEntry?.destination
     val direct = TopLevelDestination.entries.firstOrNull { top ->
@@ -178,10 +183,13 @@ fun KoradestApp(
                         modifier = Modifier.fillMaxSize(),
                     ) {
                         composable<HomeRoute> {
-                            HomeScreenRoute(onOpen = openShortcut)
+                            HomeScreenRoute(onOpen = openShortcut, unreadAlerts = unreadAlerts)
                         }
                         composable<FamilyHubRoute> {
                             HubScreenRoute(kind = HubKind.FAMILY, onOpen = openShortcut, onBack = navigateBack)
+                        }
+                        composable<InboxRoute> {
+                            InboxScreenRoute(onBack = navigateBack)
                         }
                         composable<SearchRoute> {
                             SearchScreenRoute(onOpen = openShortcut, onBack = navigateBack)
@@ -372,6 +380,7 @@ private fun NavHostController.open(shortcut: HomeShortcut) {
         HomeShortcut.FAMILY -> navigate(FamilyRoute) { launchSingleTop = true }
         HomeShortcut.FAMILY_HUB -> navigate(FamilyHubRoute) { launchSingleTop = true }
         HomeShortcut.SEARCH -> navigate(SearchRoute) { launchSingleTop = true }
+        HomeShortcut.INBOX -> navigate(InboxRoute) { launchSingleTop = true }
         HomeShortcut.SETTINGS -> navigateTopLevel(TopLevelDestination.PRIVACY)
         HomeShortcut.GAMES -> navigate(GiochiRoute) { launchSingleTop = true }
     }

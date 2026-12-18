@@ -43,6 +43,7 @@ enum class HomeShortcut {
     FAMILY,
     ADVISOR,
     SEARCH,
+    INBOX,
     SETTINGS,
     GAMES,
 }

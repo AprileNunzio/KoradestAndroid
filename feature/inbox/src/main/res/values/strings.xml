@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="inbox_title">Posta avvisi</string>
+    <string name="inbox_empty_title">Nessun avviso</string>
+    <string name="inbox_empty_message">Gli avvisi ricevuti compariranno qui, anche dopo aver cancellato la notifica.</string>
+    <string name="inbox_mark_all_read">Segna tutti come letti</string>
+    <string name="inbox_clear">Svuota</string>
+    <string name="inbox_clear_title">Svuotare la posta?</string>
+    <string name="inbox_clear_message">Tutti gli avvisi salvati su questo telefono verranno eliminati.</string>
+    <string name="inbox_delete">Elimina avviso</string>
+    <string name="inbox_new">Nuovo · %1$s</string>
+</resources>

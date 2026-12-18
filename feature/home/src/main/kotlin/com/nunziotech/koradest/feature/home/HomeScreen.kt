@@ -36,12 +36,14 @@ private val CompactScreenMinHeight = 560.dp
 fun HomeRoute(
     onOpen: (HomeShortcut) -> Unit,
     modifier: Modifier = Modifier,
+    unreadAlerts: Int = 0,
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     HomeScreen(
         state = state,
         onOpen = onOpen,
+        unreadAlerts = unreadAlerts,
         onToggleAmounts = viewModel::onToggleAmounts,
         onDismissChecklist = viewModel::onDismissChecklist,
         onDismissWelcome = viewModel::onDismissWelcome,
@@ -54,6 +56,7 @@ fun HomeScreen(
     state: HomeUiState,
     onOpen: (HomeShortcut) -> Unit,
     modifier: Modifier = Modifier,
+    unreadAlerts: Int = 0,
     onToggleAmounts: () -> Unit = {},
     @Suppress("UNUSED_PARAMETER") onDismissChecklist: () -> Unit = {},
     @Suppress("UNUSED_PARAMETER") onDismissWelcome: () -> Unit = {},
@@ -87,6 +90,8 @@ fun HomeScreen(
                     amountsHidden = amountsHidden,
                     onToggleAmounts = onToggleAmounts,
                     onOpenSearch = { onOpen(HomeShortcut.SEARCH) },
+                    unreadAlerts = unreadAlerts,
+                    onOpenInbox = { onOpen(HomeShortcut.INBOX) },
                 )
                 com.nunziotech.koradest.feature.home.summary.HomeUrgentAlertsStrip(
                     expiredDocumentsCount = content?.expiredDocumentsCount ?: 0,

@@ -96,6 +96,8 @@ dependencies {
     implementation(projects.core.notices)
     implementation(projects.core.appupdate)
     implementation(projects.core.push)
+    implementation(projects.core.inbox)
+    implementation(projects.feature.inbox)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)

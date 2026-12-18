@@ -53,6 +53,9 @@ data object FamilyHubRoute
 data object SearchRoute
 
 @Serializable
+data object InboxRoute
+
+@Serializable
 data object AdvisorRoute
 
 @Serializable

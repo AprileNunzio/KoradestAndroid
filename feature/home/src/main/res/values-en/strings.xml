@@ -227,4 +227,8 @@
     <string name="home_stage_payment_auth">Payment authorized</string>
     <string name="home_stage_paid">Paid</string>
     <string name="home_stage_blocked">Cancelled or suspended</string>
+    <plurals name="home_inbox_unread">
+        <item quantity="one">Alerts inbox, %d unread alert</item>
+        <item quantity="other">Alerts inbox, %d unread alerts</item>
+    </plurals>
 </resources>
