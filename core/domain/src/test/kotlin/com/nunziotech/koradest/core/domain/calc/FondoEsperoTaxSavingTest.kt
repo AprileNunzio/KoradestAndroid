@@ -45,3 +45,27 @@ class FondoEsperoTaxSavingTest {
         assertEquals(employeeCapped2025, simulate(5_000_000L, high, 2025).annualTaxSavingCents)
     }
 }
+
+class FondoEsperoExitTaxTest {
+
+    private fun exitTax(participated: Int, toRetirement: Int) = FondoEsperoSimulator.simulate(
+        annualGrossCents = 2_800_000L,
+        payslipEsperoAnnualCents = 0L,
+        profile = EsperoProfile(
+            enrolled = true,
+            employeePercentBps = 100,
+            compartment = EsperoCompartment.CRESCITA,
+            hiredAfter2019 = true,
+            yearsToRetirement = toRetirement,
+            yearsAlreadyParticipated = participated,
+        ),
+        taxYear = 2026,
+    ).esperoExitTaxPercent
+
+    @Test
+    fun exitTaxCountsYearsAlreadyParticipated() {
+        assertEquals(15.0, exitTax(0, 15), 0.0001)
+        assertEquals(15.0 - 0.3 * 10, exitTax(5, 20), 0.0001)
+        assertEquals(9.0, exitTax(30, 30), 0.0001)
+    }
+}

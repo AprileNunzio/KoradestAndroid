@@ -68,6 +68,7 @@ data class EsperoProfile(
     val compartment: EsperoCompartment = EsperoCompartment.CRESCITA,
     val hiredAfter2019: Boolean = false,
     val yearsToRetirement: Int = 20,
+    val yearsAlreadyParticipated: Int = 0,
 )
 
 @Serializable

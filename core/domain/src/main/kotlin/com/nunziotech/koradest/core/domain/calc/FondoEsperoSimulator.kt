@@ -57,6 +57,8 @@ object FondoEsperoSimulator {
     private const val EmployerMatchBps = 100
     private const val TfrRate = 0.0691
     private const val TfrAnnualRevaluation = 0.026
+    private const val FundReturnTaxRate = 0.20
+    private const val TfrRevaluationTaxRate = 0.17
 
     fun simulate(
         annualGrossCents: Long,
@@ -99,10 +101,11 @@ object FondoEsperoSimulator {
         }
 
         val totalEsperoAnnual = employeeAnnual + employerMatch + tfrQuota
-        val esperoGrossFuture = futureValueAnnuity(totalEsperoAnnual.toDouble(), esperoReturn, years)
-        val tfrGrossFuture = futureValueAnnuity(tfrQuota.toDouble(), TfrAnnualRevaluation, years)
+        val esperoGrossFuture = futureValueAnnuity(totalEsperoAnnual.toDouble(), esperoReturn * (1.0 - FundReturnTaxRate), years)
+        val tfrGrossFuture = futureValueAnnuity(tfrQuota.toDouble(), TfrAnnualRevaluation * (1.0 - TfrRevaluationTaxRate), years)
 
-        val esperoTaxRate = (15.0 - ((years - 15).coerceAtLeast(0) * 0.3)).coerceAtLeast(9.0)
+        val participationYears = years + profile.yearsAlreadyParticipated.coerceAtLeast(0)
+        val esperoTaxRate = (15.0 - ((participationYears - 15).coerceAtLeast(0) * 0.3)).coerceAtLeast(9.0)
         val tfrTaxRate = maxOf(23, marginalRate)
 
         val esperoNet = (esperoGrossFuture * (1.0 - esperoTaxRate / 100.0)).roundToLong() +
