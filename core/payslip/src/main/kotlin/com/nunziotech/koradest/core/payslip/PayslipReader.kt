@@ -2,9 +2,9 @@ package com.nunziotech.koradest.core.payslip
 
 object PayslipReader {
 
-    fun read(pdf: ByteArray): ParsedPayslip? = parse(PdfTextLayout.rows(pdf))
+    fun read(pdf: ByteArray): ParsedPayslip? = fromRows(PdfTextLayout.rows(pdf))
 
-    internal fun parse(rows: List<TextRow>): ParsedPayslip? {
+    fun fromRows(rows: List<TextRow>): ParsedPayslip? {
         if (rows.isEmpty()) return null
         val header = PayslipHeaderReader.read(rows)
         val family = PayslipHeaderReader.readFamilyDeductions(rows)

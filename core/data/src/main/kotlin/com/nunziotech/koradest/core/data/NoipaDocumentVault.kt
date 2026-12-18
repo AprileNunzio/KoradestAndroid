@@ -1,6 +1,7 @@
 package com.nunziotech.koradest.core.data
 
 import com.nunziotech.koradest.core.database.dao.NoipaDao
+import com.nunziotech.koradest.core.database.toEntity
 import com.nunziotech.koradest.core.domain.repository.AuditRepository
 import com.nunziotech.koradest.core.model.AppError
 import com.nunziotech.koradest.core.model.AuditAction
@@ -9,6 +10,7 @@ import com.nunziotech.koradest.core.model.PaymentSelfDeclaration
 import com.nunziotech.koradest.core.model.Payslip
 import com.nunziotech.koradest.core.model.TaxCertificate
 import com.nunziotech.koradest.core.network.NoipaApi
+import com.nunziotech.koradest.core.payslip.PayslipReader
 import com.nunziotech.koradest.core.security.StreamingFileCipher
 import java.io.File
 import kotlinx.coroutines.Dispatchers
@@ -33,13 +35,22 @@ internal class NoipaDocumentVault(
     }
 
     suspend fun payslipPdf(payslip: Payslip): Outcome<ByteArray> = withContext(Dispatchers.IO) {
-        cachedPdf(
+        val outcome = cachedPdf(
             file = PayslipFiles.file(secureDirectory, payslip.id),
             associatedData = "payslip:${payslip.id}",
             subject = payslip.id,
             download = { api.payslipPdfForYear(payslip.id, payslip.referenceMonth.year) },
             stored = { dao.setPdfStored(payslip.id, true) },
         )
+        if (outcome is Outcome.Success && !payslip.hasBreakdown) storeBreakdown(payslip, outcome.value)
+        outcome
+    }
+
+    private suspend fun storeBreakdown(payslip: Payslip, pdf: ByteArray) {
+        val enriched = withContext(Dispatchers.Default) {
+            PayslipBreakdownMapper.enrich(payslip, PayslipReader.read(pdf))
+        } ?: return
+        dao.applyBreakdown(enriched.toEntity())
     }
 
     suspend fun payslipMessagePdf(payslip: Payslip, messageId: String): Outcome<ByteArray> = withContext(Dispatchers.IO) {

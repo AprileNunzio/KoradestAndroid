@@ -17,6 +17,7 @@ dependencies {
     implementation(projects.core.model)
     implementation(projects.core.database)
     implementation(projects.core.network)
+    implementation(projects.core.payslip)
     implementation(projects.core.security)
     api(projects.module.profile)
     api(projects.module.family)

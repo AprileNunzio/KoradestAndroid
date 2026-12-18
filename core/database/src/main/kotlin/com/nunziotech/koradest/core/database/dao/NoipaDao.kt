@@ -19,6 +19,9 @@ data class PayslipWithLines(
     @Relation(parentColumn = "id", entityColumn = "payslipId") val lines: List<PayslipLineEntity>,
 )
 
+private fun PayslipWithLines.hasBreakdown(): Boolean =
+    lines.isNotEmpty() || payslip.grossCents != payslip.netCents || payslip.deductionsCents != 0L
+
 @Dao
 abstract class NoipaDao {
     @Query("SELECT * FROM noipa_profile WHERE id = 1")
@@ -53,6 +56,13 @@ abstract class NoipaDao {
 
     @Query("UPDATE payslip SET pdfStored = :stored WHERE id = :id")
     abstract suspend fun setPdfStored(id: String, stored: Boolean)
+
+    @Query("UPDATE payslip SET grossCents = :gross, deductionsCents = :deductions WHERE id = :id")
+    protected abstract suspend fun setTotals(id: String, gross: Long, deductions: Long)
+
+    @Transaction
+    @Query("SELECT * FROM payslip WHERE id IN (:ids)")
+    abstract suspend fun getPayslipsByIds(ids: List<String>): List<PayslipWithLines>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     protected abstract suspend fun insertProfile(entity: NoipaProfileEntity)
@@ -93,13 +103,23 @@ abstract class NoipaDao {
     }
 
     @Transaction
+    open suspend fun applyBreakdown(entity: PayslipWithLines) {
+        val id = entity.payslip.id
+        deleteLines(listOf(id))
+        setTotals(id, entity.payslip.grossCents, entity.payslip.deductionsCents)
+        insertLines(entity.lines)
+    }
+
+    @Transaction
     open suspend fun upsertPayslips(payslips: List<PayslipWithLines>) {
         if (payslips.isEmpty()) return
         val storedPdfs = storedPdfIds().toSet()
         val ids = payslips.map { it.payslip.id }
+        val preserved = preservedBreakdowns(ids)
         ids.chunked(SqlVariableChunk).forEach { deleteLines(it) }
         insertPayslips(payslips.map { it.payslip.copy(pdfStored = it.payslip.id in storedPdfs) })
         insertLines(payslips.flatMap { it.lines })
+        restoreBreakdowns(preserved, payslips)
     }
 
     @Transaction
@@ -118,9 +138,11 @@ abstract class NoipaDao {
         val storedPdfs = storedPdfIds().toSet()
         if (profile != null) insertProfile(profile)
         val ids = payslips.map { it.payslip.id }
+        val preserved = preservedBreakdowns(ids)
         ids.chunked(SqlVariableChunk).forEach { deleteLines(it) }
         insertPayslips(payslips.map { it.payslip.copy(pdfStored = it.payslip.id in storedPdfs) })
         insertLines(payslips.flatMap { it.lines })
+        restoreBreakdowns(preserved, payslips)
         insertCertificates(certificates)
         clearUpcoming()
         insertUpcoming(upcoming)
@@ -132,6 +154,19 @@ abstract class NoipaDao {
         clearCertificates()
         clearPayslips()
         clearProfile()
+    }
+
+    private suspend fun preservedBreakdowns(ids: List<String>): List<PayslipWithLines> =
+        ids.chunked(SqlVariableChunk).flatMap { getPayslipsByIds(it) }.filter { it.hasBreakdown() }
+
+    private suspend fun restoreBreakdowns(preserved: List<PayslipWithLines>, incoming: List<PayslipWithLines>) {
+        if (preserved.isEmpty()) return
+        val incomingById = incoming.associateBy { it.payslip.id }
+        preserved.forEach { old ->
+            val fresh = incomingById[old.payslip.id] ?: return@forEach
+            if (fresh.hasBreakdown() || fresh.payslip.netCents != old.payslip.netCents) return@forEach
+            applyBreakdown(old.copy(lines = old.lines.map { it.copy(rowId = 0L) }))
+        }
     }
 
     private companion object {

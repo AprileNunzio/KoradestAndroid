@@ -1,6 +1,9 @@
 package com.nunziotech.koradest.core.domain.calc
 
 import com.nunziotech.koradest.core.model.Payslip
+import com.nunziotech.koradest.core.payslip.PayslipReader
+import com.nunziotech.koradest.core.payslip.PdfTextLayout
+import com.nunziotech.koradest.core.payslip.Reliability
 import java.time.YearMonth
 import kotlin.math.abs
 
@@ -64,8 +67,15 @@ object PayslipAnalyzer {
         Triple(PayslipPdfCategory.NET, false, listOf("netto a pagare", "importo netto", "totale netto")),
     )
 
-    fun analyzePdf(pdfBytes: ByteArray): PayslipPdfAnalysis =
-        analyzeText(PdfTextExtractor.extract(pdfBytes))
+    fun analyzePdf(pdfBytes: ByteArray): PayslipPdfAnalysis {
+        val rows = PdfTextLayout.rows(pdfBytes)
+        val parsed = PayslipReader.fromRows(rows)
+        if (parsed != null && parsed.reliability != Reliability.LOW) {
+            val messages = analyzeText(rows.joinToString("\n") { it.text }).messages
+            return StructuredPayslipAnalysis.fromParsed(parsed, messages)
+        }
+        return analyzeText(PdfTextExtractor.extract(pdfBytes))
+    }
 
     fun analyzeText(text: String): PayslipPdfAnalysis {
         val lines = text.lines().map { it.trim() }.filter { it.isNotEmpty() }

@@ -116,6 +116,36 @@ class DaoTest {
     }
 
     @Test
+    fun appliedBreakdownSurvivesApiResync() = runBlocking {
+        val dao = db.noipaDao()
+        val month = YearMonth.of(2026, 5)
+        val api = Fixtures.payslip("p1", month).let {
+            it.copy(grossCents = it.netCents, deductionsCents = 0L, earnings = emptyList(), deductions = emptyList())
+        }
+        dao.upsertPayslips(listOf(api.toEntity()))
+        assertFalse(dao.getPayslip("p1")!!.toModel().hasBreakdown)
+        val detailed = Fixtures.payslip("p1", month)
+        dao.applyBreakdown(detailed.toEntity())
+        assertEquals(detailed.copy(pdfStored = false), dao.getPayslip("p1")!!.toModel())
+        dao.upsertPayslips(listOf(api.toEntity()))
+        assertEquals(detailed.copy(pdfStored = false), dao.getPayslip("p1")!!.toModel())
+        dao.replaceSnapshot(null, listOf(api.toEntity()), emptyList(), emptyList())
+        assertEquals(detailed.copy(pdfStored = false), dao.getPayslip("p1")!!.toModel())
+    }
+
+    @Test
+    fun resyncWithDifferentNetDropsStaleBreakdown() = runBlocking {
+        val dao = db.noipaDao()
+        val month = YearMonth.of(2026, 5)
+        dao.upsertPayslips(listOf(Fixtures.payslip("p1", month).toEntity()))
+        val changed = Fixtures.payslip("p1", month, net = 170_000L).let {
+            it.copy(grossCents = it.netCents, deductionsCents = 0L, earnings = emptyList(), deductions = emptyList())
+        }
+        dao.upsertPayslips(listOf(changed.toEntity()))
+        assertFalse(dao.getPayslip("p1")!!.toModel().hasBreakdown)
+    }
+
+    @Test
     fun payslipsRoundTripThroughMappers() = runBlocking {
         val dao = db.noipaDao()
         val payslips = listOf(Fixtures.payslip("p1", YearMonth.of(2026, 4)), Fixtures.payslip("p2", YearMonth.of(2026, 5)))

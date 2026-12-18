@@ -22,12 +22,9 @@ internal object PayslipValidator {
             .filter { it.section != PayslipSection.SOCIAL_SECURITY && it.section != PayslipSection.TAX }
             .filter { it.column == AmountColumn.DEDUCTION }
             .sumOf { it.amountCents }
-        val socialSum = subtotals.socialSecurityCents
-            ?: items.filter { it.section == PayslipSection.SOCIAL_SECURITY }.sumOf { it.amountCents }
+        val socialSum = PayslipDerived.socialSecurityCents(items, subtotals)
         val taxLines = items.filter { it.section == PayslipSection.TAX }.sumOf { it.amountCents }
-        val taxNet = subtotals.taxNetCents
-            ?: subtotals.taxDeductionsCents?.let { (taxLines - it).coerceAtLeast(0L) }
-            ?: taxLines
+        val taxNet = PayslipDerived.taxNetCents(items, subtotals)
 
         checks.add(equal("earnings_sum", true, earningsSum, totals.earningsCents))
         checks.add(equal("deductions_sum", true, socialSum + taxNet + flatDeductions, totals.deductionsCents))
