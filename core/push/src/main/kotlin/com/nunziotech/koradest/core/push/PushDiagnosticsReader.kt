@@ -17,6 +17,7 @@ import javax.inject.Singleton
 class PushDiagnosticsReader @Inject constructor(
     @ApplicationContext private val context: Context,
 ) {
+    @Suppress("DEPRECATION")
     fun copyToken(onResult: (Boolean) -> Unit) {
         if (FirebaseApp.getApps(context).isEmpty()) {
             onResult(false)
