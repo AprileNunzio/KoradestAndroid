@@ -28,9 +28,9 @@ class NoticeRepository @Inject constructor(
     private val _pendingMandatory = MutableStateFlow(computePending())
     val pendingMandatory: StateFlow<List<RemoteNotice>> = _pendingMandatory.asStateFlow()
 
-    fun refresh(): List<RemoteNotice> {
+    fun refresh(bypassCache: Boolean = false): List<RemoteNotice> {
         lastFetchMillis.set(clock.millis())
-        val raw = fetcher.fetch() ?: return emptyList()
+        val raw = fetcher.fetch(bypassCache) ?: return emptyList()
         val parsed = NoticeFeedParser.parseOrNull(raw) ?: return emptyList()
         synchronized(lock) {
             cached = parsed

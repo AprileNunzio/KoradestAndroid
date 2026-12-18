@@ -5,6 +5,10 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
 }
 
+if (layout.projectDirectory.file("google-services.json").asFile.exists()) {
+    apply(plugin = libs.plugins.google.services.get().pluginId)
+}
+
 android {
     namespace = "com.nunziotech.koradest"
 
@@ -91,6 +95,7 @@ dependencies {
     implementation(projects.core.games)
     implementation(projects.core.notices)
     implementation(projects.core.appupdate)
+    implementation(projects.core.push)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)

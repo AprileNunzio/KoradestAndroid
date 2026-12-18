@@ -6,6 +6,7 @@ import javax.inject.Inject
 import javax.inject.Singleton
 import okhttp3.ConnectionSpec
 import okhttp3.OkHttpClient
+import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.Request
 import okhttp3.TlsVersion
 
@@ -17,9 +18,18 @@ class NoticeFetcher internal constructor(
     @Inject
     constructor() : this(defaultClient(), NoticeConfig.FeedUrl)
 
-    fun fetch(): String? {
+    fun fetch(bypassCache: Boolean = false): String? {
         if (!feedUrl.startsWith("https://")) return null
-        val request = Request.Builder().url(feedUrl).header("Accept", "application/json").get().build()
+        val builder = Request.Builder().header("Accept", "application/json").get()
+        if (bypassCache) {
+            val url = feedUrl.toHttpUrl().newBuilder()
+                .addQueryParameter("t", System.currentTimeMillis().toString())
+                .build()
+            builder.url(url).header("Cache-Control", "no-cache, no-store").header("Pragma", "no-cache")
+        } else {
+            builder.url(feedUrl)
+        }
+        val request = builder.build()
         return try {
             client.newCall(request).execute().use { response ->
                 if (!response.isSuccessful) return null

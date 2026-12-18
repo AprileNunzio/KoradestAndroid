@@ -41,6 +41,7 @@ Ogni inserimento di dati è **facoltativo**; senza un determinato dato o consens
 - Lo sviluppatore **non comunica né vende dati a terzi**.
 - Quando l'utente avvia l'accesso o la sincronizzazione NoiPA, l'app si collega direttamente via HTTPS (con verifica e pinning dei certificati) ai portali ufficiali NoiPA (`noipa.mef.gov.it`, `accessnoipa.mef.gov.it`) e, in fase di autenticazione, al gestore SPID o al servizio CIE (`CieID`) scelto dall'utente. Tali soggetti operano quali titolari autonomi del trattamento. Le credenziali SPID/CIE sono inserite esclusivamente nelle pagine ufficiali e **non sono mai lette né salvate da Koradest**.
 - Solo se l'utente attiva volontariamente la **sincronizzazione P2P del bilancio familiare**, i dati del bilancio condiviso vengono scambiati cifrati (**AES-256-GCM**) esclusivamente sulla rete Wi-Fi domestica locale con i dispositivi associati via codice QR (discovery mDNS locale `_koradest._tcp.`), senza transitare su alcun server esterno.
+- **Avvisi urgenti (Firebase Cloud Messaging):** per ricevere notifiche immediate l'app si iscrive in forma anonima all'argomento "avvisi" tramite Firebase Cloud Messaging di Google, che tratta un identificativo tecnico di installazione per consegnare i messaggi. Nessun dato personale dell'utente viene inviato e lo sviluppatore non riceve né memorizza token o identificativi. Puoi disattivare le notifiche dalle impostazioni di sistema.
 - L'app **non trasferisce dati fuori dallo Spazio Economico Europeo (SEE)**.
 
 ### 6. Sicurezza e conservazione dei dati
@@ -73,6 +74,7 @@ All data entry is **optional**:
 ### 3. Network Connections & Recipients
 - The developer shares no data with any third party.
 - When you choose to connect NoiPA, the app communicates directly over TLS (with certificate pinning) with official NoiPA endpoints (`noipa.mef.gov.it`, `accessnoipa.mef.gov.it`) and, during authentication, with your chosen SPID or CIE identity provider. SPID/CIE credentials are entered only on official provider pages and are never read or stored by Koradest.
+- **Urgent alerts (Firebase Cloud Messaging):** to deliver immediate notifications the app anonymously subscribes to the "avvisi" topic through Google's Firebase Cloud Messaging, which processes a technical installation identifier to deliver messages. No personal data is sent and the developer neither receives nor stores tokens or identifiers. You can turn notifications off in system settings.
 - Only if you explicitly enable **P2P Family Budget Sync**, shared budget data is exchanged end-to-end encrypted (**AES-256-GCM**) strictly over your local Wi-Fi network with QR-paired household devices (via local mDNS discovery), with zero cloud servers involved.
 - No personal data is transferred outside the European Economic Area (EEA).
 
