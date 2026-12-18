@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_group_advanced">Advanced</string>
+    <string name="settings_push_diag">Push notification diagnostics</string>
+    <string name="settings_push_diag_hint">Firebase status, permissions and alerts subscription</string>
+    <string name="push_diag_title">Push notification status</string>
+    <string name="push_diag_description">Private check: no identifier is shown or shared.</string>
+    <string name="push_diag_firebase">Firebase active</string>
+    <string name="push_diag_permission">Notifications allowed</string>
+    <string name="push_diag_channel">Urgent alerts channel active</string>
+    <string name="push_diag_topic">Subscribed to alerts</string>
+    <string name="push_diag_error">Last subscription error: %1$s</string>
+    <string name="push_diag_last_message">Last message received: %1$s</string>
+    <string name="push_diag_never">never</string>
+    <string name="push_diag_ok">OK</string>
+    <string name="push_diag_ko">Needs attention</string>
+    <string name="push_diag_retry">Retry subscription</string>
+    <string name="push_diag_refresh">Refresh status</string>
+</resources>

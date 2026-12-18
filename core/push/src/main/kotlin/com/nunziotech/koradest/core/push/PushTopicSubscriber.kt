@@ -14,17 +14,36 @@ class PushTopicSubscriber @Inject constructor(
 ) {
     fun ensureSubscribed() {
         if (FirebaseApp.getApps(context).isEmpty()) return
-        val prefs = context.getSharedPreferences(PrefsName, Context.MODE_PRIVATE)
-        if (prefs.getBoolean(KeySubscribed, false)) return
+        val prefs = context.getSharedPreferences(PushPrefs.Name, Context.MODE_PRIVATE)
+        if (prefs.getBoolean(PushPrefs.KeySubscribed, false)) return
+        subscribe()
+    }
+
+    fun resubscribe() {
+        if (FirebaseApp.getApps(context).isEmpty()) return
+        context.getSharedPreferences(PushPrefs.Name, Context.MODE_PRIVATE).edit {
+            putBoolean(PushPrefs.KeySubscribed, false)
+            remove(PushPrefs.KeyError)
+        }
+        subscribe()
+    }
+
+    private fun subscribe() {
+        val prefs = context.getSharedPreferences(PushPrefs.Name, Context.MODE_PRIVATE)
         runCatching {
             FirebaseMessaging.getInstance()
                 .subscribeToTopic(PushConfig.Topic)
-                .addOnSuccessListener { prefs.edit { putBoolean(KeySubscribed, true) } }
+                .addOnSuccessListener {
+                    prefs.edit {
+                        putBoolean(PushPrefs.KeySubscribed, true)
+                        remove(PushPrefs.KeyError)
+                    }
+                }
+                .addOnFailureListener {
+                    prefs.edit { putString(PushPrefs.KeyError, it.javaClass.simpleName) }
+                }
+        }.onFailure {
+            prefs.edit { putString(PushPrefs.KeyError, it.javaClass.simpleName) }
         }
-    }
-
-    private companion object {
-        const val PrefsName = "koradest_push"
-        const val KeySubscribed = "topic_avvisi_v1"
     }
 }

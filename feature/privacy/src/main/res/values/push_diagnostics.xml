@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_group_advanced">Avanzate</string>
+    <string name="settings_push_diag">Diagnostica notifiche push</string>
+    <string name="settings_push_diag_hint">Stato di Firebase, permessi e iscrizione agli avvisi</string>
+    <string name="push_diag_title">Stato notifiche push</string>
+    <string name="push_diag_description">Controllo riservato: nessun identificativo viene mostrato o condiviso.</string>
+    <string name="push_diag_firebase">Firebase attivo</string>
+    <string name="push_diag_permission">Notifiche consentite</string>
+    <string name="push_diag_channel">Canale avvisi urgenti attivo</string>
+    <string name="push_diag_topic">Iscritto agli avvisi</string>
+    <string name="push_diag_error">Ultimo errore di iscrizione: %1$s</string>
+    <string name="push_diag_last_message">Ultimo messaggio ricevuto: %1$s</string>
+    <string name="push_diag_never">mai</string>
+    <string name="push_diag_ok">OK</string>
+    <string name="push_diag_ko">Da controllare</string>
+    <string name="push_diag_retry">Riprova iscrizione</string>
+    <string name="push_diag_refresh">Aggiorna stato</string>
+</resources>

@@ -26,6 +26,7 @@ import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Gavel
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.BugReport
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.Palette
@@ -108,6 +109,9 @@ internal enum class SettingsPage(
     COOKIES(R.string.legal_cookies_title, R.string.legal_cookies_subtitle, Icons.Filled.Cookie, Gradients.Sunset, LegalDocument.COOKIES),
     PROTECTION(R.string.legal_security_title, R.string.legal_security_subtitle, Icons.Filled.Security, Gradients.Emerald, LegalDocument.SECURITY),
     LICENCES(R.string.settings_licenses, R.string.settings_licenses_hint, Icons.Filled.Code, Gradients.Violet),
+    PUSH_DIAGNOSTICS(
+        R.string.settings_push_diag, R.string.settings_push_diag_hint, Icons.Filled.BugReport, Gradients.Slate,
+    ),
     ABOUT(R.string.settings_about, R.string.settings_about_hint, Icons.Filled.Info, Gradients.Emerald),
 }
 
@@ -123,6 +127,7 @@ private val Groups = listOf(
         SettingsPage.PRIVACY, SettingsPage.TERMS, SettingsPage.COOKIES, SettingsPage.PROTECTION,
         SettingsPage.LICENCES, SettingsPage.ABOUT,
     ),
+    R.string.settings_group_advanced to listOf(SettingsPage.PUSH_DIAGNOSTICS),
 )
 
 @Composable
@@ -203,6 +208,7 @@ fun PrivacyRoute(
                                         }
                                         SettingsPage.GAMES -> gamesSettings()
                                         SettingsPage.ERASURE -> ErasureSection(onErased = onErased)
+                                        SettingsPage.PUSH_DIAGNOSTICS -> PushDiagnosticsSection()
                                         else -> Unit
                                     }
                                 }
