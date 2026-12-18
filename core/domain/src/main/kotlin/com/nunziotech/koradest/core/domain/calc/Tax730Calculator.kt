@@ -46,11 +46,24 @@ object Tax730Calculator {
     private const val FondoEsperoCapCents = 516_457L
     private val CashExemptHealthKeywords = listOf("farmac", "ticket", "ssn", "asl", "ospedal", "dispositiv")
 
-    fun isDeductible(entry: BudgetEntry): Boolean =
-        entry.type == MovementType.EXPENSE && (
-            Tag730 in entry.notes.lowercase() ||
-                entry.category in setOf(BudgetCategory.HEALTH, BudgetCategory.EDUCATION, BudgetCategory.INSURANCE)
-            )
+    private val EligibleInsuranceKeywords = listOf("vita", "infortun", "morte", "invalidit", "autosufficienza")
+    private val ExcludedInsuranceWords = listOf("rc", "rca", "auto", "moto", "casa", "abitazione", "furto", "incendio", "viaggio", "animali")
+
+    private fun isEligibleInsurance(entry: BudgetEntry): Boolean {
+        val text = "${entry.description} ${entry.notes}".lowercase()
+        if (ExcludedInsuranceWords.any { text.containsWord(it) }) return false
+        return EligibleInsuranceKeywords.any { it in text }
+    }
+
+    fun isDeductible(entry: BudgetEntry): Boolean {
+        if (entry.type != MovementType.EXPENSE) return false
+        if (Tag730 in entry.notes.lowercase()) return true
+        return when (entry.category) {
+            BudgetCategory.HEALTH, BudgetCategory.EDUCATION -> true
+            BudgetCategory.INSURANCE -> isEligibleInsurance(entry)
+            else -> false
+        }
+    }
 
     fun isTraceableEligible(entry: BudgetEntry): Boolean {
         val lowerNotes = entry.notes.lowercase()

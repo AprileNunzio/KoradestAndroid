@@ -80,10 +80,12 @@ object FondoEsperoSimulator {
         val employerMatch = (effectiveGross * EmployerMatchBps) / 10_000L
         val tfrQuota = (effectiveGross * TfrRate).roundToLong()
 
-        val deductibleNow = (employeeAnnual + employerMatch).coerceAtMost(FiscalRules.FondoEsperoDeductibleCapCents)
+        val deductionCap = FiscalRules.pensionFundDeductionCapCents(taxYear)
+        val deductibleNow = (employeeAnnual + employerMatch).coerceAtMost(deductionCap)
+        val deductibleEmployee = employeeAnnual.coerceAtMost((deductionCap - employerMatch).coerceAtLeast(0L))
         val marginalRate = FiscalRules.marginalRatePercent(effectiveGross, taxYear)
-        val annualTaxSaving = (deductibleNow * marginalRate) / 100L
-        val remainingHeadroom = (FiscalRules.FondoEsperoDeductibleCapCents - deductibleNow).coerceAtLeast(0L)
+        val annualTaxSaving = (deductibleEmployee * marginalRate) / 100L
+        val remainingHeadroom = (deductionCap - deductibleNow).coerceAtLeast(0L)
 
         val monthlyEmployee = employeeAnnual / 12L
         val monthlyEmployer = employerMatch / 12L

@@ -52,6 +52,11 @@ object FiscalDeadlinesAndIsee {
             return if (candidate.isBefore(today)) candidate.plusYears(1) else candidate
         }
 
+        fun naspiWindowEnd(): LocalDate {
+            val thisYear = LocalDate.of(today.year, 6, 30).plusDays(68)
+            return if (thisYear.isBefore(today)) thisYear.plusYears(1) else thisYear
+        }
+
         fun addDeadline(id: String, title: String, desc: String, date: LocalDate, ref: String) {
             val days = ChronoUnit.DAYS.between(today, date)
             if (days < 0L || days > 365L) return
@@ -100,7 +105,7 @@ object FiscalDeadlinesAndIsee {
         }
 
         if (contract in setOf(ContractType.FIXED_TERM_UNTIL_30_JUNE, ContractType.SHORT_SUBSTITUTION)) {
-            val naspiDeadline = nextOccurrence(6, 30).plusDays(68)
+            val naspiDeadline = naspiWindowEnd()
             addDeadline(
                 id = "dl_naspi_68d",
                 title = "Finestra domanda NASpI (68 giorni)",

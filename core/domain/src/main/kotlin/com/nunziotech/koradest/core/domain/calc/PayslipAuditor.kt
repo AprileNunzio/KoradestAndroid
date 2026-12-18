@@ -81,7 +81,7 @@ object PayslipAuditor {
         }
 
         val isShortSub = currentService?.contract == ContractType.SHORT_SUBSTITUTION
-        val hasRpdCia = allEarnings.any { (desc, amount) -> amount > 0L && RpdCiaKeywords.any { it in desc } } ||
+        val hasRpdCia = allEarnings.any { (desc, amount) -> amount > 0L && RpdCiaKeywords.any { if (it.length <= 3) desc.containsWord(it) else it in desc } } ||
             pdfAnalysis?.items?.any { it.category == PayslipPdfCategory.ALLOWANCE && it.amountCents > 0L } == true
         if (isShortSub && !hasRpdCia && payslip.earnings.isNotEmpty()) {
             findings += PayslipAuditFinding(

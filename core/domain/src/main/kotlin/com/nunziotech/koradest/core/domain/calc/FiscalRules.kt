@@ -1,5 +1,6 @@
 package com.nunziotech.koradest.core.domain.calc
 
+import com.nunziotech.koradest.core.domain.rules.FiscalYearRulesRegistry
 import com.nunziotech.koradest.core.model.RentContractType
 import kotlin.math.roundToLong
 
@@ -17,21 +18,27 @@ object FiscalRules {
     const val IntegrativeTreatmentMaxCents = 120_000L
 
     fun educationCapPerChildCents(taxYear: Int): Long =
-        if (taxYear >= 2025) 100_000L else 80_000L
+        FiscalYearRulesRegistry.forYear(taxYear).educationCapPerChildCents
+
+    fun pensionFundDeductionCapCents(taxYear: Int): Long =
+        FiscalYearRulesRegistry.forYear(taxYear).pensionFundDeductionCapCents
 
     fun grossIrpefCents(taxableIncomeCents: Long, taxYear: Int): Long {
         if (taxableIncomeCents <= 0L) return 0L
-        val middleRate = if (taxYear >= 2026) 33L else 35L
-        val firstBracket = minOf(taxableIncomeCents, 2_800_000L)
-        val secondBracket = (minOf(taxableIncomeCents, 5_000_000L) - 2_800_000L).coerceAtLeast(0L)
-        val thirdBracket = (taxableIncomeCents - 5_000_000L).coerceAtLeast(0L)
-        return (firstBracket * 23L + secondBracket * middleRate + thirdBracket * 43L) / 100L
+        val rules = FiscalYearRulesRegistry.forYear(taxYear)
+        val firstBracket = minOf(taxableIncomeCents, rules.firstBracketLimitCents)
+        val secondBracket = (minOf(taxableIncomeCents, rules.secondBracketLimitCents) - rules.firstBracketLimitCents).coerceAtLeast(0L)
+        val thirdBracket = (taxableIncomeCents - rules.secondBracketLimitCents).coerceAtLeast(0L)
+        return (firstBracket * rules.firstRatePercent + secondBracket * rules.secondRatePercent + thirdBracket * rules.thirdRatePercent) / 100L
     }
 
-    fun marginalRatePercent(taxableIncomeCents: Long, taxYear: Int): Int = when {
-        taxableIncomeCents <= 2_800_000L -> 23
-        taxableIncomeCents <= 5_000_000L -> if (taxYear >= 2026) 33 else 35
-        else -> 43
+    fun marginalRatePercent(taxableIncomeCents: Long, taxYear: Int): Int {
+        val rules = FiscalYearRulesRegistry.forYear(taxYear)
+        return when {
+            taxableIncomeCents <= rules.firstBracketLimitCents -> rules.firstRatePercent.toInt()
+            taxableIncomeCents <= rules.secondBracketLimitCents -> rules.secondRatePercent.toInt()
+            else -> rules.thirdRatePercent.toInt()
+        }
     }
 
     fun employmentDeductionCents(

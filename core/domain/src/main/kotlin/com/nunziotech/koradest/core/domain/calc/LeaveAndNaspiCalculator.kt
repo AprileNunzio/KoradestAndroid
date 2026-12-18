@@ -1,5 +1,6 @@
 package com.nunziotech.koradest.core.domain.calc
 
+import com.nunziotech.koradest.core.domain.rules.FiscalYearRulesRegistry
 import com.nunziotech.koradest.core.model.Absence
 import com.nunziotech.koradest.core.model.AbsenceCategory
 import com.nunziotech.koradest.core.model.ContractType
@@ -64,16 +65,6 @@ object LeaveAndNaspiCalculator {
     private const val DecalageStartMonthOver55 = 8
     private const val DecalagePercent = 3L
 
-    private data class NaspiYearParams(val thresholdCents: Long, val capCents: Long)
-
-    private val NaspiParamsByYear = mapOf(
-        2024 to NaspiYearParams(thresholdCents = 142_521L, capCents = 155_042L),
-        2025 to NaspiYearParams(thresholdCents = 143_661L, capCents = 156_282L),
-        2026 to NaspiYearParams(thresholdCents = 143_661L, capCents = 156_282L),
-    )
-
-    private fun naspiParamsFor(year: Int): NaspiYearParams =
-        NaspiParamsByYear[year] ?: NaspiParamsByYear.maxBy { it.key }.value
 
     fun schoolYearStart(today: LocalDate): LocalDate =
         LocalDate.of(if (today.monthValue >= 9) today.year else today.year - 1, 9, 1)
@@ -189,14 +180,14 @@ object LeaveAndNaspiCalculator {
             ?.average()
             ?.toLong()
 
-        val params = naspiParamsFor(contractEnd.year)
+        val params = FiscalYearRulesRegistry.forYear(contractEnd.year)
         val estimatedMonthly = avgMonthlyGrossCents?.let { base ->
-            val raw = if (base <= params.thresholdCents) {
+            val raw = if (base <= params.naspiThresholdCents) {
                 (base * 75L) / 100L
             } else {
-                (params.thresholdCents * 75L) / 100L + ((base - params.thresholdCents) * 25L) / 100L
+                (params.naspiThresholdCents * 75L) / 100L + ((base - params.naspiThresholdCents) * 25L) / 100L
             }
-            raw.coerceAtMost(params.capCents)
+            raw.coerceAtMost(params.naspiCapCents)
         }
         val schedule = estimatedMonthly?.let { initial ->
             buildDecalageSchedule(initial, durationWeeks, over55 = false)

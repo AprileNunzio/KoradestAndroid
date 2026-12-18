@@ -69,7 +69,7 @@ class LeaveAndNaspiCalculatorTest {
         assertEquals(LocalDate.of(2026, 7, 8), naspi.optimalDeadline)
         assertEquals(LocalDate.of(2026, 9, 6), naspi.finalDeadline)
         assertTrue(naspi.estimatedDurationWeeks > 0)
-        assertTrue((naspi.estimatedMonthlyCents ?: 0L) in 100_000L..156_282L)
+        assertTrue((naspi.estimatedMonthlyCents ?: 0L) in 100_000L..158_470L)
     }
 
     @Test

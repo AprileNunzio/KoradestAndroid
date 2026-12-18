@@ -13,11 +13,13 @@ import com.nunziotech.koradest.core.model.Filed730Record
 import com.nunziotech.koradest.core.model.FiscalDossier
 import com.nunziotech.koradest.core.model.IseeProfile
 import com.nunziotech.koradest.core.model.Lease
+import com.nunziotech.koradest.core.model.Payslip
 import com.nunziotech.koradest.core.model.RentContractType
 import com.nunziotech.koradest.core.model.SchoolProfile
 import com.nunziotech.koradest.core.model.StaffCategory
 import com.nunziotech.koradest.core.model.TaxCertificate
 import java.time.LocalDate
+import java.time.YearMonth
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -32,6 +34,42 @@ class FiscalAdvisorEngineTest {
         assertEquals(889_000L, FiscalRules.grossIrpefCents(3_500_000L, 2025))
         // €35.000: 28k * 23% (6440) + 7k * 33% (2310) = €8.750 in 2026
         assertEquals(875_000L, FiscalRules.grossIrpefCents(3_500_000L, 2026))
+    }
+
+    @Test
+    fun certificateWithoutReadAmountsFallsBackToPayslips() {
+        val emptyCu = TaxCertificate("cu-2025", 2025, 2026, 0L, 0L, 0L, 0L, 0L, 0L, 0L)
+        val payslips = (1..12).map { month ->
+            Payslip(
+                id = "p$month",
+                indexName = "i$month",
+                referenceMonth = YearMonth.of(2025, month),
+                netCents = 150_000L,
+                grossCents = 200_000L,
+                deductionsCents = 50_000L,
+                issueType = "Ordinaria",
+                administration = "MIM",
+                producedOn = null,
+                payableOn = null,
+                earnings = emptyList(),
+                deductions = emptyList(),
+                pdfStored = false,
+            )
+        }
+
+        val report = FiscalAdvisorEngine.analyze(
+            payslips = payslips,
+            certificates = listOf(emptyCu),
+            annualSalaries = emptyList(),
+            budgetEntries = emptyList(),
+            plan = FamilyPlan(),
+            absences = emptyList(),
+            person = FiscalPersonContext(),
+            today = today,
+            requestedYear = 2025,
+        )
+
+        assertEquals(2_400_000L, report.yearlyHistory.first { it.taxYear == 2025 }.totalIncomeCents)
     }
 
     @Test

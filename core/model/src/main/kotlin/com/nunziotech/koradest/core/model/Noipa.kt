@@ -51,7 +51,10 @@ data class TaxCertificate(
     val municipalAdvanceCents: Long,
     val integrativeTreatmentCents: Long,
     val severanceCents: Long,
-)
+) {
+    val hasReadAmounts: Boolean
+        get() = employmentIncomeCents > 0L || irpefWithheldCents > 0L
+}
 
 @Serializable
 data class UpcomingPayment(

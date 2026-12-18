@@ -90,7 +90,7 @@ object AranPayTableAuditor {
             }
             StaffCategory.ATA -> when {
                 "dsga" in role || "direttore" in role || "funzionar" in role -> AranRoleGroup.ATA_DSGA
-                "amministrativ" in role || "tecnic" in role || "aa" in role || "at" in role -> AranRoleGroup.ATA_AA_AT
+                "amministrativ" in role || "tecnic" in role || role.containsWord("aa") || role.containsWord("at") -> AranRoleGroup.ATA_AA_AT
                 else -> AranRoleGroup.ATA_CS
             }
             null -> AranRoleGroup.DOCENTE_SECONDARIA_I
@@ -143,7 +143,7 @@ object AranPayTableAuditor {
 
         val hasAllowanceLine = latestOrdinary.earnings.isEmpty() || latestOrdinary.earnings.any { line ->
             val desc = line.description.lowercase()
-            "rpd" in desc || "retribuzione professionale" in desc || "cia" in desc ||
+            desc.containsWord("rpd") || "retribuzione professionale" in desc || desc.containsWord("cia") ||
                 "compenso individuale" in desc || "indennita" in desc || "indennità" in desc
         }
         val observed = latestOrdinary.grossCents

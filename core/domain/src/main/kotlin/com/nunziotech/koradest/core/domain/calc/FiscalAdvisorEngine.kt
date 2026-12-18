@@ -197,7 +197,7 @@ object FiscalAdvisorEngine {
 
         val estimatedGrossForEspero = currentSnap.totalIncomeCents.takeIf { it > 0L }
             ?: annualSalaries.maxByOrNull { it.year }?.grossCents
-            ?: certificates.maxByOrNull { it.taxYear }?.employmentIncomeCents
+            ?: certificates.filter { it.hasReadAmounts }.maxByOrNull { it.taxYear }?.employmentIncomeCents
             ?: 0L
         val esperoPayslipCents = PayslipAuditor.totalFondoEsperoCents(payslips, selectedYear)
             .takeIf { it > 0L }
@@ -498,7 +498,7 @@ object FiscalAdvisorEngine {
         person: FiscalPersonContext,
         today: LocalDate,
     ): YearlyTaxSnapshot {
-        val noipaCu = certificates.firstOrNull { it.taxYear == year }
+        val noipaCu = certificates.firstOrNull { it.taxYear == year && it.hasReadAmounts }
         val extraCus = plan.fiscalDossier.extraCus.filter { it.taxYear == year }
         val yearPayslips = payslips.filter { it.referenceMonth.year == year }
         val annualSalary = annualSalaries.firstOrNull { it.year == year }
@@ -531,7 +531,14 @@ object FiscalAdvisorEngine {
             taxableIncomeCents = (totalIncome - deductions.esperoAnnualCents).coerceAtLeast(0L),
             taxYear = year,
         )
-        val empDeduction = FiscalRules.employmentDeductionCents(totalIncome, 365, fixedTerm)
+        val workDays = WorkDaysEstimator.estimate(
+            year = year,
+            permanent = person.currentService?.contract == ContractType.PERMANENT,
+            payslipMonths = yearPayslips.map { it.referenceMonth }.toSet(),
+            serviceStart = person.currentService?.start,
+            serviceEnd = person.currentService?.end,
+        )
+        val empDeduction = FiscalRules.employmentDeductionCents(totalIncome, workDays, fixedTerm)
         val cuneo2025Ded = FiscalRules.cuneo2025AdditionalDeductionCents(totalIncome, year)
         val irpefAfterStandard = (grossIrpef - empDeduction - cuneo2025Ded - deductions.dependentDeductionCents)
             .coerceAtLeast(0L)
@@ -636,7 +643,7 @@ object FiscalAdvisorEngine {
                     slip.earnings.isNotEmpty() &&
                     slip.earnings.none { line ->
                         val text = line.description.lowercase()
-                        "rpd" in text || "retribuzione professionale" in text || "cia" in text || "compenso individuale" in text
+                        text.containsWord("rpd") || "retribuzione professionale" in text || text.containsWord("cia") || "compenso individuale" in text
                     }
             }
             if (missingRpdCount > 0) {
@@ -657,7 +664,7 @@ object FiscalAdvisorEngine {
             }
         }
 
-        val noipaCu = certificates.firstOrNull { it.taxYear == year }
+        val noipaCu = certificates.firstOrNull { it.taxYear == year && it.hasReadAmounts }
         if (snap.totalIncomeCents in 850_000L..1_500_000L && (noipaCu?.integrativeTreatmentCents ?: 0L) == 0L) {
             add(
                 AdvisorFinding(
@@ -795,7 +802,7 @@ object FiscalAdvisorEngine {
             )
         }
 
-        val noipaCu = certificates.firstOrNull { it.taxYear == year }
+        val noipaCu = certificates.firstOrNull { it.taxYear == year && it.hasReadAmounts }
         val extraIntegrative = plan.fiscalDossier.extraCus.filter { it.taxYear == year }.sumOf { it.integrativeTreatmentCents }
         val totalIntegrative = (noipaCu?.integrativeTreatmentCents ?: 0L) + extraIntegrative
         if (totalIntegrative > 0L && snap.totalIncomeCents > 2_800_000L) {
