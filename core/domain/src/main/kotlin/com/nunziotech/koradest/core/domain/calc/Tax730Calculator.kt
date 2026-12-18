@@ -43,7 +43,6 @@ object Tax730Calculator {
     private const val RecoveryPercent = 19L
     private const val MortgageInterestCapCents = 400_000L
     private const val InsuranceCapCents = 53_000L
-    private const val FondoEsperoCapCents = 516_457L
     private val CashExemptHealthKeywords = listOf("farmac", "ticket", "ssn", "asl", "ospedal", "dispositiv")
 
     private val EligibleInsuranceKeywords = listOf("vita", "infortun", "morte", "invalidit", "autosufficienza")
@@ -117,8 +116,8 @@ object Tax730Calculator {
         val totalEligible = medicalEligible + education + insurance + other + mortgageInterest
         val certificate = certificates.firstOrNull { it.taxYear == taxYear }
         val fondoEspero = PayslipAuditor.totalFondoEsperoCents(payslips, taxYear)
-            .coerceAtMost(FondoEsperoCapCents)
-        val marginalIrpefPercent = marginalIrpefPercentFor(certificate?.employmentIncomeCents ?: 0L)
+            .coerceAtMost(FiscalRules.pensionFundDeductionCapCents(taxYear))
+        val marginalIrpefPercent = FiscalRules.marginalRatePercent(certificate?.employmentIncomeCents ?: 0L, taxYear).toLong()
         val fondoEsperoSaving = (fondoEspero * marginalIrpefPercent) / 100L
         val recovery = (totalEligible * RecoveryPercent) / 100L + fondoEsperoSaving
 
@@ -180,12 +179,6 @@ object Tax730Calculator {
             vaultDocuments.forEach { d -> sb.append("- ").append(d.title).append(" (").append(d.addedOn).append(")\n") }
         }
         return sb.toString()
-    }
-
-    private fun marginalIrpefPercentFor(incomeCents: Long): Long = when {
-        incomeCents > 5_000_000L -> 43L
-        incomeCents > 2_800_000L -> 35L
-        else -> 23L
     }
 
     private fun euros(cents: Long): String {
