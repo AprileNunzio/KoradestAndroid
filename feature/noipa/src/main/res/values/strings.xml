@@ -566,4 +566,44 @@
         <item quantity="one">1 voce da accreditare</item>
         <item quantity="other">%1$d voci da accreditare</item>
     </plurals>
+    <string name="noipa_fc_title">Previsioni</string>
+    <string name="noipa_fc_open">Conguaglio, prossimo pagamento e calcolatrice</string>
+    <string name="noipa_fc_adjustment_title">Conguaglio atteso %1$s</string>
+    <string name="noipa_fc_adjustment_hint">Stima basata sui cedolini già letti, proiettati su 12 mesi.</string>
+    <string name="noipa_fc_projected_gross">Lordo annuo stimato</string>
+    <string name="noipa_fc_expected_tax">Irpef dovuta stimata</string>
+    <string name="noipa_fc_withheld">Irpef trattenuta stimata</string>
+    <string name="noipa_fc_to_pay">Probabile da versare</string>
+    <string name="noipa_fc_to_receive">Probabile rimborso</string>
+    <string name="noipa_fc_confidence">Affidabilità</string>
+    <string name="noipa_fc_confidence_high">Alta</string>
+    <string name="noipa_fc_confidence_medium">Media</string>
+    <string name="noipa_fc_confidence_low">Bassa</string>
+    <string name="noipa_fc_next_title">Prossimo pagamento probabile</string>
+    <string name="noipa_fc_next_hint">Calcolato sui cedolini recenti, finché il pagamento non è pubblicato.</string>
+    <string name="noipa_fc_next_month">Mese</string>
+    <string name="noipa_fc_next_net">Netto atteso</string>
+    <string name="noipa_fc_next_range">Intervallo</string>
+    <string name="noipa_fc_probability">Probabilità</string>
+    <string name="noipa_fc_calc_title">Calcolatrice lordo-netto</string>
+    <string name="noipa_fc_calc_hint">Quanto resta in tasca di un aumento mensile lordo, sul tuo reddito reale.</string>
+    <string name="noipa_fc_calc_label">Aumento lordo mensile (€)</string>
+    <string name="noipa_fc_calc_gross_year">Lordo annuo aggiunto</string>
+    <string name="noipa_fc_calc_net_year">Netto annuo aggiunto</string>
+    <string name="noipa_fc_calc_net_month">Netto mensile aggiunto</string>
+    <string name="noipa_fc_half_title">Perché il netto è circa la metà</string>
+    <string name="noipa_fc_half_hint">Scheda su richiesta: dal lordo si tolgono contributi e imposte.</string>
+    <string name="noipa_fc_half_show">Mostra la scomposizione</string>
+    <string name="noipa_fc_half_hide">Nascondi</string>
+    <string name="noipa_fc_half_social">Contributi a tuo carico</string>
+    <string name="noipa_fc_half_net">Netto annuo stimato</string>
+    <string name="noipa_fc_position_title">Posizione economica</string>
+    <string name="noipa_fc_position_hint">Requisito di 5 anni di servizio nell\'area, anno in corso escluso, dai contratti già presenti.</string>
+    <string name="noipa_fc_position_amount">Importo mensile in cedolino</string>
+    <string name="noipa_fc_position_ok">Requisito dei 5 anni raggiunto.</string>
+    <plurals name="noipa_fc_position_missing">
+        <item quantity="one">Manca %1$d mese ai 5 anni.</item>
+        <item quantity="other">Mancano %1$d mesi ai 5 anni.</item>
+    </plurals>
+    <string name="noipa_fc_disclaimer">Stime indicative: i tempi dei bandi e gli importi reali dipendono da NoiPA e dal contratto.</string>
 </resources>

@@ -566,4 +566,44 @@
         <item quantity="one">1 item to be credited</item>
         <item quantity="other">%1$d items to be credited</item>
     </plurals>
+    <string name="noipa_fc_title">Forecasts</string>
+    <string name="noipa_fc_open">Year-end adjustment, next payment and calculator</string>
+    <string name="noipa_fc_adjustment_title">Expected tax adjustment for %1$s</string>
+    <string name="noipa_fc_adjustment_hint">Estimate based on the payslips already read, projected over 12 months.</string>
+    <string name="noipa_fc_projected_gross">Estimated annual gross</string>
+    <string name="noipa_fc_expected_tax">Estimated income tax due</string>
+    <string name="noipa_fc_withheld">Estimated tax withheld</string>
+    <string name="noipa_fc_to_pay">Likely to pay</string>
+    <string name="noipa_fc_to_receive">Likely refund</string>
+    <string name="noipa_fc_confidence">Reliability</string>
+    <string name="noipa_fc_confidence_high">High</string>
+    <string name="noipa_fc_confidence_medium">Medium</string>
+    <string name="noipa_fc_confidence_low">Low</string>
+    <string name="noipa_fc_next_title">Likely next payment</string>
+    <string name="noipa_fc_next_hint">Based on recent payslips, until the payment is published.</string>
+    <string name="noipa_fc_next_month">Month</string>
+    <string name="noipa_fc_next_net">Expected net</string>
+    <string name="noipa_fc_next_range">Range</string>
+    <string name="noipa_fc_probability">Probability</string>
+    <string name="noipa_fc_calc_title">Gross-to-net calculator</string>
+    <string name="noipa_fc_calc_hint">How much of a monthly gross raise you keep, on your real income.</string>
+    <string name="noipa_fc_calc_label">Monthly gross raise (€)</string>
+    <string name="noipa_fc_calc_gross_year">Annual gross added</string>
+    <string name="noipa_fc_calc_net_year">Annual net added</string>
+    <string name="noipa_fc_calc_net_month">Monthly net added</string>
+    <string name="noipa_fc_half_title">Why net is about half</string>
+    <string name="noipa_fc_half_hint">On-demand card: contributions and taxes are taken from gross.</string>
+    <string name="noipa_fc_half_show">Show the breakdown</string>
+    <string name="noipa_fc_half_hide">Hide</string>
+    <string name="noipa_fc_half_social">Your contributions</string>
+    <string name="noipa_fc_half_net">Estimated annual net</string>
+    <string name="noipa_fc_position_title">Economic position</string>
+    <string name="noipa_fc_position_hint">5-year service requirement in the area, current year excluded, from the contracts already present.</string>
+    <string name="noipa_fc_position_amount">Monthly amount on payslip</string>
+    <string name="noipa_fc_position_ok">5-year requirement reached.</string>
+    <plurals name="noipa_fc_position_missing">
+        <item quantity="one">%1$d month left to reach 5 years.</item>
+        <item quantity="other">%1$d months left to reach 5 years.</item>
+    </plurals>
+    <string name="noipa_fc_disclaimer">Indicative estimates: call timing and real amounts depend on NoiPA and the contract.</string>
 </resources>

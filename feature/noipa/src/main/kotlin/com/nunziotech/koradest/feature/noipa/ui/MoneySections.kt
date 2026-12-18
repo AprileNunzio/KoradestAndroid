@@ -73,6 +73,7 @@ internal fun payslipsContent(
         val year = choice.takeIf { it in years } ?: years.first()
         val selected = state.snapshot.payslips.filter { it.referenceMonth.year == year }
         item(key = "analysis") { AnalysisButton { onEvent(NoipaEvent.AnalysisSelected(NoipaAnalysis.PAY)) } }
+        item(key = "forecast") { ForecastButton { onEvent(NoipaEvent.AnalysisSelected(NoipaAnalysis.FORECAST)) } }
         item(key = "years") {
             ChoiceChips(years, year, { it.toString() }) { picked ->
                 onChoice(picked)

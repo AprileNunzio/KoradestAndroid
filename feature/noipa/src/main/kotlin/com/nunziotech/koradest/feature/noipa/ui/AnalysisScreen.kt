@@ -72,6 +72,7 @@ internal fun AnalysisScreen(
         NoipaAnalysis.SALARY -> salaryAnalysis(state)
         NoipaAnalysis.CONTRACTS -> serviceAnalysis(state)
         NoipaAnalysis.SENIORITY -> ({})
+        NoipaAnalysis.FORECAST -> forecastContent(state)
     }
     ScreenScaffold(
         title = stringResource(analysis.title()),
@@ -103,6 +104,7 @@ private fun NoipaAnalysis.title(): Int = when (this) {
     NoipaAnalysis.SALARY -> R.string.noipa_analysis_salary
     NoipaAnalysis.CONTRACTS -> R.string.noipa_analysis_contracts
     NoipaAnalysis.SENIORITY -> R.string.noipa_seniority_title
+    NoipaAnalysis.FORECAST -> R.string.noipa_fc_title
 }
 
 private fun LazyListScope.noData() {

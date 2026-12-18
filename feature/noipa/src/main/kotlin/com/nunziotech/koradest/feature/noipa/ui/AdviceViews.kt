@@ -166,3 +166,14 @@ internal fun AnalysisButton(modifier: Modifier = Modifier, onClick: () -> Unit) 
         Text(stringResource(R.string.noipa_analysis_open))
     }
 }
+
+@Composable
+internal fun ForecastButton(modifier: Modifier = Modifier, onClick: () -> Unit) {
+    FilledTonalButton(
+        onClick = onClick,
+        modifier = modifier.fillMaxWidth().heightIn(min = Dimensions.MinTouchTarget),
+    ) {
+        Icon(Icons.Filled.Insights, contentDescription = null, modifier = Modifier.padding(end = Spacing.Xs))
+        Text(stringResource(R.string.noipa_fc_open))
+    }
+}
