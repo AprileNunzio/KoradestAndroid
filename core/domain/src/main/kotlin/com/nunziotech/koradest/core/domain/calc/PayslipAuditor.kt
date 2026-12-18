@@ -90,7 +90,7 @@ object PayslipAuditor {
             )
         }
 
-        if (previousPayslip != null && previousPayslip.netCents > 0L && payslip.netCents > 0L) {
+        if (previousPayslip != null && previousPayslip.netCents > 0L && payslip.netCents > 0L && !inflatedByThirteenth(previousPayslip)) {
             val delta = payslip.netCents - previousPayslip.netCents
             val dropPercent = (-delta * 100L) / previousPayslip.netCents
             if (dropPercent >= 15L) {
@@ -176,4 +176,8 @@ object PayslipAuditor {
         val syB = if (b.monthValue >= 9) b.year else b.year - 1
         return abs(syA - syB) == 0
     }
+
+    private fun inflatedByThirteenth(previous: Payslip): Boolean =
+        previous.referenceMonth.monthValue == 12 ||
+            previous.earnings.any { it.description.contains("tredicesim", ignoreCase = true) }
 }

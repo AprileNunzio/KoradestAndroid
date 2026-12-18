@@ -155,6 +155,11 @@ object FiscalRules {
         return (perChild * childrenOver21Count).coerceAtLeast(0L)
     }
 
+    private const val AuuFullThresholdCents = 1_746_851L
+    private const val AuuMinThresholdCents = 4_658_271L
+    private const val AuuMaxMinorCents = 20_380L
+    private const val AuuMinMinorCents = 5_830L
+
     fun estimateMonthlyAuuCents(
         iseeCents: Long?,
         minorChildrenCount: Int,
@@ -166,11 +171,13 @@ object FiscalRules {
         if (totalEligible <= 0) return 0L
         val isee = iseeCents ?: Long.MAX_VALUE
         val minorBase = when {
-            isee <= 1_722_733L -> 20_100L
-            isee <= 2_500_000L -> 16_000L
-            isee <= 3_500_000L -> 11_500L
-            isee <= 4_550_000L -> 7_500L
-            else -> 5_750L
+            isee <= AuuFullThresholdCents -> AuuMaxMinorCents
+            isee >= AuuMinThresholdCents -> AuuMinMinorCents
+            else -> {
+                val span = AuuMinThresholdCents - AuuFullThresholdCents
+                val reduction = ((AuuMaxMinorCents - AuuMinMinorCents) * (isee - AuuFullThresholdCents) * 2L + span) / (2L * span)
+                AuuMaxMinorCents - reduction
+            }
         }
         val adultBase = when {
             isee <= 1_722_733L -> 9_770L

@@ -10,7 +10,6 @@ import com.nunziotech.koradest.core.model.NoipaSnapshot
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.temporal.ChronoUnit
-import kotlin.math.roundToInt
 
 data class LeaveSummary(
     val accruedVacationDays: Int,
@@ -57,11 +56,11 @@ object LeaveAndNaspiCalculator {
     private const val ShortSubUnpaidPersonalLeaveLimit = 6
     private const val Law104MonthlyLimit = 3
     private const val BrunettaPerEventCap = 10
-    private const val CommercialYearDays = 360.0
     private const val NaspiOptimalDays = 8L
     private const val NaspiMaxDays = 68L
     private const val NaspiMaxWeeks = 104
     private const val DecalageStartMonthStandard = 6
+    private const val Over55Age = 55
     private const val DecalageStartMonthOver55 = 8
     private const val DecalagePercent = 3L
 
@@ -87,9 +86,8 @@ object LeaveAndNaspiCalculator {
         val annualQuota = if (senior) SeniorVacationDays else BaseVacationDays
 
         val yearServiceDays = serviceDaysInWindow(syStart, syEnd, currentService, contracts)
-        val ratio = (yearServiceDays.toDouble() / CommercialYearDays).coerceIn(0.0, 1.0)
-        val accruedVacation = if (yearServiceDays == 0) 0 else (annualQuota * ratio).roundToInt().coerceAtMost(annualQuota)
-        val accruedFormer = if (yearServiceDays == 0) 0 else (FormerHolidayAllowance * ratio).roundToInt().coerceAtMost(FormerHolidayAllowance)
+                val accruedVacation = if (yearServiceDays == 0) 0 else ContractEntitlementsCalculator.proRataQuota(annualQuota, yearServiceDays)
+        val accruedFormer = if (yearServiceDays == 0) 0 else ContractEntitlementsCalculator.proRataQuota(FormerHolidayAllowance, yearServiceDays)
 
         val yearAbsences = absences.filter { !it.endDate.isBefore(syStart) && !it.startDate.isAfter(syEnd) }
         val usedVacation = yearAbsences.filter { it.category == AbsenceCategory.ANNUAL_LEAVE }.sumOf { it.days }
@@ -142,6 +140,7 @@ object LeaveAndNaspiCalculator {
         archive: NoipaArchive,
         snapshot: NoipaSnapshot,
         today: LocalDate,
+        birthDate: LocalDate? = null,
     ): NaspiEstimate? {
         if (currentService?.isArt70Leave == true || currentService?.contract == ContractType.PERMANENT) {
             return null
@@ -190,7 +189,7 @@ object LeaveAndNaspiCalculator {
             raw.coerceAtMost(params.naspiCapCents)
         }
         val schedule = estimatedMonthly?.let { initial ->
-            buildDecalageSchedule(initial, durationWeeks, over55 = false)
+            buildDecalageSchedule(initial, durationWeeks, over55 = birthDate != null && java.time.Period.between(birthDate, contractEnd).years >= Over55Age)
         }.orEmpty()
 
         return NaspiEstimate(
