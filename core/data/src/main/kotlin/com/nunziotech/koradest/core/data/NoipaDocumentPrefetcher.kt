@@ -19,6 +19,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
+import kotlinx.coroutines.yield
 import kotlinx.coroutines.withTimeoutOrNull
 
 internal class NoipaDocumentPrefetcher(
@@ -66,9 +67,12 @@ internal class NoipaDocumentPrefetcher(
     ): Job? {
         if (activeJob.get()?.isActive == true) return activeJob.get()
         val queue = buildPriorityQueue(payslips, certificates)
-        if (queue.isEmpty()) return null
+        val toEnrich = payslips.any { !it.hasBreakdown && PayslipFiles.file(secureDirectory, it.id).exists() } ||
+            certificates.any { !it.hasReadAmounts && PayslipFiles.certificate(secureDirectory, it.id).exists() }
+        if (queue.isEmpty() && !toEnrich) return null
         val job = scope.launch(ioDispatcher) {
             try {
+                enrichStoredDocuments(payslips, certificates)
                 prefetchQueue(queue)
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
@@ -116,6 +120,34 @@ internal class NoipaDocumentPrefetcher(
         val restMessages = sortedMessages.drop(PriorityMessages)
         val restCertificates = sortedCertificates.drop(PriorityCertificates)
         return topPayslips + topMessages + topCertificates + restPayslips + restMessages + restCertificates
+    }
+
+    private suspend fun enrichStoredDocuments(payslips: List<Payslip>, certificates: List<TaxCertificate>) {
+        payslips.filter { !it.hasBreakdown }.forEach { payslip ->
+            val file = PayslipFiles.file(secureDirectory, payslip.id)
+            val pdf = readStored(file, "payslip:${payslip.id}") ?: return@forEach
+            enrichSafely { DocumentEnrichment.payslip(dao, payslip, pdf) }
+        }
+        certificates.filter { !it.hasReadAmounts }.forEach { certificate ->
+            val file = PayslipFiles.certificate(secureDirectory, certificate.id)
+            val pdf = readStored(file, "certificate:${certificate.id}") ?: return@forEach
+            enrichSafely { DocumentEnrichment.certificate(dao, certificate, pdf) }
+        }
+    }
+
+    private suspend fun readStored(file: File, associatedData: String): ByteArray? {
+        if (!file.exists()) return null
+        yield()
+        return (guardedStorage { cipher.readDecrypted(file, associatedData) } as? Outcome.Success)?.value
+    }
+
+    private inline fun enrichSafely(block: () -> Unit) {
+        try {
+            block()
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (_: Exception) {
+        }
     }
 
     private suspend fun prefetchQueue(queue: List<Target>) {
