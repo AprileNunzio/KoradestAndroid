@@ -14,6 +14,7 @@ import com.nunziotech.koradest.core.model.Card
 import com.nunziotech.koradest.core.model.CardPayment
 import com.nunziotech.koradest.core.model.FamilyPlan
 import com.nunziotech.koradest.core.model.Lease
+import com.nunziotech.koradest.core.model.PaymentPart
 import com.nunziotech.koradest.core.model.Loan
 import com.nunziotech.koradest.core.model.LoanKind
 import com.nunziotech.koradest.core.model.Outcome
@@ -119,12 +120,12 @@ class SettleDueUseCase @Inject constructor(
     private val plans: FamilyPlanRepository,
     private val settlePlanned: SettlePlannedItemUseCase,
 ) {
-    suspend operator fun invoke(dueId: String, paidOn: LocalDate): Outcome<Unit> {
+    suspend operator fun invoke(dueId: String, paidOn: LocalDate, parts: List<PaymentPart> = emptyList()): Outcome<Unit> {
         val plan = plans.observe().first()
         val id = dueId.substringAfter(':')
         return when (dueId.substringBefore(':', "")) {
             LoanPrefix -> plan.loans.firstOrNull { it.id == id }?.let { payLoan(it, paidOn) } ?: missing()
-            LeasePrefix -> plan.leases.firstOrNull { it.id == id }?.let { payLease(it, paidOn) } ?: missing()
+            LeasePrefix -> plan.leases.firstOrNull { it.id == id }?.let { payLease(it, paidOn, parts) } ?: missing()
             CardPrefix -> payCard(plan, id, paidOn)
             else -> settlePlanned(dueId, paidOn)
         }
@@ -159,17 +160,50 @@ class SettleDueUseCase @Inject constructor(
         }
     }
 
-    private suspend fun payLease(lease: Lease, paidOn: LocalDate): Outcome<Unit> {
+    private suspend fun payLease(lease: Lease, paidOn: LocalDate, parts: List<PaymentPart>): Outcome<Unit> {
         if (lease.endsOn != null && lease.nextDue.isAfter(lease.endsOn)) return missing()
-        val key = "$LeasePrefix:${lease.id}:${lease.nextDue}"
-        val saved = record(key, paidOn, lease.name, lease.monthlyCents, BudgetCategory.RENT_MORTGAGE)
-        if (saved is Outcome.Failure) return saved
+        val remaining = lease.remainingCents
+        val chosen = parts.ifEmpty { listOf(PaymentPart(lease.accountId, remaining)) }
+        val total = chosen.sumOf { it.amountCents }
+        if (chosen.any { it.amountCents <= 0L } || total > remaining) return Outcome.Failure(AppError.Validation("parts.total"))
+        val base = "$LeasePrefix:${lease.id}:${lease.nextDue}"
+        val simple = chosen.size == 1 && lease.partialPaidCents == 0L && total == remaining
+        val keys = chosen.mapIndexed { index, _ -> if (simple) base else "$base:${lease.partialPaidCents}:$index" }
+        chosen.forEachIndexed { index, part ->
+            val saved = record(keys[index], paidOn, lease.name, part.amountCents, BudgetCategory.RENT_MORTGAGE)
+            if (saved is Outcome.Failure) return saved
+        }
+        val complete = total == remaining
         return plans.update { plan ->
             plan.copy(
                 leases = plan.leases.map {
-                    if (it.id != lease.id) it else it.copy(nextDue = Debts.following(it.nextDue, it.dueDay))
+                    when {
+                        it.id != lease.id -> it
+                        complete -> it.copy(
+                            nextDue = Debts.following(it.nextDue, it.dueDay, it.everyMonths),
+                            partialPaidCents = 0L,
+                        )
+                        else -> it.copy(partialPaidCents = it.partialPaidCents + total)
+                    }
                 },
-                sources = plan.linked(key, lease.accountId),
+                sources = chosen.foldIndexed(plan.sources) { index, acc, part ->
+                    if (part.sourceId.isBlank()) acc else acc + (keys[index] to part.sourceId)
+                },
+            )
+        }
+    }
+
+    suspend fun skip(dueId: String): Outcome<Unit> {
+        val plan = plans.observe().first()
+        val lease = plan.leases.firstOrNull { it.id == dueId.substringAfter(':') } ?: return missing()
+        return plans.update { current ->
+            current.copy(
+                leases = current.leases.map {
+                    if (it.id != lease.id) it else it.copy(
+                        nextDue = Debts.following(it.nextDue, it.dueDay, it.everyMonths),
+                        partialPaidCents = 0L,
+                    )
+                },
             )
         }
     }

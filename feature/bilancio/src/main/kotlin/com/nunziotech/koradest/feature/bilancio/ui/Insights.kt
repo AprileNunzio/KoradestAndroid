@@ -43,6 +43,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -100,6 +101,7 @@ internal fun BudgetAdviceCard(advice: BudgetAdvice, hidden: Boolean, modifier: M
         BudgetAdviceKind.SUBSCRIPTIONS -> Icons.Filled.Subscriptions to Accent.SECONDARY
         BudgetAdviceKind.LOANS_HEAVY -> Icons.Filled.CreditScore to Accent.TERTIARY
         BudgetAdviceKind.EMERGENCY_FUND -> Icons.Filled.Shield to Accent.PRIMARY
+        BudgetAdviceKind.SET_ASIDE -> Icons.Filled.Savings to Accent.PRIMARY
     }
     val title: String
     val message: String
@@ -154,6 +156,11 @@ internal fun BudgetAdviceCard(advice: BudgetAdvice, hidden: Boolean, modifier: M
             title = stringResource(R.string.budget_advice_loans_title)
             message = stringResource(R.string.budget_advice_loans, advice.number)
             more = stringResource(R.string.budget_advice_loans_more)
+        }
+        BudgetAdviceKind.SET_ASIDE -> {
+            title = stringResource(R.string.budget_advice_aside_title)
+            message = pluralStringResource(R.plurals.budget_advice_aside, advice.number, advice.number, money)
+            more = stringResource(R.string.budget_advice_aside_more)
         }
         BudgetAdviceKind.EMERGENCY_FUND -> {
             title = stringResource(R.string.budget_advice_fund_title)

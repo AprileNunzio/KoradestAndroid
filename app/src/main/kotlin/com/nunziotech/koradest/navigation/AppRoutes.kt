@@ -40,8 +40,6 @@ data object PendingPaymentsRoute
 @Serializable
 data object ProfileRoute
 
-@Serializable
-data object FamilyRoute
 
 @Serializable
 data object PrivacyRoute

@@ -222,12 +222,15 @@ class BudgetViewModel @Inject constructor(
             BudgetEvent.DeleteConfirmed -> delete()
             BudgetEvent.DeleteDismissed -> mutableState.update { it.copy(deletePrompt = false) }
             is BudgetEvent.Settle -> perform(BudgetNotice.SETTLED) { settleDue(event.plannedId, today) }
+            is BudgetEvent.SettleParts -> perform(BudgetNotice.SETTLED) { settleDue(event.dueId, today, event.parts) }
+            is BudgetEvent.SkipDue -> perform(BudgetNotice.SAVED) { settleDue.skip(event.dueId) }
             is BudgetEvent.RecordNoipa -> recordNoipa(event.sourceId)
             is BudgetEvent.LimitRequested -> mutableState.update { it.copy(limitEditor = event.category) }
             is BudgetEvent.LimitSaved -> saveLimit(event.monthlyCents)
             BudgetEvent.LimitDismissed -> mutableState.update { it.copy(limitEditor = null) }
             is BudgetEvent.NoipaIncomeToggled -> perform(BudgetNotice.SAVED) { setNoipaIncome(event.enabled) }
             BudgetEvent.AmountsToggled -> toggleAmounts()
+            BudgetEvent.HomeDetailToggled -> mutableState.update { it.copy(homeDetailed = !it.homeDetailed) }
             BudgetEvent.FeedbackShown -> mutableState.update { it.copy(failure = null, notice = null, csvImported = null) }
             else -> Unit
         }

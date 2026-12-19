@@ -4,6 +4,7 @@ import android.content.Context
 import com.nunziotech.koradest.core.domain.ApplicationScope
 import com.nunziotech.koradest.core.domain.IoDispatcher
 import com.nunziotech.koradest.core.domain.calc.HouseholdSyncMergeEngine
+import com.nunziotech.koradest.core.domain.calc.PlanSyncMerge
 import com.nunziotech.koradest.core.domain.calc.SyncMergeResult
 import com.nunziotech.koradest.core.domain.repository.BudgetRepository
 import com.nunziotech.koradest.core.domain.repository.DiscoveredLanPeer
@@ -397,6 +398,8 @@ internal class HouseholdSyncRepositoryImpl @Inject constructor(
             current.copy(
                 savingsGoals = merged.goals,
                 assets = merged.assets,
+                leases = PlanSyncMerge.leases(current.leases, packet.leases),
+                sources = PlanSyncMerge.sources(current.sources, packet.sources, mergedIds),
                 household = current.household.copy(
                     trustedPeers = updatedPeers,
                     entryAttributions = combinedAttrs,
@@ -427,6 +430,8 @@ internal class HouseholdSyncRepositoryImpl @Inject constructor(
             goals = plan.savingsGoals,
             assets = plan.assets,
             settlements = plan.household.settlements,
+            leases = plan.leases,
+            sources = plan.sources,
         )
     }
 

@@ -117,7 +117,7 @@ private fun FieldInput(
     val label = stringResource(field.label(form.kind))
     val value = form[field]
     when (field.type) {
-        FieldType.TEXT, FieldType.MONEY, FieldType.RATE, FieldType.DAY, FieldType.DIGITS -> OutlinedTextField(
+        FieldType.TEXT, FieldType.MONEY, FieldType.RATE, FieldType.DAY, FieldType.INTERVAL, FieldType.DIGITS -> OutlinedTextField(
             value = value,
             onValueChange = { change(it.take(TextLength)) },
             label = { Text(label) },
@@ -135,7 +135,7 @@ private fun FieldInput(
                 },
                 keyboardType = when (field.type) {
                     FieldType.MONEY, FieldType.RATE -> KeyboardType.Decimal
-                    FieldType.DAY, FieldType.DIGITS -> KeyboardType.Number
+                    FieldType.DAY, FieldType.INTERVAL, FieldType.DIGITS -> KeyboardType.Number
                     else -> KeyboardType.Text
                 },
             ),
@@ -153,7 +153,7 @@ private fun FieldInput(
             }
         }
         FieldType.ACCOUNT -> Choices(label) {
-            if (accounts.isEmpty()) {
+            if (accounts.isEmpty() && !(field == Field.ACCOUNT && form.kind == FormKind.LEASE)) {
                 Explanation(stringResource(R.string.budget_need_account))
             } else {
                 val optional = field == Field.ACCOUNT && form.kind != FormKind.CARD
@@ -265,4 +265,5 @@ private fun Field.label(kind: FormKind): Int = when (this) {
     Field.CHARGES -> R.string.budget_field_charges
     Field.DEPOSIT -> R.string.budget_field_deposit
     Field.ENDS_ON -> R.string.budget_field_ends
+    Field.EVERY_MONTHS -> R.string.budget_field_every_months
 }

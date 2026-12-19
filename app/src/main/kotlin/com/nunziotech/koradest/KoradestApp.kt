@@ -31,7 +31,6 @@ import com.nunziotech.koradest.core.designsystem.component.NavDestination
 import com.nunziotech.koradest.feature.anagrafica.AnagraficaRoute as ProfileScreenRoute
 import com.nunziotech.koradest.feature.assenze.AbsencesRoute as AbsencesScreenRoute
 import com.nunziotech.koradest.feature.bilancio.BudgetRoute as BudgetScreenRoute
-import com.nunziotech.koradest.feature.famiglia.FamigliaRoute as FamilyScreenRoute
 import com.nunziotech.koradest.feature.home.HomeRoute as HomeScreenRoute
 import com.nunziotech.koradest.feature.home.HomeShortcut
 import com.nunziotech.koradest.feature.home.hub.HubKind
@@ -63,7 +62,6 @@ import com.nunziotech.koradest.games.rememberGameCatalog
 import com.nunziotech.koradest.feature.giochi.GiochiRoute as GiochiScreenRoute
 import com.nunziotech.koradest.feature.giochi.GiochiSettingsRoute as GiochiSettingsScreenRoute
 import com.nunziotech.koradest.feature.giochi.GiochiSettingsContent
-import com.nunziotech.koradest.navigation.FamilyRoute
 import com.nunziotech.koradest.navigation.HomeRoute
 import com.nunziotech.koradest.navigation.NoipaRoute
 import com.nunziotech.koradest.navigation.PendingPaymentsRoute
@@ -268,7 +266,6 @@ fun KoradestApp(
                             PendingPaymentsScreenRoute(onBack = navigateBack)
                         }
                         composable<ProfileRoute> { ProfileScreenRoute(onBack = navigateBack) }
-                        composable<FamilyRoute> { FamilyScreenRoute(onBack = navigateBack) }
                         composable<PrivacyRoute> {
                             PrivacyScreenRoute(
                                 biometricAvailable = biometricAvailable,
@@ -384,7 +381,7 @@ private fun NavHostController.open(shortcut: HomeShortcut) {
         HomeShortcut.NEXT_PAYMENT -> navigate(PendingPaymentsRoute) { launchSingleTop = true }
         HomeShortcut.NEXT_PAYMENT_FORECAST -> navigateTopLevel(TopLevelDestination.NOIPA)
         HomeShortcut.PROFILE -> navigate(ProfileRoute) { launchSingleTop = true }
-        HomeShortcut.FAMILY -> navigate(FamilyRoute) { launchSingleTop = true }
+        HomeShortcut.FAMILY -> navigate(BudgetRoute) { launchSingleTop = true }
         HomeShortcut.FAMILY_HUB -> navigate(FamilyHubRoute) { launchSingleTop = true }
         HomeShortcut.SEARCH -> navigate(SearchRoute) { launchSingleTop = true }
         HomeShortcut.INBOX -> navigate(InboxRoute) { launchSingleTop = true }

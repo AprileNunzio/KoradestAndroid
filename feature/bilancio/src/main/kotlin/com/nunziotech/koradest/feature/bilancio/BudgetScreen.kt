@@ -1,5 +1,6 @@
 package com.nunziotech.koradest.feature.bilancio
 
+import com.nunziotech.koradest.core.model.HouseholdMode
 import com.nunziotech.koradest.core.designsystem.rich.GuideCard
 import com.nunziotech.koradest.core.designsystem.component.ExpressiveIconButton
 import androidx.activity.compose.BackHandler
@@ -178,7 +179,7 @@ private fun Pages(state: BudgetUiState, snackbar: SnackbarHostState, onEvent: (B
     }
     BackHandler(enabled = state.tab != BudgetTab.TODAY) { onEvent(BudgetEvent.TabSelected(BudgetTab.TODAY)) }
     ScreenScaffold(
-        title = stringResource(R.string.budget_title),
+        title = stringResource(if (state.plan.household.mode == HouseholdMode.SINGLE) R.string.budget_title_personal else R.string.budget_title),
         modifier = modifier,
         snackbarHostState = snackbar,
         actions = {

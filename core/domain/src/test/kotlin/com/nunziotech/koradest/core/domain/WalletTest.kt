@@ -15,6 +15,9 @@ import com.nunziotech.koradest.core.model.Card
 import com.nunziotech.koradest.core.model.CardKind
 import com.nunziotech.koradest.core.model.FamilyPlan
 import com.nunziotech.koradest.core.model.Lease
+import com.nunziotech.koradest.core.model.PaymentPart
+import com.nunziotech.koradest.core.model.Outcome
+import com.nunziotech.koradest.core.model.AppError
 import com.nunziotech.koradest.core.model.Loan
 import com.nunziotech.koradest.core.model.LoanKind
 import com.nunziotech.koradest.core.model.Transfer
@@ -54,7 +57,7 @@ class WalletTest {
             entry("d", 1_000, start.plusDays(7)),
         )
         val picture = Wallet.picture(plan, ledger, today)
-        assertEquals(listOf(70_000L, 15_000L), picture.accounts.map { it.balanceCents })
+        assertEquals(listOf(69_000L, 15_000L), picture.accounts.map { it.balanceCents })
         assertEquals(30_000L, picture.cardDebtCents)
         assertEquals(70_000L, picture.cards.single().availableCents)
         assertEquals(1, picture.unassigned)
@@ -62,6 +65,18 @@ class WalletTest {
         assertEquals(LocalDate.of(2027, 2, 28), statement.closing)
         assertEquals(LocalDate.of(2027, 3, 15), statement.chargeOn)
         assertEquals(30_000L, statement.chargeCents)
+    }
+
+    @Test
+    fun unassignedIncomeCountsOnTheDefaultAccountAndDeletingItRestoresTheBalance() {
+        val plan = FamilyPlan(accounts = listOf(bank.copy(openingCents = 0), cash))
+        val salary = LedgerEntry(
+            Fixtures.entry("s", 236_649, BudgetCategory.SALARY).copy(date = LocalDate.of(2027, 3, 5)), LedgerOrigin.MANUAL, false,
+        )
+        val withSalary = Wallet.picture(plan, listOf(salary), today)
+        assertEquals(236_649L, withSalary.budgetLiquidCents)
+        assertEquals(236_649L, withSalary.accounts.first().balanceCents)
+        assertEquals(0L, Wallet.picture(plan, emptyList(), today).budgetLiquidCents)
     }
 
     @Test
@@ -109,5 +124,30 @@ class WalletTest {
         assertEquals(LocalDate.of(2027, 4, 10), plans.plan.value.leases.single().nextDue)
         assertEquals(listOf("bank"), plans.plan.value.sources.values.toList())
         assertNull(FamilyBudget.dueItems(plans.plan.value, today).firstOrNull())
+    }
+
+    @Test
+    fun leaseCanBePaidInPartsAcrossMethodsAndSkipped() = runTest {
+        val budget = FakeBudgetRepository()
+        val plans = FakeFamilyPlanRepository()
+        plans.plan.value = FamilyPlan(
+            accounts = listOf(bank, cash),
+            leases = listOf(Lease("h", "Affitto", 40_000, 5_000, today, everyMonths = 2)),
+        )
+        val settle = SettleDueUseCase(budget, plans, SettlePlannedItemUseCase(budget, plans))
+        assertEquals(Outcome.Failure(AppError.Validation("parts.total")), settle("lease:h", today, listOf(PaymentPart("cash", 60_000))))
+        assertTrue(settle("lease:h", today, listOf(PaymentPart("cash", 25_000))) is Outcome.Success)
+        val partial = plans.plan.value.leases.single()
+        assertEquals(today, partial.nextDue)
+        assertEquals(20_000L, partial.remainingCents)
+        assertEquals(20_000L, FamilyBudget.dueItems(plans.plan.value, today).single().amountCents)
+        assertTrue(settle("lease:h", today, listOf(PaymentPart("bank", 20_000))) is Outcome.Success)
+        val done = plans.plan.value.leases.single()
+        assertEquals(LocalDate.of(2027, 5, 10), done.nextDue)
+        assertEquals(0L, done.partialPaidCents)
+        assertEquals(listOf(25_000L, 20_000L), budget.observeEntries().first().map { it.amountCents })
+        assertEquals(setOf("cash", "bank"), plans.plan.value.sources.values.toSet())
+        assertTrue(settle.skip("lease:h") is Outcome.Success)
+        assertEquals(LocalDate.of(2027, 7, 10), plans.plan.value.leases.single().nextDue)
     }
 }

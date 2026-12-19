@@ -16,6 +16,10 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -92,6 +96,22 @@ internal fun LazyListScope.debtsPage(state: BudgetUiState, onEvent: (BudgetEvent
 @Composable
 private fun LeaseView(lease: Lease, state: BudgetUiState, onEvent: (BudgetEvent) -> Unit) {
     val hidden = state.amountsHidden
+    var paying by remember { mutableStateOf(false) }
+    if (paying) {
+        LeasePaymentDialog(
+            lease = lease,
+            plan = state.plan,
+            onConfirm = { parts ->
+                onEvent(BudgetEvent.SettleParts("lease:${lease.id}", parts))
+                paying = false
+            },
+            onSkip = {
+                onEvent(BudgetEvent.SkipDue("lease:${lease.id}"))
+                paying = false
+            },
+            onDismiss = { paying = false },
+        )
+    }
     GradientCard(
         colors = Gradients.Ocean,
         watermark = Icons.Filled.Home,
@@ -110,6 +130,12 @@ private fun LeaseView(lease: Lease, state: BudgetUiState, onEvent: (BudgetEvent)
                         ),
                     )
                 }
+                if (lease.partialPaidCents > 0L) {
+                    GlassPill(stringResource(R.string.budget_lease_already_paid, money(lease.partialPaidCents, hidden)))
+                }
+                if (lease.everyMonths > 1) {
+                    GlassPill(pluralStringResource(R.plurals.budget_lease_every, lease.everyMonths, lease.everyMonths))
+                }
                 if (lease.chargesCents > 0L) {
                     GlassPill(stringResource(R.string.budget_lease_charges, money(lease.chargesCents, hidden)))
                 }
@@ -121,7 +147,7 @@ private fun LeaseView(lease: Lease, state: BudgetUiState, onEvent: (BudgetEvent)
             }
             if (active) {
                 WalletActionButton(stringResource(R.string.budget_mark_paid), Icons.Filled.Check) {
-                    onEvent(BudgetEvent.Settle("lease:${lease.id}"))
+                    paying = true
                 }
             }
         }

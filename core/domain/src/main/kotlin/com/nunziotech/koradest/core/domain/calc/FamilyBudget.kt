@@ -96,6 +96,7 @@ enum class BudgetAdviceKind {
     SUBSCRIPTIONS,
     LOANS_HEAVY,
     EMERGENCY_FUND,
+    SET_ASIDE,
 }
 
 data class BudgetAdvice(
@@ -288,14 +289,14 @@ object FamilyBudget {
         }
 
     private fun leaseDues(plan: FamilyPlan, until: LocalDate): List<DueItem> = plan.leases.flatMap { lease ->
-        generateSequence(lease.nextDue) { Debts.following(it, lease.dueDay) }
+        generateSequence(lease.nextDue) { Debts.following(it, lease.dueDay, lease.everyMonths) }
             .take(MaxOccurrences)
             .takeWhile { date -> !date.isAfter(until) && lease.endsOn?.let { !date.isAfter(it) } != false }
             .mapIndexed { index, date ->
                 DueItem(
                     date = date,
                     description = lease.name,
-                    amountCents = lease.monthlyCents,
+                    amountCents = if (index == 0) lease.remainingCents else lease.monthlyCents,
                     category = BudgetCategory.RENT_MORTGAGE,
                     plannedId = "${SettleDueUseCase.LeasePrefix}:${lease.id}",
                     settleable = index == 0,
@@ -417,6 +418,10 @@ object FamilyBudget {
         val overdue = dueItems(plan, today.minusDays(1)).filter { it.category.type == MovementType.EXPENSE }
         if (overdue.isNotEmpty()) {
             advice += BudgetAdvice(BudgetAdviceKind.OVERDUE, overdue.sumOf { it.amountCents }, overdue.size)
+        }
+        val setAside = SetAside.plan(plan, today)
+        if (setAside.items.isNotEmpty()) {
+            advice += BudgetAdvice(BudgetAdviceKind.SET_ASIDE, setAside.monthlyCents, setAside.items.size)
         }
         picture.limits.forEach { status ->
             if (status.exceeded) {
