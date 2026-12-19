@@ -1,5 +1,7 @@
 package com.nunziotech.koradest.core.domain.rules
 
+data class TaxBracket(val upToCents: Long?, val ratePercent: Long)
+
 data class FiscalYearRules(
     val year: Int,
     val firstBracketLimitCents: Long,
@@ -12,11 +14,54 @@ data class FiscalYearRules(
     val naspiThresholdCents: Long,
     val naspiCapCents: Long,
     val source: String,
+    val brackets: List<TaxBracket> = listOf(
+        TaxBracket(firstBracketLimitCents, firstRatePercent),
+        TaxBracket(secondBracketLimitCents, secondRatePercent),
+        TaxBracket(null, thirdRatePercent),
+    ),
 )
 
 object FiscalYearRulesRegistry {
 
     private val Rules: Map<Int, FiscalYearRules> = listOf(
+        FiscalYearRules(
+            year = 2022,
+            firstBracketLimitCents = 1_500_000L,
+            secondBracketLimitCents = 2_800_000L,
+            firstRatePercent = 23L,
+            secondRatePercent = 25L,
+            thirdRatePercent = 35L,
+            pensionFundDeductionCapCents = 516_457L,
+            educationCapPerChildCents = 80_000L,
+            naspiThresholdCents = 125_087L,
+            naspiCapCents = 136_077L,
+            source = "art. 11 TUIR (quattro scaglioni 23/25/35/43%); circolare INPS annuale NASpI",
+            brackets = listOf(
+                TaxBracket(1_500_000L, 23L),
+                TaxBracket(2_800_000L, 25L),
+                TaxBracket(5_000_000L, 35L),
+                TaxBracket(null, 43L),
+            ),
+        ),
+        FiscalYearRules(
+            year = 2023,
+            firstBracketLimitCents = 1_500_000L,
+            secondBracketLimitCents = 2_800_000L,
+            firstRatePercent = 23L,
+            secondRatePercent = 25L,
+            thirdRatePercent = 35L,
+            pensionFundDeductionCapCents = 516_457L,
+            educationCapPerChildCents = 80_000L,
+            naspiThresholdCents = 135_219L,
+            naspiCapCents = 147_099L,
+            source = "art. 11 TUIR (quattro scaglioni 23/25/35/43%); circolare INPS annuale NASpI",
+            brackets = listOf(
+                TaxBracket(1_500_000L, 23L),
+                TaxBracket(2_800_000L, 25L),
+                TaxBracket(5_000_000L, 35L),
+                TaxBracket(null, 43L),
+            ),
+        ),
         FiscalYearRules(
             year = 2024,
             firstBracketLimitCents = 2_800_000L,

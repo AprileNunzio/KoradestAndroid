@@ -10,7 +10,7 @@ class FiscalYearRulesTest {
 
     @Test
     fun exposesVerifiedParametersForEachSupportedYear() {
-        assertEquals(listOf(2024, 2025, 2026), FiscalYearRulesRegistry.supportedYears)
+        assertEquals(listOf(2022, 2023, 2024, 2025, 2026), FiscalYearRulesRegistry.supportedYears)
         assertEquals(35L, FiscalYearRulesRegistry.forYear(2025).secondRatePercent)
         assertEquals(33L, FiscalYearRulesRegistry.forYear(2026).secondRatePercent)
         assertEquals(516_457L, FiscalYearRulesRegistry.forYear(2025).pensionFundDeductionCapCents)
@@ -24,7 +24,7 @@ class FiscalYearRulesTest {
     fun clampsUnsupportedYearsToTheNearestSupportedOne() {
         assertFalse(FiscalYearRulesRegistry.isSupported(2030))
         assertEquals(2026, FiscalYearRulesRegistry.forYear(2030).year)
-        assertEquals(2024, FiscalYearRulesRegistry.forYear(2019).year)
+        assertEquals(2022, FiscalYearRulesRegistry.forYear(2019).year)
     }
 
     @Test
@@ -43,5 +43,13 @@ class FiscalYearRulesTest {
         assertEquals(100_000L, FiscalRules.educationCapPerChildCents(2025))
         assertEquals(516_457L, FiscalRules.pensionFundDeductionCapCents(2025))
         assertEquals(530_000L, FiscalRules.pensionFundDeductionCapCents(2026))
+    }
+
+    @Test
+    fun fourBracketsApplyBefore2024() {
+        assertEquals(345_000L, FiscalRules.grossIrpefCents(1_500_000L, 2023))
+        assertEquals(470_000L, FiscalRules.grossIrpefCents(2_000_000L, 2023))
+        assertEquals(25, FiscalRules.marginalRatePercent(2_000_000L, 2022))
+        assertEquals(43, FiscalRules.marginalRatePercent(6_000_000L, 2022))
     }
 }

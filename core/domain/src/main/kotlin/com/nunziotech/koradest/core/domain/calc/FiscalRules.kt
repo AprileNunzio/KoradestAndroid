@@ -25,11 +25,16 @@ object FiscalRules {
 
     fun grossIrpefCents(taxableIncomeCents: Long, taxYear: Int): Long {
         if (taxableIncomeCents <= 0L) return 0L
-        val rules = FiscalYearRulesRegistry.forYear(taxYear)
-        val firstBracket = minOf(taxableIncomeCents, rules.firstBracketLimitCents)
-        val secondBracket = (minOf(taxableIncomeCents, rules.secondBracketLimitCents) - rules.firstBracketLimitCents).coerceAtLeast(0L)
-        val thirdBracket = (taxableIncomeCents - rules.secondBracketLimitCents).coerceAtLeast(0L)
-        return (firstBracket * rules.firstRatePercent + secondBracket * rules.secondRatePercent + thirdBracket * rules.thirdRatePercent) / 100L
+        var lower = 0L
+        var total = 0L
+        for (bracket in FiscalYearRulesRegistry.forYear(taxYear).brackets) {
+            val upper = bracket.upToCents ?: Long.MAX_VALUE
+            val slice = (minOf(taxableIncomeCents, upper) - lower).coerceAtLeast(0L)
+            total += slice * bracket.ratePercent
+            if (taxableIncomeCents <= upper) break
+            lower = upper
+        }
+        return total / 100L
     }
 
     fun netIrpefCents(taxableIncomeCents: Long, taxYear: Int, workDays: Int = 365, fixedTerm: Boolean = false): Long =
@@ -37,12 +42,9 @@ object FiscalRules {
             .coerceAtLeast(0L)
 
     fun marginalRatePercent(taxableIncomeCents: Long, taxYear: Int): Int {
-        val rules = FiscalYearRulesRegistry.forYear(taxYear)
-        return when {
-            taxableIncomeCents <= rules.firstBracketLimitCents -> rules.firstRatePercent.toInt()
-            taxableIncomeCents <= rules.secondBracketLimitCents -> rules.secondRatePercent.toInt()
-            else -> rules.thirdRatePercent.toInt()
-        }
+        val brackets = FiscalYearRulesRegistry.forYear(taxYear).brackets
+        val match = brackets.firstOrNull { it.upToCents == null || taxableIncomeCents <= it.upToCents } ?: brackets.last()
+        return match.ratePercent.toInt()
     }
 
     fun employmentDeductionCents(
