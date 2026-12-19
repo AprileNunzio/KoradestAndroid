@@ -159,11 +159,17 @@ class AdvisorViewModel @Inject constructor(
         val effectiveStepYears = aranSel.stepYears ?: autoStepYears ?: 0
         val roleGroup = aranSel.roleGroup ?: AranPayTableAuditor.detectRoleGroup(b.person.schoolProfile)
         val payAuditSupported = RoleCoverage.coverage(b.person.schoolProfile).payAudit != CoverageLevel.NONE
+        val weeklyHoursRatio = career.services
+            .filter { !it.start.isAfter(today) && !it.end.isBefore(today) }
+            .maxByOrNull { it.start }
+            ?.let { it.weeklyHours.toDouble() / it.fullHours }
+            ?: 1.0
         val aranAudit = if (payAuditSupported) {
             AranPayTableAuditor.audit(
                 payslips = a.payslips,
                 roleGroup = roleGroup,
                 stepYears = effectiveStepYears,
+                weeklyHoursRatio = weeklyHoursRatio,
             )
         } else {
             null
