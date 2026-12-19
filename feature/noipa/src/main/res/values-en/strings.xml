@@ -606,4 +606,5 @@
         <item quantity="other">%1$d months left to reach 5 years.</item>
     </plurals>
     <string name="noipa_fc_disclaimer">Indicative estimates: call timing and real amounts depend on NoiPA and the contract.</string>
+    <string name="noipa_fc_next_absences">Estimated deduction for absences</string>
 </resources>

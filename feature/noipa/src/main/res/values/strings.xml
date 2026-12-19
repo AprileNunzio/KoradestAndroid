@@ -606,4 +606,5 @@
         <item quantity="other">Mancano %1$d mesi ai 5 anni.</item>
     </plurals>
     <string name="noipa_fc_disclaimer">Stime indicative: i tempi dei bandi e gli importi reali dipendono da NoiPA e dal contratto.</string>
+    <string name="noipa_fc_next_absences">Trattenuta stimata per assenze</string>
 </resources>

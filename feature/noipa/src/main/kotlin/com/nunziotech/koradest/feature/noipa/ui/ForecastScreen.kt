@@ -108,6 +108,9 @@ private fun NextPaymentCard(forecast: NextPaymentForecast, hidden: Boolean) {
             stringResource(R.string.noipa_fc_next_range),
             amount(forecast.minNetCents, hidden) + " – " + amount(forecast.maxNetCents, hidden),
         )
+        if (forecast.absenceDeductionCents > 0L) {
+            LabelValue(stringResource(R.string.noipa_fc_next_absences), "-" + amount(forecast.absenceDeductionCents, hidden))
+        }
         LabelValue(stringResource(R.string.noipa_fc_probability), "${forecast.probabilityPercent}%")
         LinearProgressIndicator(
             progress = { forecast.probabilityPercent / 100f },
