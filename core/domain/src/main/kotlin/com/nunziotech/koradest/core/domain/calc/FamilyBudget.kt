@@ -75,6 +75,7 @@ data class MonthPicture(
     val projectedEndOfMonthCents: Long = availableCents + expectedCents,
     val seasonalReserveCents: Long = 0L,
     val nextExpectedIncomeDate: LocalDate? = null,
+    val probableIncomeCents: Long = 0L,
 ) {
     val prudentlyAvailableCents: Long
         get() = availableCents - seasonalReserveCents

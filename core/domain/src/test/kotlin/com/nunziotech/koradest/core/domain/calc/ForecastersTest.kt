@@ -104,4 +104,37 @@ class ForecastersTest {
         assertEquals(base.expectedNetCents - 10_000L, reduced.expectedNetCents)
         assertTrue(reduced.probabilityPercent < base.probabilityPercent)
     }
+
+    @Test
+    fun nextPaymentExpectedDateUsesMedianPayDay() {
+        val slips = (1..4).map { slip(YearMonth.of(2024, it), 300_000L, 200_000L, 40_000L).copy(payableOn = LocalDate.of(2024, it, 23)) }
+        val forecast = NextPaymentForecaster.forecast(slips, LocalDate.of(2024, 4, 28))
+        assertEquals(LocalDate.of(2024, 5, 23), forecast?.expectedDate)
+    }
+
+    @Test
+    fun nextPaymentIgnoresExtraordinaryPayslips() {
+        val slips = listOf(200_000L, 200_000L, 200_000L, 420_000L, 200_000L).mapIndexed { index, net ->
+            slip(YearMonth.of(2026, index + 1), 300_000L, net, 30_000L)
+        }
+        val forecast = NextPaymentForecaster.forecast(slips, LocalDate.of(2026, 5, 20))!!
+        assertEquals(200_000L, forecast.expectedNetCents)
+        assertEquals(ForecastReason.EXTRAS_EXCLUDED, forecast.reason)
+    }
+
+    @Test
+    fun nextPaymentIsHiddenWhenHistoryIsStale() {
+        val slips = (1..4).map { slip(YearMonth.of(2025, it), 300_000L, 200_000L, 30_000L) }
+        assertNull(NextPaymentForecaster.forecast(slips, LocalDate.of(2026, 3, 1)))
+    }
+
+    @Test
+    fun nextPaymentReportsTypicalError() {
+        val slips = listOf(200_000L, 200_000L, 220_000L, 200_000L, 200_000L).mapIndexed { index, net ->
+            slip(YearMonth.of(2026, index + 1), 300_000L, net, 30_000L)
+        }
+        val forecast = NextPaymentForecaster.forecast(slips, LocalDate.of(2026, 5, 20))!!
+        assertNotNull(forecast.typicalErrorPercent)
+        assertTrue(forecast.typicalErrorPercent!! in 0..10)
+    }
 }

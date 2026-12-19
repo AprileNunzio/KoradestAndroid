@@ -36,6 +36,7 @@ private const val SlideDivisor = 6
 sealed interface NoipaDeepLink {
     data class CurrentPayslip(val payslipId: String? = null) : NoipaDeepLink
     data object NextPayment : NoipaDeepLink
+    data object Forecast : NoipaDeepLink
 }
 
 @Composable
@@ -60,6 +61,9 @@ fun NoipaRoute(
             }
             NoipaDeepLink.NextPayment -> {
                 viewModel.onEvent(NoipaEvent.SectionSelected(NoipaSection.PAYMENTS))
+            }
+            NoipaDeepLink.Forecast -> {
+                viewModel.onEvent(NoipaEvent.AnalysisSelected(NoipaAnalysis.FORECAST))
             }
         }
         onDeepLinkConsumed()

@@ -37,6 +37,7 @@ enum class HomeShortcut {
     NOIPA,
     CURRENT_PAYSLIP,
     NEXT_PAYMENT,
+    NEXT_PAYMENT_FORECAST,
     PROFILE,
     FAMILY_HUB,
     BUDGET,

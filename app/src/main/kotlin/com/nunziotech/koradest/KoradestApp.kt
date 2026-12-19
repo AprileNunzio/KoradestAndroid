@@ -84,12 +84,14 @@ private val NoipaDeepLinkSaver = Saver<NoipaDeepLink?, String>(
             null -> ""
             is NoipaDeepLink.CurrentPayslip -> "payslip:${link.payslipId.orEmpty()}"
             NoipaDeepLink.NextPayment -> "next_payment"
+            NoipaDeepLink.Forecast -> "forecast"
         }
     },
     restore = { raw ->
         when {
             raw.isEmpty() -> null
             raw == "next_payment" -> NoipaDeepLink.NextPayment
+            raw == "forecast" -> NoipaDeepLink.Forecast
             raw.startsWith("payslip:") -> NoipaDeepLink.CurrentPayslip(
                 raw.removePrefix("payslip:").ifEmpty { null },
             )
@@ -136,6 +138,10 @@ fun KoradestApp(
         when (shortcut) {
             HomeShortcut.CURRENT_PAYSLIP -> {
                 pendingNoipaDeepLink = NoipaDeepLink.CurrentPayslip()
+                navController.navigateTopLevel(TopLevelDestination.NOIPA)
+            }
+            HomeShortcut.NEXT_PAYMENT_FORECAST -> {
+                pendingNoipaDeepLink = NoipaDeepLink.Forecast
                 navController.navigateTopLevel(TopLevelDestination.NOIPA)
             }
             HomeShortcut.NEXT_PAYMENT -> {
@@ -376,6 +382,7 @@ private fun NavHostController.open(shortcut: HomeShortcut) {
         HomeShortcut.NOIPA, HomeShortcut.CURRENT_PAYSLIP ->
             navigateTopLevel(TopLevelDestination.NOIPA)
         HomeShortcut.NEXT_PAYMENT -> navigate(PendingPaymentsRoute) { launchSingleTop = true }
+        HomeShortcut.NEXT_PAYMENT_FORECAST -> navigateTopLevel(TopLevelDestination.NOIPA)
         HomeShortcut.PROFILE -> navigate(ProfileRoute) { launchSingleTop = true }
         HomeShortcut.FAMILY -> navigate(FamilyRoute) { launchSingleTop = true }
         HomeShortcut.FAMILY_HUB -> navigate(FamilyHubRoute) { launchSingleTop = true }

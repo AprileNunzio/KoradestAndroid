@@ -1,9 +1,13 @@
 package com.nunziotech.koradest.core.domain.usecase
 
+import com.nunziotech.koradest.core.domain.calc.AbsenceFinancialImpactCalculator
+import com.nunziotech.koradest.core.domain.calc.AbsenceOutlookBuilder
 import com.nunziotech.koradest.core.domain.calc.CreditSchedule
 import com.nunziotech.koradest.core.domain.calc.DueItem
 import com.nunziotech.koradest.core.domain.calc.FamilyBudget
 import com.nunziotech.koradest.core.domain.calc.MonthPicture
+import com.nunziotech.koradest.core.domain.calc.NextPaymentForecast
+import com.nunziotech.koradest.core.domain.calc.NextPaymentForecaster
 import com.nunziotech.koradest.core.domain.calc.SickLeaveCalculator
 import com.nunziotech.koradest.core.domain.calc.SickLeaveStats
 import com.nunziotech.koradest.core.domain.calc.SpendingStatisticsCalculator
@@ -33,6 +37,7 @@ data class Dashboard(
     val currentMonthNoticesCount: Int = 0,
     val currentPayslipDeltaCents: Long? = null,
     val previousPayslipMonth: YearMonth? = null,
+    val nextPaymentForecast: NextPaymentForecast? = null,
 )
 
 class ObserveDashboardUseCase @Inject constructor(
@@ -87,13 +92,22 @@ class ObserveDashboardUseCase @Inject constructor(
                         (if (payment.cancelled || payment.reversalDate.isNotBlank()) 1 else 0)
                 }
         } ?: 0
+        val absenceStats = SickLeaveCalculator.calculate(absenceList, current?.contract, today)
+        val absenceImpact = AbsenceFinancialImpactCalculator.evaluate(absenceList, current, data.archive, data.noipa, today)
+        val absenceDeduction = AbsenceOutlookBuilder.build(absenceList, absenceStats, absenceImpact, today).monthlyDeductionCents
+        val forecast = NextPaymentForecaster.forecast(data.noipa.payslips, today, absenceDeduction)
+        val picture = FamilyBudget.picture(ledger, data.plan, currentMonth, today, stats.totalRecommendedReserveCents)
+        val probableIncome = forecast
+            ?.takeIf { it.month == currentMonth && picture.expectedCents == 0L }
+            ?.let { it.expectedNetCents * it.probabilityPercent / PercentBase }
+            ?: 0L
         Dashboard(
             now = now,
             userName = data.noipa.profile?.displayName.orEmpty(),
             service = current,
-            sickLeave = SickLeaveCalculator.calculate(absenceList, current?.contract, today),
+            sickLeave = absenceStats,
             credits = CreditSchedule.of(data.noipa, data.archive, today),
-            month = FamilyBudget.picture(ledger, data.plan, currentMonth, today, stats.totalRecommendedReserveCents),
+            month = picture.copy(probableIncomeCents = probableIncome),
             budgetStarted = ledger.isNotEmpty() || data.plan != FamilyPlan(noipaIncome = data.plan.noipaIncome),
             dueSoon = FamilyBudget.dueItems(data.plan, today.plusDays(DueWindowDays))
                 .filter { it.settleable || !it.date.isBefore(today) }
@@ -108,11 +122,13 @@ class ObserveDashboardUseCase @Inject constructor(
                 null
             },
             previousPayslipMonth = previousMonth,
+            nextPaymentForecast = forecast,
         )
     }
 
     private companion object {
         const val DueWindowDays = 30L
         const val DueShown = 3
+        const val PercentBase = 100L
     }
 }

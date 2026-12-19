@@ -632,4 +632,11 @@
     <string name="noipa_ent_certainty_help_body">Confirmed means the figure comes from a real payslip. Forecast means it is an estimate. Missing data means one more piece of information is needed.</string>
     <string name="noipa_seniority_steps_help_body">These are seniority steps: pay rises that come after a certain number of years of service.</string>
     <string name="noipa_seniority_steps_help_why">Each step has an expected date, worked out from your years of service: you do not need to enter anything by hand.</string>
+    <string name="noipa_fc_typical_error">Typical error of recent estimates</string>
+    <string name="noipa_fc_reason_stable">Recent salaries are very regular.</string>
+    <string name="noipa_fc_reason_variable">Recent amounts vary, so the estimate is less precise.</string>
+    <string name="noipa_fc_reason_few">There are few payslips, so the estimate is less certain.</string>
+    <string name="noipa_fc_reason_gaps">Some months are missing in the history.</string>
+    <string name="noipa_fc_reason_extras">Back pay or extra payments were excluded from the calculation.</string>
+    <string name="noipa_fc_reason_absences">The absence deduction is included in the calculation.</string>
 </resources>

@@ -309,4 +309,21 @@
     <string name="home_help_real_balance_title">Real availability</string>
     <string name="home_help_real_balance_body">It is what you can still spend this month, after the expenses already recorded and those already planned.</string>
     <string name="home_help_real_balance_why">It starts from your pay and subtracts outgoings, so you see how much you can spend each day without going into the red.</string>
+    <string name="home_card_estimate_title">Next payment (estimate)</string>
+    <string name="home_card_estimate_badge">Estimate · %1$d%%</string>
+    <string name="home_card_estimate_headline">≈ %1$s</string>
+    <string name="home_card_estimate_detail">%1$s · Range %2$s · Not yet published by NoiPA</string>
+    <string name="home_card_estimate_month">Expected in %1$s</string>
+    <string name="home_card_estimate_action">Tap to see how it is calculated</string>
+    <string name="home_help_estimate_title">Estimated payment</string>
+    <string name="home_help_estimate_body">NoiPA has not published the next payment yet. This amount is an estimate based on your latest payslips: the percentage shows how likely it is to be right.</string>
+    <string name="home_help_estimate_why">The estimate is more reliable when recent salaries are similar and no months are missing. Once NoiPA publishes the real installment, this estimate disappears and the real amount appears.</string>
+    <string name="home_card_estimate_accuracy">Typical error of recent estimates: %1$d%%</string>
+    <string name="home_card_estimate_reason_stable">Recent salaries are very regular</string>
+    <string name="home_card_estimate_reason_variable">Recent amounts vary, less precise estimate</string>
+    <string name="home_card_estimate_reason_few">Few payslips available</string>
+    <string name="home_card_estimate_reason_gaps">Some months are missing in the history</string>
+    <string name="home_card_estimate_reason_extras">Back pay or extra payments excluded from the calculation</string>
+    <string name="home_card_estimate_reason_absences">Absence deduction taken into account</string>
+    <string name="home_card_real_balance_with_estimate">with the probable salary %1$s</string>
 </resources>

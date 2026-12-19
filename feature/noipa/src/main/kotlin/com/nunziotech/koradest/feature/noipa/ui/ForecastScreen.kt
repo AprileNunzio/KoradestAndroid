@@ -36,6 +36,7 @@ import com.nunziotech.koradest.core.domain.calc.AdjustmentForecast
 import com.nunziotech.koradest.core.domain.calc.AdjustmentForecaster
 import com.nunziotech.koradest.core.domain.calc.EconomicPositionTracker
 import com.nunziotech.koradest.core.domain.calc.ForecastConfidence
+import com.nunziotech.koradest.core.domain.calc.ForecastReason
 import com.nunziotech.koradest.core.domain.calc.GrossNetCalculator
 import com.nunziotech.koradest.core.domain.calc.NextPaymentForecast
 import com.nunziotech.koradest.core.domain.calc.NextPaymentForecaster
@@ -114,6 +115,10 @@ private fun NextPaymentCard(forecast: NextPaymentForecast, hidden: Boolean) {
             LabelValue(stringResource(R.string.noipa_fc_next_absences), "-" + amount(forecast.absenceDeductionCents, hidden))
         }
         LabelValue(stringResource(R.string.noipa_fc_probability), "${forecast.probabilityPercent}%")
+        Explanation(stringResource(forecastReasonRes(forecast.reason)))
+        forecast.typicalErrorPercent?.let {
+            LabelValue(stringResource(R.string.noipa_fc_typical_error), "$it%")
+        }
         ExpressiveLinearProgress(
             progress = { forecast.probabilityPercent / 100f },
             modifier = Modifier.fillMaxWidth())
@@ -201,3 +206,12 @@ private fun parseCents(raw: String): Long? =
 private const val MonthsInYear = 12L
 private const val CentsPerEuro = 100
 private const val MaxInput = 9
+
+private fun forecastReasonRes(reason: ForecastReason): Int = when (reason) {
+    ForecastReason.STABLE -> R.string.noipa_fc_reason_stable
+    ForecastReason.VARIABLE -> R.string.noipa_fc_reason_variable
+    ForecastReason.FEW_DATA -> R.string.noipa_fc_reason_few
+    ForecastReason.GAPS -> R.string.noipa_fc_reason_gaps
+    ForecastReason.EXTRAS_EXCLUDED -> R.string.noipa_fc_reason_extras
+    ForecastReason.ABSENCES -> R.string.noipa_fc_reason_absences
+}

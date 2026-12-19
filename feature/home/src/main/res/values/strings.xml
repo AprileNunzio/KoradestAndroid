@@ -309,4 +309,21 @@
     <string name="home_help_real_balance_title">Disponibilità reale</string>
     <string name="home_help_real_balance_body">È quanto ti resta da spendere nel mese, dopo le spese già registrate e quelle già previste.</string>
     <string name="home_help_real_balance_why">Parte dallo stipendio e toglie le uscite: così vedi quanto puoi spendere ogni giorno senza andare in rosso.</string>
+    <string name="home_card_estimate_title">Prossimo pagamento (stima)</string>
+    <string name="home_card_estimate_badge">Stima · %1$d%%</string>
+    <string name="home_card_estimate_headline">≈ %1$s</string>
+    <string name="home_card_estimate_detail">%1$s · Intervallo %2$s · Non ancora pubblicato da NoiPA</string>
+    <string name="home_card_estimate_month">Atteso a %1$s</string>
+    <string name="home_card_estimate_action">Tocca per vedere come è calcolata</string>
+    <string name="home_help_estimate_title">Pagamento stimato</string>
+    <string name="home_help_estimate_body">NoiPA non ha ancora pubblicato il prossimo pagamento. Questo importo è una stima basata sui tuoi ultimi cedolini: la percentuale indica quanto è probabile che sia corretto.</string>
+    <string name="home_help_estimate_why">La stima è più sicura quando gli ultimi stipendi sono simili e senza mesi mancanti. Appena NoiPA pubblica la rata vera, questa stima sparisce e compare l\'importo reale.</string>
+    <string name="home_card_estimate_accuracy">Scarto tipico delle ultime stime: %1$d%%</string>
+    <string name="home_card_estimate_reason_stable">Stipendi recenti molto regolari</string>
+    <string name="home_card_estimate_reason_variable">Gli ultimi importi variano, stima meno precisa</string>
+    <string name="home_card_estimate_reason_few">Pochi cedolini disponibili</string>
+    <string name="home_card_estimate_reason_gaps">Nello storico mancano alcuni mesi</string>
+    <string name="home_card_estimate_reason_extras">Esclusi arretrati o mensilità extra dal calcolo</string>
+    <string name="home_card_estimate_reason_absences">Considerata la trattenuta per assenze</string>
+    <string name="home_card_real_balance_with_estimate">con lo stipendio probabile %1$s</string>
 </resources>

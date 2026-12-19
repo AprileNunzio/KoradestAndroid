@@ -11,7 +11,9 @@ import android.content.pm.PackageManager
 import android.os.Build
 import com.nunziotech.koradest.MainActivity
 import com.nunziotech.koradest.R
+import com.nunziotech.koradest.core.designsystem.format.MoneyFormatter
 import com.nunziotech.koradest.core.domain.calc.InstallmentStage
+import com.nunziotech.koradest.core.domain.calc.NextPaymentForecaster
 import com.nunziotech.koradest.core.domain.calc.SchoolRecords
 import com.nunziotech.koradest.core.domain.repository.NoipaRepository
 import com.nunziotech.koradest.core.domain.repository.SessionState
@@ -20,6 +22,7 @@ import com.nunziotech.koradest.core.security.SecurePreferences
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.time.Clock
 import java.time.LocalDate
+import java.time.YearMonth
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.flow.first
@@ -43,6 +46,7 @@ class PaymentStatusMonitor @Inject constructor(
         val archive = noipa.observeArchive().first()
         val snapshot = noipa.observeSnapshot().first()
         val today = LocalDate.now(clock)
+        checkEstimate(snapshot.payslips, snapshot.upcomingPayments, today)
         val reports = SchoolRecords.evaluateInstallments(
             rows = archive.school,
             paymentDetails = archive.payments,
@@ -100,6 +104,35 @@ class PaymentStatusMonitor @Inject constructor(
         }
     }
 
+    private suspend fun checkEstimate(
+        payslips: List<com.nunziotech.koradest.core.model.Payslip>,
+        upcoming: List<com.nunziotech.koradest.core.model.UpcomingPayment>,
+        today: LocalDate,
+    ) {
+        val stored = preferences.getString(KeyEstimate)?.split('|')
+        val month = stored?.getOrNull(0)?.let { runCatching { YearMonth.parse(it) }.getOrNull() }
+        val estimated = stored?.getOrNull(1)?.toLongOrNull()
+        if (month != null && estimated != null) {
+            val real = upcoming.filter { payment -> payment.payableOn?.let(YearMonth::from) == month }.sumOf { it.netCents }
+                .takeIf { it > 0L }
+                ?: payslips.filter { it.referenceMonth == month }.sumOf { it.netCents }.takeIf { it > 0L }
+            if (real != null) {
+                val diff = real - estimated
+                val text = context.getString(
+                    R.string.notif_estimate_text,
+                    MoneyFormatter.format(real),
+                    MoneyFormatter.format(kotlin.math.abs(diff)),
+                    context.getString(if (diff >= 0L) R.string.notif_estimate_more else R.string.notif_estimate_less),
+                )
+                postNotification(NotificationIdEstimate, R.string.notif_estimate_title, R.string.notif_estimate_title, text)
+                preferences.remove(KeyEstimate)
+                return
+            }
+        }
+        val forecast = NextPaymentForecaster.forecast(payslips, today) ?: return
+        preferences.putString(KeyEstimate, "${forecast.month}|${forecast.expectedNetCents}")
+    }
+
     private suspend fun maybeNotifyPendingCheck(today: LocalDate) {
         val lastDay = preferences.getString(KeyLastNudgeDay)?.toLongOrNull() ?: 0L
         val todayEpoch = today.toEpochDay()
@@ -112,7 +145,7 @@ class PaymentStatusMonitor @Inject constructor(
         )
     }
 
-    private fun postNotification(id: Int, titleRes: Int, textRes: Int) {
+    private fun postNotification(id: Int, titleRes: Int, textRes: Int, textOverride: String? = null) {
         val manager = context.getSystemService(NotificationManager::class.java) ?: return
         runCatching {
             manager.createNotificationChannel(
@@ -133,7 +166,7 @@ class PaymentStatusMonitor @Inject constructor(
             val notification = Notification.Builder(context, ChannelPaymentUpdates)
                 .setSmallIcon(R.drawable.ic_launcher_monochrome)
                 .setContentTitle(context.getString(titleRes))
-                .setContentText(context.getString(textRes))
+                .setContentText(textOverride ?: context.getString(textRes))
                 .setCategory(Notification.CATEGORY_STATUS)
                 .setVisibility(Notification.VISIBILITY_PRIVATE)
                 .setContentIntent(open)
@@ -171,6 +204,8 @@ class PaymentStatusMonitor @Inject constructor(
         private const val NotificationIdDate = 401
         private const val NotificationIdStage = 402
         private const val NotificationIdPendingNudge = 403
+        private const val NotificationIdEstimate = 404
+        private const val KeyEstimate = "notif_payment_estimate"
         private const val NudgeCooldownDays = 3L
         private val NotifiableStages = setOf(
             InstallmentStage.SCHOOL_AUTHORIZED,

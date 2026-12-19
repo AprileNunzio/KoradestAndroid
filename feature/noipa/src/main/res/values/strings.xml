@@ -632,4 +632,11 @@
     <string name="noipa_ent_certainty_help_body">Confermato significa che il dato arriva da un cedolino reale. Previsione significa che è una stima. Dato mancante significa che serve un\'informazione in più.</string>
     <string name="noipa_seniority_steps_help_body">Sono gli scatti di anzianità: aumenti di stipendio che arrivano dopo un certo numero di anni di servizio.</string>
     <string name="noipa_seniority_steps_help_why">Ogni scatto ha una data prevista, calcolata dai tuoi anni di servizio: non devi inserire nulla a mano.</string>
+    <string name="noipa_fc_typical_error">Scarto tipico delle ultime stime</string>
+    <string name="noipa_fc_reason_stable">Stipendi recenti molto regolari.</string>
+    <string name="noipa_fc_reason_variable">Gli ultimi importi variano, la stima è meno precisa.</string>
+    <string name="noipa_fc_reason_few">Ci sono pochi cedolini, la stima è meno sicura.</string>
+    <string name="noipa_fc_reason_gaps">Nello storico mancano alcuni mesi.</string>
+    <string name="noipa_fc_reason_extras">Arretrati o mensilità extra sono stati esclusi dal calcolo.</string>
+    <string name="noipa_fc_reason_absences">Nel calcolo è considerata la trattenuta per assenze.</string>
 </resources>

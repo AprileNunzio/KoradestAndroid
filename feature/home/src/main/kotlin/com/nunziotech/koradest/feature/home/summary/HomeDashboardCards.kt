@@ -282,6 +282,7 @@ internal fun NextPaymentBigCard(
     dashboard: Dashboard?,
     amountsHidden: Boolean,
     onClick: () -> Unit,
+    onOpenForecast: () -> Unit,
     modifier: Modifier = Modifier,
     fillCardHeight: Boolean = false,
 ) {
@@ -296,6 +297,11 @@ internal fun NextPaymentBigCard(
     val today = dashboard?.now?.toLocalDate()
     val expectedMonth = next?.month ?: oldestPending?.period ?: today?.let { YearMonth.from(it).plusMonths(1) }
     val loadingNext = sync.isLoadingPayments
+    val estimate = dashboard?.nextPaymentForecast?.takeIf { next == null && pendingCount == 0 && !loadingNext }
+    if (estimate != null && today != null) {
+        EstimatedPaymentBigCard(estimate, today, amountsHidden, onOpenForecast, modifier, fillCardHeight)
+        return
+    }
     val primaryText = when {
         next == null && pendingCount == 0 && loadingNext -> stringResource(R.string.home_card_loading_title)
         next != null -> if (amountsHidden) HiddenAmount else MoneyFormatter.format(next.monthTotalCents)
@@ -412,8 +418,14 @@ internal fun RealAvailabilityBigCard(
         !started && sync.isLoadingPayments -> stringResource(R.string.home_card_loading_budget_hint)
         started && month != null -> {
             val daily = if (amountsHidden) HiddenAmount else MoneyFormatter.format(month.dailyCents)
-            val base = if (negative) stringResource(R.string.home_card_real_balance_short)
+            val core = if (negative) stringResource(R.string.home_card_real_balance_short)
             else stringResource(R.string.home_card_real_balance_daily, daily)
+            val base = if (month.probableIncomeCents > 0L) {
+                val projected = if (amountsHidden) HiddenAmount else MoneyFormatter.format(month.availableCents + month.probableIncomeCents)
+                "$core · " + stringResource(R.string.home_card_real_balance_with_estimate, projected)
+            } else {
+                core
+            }
             if (sync.isLoadingPayments) "$base · ${stringResource(R.string.home_card_updating_online)}" else base
         }
         else -> stringResource(R.string.home_card_real_balance_empty_hint)

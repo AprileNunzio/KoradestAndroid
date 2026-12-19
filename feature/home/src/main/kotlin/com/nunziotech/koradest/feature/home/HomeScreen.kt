@@ -110,6 +110,7 @@ fun HomeScreen(
                     dashboard = dashboard,
                     amountsHidden = amountsHidden,
                     onClick = { onOpen(HomeShortcut.NEXT_PAYMENT) },
+                    onOpenForecast = { onOpen(HomeShortcut.NEXT_PAYMENT_FORECAST) },
                     fillCardHeight = fitToScreen,
                     modifier = cardModifier,
                 )
