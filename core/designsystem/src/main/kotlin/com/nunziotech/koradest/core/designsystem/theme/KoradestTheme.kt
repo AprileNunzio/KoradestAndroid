@@ -24,6 +24,7 @@ data class ThemePreferences(
     val dynamicColor: Boolean = true,
     val highContrast: Boolean = false,
     val easyReading: Boolean = false,
+    val accent: ThemeAccent = ThemeAccent.CLASSIC,
 )
 
 fun resolveColorScheme(
@@ -31,8 +32,13 @@ fun resolveColorScheme(
     highContrast: Boolean,
     dynamicColor: Boolean,
     dynamicScheme: ((Boolean) -> ColorScheme)?,
+    accent: ThemeAccent = ThemeAccent.CLASSIC,
 ): ColorScheme = when {
+    highContrast && accent == ThemeAccent.AZURE -> if (dark) AzureHighContrastDarkColors else AzureHighContrastLightColors
+    highContrast && accent == ThemeAccent.ROSE -> if (dark) RoseHighContrastDarkColors else RoseHighContrastLightColors
     highContrast -> if (dark) KoradestHighContrastDarkColors else KoradestHighContrastLightColors
+    accent == ThemeAccent.AZURE -> if (dark) AzureDarkColors else AzureLightColors
+    accent == ThemeAccent.ROSE -> if (dark) RoseDarkColors else RoseLightColors
     dynamicColor && dynamicScheme != null -> dynamicScheme(dark)
     dark -> KoradestDarkColors
     else -> KoradestLightColors
@@ -57,8 +63,8 @@ fun KoradestTheme(
             null
         }
     val effectiveHighContrast = preferences.highContrast || preferences.easyReading
-    val colorScheme = remember(dark, effectiveHighContrast, preferences.dynamicColor, dynamicScheme == null) {
-        resolveColorScheme(dark, effectiveHighContrast, preferences.dynamicColor, dynamicScheme)
+    val colorScheme = remember(dark, effectiveHighContrast, preferences.dynamicColor, dynamicScheme == null, preferences.accent) {
+        resolveColorScheme(dark, effectiveHighContrast, preferences.dynamicColor, dynamicScheme, preferences.accent)
     }
     val reduceMotion = rememberReduceMotion() || preferences.easyReading
     val motionScheme = if (reduceMotion) ReducedMotionScheme else MotionScheme.expressive()

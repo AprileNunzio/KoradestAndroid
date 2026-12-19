@@ -39,6 +39,12 @@
     <string name="lock_timeout_30s">30 seconds</string>
     <string name="lock_timeout_1m">1 minute</string>
     <string name="lock_timeout_5m">5 minutes</string>
+    <string name="appearance_palette">Theme colors</string>
+    <string name="appearance_palette_auto">Automatic (based on your NoiPA data)</string>
+    <string name="appearance_palette_azure">Azure</string>
+    <string name="appearance_palette_rose">Rose</string>
+    <string name="appearance_palette_classic">Classic</string>
+    <string name="appearance_palette_description">With \"Automatic\" the app picks azure or rose after syncing with NoiPA and switches instantly, with no restart. You can always choose yourself. With azure or rose, system dynamic colors do not apply.</string>
     <string name="appearance_theme">Theme</string>
     <string name="appearance_theme_system">Follow system</string>
     <string name="appearance_theme_light">Light</string>

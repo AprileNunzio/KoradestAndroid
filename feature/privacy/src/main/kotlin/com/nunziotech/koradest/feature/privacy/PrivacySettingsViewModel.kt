@@ -14,6 +14,7 @@ import com.nunziotech.koradest.core.model.AuditAction
 import com.nunziotech.koradest.core.model.ConsentType
 import com.nunziotech.koradest.core.model.Outcome
 import com.nunziotech.koradest.core.model.RetentionPolicy
+import com.nunziotech.koradest.core.model.ThemePalette
 import com.nunziotech.koradest.core.model.ThemeSetting
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -35,6 +36,7 @@ data class PrivacySettingsUiState(
 sealed interface PrivacySettingsEvent {
     data class ThemeSelected(val theme: ThemeSetting) : PrivacySettingsEvent
     data class DynamicColorChanged(val enabled: Boolean) : PrivacySettingsEvent
+    data class PaletteSelected(val palette: ThemePalette) : PrivacySettingsEvent
     data class HighContrastChanged(val enabled: Boolean) : PrivacySettingsEvent
     data class EasyReadingChanged(val enabled: Boolean) : PrivacySettingsEvent
     data class AssistantMascotChanged(val enabled: Boolean) : PrivacySettingsEvent
@@ -82,6 +84,7 @@ class PrivacySettingsViewModel @Inject constructor(
     fun onEvent(event: PrivacySettingsEvent) {
         when (event) {
             is PrivacySettingsEvent.ThemeSelected -> change { it.copy(theme = event.theme) }
+            is PrivacySettingsEvent.PaletteSelected -> change { it.copy(palette = event.palette) }
             is PrivacySettingsEvent.DynamicColorChanged -> change { it.copy(dynamicColor = event.enabled) }
             is PrivacySettingsEvent.HighContrastChanged -> change { it.copy(highContrast = event.enabled) }
             is PrivacySettingsEvent.EasyReadingChanged -> change { it.copy(easyReading = event.enabled) }

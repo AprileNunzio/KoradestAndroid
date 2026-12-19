@@ -39,6 +39,12 @@
     <string name="lock_timeout_30s">30 secondi</string>
     <string name="lock_timeout_1m">1 minuto</string>
     <string name="lock_timeout_5m">5 minuti</string>
+    <string name="appearance_palette">Colori del tema</string>
+    <string name="appearance_palette_auto">Automatico (in base ai tuoi dati NoiPA)</string>
+    <string name="appearance_palette_azure">Azzurro</string>
+    <string name="appearance_palette_rose">Rosa</string>
+    <string name="appearance_palette_classic">Classico</string>
+    <string name="appearance_palette_description">Con \"Automatico\" l\'app sceglie azzurro o rosa dopo la sincronizzazione con NoiPA e cambia subito, senza riavviare. Puoi sempre scegliere tu. Con azzurro o rosa i colori dinamici di sistema non si applicano.</string>
     <string name="appearance_theme">Tema</string>
     <string name="appearance_theme_system">Come il sistema</string>
     <string name="appearance_theme_light">Chiaro</string>

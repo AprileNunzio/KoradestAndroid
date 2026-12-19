@@ -204,7 +204,7 @@ internal fun AddExtraCuDialog(
                     val income = parseEuroToCents(incomeText)
                     if (income == null || income <= 0L) {
                         error = "Inserisci un reddito valido"
-                        return@TextButton
+                        return@ExpressiveTextButton
                     }
                     val irpef = parseEuroToCents(irpefText) ?: 0L
                     val integrative = parseEuroToCents(integrativeText) ?: 0L
@@ -323,7 +323,7 @@ internal fun AddFiled730Dialog(
                     val income = parseEuroToCents(incomeText)
                     if (income == null || income <= 0L) {
                         error = "Inserisci il reddito complessivo"
-                        return@TextButton
+                        return@ExpressiveTextButton
                     }
                     val ded = parseEuroToCents(deductionsText) ?: 0L
                     val rawOutcome = parseEuroToCents(outcomeText) ?: 0L
@@ -421,7 +421,7 @@ internal fun QuickMedicalExpenseDialog(
                     val cents = parseEuroToCents(amountText)
                     if (cents == null || cents <= 0L) {
                         error = "Inserisci un importo valido"
-                        return@TextButton
+                        return@ExpressiveTextButton
                     }
                     val today = LocalDate.now()
                     val date = if (selectedYear == today.year) today else LocalDate.of(selectedYear, 6, 15)

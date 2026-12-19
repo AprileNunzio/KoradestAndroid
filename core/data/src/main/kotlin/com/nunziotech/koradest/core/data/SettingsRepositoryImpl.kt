@@ -4,6 +4,7 @@ import com.nunziotech.koradest.core.domain.repository.SettingsRepository
 import com.nunziotech.koradest.core.model.AppSettings
 import com.nunziotech.koradest.core.model.Outcome
 import com.nunziotech.koradest.core.model.RetentionPolicy
+import com.nunziotech.koradest.core.model.ThemePalette
 import com.nunziotech.koradest.core.model.ThemeSetting
 import com.nunziotech.koradest.core.security.SecurePreferences
 import javax.inject.Inject
@@ -35,6 +36,7 @@ internal class SecureSettingsRepository @Inject constructor(
             preferences.observeBoolean(EasyReading, defaults.easyReading),
             preferences.observeBoolean(AssistantMascot, defaults.assistantMascotEnabled),
             preferences.observeLong(PaymentReminderTime),
+            preferences.observeString(Palette),
         )
         return combine(sources) { values ->
             AppSettings(
@@ -55,6 +57,8 @@ internal class SecureSettingsRepository @Inject constructor(
                 paymentReminderMinuteOfDay = (values[14] as Long?)?.toInt()
                     ?.coerceIn(0, AppSettings.MinutesPerDay - 1)
                     ?: defaults.paymentReminderMinuteOfDay,
+                palette = (values[15] as String?)?.let { name -> ThemePalette.entries.firstOrNull { it.name == name } }
+                    ?: defaults.palette,
             )
         }.distinctUntilChanged()
     }
@@ -82,6 +86,8 @@ internal class SecureSettingsRepository @Inject constructor(
             paymentReminderMinuteOfDay = preferences.getLong(PaymentReminderTime)?.toInt()
                 ?.coerceIn(0, AppSettings.MinutesPerDay - 1)
                 ?: defaults.paymentReminderMinuteOfDay,
+            palette = preferences.getString(Palette)?.let { name -> ThemePalette.entries.firstOrNull { it.name == name } }
+                ?: defaults.palette,
         )
         val next = transform(current)
         if (next == current) return@guardedStorage
@@ -102,6 +108,7 @@ internal class SecureSettingsRepository @Inject constructor(
                 EasyReading to next.easyReading.toString(),
                 AssistantMascot to next.assistantMascotEnabled.toString(),
                 PaymentReminderTime to next.paymentReminderMinuteOfDay.coerceIn(0, AppSettings.MinutesPerDay - 1).toString(),
+                Palette to next.palette.name,
             ),
         )
     }
@@ -122,5 +129,6 @@ internal class SecureSettingsRepository @Inject constructor(
         const val EasyReading = "settings.easy_reading"
         const val AssistantMascot = "settings.assistant_mascot"
         const val PaymentReminderTime = "settings.payment_reminder_minute"
+        const val Palette = "settings.palette"
     }
 }

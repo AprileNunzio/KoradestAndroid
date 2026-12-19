@@ -79,6 +79,7 @@ import com.nunziotech.koradest.core.designsystem.theme.Spacing
 import com.nunziotech.koradest.core.model.AppSettings
 import com.nunziotech.koradest.core.model.ConsentType
 import com.nunziotech.koradest.core.model.RetentionPolicy
+import com.nunziotech.koradest.core.model.ThemePalette
 import com.nunziotech.koradest.core.model.ThemeSetting
 
 private const val HomeKey = "home"
@@ -343,6 +344,19 @@ private fun AppearanceSection(settings: AppSettings, onEvent: (PrivacySettingsEv
         onSelect = { onEvent(PrivacySettingsEvent.ThemeSelected(it)) },
         label = stringResource(R.string.appearance_theme),
     )
+    ChoiceField(
+        value = settings.palette,
+        options = ThemePalette.entries,
+        optionLabel = { stringResource(paletteLabel(it)) },
+        onSelect = { onEvent(PrivacySettingsEvent.PaletteSelected(it)) },
+        label = stringResource(R.string.appearance_palette),
+    )
+    Text(
+        text = stringResource(R.string.appearance_palette_description),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(horizontal = Spacing.M),
+    )
     ConsentSwitch(
         title = stringResource(R.string.appearance_dynamic),
         description = stringResource(R.string.appearance_dynamic_description),
@@ -379,6 +393,13 @@ private fun lockTimeoutLabel(seconds: Int): Int = when (seconds) {
     30 -> R.string.lock_timeout_30s
     60 -> R.string.lock_timeout_1m
     else -> R.string.lock_timeout_5m
+}
+
+private fun paletteLabel(palette: ThemePalette): Int = when (palette) {
+    ThemePalette.AUTOMATIC -> R.string.appearance_palette_auto
+    ThemePalette.AZURE -> R.string.appearance_palette_azure
+    ThemePalette.ROSE -> R.string.appearance_palette_rose
+    ThemePalette.CLASSIC -> R.string.appearance_palette_classic
 }
 
 private fun themeLabel(theme: ThemeSetting): Int = when (theme) {

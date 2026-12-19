@@ -49,11 +49,14 @@ data class RetentionPolicy(val years: Int?) {
 
 enum class ThemeSetting { SYSTEM, LIGHT, DARK }
 
+enum class ThemePalette { AUTOMATIC, AZURE, ROSE, CLASSIC }
+
 @Serializable
 data class AppSettings(
     val theme: ThemeSetting = ThemeSetting.LIGHT,
     val dynamicColor: Boolean = true,
     val highContrast: Boolean = false,
+    val palette: ThemePalette = ThemePalette.AUTOMATIC,
     val biometricLockEnabled: Boolean = true,
     val lockTimeoutSeconds: Int = 30,
     val retention: RetentionPolicy = RetentionPolicy.Disabled,

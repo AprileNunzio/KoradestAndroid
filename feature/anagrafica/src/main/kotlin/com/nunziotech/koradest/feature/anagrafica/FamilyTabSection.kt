@@ -262,7 +262,7 @@ private fun AddDependentDialog(
             ExpressiveTextButton(
                 enabled = ready,
                 onClick = {
-                    val born = birthDate ?: return@TextButton
+                    val born = birthDate ?: return@ExpressiveTextButton
                     onAdd(
                         Dependent(
                             id = UUID.randomUUID().toString(),

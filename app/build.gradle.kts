@@ -70,6 +70,7 @@ android {
 
 dependencies {
     implementation(projects.core.model)
+    implementation(projects.module.profile)
     implementation(projects.core.domain)
     implementation(projects.core.data)
     implementation(projects.core.database)

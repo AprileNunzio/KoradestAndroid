@@ -197,8 +197,8 @@ private fun AddDocumentDialog(
             ExpressiveTextButton(
                 enabled = ready,
                 onClick = {
-                    val issued = issuedOn ?: return@TextButton
-                    val expires = expiresOn ?: return@TextButton
+                    val issued = issuedOn ?: return@ExpressiveTextButton
+                    val expires = expiresOn ?: return@ExpressiveTextButton
                     onAdd(
                         IdentityDocument(
                             id = UUID.randomUUID().toString(),

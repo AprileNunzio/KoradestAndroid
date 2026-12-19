@@ -3,6 +3,7 @@ package com.nunziotech.koradest
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.nunziotech.koradest.core.designsystem.theme.ThemeAccent
 import com.nunziotech.koradest.core.designsystem.theme.ThemeMode
 import com.nunziotech.koradest.core.designsystem.theme.ThemePreferences
 import com.nunziotech.koradest.core.domain.calc.AppLockPolicy
@@ -11,7 +12,10 @@ import com.nunziotech.koradest.core.domain.usecase.ApplyRetentionUseCase
 import com.nunziotech.koradest.core.domain.usecase.ObserveOnboardingUseCase
 import com.nunziotech.koradest.core.domain.usecase.ObserveSettingsUseCase
 import com.nunziotech.koradest.core.model.AppSettings
+import com.nunziotech.koradest.core.model.ThemePalette
 import com.nunziotech.koradest.core.model.ThemeSetting
+import com.nunziotech.koradest.module.profile.ProfileApi
+import com.nunziotech.koradest.module.profile.Sex
 import com.nunziotech.koradest.feature.home.HomeShortcut
 import com.nunziotech.koradest.lock.AuthAvailability
 import com.nunziotech.koradest.lock.AuthFailure
@@ -47,6 +51,7 @@ class MainViewModel @Inject constructor(
     observeSettings: ObserveSettingsUseCase,
     observeOnboarding: ObserveOnboardingUseCase,
     observeNoipaSyncProgress: com.nunziotech.koradest.core.domain.usecase.ObserveNoipaSyncProgressUseCase,
+    profileApi: ProfileApi,
     private val applyRetention: ApplyRetentionUseCase,
     private val authAvailability: AuthAvailability,
     private val externalSignIn: ExternalSignInGuard,
@@ -79,8 +84,14 @@ class MainViewModel @Inject constructor(
                 ?.let { name -> HomeShortcut.entries.firstOrNull { it.name == name } },
         )
 
-    val themePreferences: StateFlow<ThemePreferences> = settings
-        .map { (it ?: AppSettings()).toThemePreferences() }
+    private val profileSex = profileApi.observe()
+        .map { it.identity.sex }
+        .catch { emit(null) }
+        .distinctUntilChanged()
+
+    val themePreferences: StateFlow<ThemePreferences> = combine(settings, profileSex) { current, sex ->
+        (current ?: AppSettings()).toThemePreferences(sex)
+    }
         .stateIn(viewModelScope, SharingStarted.Eagerly, AppSettings().toThemePreferences())
 
     val assistantMascotEnabled: StateFlow<Boolean> = settings
@@ -182,7 +193,18 @@ class MainViewModel @Inject constructor(
     }
 }
 
-internal fun AppSettings.toThemePreferences() = ThemePreferences(
+internal fun resolveAccent(palette: ThemePalette, sex: Sex?): ThemeAccent = when (palette) {
+    ThemePalette.AZURE -> ThemeAccent.AZURE
+    ThemePalette.ROSE -> ThemeAccent.ROSE
+    ThemePalette.CLASSIC -> ThemeAccent.CLASSIC
+    ThemePalette.AUTOMATIC -> when (sex) {
+        Sex.MALE -> ThemeAccent.AZURE
+        Sex.FEMALE -> ThemeAccent.ROSE
+        null -> ThemeAccent.CLASSIC
+    }
+}
+
+internal fun AppSettings.toThemePreferences(sex: Sex? = null) = ThemePreferences(
     mode = when (theme) {
         ThemeSetting.SYSTEM -> ThemeMode.SYSTEM
         ThemeSetting.LIGHT -> ThemeMode.LIGHT
@@ -191,4 +213,5 @@ internal fun AppSettings.toThemePreferences() = ThemePreferences(
     dynamicColor = dynamicColor,
     highContrast = highContrast,
     easyReading = easyReading,
+    accent = resolveAccent(palette, sex),
 )
