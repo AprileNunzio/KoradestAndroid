@@ -2,7 +2,7 @@ package com.nunziotech.koradest.core.designsystem.component
 
 import androidx.compose.material3.Icon
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
-import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffoldDefaults
+import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -10,7 +10,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
+import com.nunziotech.koradest.core.designsystem.theme.WidthClass
+import com.nunziotech.koradest.core.designsystem.theme.rememberWidthClass
 import com.nunziotech.koradest.core.designsystem.R
 import kotlinx.collections.immutable.ImmutableList
 
@@ -30,7 +31,11 @@ fun KoradestNavigationSuite(
     content: @Composable () -> Unit,
 ) {
     val description = stringResource(R.string.ds_navigation_label)
-    val layoutType = NavigationSuiteScaffoldDefaults.calculateFromAdaptiveInfo(currentWindowAdaptiveInfoV2())
+    val layoutType = when (rememberWidthClass()) {
+        WidthClass.COMPACT -> NavigationSuiteType.ShortNavigationBarCompact
+        WidthClass.MEDIUM -> NavigationSuiteType.WideNavigationRailCollapsed
+        WidthClass.EXPANDED -> NavigationSuiteType.WideNavigationRailExpanded
+    }
     NavigationSuiteScaffold(
         modifier = modifier.semantics { contentDescription = description },
         layoutType = layoutType,

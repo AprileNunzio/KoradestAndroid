@@ -14,7 +14,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Assignment
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.FilterChip
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveFilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SnackbarHostState
@@ -227,7 +227,7 @@ internal fun ApplicationFormScreen(
         ) {
             AtaProfile.entries.forEach { profile ->
                 val selected = profile in form.profiles
-                FilterChip(
+                ExpressiveFilterChip(
                     selected = selected,
                     onClick = {
                         val updated = if (selected) form.profiles - profile else form.profiles + profile

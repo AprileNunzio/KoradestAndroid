@@ -1,6 +1,8 @@
 package com.nunziotech.koradest.feature.noipa.contracts
 
 import androidx.compose.foundation.layout.Arrangement
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveLinearProgress
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveButton
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -77,7 +79,7 @@ internal fun ContractDetailScreen(
                     )
                 }
                 if (state.detailLoading) {
-                    item(key = "loading") { LinearProgressIndicator(modifier = Modifier.fillMaxWidth()) }
+                    item(key = "loading") { ExpressiveLinearProgress(modifier = Modifier.fillMaxWidth()) }
                 }
                 item(key = "contract-info") {
                     val primaryCard: @Composable () -> Unit = {
@@ -155,7 +157,7 @@ internal fun ContractDetailScreen(
                 if (detail == null && !state.detailLoading) {
                     item(key = "missing") { Explanation(stringResource(R.string.noipa_contract_detail_missing)) }
                     item(key = "reload") {
-                        Button(
+                        ExpressiveButton(
                             onClick = { onEvent(NoipaEvent.ContractSelected(contract.detailId)) },
                             modifier = Modifier.fillMaxWidth().heightIn(min = Dimensions.MinTouchTarget),
                         ) { Text(stringResource(R.string.noipa_update)) }

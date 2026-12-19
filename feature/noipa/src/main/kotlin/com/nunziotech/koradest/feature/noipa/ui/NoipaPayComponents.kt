@@ -1,6 +1,8 @@
 package com.nunziotech.koradest.feature.noipa.ui
 
 import androidx.compose.foundation.layout.Arrangement
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveButton
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveOutlinedButton
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
@@ -212,14 +214,14 @@ private fun sectionCount(section: NoipaSection, state: NoipaUiState): Int = when
 @Composable
 internal fun LoginButtons(onSelected: (LoginProvider) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.S)) {
-        Button(
+        ExpressiveButton(
             onClick = { onSelected(LoginProvider.SPID) },
             modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
         ) {
             Icon(Icons.Filled.Fingerprint, contentDescription = null, modifier = Modifier.padding(end = ButtonDefaults.IconSpacing))
             Text(stringResource(R.string.noipa_sign_in_spid))
         }
-        OutlinedButton(
+        ExpressiveOutlinedButton(
             onClick = { onSelected(LoginProvider.CIE) },
             modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
         ) { Text(stringResource(R.string.noipa_sign_in_cie)) }

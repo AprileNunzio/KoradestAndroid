@@ -1,6 +1,8 @@
 package com.nunziotech.koradest.feature.noipa.ui
 
 import androidx.compose.foundation.layout.Arrangement
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveLinearProgress
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveButton
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -88,7 +90,7 @@ internal fun payslipsContent(
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                    ExpressiveLinearProgress(modifier = Modifier.fillMaxWidth())
                 }
             }
         }
@@ -368,7 +370,7 @@ internal fun salaryContent(
                 item(key = "salary-delegations") { DelegationsCard(yearDelegations, state.amountsHidden) }
             }
             item(key = "apply") {
-                Button(
+                ExpressiveButton(
                     onClick = { onEvent(NoipaEvent.SalaryApplied(salary)) },
                     modifier = Modifier.fillMaxWidth().heightIn(min = Dimensions.MinTouchTarget),
                 ) {
@@ -424,11 +426,10 @@ private fun ComponentCard(titleRes: Int, hintRes: Int, components: List<SalaryCo
                         Text(stringResource(component.key.label()), modifier = Modifier.weight(1f))
                         Text(MoneyFormatter.format(component.amountCents), style = MaterialTheme.typography.titleSmall)
                     }
-                    LinearProgressIndicator(
+                    ExpressiveLinearProgress(
                         progress = { (component.amountCents.toFloat() / highest).coerceIn(0f, 1f) },
                         modifier = Modifier.fillMaxWidth(),
                         color = color,
-                        drawStopIndicator = {},
                     )
                 }
             }

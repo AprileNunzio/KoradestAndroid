@@ -1,6 +1,8 @@
 package com.nunziotech.koradest.feature.gemme
 
 import androidx.compose.animation.core.Animatable
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveButton
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveOutlinedButton
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
@@ -103,12 +105,12 @@ internal fun WonDialog(state: GemmeState, onNext: () -> Unit, onBack: () -> Unit
             }
         },
         confirmButton = {
-            Button(onClick = onNext, modifier = Modifier.heightIn(min = Dimensions.MinTouchTarget)) {
+            ExpressiveButton(onClick = onNext, modifier = Modifier.heightIn(min = Dimensions.MinTouchTarget)) {
                 Text(stringResource(R.string.gemme_next_level))
             }
         },
         dismissButton = {
-            OutlinedButton(onClick = onBack, modifier = Modifier.heightIn(min = Dimensions.MinTouchTarget)) {
+            ExpressiveOutlinedButton(onClick = onBack, modifier = Modifier.heightIn(min = Dimensions.MinTouchTarget)) {
                 Text(stringResource(R.string.gemme_back))
             }
         },
@@ -122,12 +124,12 @@ internal fun LostDialog(state: GemmeState, onRetry: () -> Unit, onBack: () -> Un
         title = { Text(stringResource(R.string.gemme_lost_title)) },
         text = { Text(stringResource(R.string.gemme_lost_message, state.score, state.level.targetScore)) },
         confirmButton = {
-            Button(onClick = onRetry, modifier = Modifier.heightIn(min = Dimensions.MinTouchTarget)) {
+            ExpressiveButton(onClick = onRetry, modifier = Modifier.heightIn(min = Dimensions.MinTouchTarget)) {
                 Text(stringResource(R.string.gemme_retry))
             }
         },
         dismissButton = {
-            OutlinedButton(onClick = onBack, modifier = Modifier.heightIn(min = Dimensions.MinTouchTarget)) {
+            ExpressiveOutlinedButton(onClick = onBack, modifier = Modifier.heightIn(min = Dimensions.MinTouchTarget)) {
                 Text(stringResource(R.string.gemme_back))
             }
         },

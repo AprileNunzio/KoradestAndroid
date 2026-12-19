@@ -1,6 +1,7 @@
 package com.nunziotech.koradest.feature.bilancio.ui
 
 import androidx.compose.foundation.layout.Arrangement
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveLinearProgress
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -138,11 +139,11 @@ private fun LoanView(plan: LoanPlan, hidden: Boolean, onEvent: (BudgetEvent) -> 
         Column(modifier = Modifier.padding(Spacing.S), verticalArrangement = Arrangement.spacedBy(Spacing.Xxs)) {
             WalletCardHeader(Icons.Filled.Payments, loan.name)
             WalletAmount(money(loan.residualCents, hidden))
-            LinearProgressIndicator(
+            ExpressiveLinearProgress(
+                wavy = false,
                 progress = { plan.paidPercent / 100f },
                 color = OnGradient,
                 trackColor = OnGradient.copy(alpha = 0.25f),
-                drawStopIndicator = {},
                 modifier = Modifier.fillMaxWidth().heightIn(min = 8.dp),
             )
             WalletPills {

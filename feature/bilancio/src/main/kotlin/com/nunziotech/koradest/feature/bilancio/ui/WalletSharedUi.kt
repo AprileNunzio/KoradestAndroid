@@ -1,6 +1,7 @@
 package com.nunziotech.koradest.feature.bilancio.ui
 
 import androidx.compose.foundation.layout.Arrangement
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveFilledTonalButton
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -59,7 +60,7 @@ internal fun LazyListScope.walletAddButton(key: String, text: Int, onClick: () -
 
 @Composable
 internal fun WalletActionButton(text: String, icon: ImageVector, onClick: () -> Unit) {
-    FilledTonalButton(
+    ExpressiveFilledTonalButton(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth().heightIn(min = Dimensions.MinTouchTarget),
     ) {

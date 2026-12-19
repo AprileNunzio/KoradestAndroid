@@ -1,6 +1,10 @@
 package com.nunziotech.koradest.feature.noipa.login
 
 import androidx.compose.foundation.layout.Arrangement
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveLoading
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveButton
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveFilledTonalButton
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveTextButton
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -158,7 +162,7 @@ internal fun StartupLoginScreen(
                         verticalArrangement = Arrangement.spacedBy(Spacing.S),
                         modifier = Modifier.padding(vertical = Spacing.M),
                     ) {
-                        CircularProgressIndicator()
+                        ExpressiveLoading()
                         Text(
                             text = stringResource(R.string.noipa_startup_syncing),
                             style = MaterialTheme.typography.bodyMedium,
@@ -167,7 +171,7 @@ internal fun StartupLoginScreen(
                         )
                     }
                 } else {
-                    Button(
+                    ExpressiveButton(
                         onClick = { onEvent(StartupLoginEvent.ProviderClicked(LoginProvider.SPID)) },
                         modifier = Modifier
                             .fillMaxWidth()
@@ -177,7 +181,7 @@ internal fun StartupLoginScreen(
                         Spacer(Modifier.size(Spacing.Xs))
                         Text(stringResource(R.string.noipa_sign_in_spid))
                     }
-                    FilledTonalButton(
+                    ExpressiveFilledTonalButton(
                         onClick = { onEvent(StartupLoginEvent.ProviderClicked(LoginProvider.CIE)) },
                         modifier = Modifier
                             .fillMaxWidth()
@@ -195,7 +199,7 @@ internal fun StartupLoginScreen(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(Spacing.Xxs),
                     ) {
-                        TextButton(
+                        ExpressiveTextButton(
                             onClick = { onEvent(StartupLoginEvent.ContinueWithoutLogin) },
                         ) {
                             Text(
@@ -229,7 +233,7 @@ internal fun StartupLoginScreen(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center,
                     )
-                    TextButton(
+                    ExpressiveTextButton(
                         onClick = { runCatching { uriHandler.openUri("https://noipa.mef.gov.it") } },
                     ) {
                         Text(

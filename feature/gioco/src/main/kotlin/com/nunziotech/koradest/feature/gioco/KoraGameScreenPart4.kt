@@ -1,6 +1,9 @@
 package com.nunziotech.koradest.feature.gioco
 
 import androidx.compose.ui.res.stringResource
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveIconButton
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveButton
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveOutlinedButton
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -116,7 +119,7 @@ internal fun ActivePlayContent(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(Spacing.S),
         ) {
-            IconButton(
+            ExpressiveIconButton(
                 onClick = onBackToMap,
                 modifier = Modifier
                     .size(42.dp)
@@ -227,7 +230,7 @@ internal fun ActivePlayContent(
                 }
             }
             if (round.currentStars >= 1) {
-                Button(
+                ExpressiveButton(
                     onClick = onFinishEarly,
                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
                     colors = ButtonDefaults.buttonColors(
@@ -340,7 +343,7 @@ internal fun ActivePlayContent(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(Spacing.S),
         ) {
-            OutlinedButton(
+            ExpressiveOutlinedButton(
                 onClick = onUseHint,
                 enabled = round.hintsRemaining > 0,
                 border = BorderStroke(
@@ -364,7 +367,7 @@ internal fun ActivePlayContent(
                     fontWeight = FontWeight.Bold,
                 )
             }
-            OutlinedButton(
+            ExpressiveOutlinedButton(
                 onClick = onShuffle,
                 enabled = round.shufflesRemaining > 0,
                 border = BorderStroke(

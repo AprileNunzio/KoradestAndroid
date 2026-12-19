@@ -36,7 +36,7 @@ fun ExitGuard(
             title = { Text(stringResource(R.string.ds_exit_title)) },
             text = { Text(stringResource(R.string.ds_exit_message)) },
             confirmButton = {
-                TextButton(
+                ExpressiveTextButton(
                     onClick = {
                         asking = false
                         onExit()
@@ -45,7 +45,7 @@ fun ExitGuard(
                 ) { Text(stringResource(R.string.ds_exit_confirm)) }
             },
             dismissButton = {
-                TextButton(
+                ExpressiveTextButton(
                     onClick = { asking = false },
                     modifier = Modifier.heightIn(min = Dimensions.MinTouchTarget),
                 ) { Text(stringResource(R.string.ds_exit_cancel)) }

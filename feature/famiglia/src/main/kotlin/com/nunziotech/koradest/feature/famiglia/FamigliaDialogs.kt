@@ -1,6 +1,7 @@
 package com.nunziotech.koradest.feature.famiglia
 
 import androidx.compose.foundation.layout.Arrangement
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveTextButton
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
@@ -52,8 +53,8 @@ private fun FormDialog(
                 verticalArrangement = Arrangement.spacedBy(Spacing.S),
             ) { content() }
         },
-        confirmButton = { TextButton(onClick = onConfirm) { Text(stringResource(R.string.famiglia_confirm)) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.famiglia_cancel)) } },
+        confirmButton = { ExpressiveTextButton(onClick = onConfirm) { Text(stringResource(R.string.famiglia_confirm)) } },
+        dismissButton = { ExpressiveTextButton(onClick = onDismiss) { Text(stringResource(R.string.famiglia_cancel)) } },
     )
 }
 

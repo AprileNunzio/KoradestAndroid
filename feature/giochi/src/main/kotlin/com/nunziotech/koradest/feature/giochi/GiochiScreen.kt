@@ -1,6 +1,7 @@
 package com.nunziotech.koradest.feature.giochi
 
 import androidx.compose.foundation.layout.Arrangement
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveIconButton
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -79,7 +80,7 @@ fun GiochiScreen(
         modifier = modifier,
         onBack = onBack,
         actions = {
-            IconButton(
+            ExpressiveIconButton(
                 onClick = onOpenSettings,
                 modifier = Modifier.heightIn(min = Dimensions.MinTouchTarget),
             ) {

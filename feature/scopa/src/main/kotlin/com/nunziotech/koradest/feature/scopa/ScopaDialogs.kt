@@ -1,6 +1,9 @@
 package com.nunziotech.koradest.feature.scopa
 
 import androidx.compose.foundation.layout.Arrangement
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveButton
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveOutlinedButton
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveTextButton
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -32,7 +35,7 @@ internal fun ChoiceDialog(pending: PendingChoice, onOption: (Int) -> Unit, onCan
             ) {
                 pending.options.forEachIndexed { index, option ->
                     val names = option.map { cardName(it) }.joinToString()
-                    OutlinedButton(
+                    ExpressiveOutlinedButton(
                         onClick = { onOption(index) },
                         modifier = Modifier
                             .fillMaxWidth()
@@ -45,7 +48,7 @@ internal fun ChoiceDialog(pending: PendingChoice, onOption: (Int) -> Unit, onCan
         },
         confirmButton = {},
         dismissButton = {
-            TextButton(onClick = onCancel, modifier = Modifier.heightIn(min = Dimensions.MinTouchTarget)) {
+            ExpressiveTextButton(onClick = onCancel, modifier = Modifier.heightIn(min = Dimensions.MinTouchTarget)) {
                 Text(stringResource(R.string.scopa_choice_cancel))
             }
         },
@@ -89,7 +92,7 @@ internal fun RoundDialog(game: ScopaState, onNext: () -> Unit) {
             }
         },
         confirmButton = {
-            Button(onClick = onNext, modifier = Modifier.heightIn(min = Dimensions.MinTouchTarget)) {
+            ExpressiveButton(onClick = onNext, modifier = Modifier.heightIn(min = Dimensions.MinTouchTarget)) {
                 Text(stringResource(R.string.scopa_next_round))
             }
         },
@@ -127,7 +130,7 @@ internal fun MatchDialog(state: ScopaUiState, onNext: () -> Unit, onRetry: () ->
             }
         },
         confirmButton = {
-            Button(
+            ExpressiveButton(
                 onClick = if (won) onNext else onRetry,
                 modifier = Modifier.heightIn(min = Dimensions.MinTouchTarget),
             ) {
@@ -135,7 +138,7 @@ internal fun MatchDialog(state: ScopaUiState, onNext: () -> Unit, onRetry: () ->
             }
         },
         dismissButton = {
-            OutlinedButton(onClick = onBack, modifier = Modifier.heightIn(min = Dimensions.MinTouchTarget)) {
+            ExpressiveOutlinedButton(onClick = onBack, modifier = Modifier.heightIn(min = Dimensions.MinTouchTarget)) {
                 Text(stringResource(R.string.scopa_close))
             }
         },

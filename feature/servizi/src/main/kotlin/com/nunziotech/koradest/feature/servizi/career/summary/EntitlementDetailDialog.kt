@@ -1,6 +1,7 @@
 package com.nunziotech.koradest.feature.servizi.career.summary
 
 import androidx.compose.foundation.layout.Arrangement
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveTextButton
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -94,7 +95,7 @@ internal fun EntitlementDetailDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss) {
+            ExpressiveTextButton(onClick = onDismiss) {
                 Text(stringResource(R.string.career_close))
             }
         },

@@ -1,6 +1,7 @@
 package com.nunziotech.koradest.core.designsystem.rich
 
 import androidx.compose.foundation.layout.Arrangement
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveLoading
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -43,9 +44,8 @@ fun SectionLoadingCard(
             horizontalArrangement = Arrangement.spacedBy(Spacing.S),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            CircularProgressIndicator(
+            ExpressiveLoading(
                 modifier = Modifier.size(22.dp),
-                strokeWidth = 2.5.dp,
                 color = MaterialTheme.colorScheme.onSecondaryContainer,
             )
             Column(

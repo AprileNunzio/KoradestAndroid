@@ -1,6 +1,9 @@
 package com.nunziotech.koradest.ui
 
 import androidx.compose.foundation.layout.Arrangement
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveButton
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveOutlinedButton
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveTextButton
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -55,11 +58,11 @@ fun UnreadableDataScreen(
             style = MaterialTheme.typography.bodyMedium,
             textAlign = TextAlign.Center,
         )
-        Button(
+        ExpressiveButton(
             onClick = onRetry,
             modifier = Modifier.fillMaxWidth().heightIn(min = Dimensions.MinTouchTarget),
         ) { Text(stringResource(R.string.unreadable_retry)) }
-        OutlinedButton(
+        ExpressiveOutlinedButton(
             onClick = { confirming = true },
             modifier = Modifier.fillMaxWidth().heightIn(min = Dimensions.MinTouchTarget),
         ) { Text(stringResource(R.string.unreadable_erase)) }
@@ -70,13 +73,13 @@ fun UnreadableDataScreen(
             title = { Text(stringResource(R.string.unreadable_erase_title)) },
             text = { Text(stringResource(R.string.unreadable_erase_message)) },
             confirmButton = {
-                TextButton(
+                ExpressiveTextButton(
                     onClick = onErase,
                     modifier = Modifier.heightIn(min = Dimensions.MinTouchTarget),
                 ) { Text(stringResource(R.string.unreadable_erase_confirm)) }
             },
             dismissButton = {
-                TextButton(
+                ExpressiveTextButton(
                     onClick = { confirming = false },
                     modifier = Modifier.heightIn(min = Dimensions.MinTouchTarget),
                 ) { Text(stringResource(R.string.unreadable_cancel)) }

@@ -1,6 +1,8 @@
 package com.nunziotech.koradest.feature.privacy
 
 import android.text.format.DateUtils
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveButton
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveOutlinedButton
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -61,11 +63,11 @@ internal fun PushDiagnosticsSection(viewModel: PushDiagnosticsViewModel = hiltVi
             style = MaterialTheme.typography.bodyMedium,
             modifier = Modifier.padding(horizontal = Spacing.M),
         )
-        Button(
+        ExpressiveButton(
             onClick = viewModel::retrySubscription,
             modifier = Modifier.fillMaxWidth().heightIn(min = Dimensions.MinTouchTarget),
         ) { Text(stringResource(R.string.push_diag_retry)) }
-        OutlinedButton(
+        ExpressiveOutlinedButton(
             onClick = {
                 viewModel.copyToken { copied ->
                     tokenMessage = if (copied) R.string.push_diag_token_copied else R.string.push_diag_token_failed
@@ -80,7 +82,7 @@ internal fun PushDiagnosticsSection(viewModel: PushDiagnosticsViewModel = hiltVi
                 modifier = Modifier.padding(horizontal = Spacing.M).semantics { liveRegion = LiveRegionMode.Polite },
             )
         }
-        OutlinedButton(
+        ExpressiveOutlinedButton(
             onClick = viewModel::refresh,
             modifier = Modifier.fillMaxWidth().heightIn(min = Dimensions.MinTouchTarget),
         ) { Text(stringResource(R.string.push_diag_refresh)) }

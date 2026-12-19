@@ -1,6 +1,9 @@
 package com.nunziotech.koradest.feature.noipa.ui
 
 import androidx.compose.foundation.layout.Arrangement
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveLinearProgress
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveIconButton
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveButton
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -62,7 +65,7 @@ internal fun formatAmount(cents: Long, hidden: Boolean): String = if (hidden) Hi
 
 @Composable
 internal fun NoipaAmountsToggle(hidden: Boolean, onToggle: () -> Unit) {
-    IconButton(onClick = onToggle) {
+    ExpressiveIconButton(onClick = onToggle) {
         Icon(
             imageVector = if (hidden) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
             contentDescription = stringResource(
@@ -144,7 +147,7 @@ internal fun PaymentDetailScreen(
                 )
             }
             if (state.detailLoading) {
-                item(key = "loading") { LinearProgressIndicator(modifier = Modifier.fillMaxWidth()) }
+                item(key = "loading") { ExpressiveLinearProgress(modifier = Modifier.fillMaxWidth()) }
             }
             if (detail != null && (detail.cancelled || detail.reversalDate.isNotBlank())) {
                 item(key = "warning") {
@@ -232,7 +235,7 @@ internal fun PaymentDetailScreen(
             if (detail == null && !state.detailLoading) {
                 item(key = "missing") { Explanation(stringResource(R.string.noipa_detail_missing)) }
                 item(key = "update") {
-                    Button(
+                    ExpressiveButton(
                         onClick = { onEvent(NoipaEvent.RefreshClicked) },
                         modifier = Modifier.fillMaxWidth().heightIn(min = Dimensions.MinTouchTarget),
                     ) { Text(stringResource(R.string.noipa_update)) }

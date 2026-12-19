@@ -1,6 +1,8 @@
 package com.nunziotech.koradest.feature.home.summary
 
 import androidx.compose.foundation.clickable
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveLinearProgress
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveTextButton
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -79,13 +81,12 @@ internal fun SetupChecklistCard(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-                TextButton(onClick = onDismiss) {
+                ExpressiveTextButton(onClick = onDismiss) {
                     Text(stringResource(R.string.home_setup_dismiss))
                 }
             }
-            LinearProgressIndicator(
+            ExpressiveLinearProgress(
                 progress = { completed.toFloat() / steps.size },
-                drawStopIndicator = {},
                 modifier = Modifier.fillMaxWidth(),
             )
             steps.forEach { step ->

@@ -1,6 +1,8 @@
 package com.nunziotech.koradest.feature.noipa.pdf
 
 import androidx.activity.compose.BackHandler
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveLoading
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveIconButton
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
@@ -107,17 +109,17 @@ internal fun PdfViewerScreen(
         onBack = onBack,
         snackbarHostState = snackbar,
         actions = {
-            IconButton(
+            ExpressiveIconButton(
                 onClick = {
                     if (!PdfActions.print(context, document.fileName, document.bytes, document.pages.pageCount)) {
                         scope.launch { snackbar.showSnackbar(failed) }
                     }
                 },
             ) { Icon(Icons.Filled.Print, contentDescription = stringResource(R.string.noipa_pdf_print)) }
-            IconButton(onClick = { saver.launch(document.fileName) }) {
+            ExpressiveIconButton(onClick = { saver.launch(document.fileName) }) {
                 Icon(Icons.Filled.Download, contentDescription = stringResource(R.string.noipa_pdf_save))
             }
-            IconButton(
+            ExpressiveIconButton(
                 onClick = {
                     if (!PdfActions.share(context, document.fileName, document.bytes, share)) {
                         scope.launch { snackbar.showSnackbar(failed) }
@@ -208,7 +210,7 @@ private fun PdfPageImage(pages: PdfPages, index: Int, widthPx: Int) {
     val page = bitmap
     if (page == null) {
         Box(Modifier.fillMaxWidth().aspectRatio(PageRatio), contentAlignment = Alignment.Center) {
-            CircularProgressIndicator()
+            ExpressiveLoading()
         }
     } else {
         Image(

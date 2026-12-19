@@ -1,6 +1,9 @@
 package com.nunziotech.koradest.feature.noipa
 
 import androidx.compose.foundation.layout.Arrangement
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveLoading
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveButton
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveOutlinedButton
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -225,18 +228,18 @@ private fun PayslipDetailContent(
             ResponsiveRowOrColumn(
                 horizontalSpacing = Spacing.S,
                 first = { itemModifier ->
-                    Button(
+                    ExpressiveButton(
                         onClick = onViewPdf,
                         enabled = !state.pdfLoading && state.pdf == null,
                         modifier = itemModifier.heightIn(min = Dimensions.MinTouchTarget),
                     ) {
-                        if (state.pdfLoading) CircularProgressIndicator(modifier = Modifier.padding(end = Spacing.Xs).padding(2.dp))
+                        if (state.pdfLoading) ExpressiveLoading(modifier = Modifier.padding(end = Spacing.Xs).padding(2.dp))
                         else Icon(Icons.Filled.PictureAsPdf, contentDescription = null, modifier = Modifier.padding(end = Spacing.Xs))
                         Text(stringResource(R.string.noipa_view_pdf))
                     }
                 },
                 second = { itemModifier ->
-                    OutlinedButton(
+                    ExpressiveOutlinedButton(
                         onClick = onAddToBudget,
                         modifier = itemModifier.heightIn(min = Dimensions.MinTouchTarget),
                     ) {

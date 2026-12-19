@@ -1,6 +1,8 @@
 package com.nunziotech.koradest.feature.servizi.career.home
 
 import androidx.compose.foundation.clickable
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveLinearProgress
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveFilledTonalButton
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -115,10 +117,9 @@ internal fun CareerHomeGuidanceCard(
                     modifier = Modifier.weight(1f),
                 )
             }
-            LinearProgressIndicator(
+            ExpressiveLinearProgress(
                 progress = { progress },
                 modifier = Modifier.fillMaxWidth(),
-                drawStopIndicator = {},
             )
             if (nextStep != null) {
                 Surface(
@@ -145,7 +146,7 @@ internal fun CareerHomeGuidanceCard(
                     }
                 }
             }
-            FilledTonalButton(
+            ExpressiveFilledTonalButton(
                 onClick = onOpenGlossary,
                 modifier = Modifier.fillMaxWidth().heightIn(min = Dimensions.MinTouchTarget),
             ) {

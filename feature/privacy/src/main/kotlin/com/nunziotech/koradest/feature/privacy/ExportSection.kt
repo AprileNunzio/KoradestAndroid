@@ -1,6 +1,8 @@
 package com.nunziotech.koradest.feature.privacy
 
 import androidx.activity.compose.rememberLauncherForActivityResult
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveLoading
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveButton
 import com.nunziotech.koradest.core.designsystem.help.HelpText
 import com.nunziotech.koradest.core.designsystem.help.HelpHeader
 import androidx.activity.result.contract.ActivityResultContracts
@@ -66,12 +68,12 @@ internal fun ExportSection(viewModel: ExportViewModel = hiltViewModel()) {
             label = stringResource(R.string.export_passphrase_confirm),
             errorMessage = stringResource(R.string.export_error_confirmation).takeIf { ExportViewModel.ConfirmationField in state.invalidFields },
         )
-        Button(
+        ExpressiveButton(
             onClick = { viewModel.onEvent(ExportEvent.ExportClicked) },
             enabled = !state.exporting,
             modifier = Modifier.fillMaxWidth().heightIn(min = Dimensions.MinTouchTarget),
         ) {
-            if (state.exporting) CircularProgressIndicator(modifier = Modifier.padding(end = Spacing.Xs))
+            if (state.exporting) ExpressiveLoading(modifier = Modifier.padding(end = Spacing.Xs))
             Text(stringResource(R.string.export_action))
         }
         val resultMessage = when {

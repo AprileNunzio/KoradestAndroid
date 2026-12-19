@@ -1,6 +1,7 @@
 package com.nunziotech.koradest.core.designsystem.rich
 
 import androidx.annotation.StringRes
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveFilledTonalButton
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -104,7 +105,7 @@ fun GuideCard(
                     GuidePart(R.string.ds_guide_todo, guide.todo)
                     GuidePart(R.string.ds_guide_words, guide.words)
                     if (onMarkRead != null) {
-                        FilledTonalButton(
+                        ExpressiveFilledTonalButton(
                             onClick = onMarkRead,
                             modifier = Modifier
                                 .fillMaxWidth()

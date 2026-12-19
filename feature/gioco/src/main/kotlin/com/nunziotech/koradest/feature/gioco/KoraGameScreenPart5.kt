@@ -1,6 +1,8 @@
 package com.nunziotech.koradest.feature.gioco
 
 import androidx.compose.ui.res.stringResource
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveButton
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveOutlinedButton
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -130,7 +132,7 @@ internal fun VictoryContent(
             verticalArrangement = Arrangement.spacedBy(Spacing.S),
         ) {
             if (hasNext) {
-                Button(
+                ExpressiveButton(
                     onClick = onNextLevel,
                     colors = ButtonDefaults.buttonColors(
                         containerColor = GamePalette3D.NeonEmerald,
@@ -149,7 +151,7 @@ internal fun VictoryContent(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(Spacing.S),
             ) {
-                OutlinedButton(
+                ExpressiveOutlinedButton(
                     onClick = onReplay,
                     border = BorderStroke(1.dp, GamePalette3D.NeonCyan),
                     modifier = Modifier
@@ -160,7 +162,7 @@ internal fun VictoryContent(
                     Spacer(modifier = Modifier.width(4.dp))
                     Text(stringResource(R.string.kora_game_rigioca), color = GamePalette3D.NeonCyan, fontWeight = FontWeight.Bold)
                 }
-                OutlinedButton(
+                ExpressiveOutlinedButton(
                     onClick = onReturnToMap,
                     border = BorderStroke(1.dp, GamePalette3D.GlassBorder),
                     modifier = Modifier
@@ -203,7 +205,7 @@ internal fun TimeUpContent(
             textAlign = TextAlign.Center,
         )
         Spacer(modifier = Modifier.height(Spacing.L))
-        Button(
+        ExpressiveButton(
             onClick = onReplay,
             colors = ButtonDefaults.buttonColors(
                 containerColor = GamePalette3D.NeonCyan,
@@ -218,7 +220,7 @@ internal fun TimeUpContent(
             Text(stringResource(R.string.kora_game_riprova_subito), fontWeight = FontWeight.ExtraBold)
         }
         Spacer(modifier = Modifier.height(Spacing.S))
-        OutlinedButton(
+        ExpressiveOutlinedButton(
             onClick = onReturnToMap,
             border = BorderStroke(1.dp, GamePalette3D.GlassBorder),
             modifier = Modifier
@@ -336,7 +338,7 @@ internal fun LessonReviewDialog(
                 lesson = level.lesson,
                 badgeText = "QUADERNO DELLA SCUOLA",
             )
-            Button(
+            ExpressiveButton(
                 onClick = onDismiss,
                 colors = ButtonDefaults.buttonColors(
                     containerColor = GamePalette3D.NeonCyan,

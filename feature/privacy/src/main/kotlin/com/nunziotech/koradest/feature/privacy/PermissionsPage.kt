@@ -1,6 +1,10 @@
 package com.nunziotech.koradest.feature.privacy
 
 import android.Manifest
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveButton
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveFilledTonalButton
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveOutlinedButton
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveTextButton
 import android.app.NotificationManager
 import android.content.Context
 import android.content.Intent
@@ -136,7 +140,7 @@ internal fun PermissionsPage(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            FilledTonalButton(
+            ExpressiveFilledTonalButton(
                 onClick = { pickingTime = true },
                 modifier = Modifier.fillMaxWidth().heightIn(min = Dimensions.MinTouchTarget),
             ) {
@@ -153,7 +157,7 @@ internal fun PermissionsPage(
             stringResource(if (allowed) R.string.permission_state_on else R.string.permission_state_off),
             if (allowed) Accent.PRIMARY else Accent.NEUTRAL,
         )
-        OutlinedButton(
+        ExpressiveOutlinedButton(
             onClick = {
                 context.openSafely(
                     Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
@@ -166,7 +170,7 @@ internal fun PermissionsPage(
         Granted.forEach { PermissionRow(it, Accent.SECONDARY) }
         GroupTitle(stringResource(R.string.permissions_never), Modifier.semantics { heading() })
         Never.forEach { PermissionRow(it, Accent.NEUTRAL) }
-        Button(
+        ExpressiveButton(
             onClick = {
                 context.openSafely(
                     Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, "package:${context.packageName}".toUri()),
@@ -239,13 +243,13 @@ private fun PaymentTimeDialog(
             }
         },
         confirmButton = {
-            TextButton(
+            ExpressiveTextButton(
                 onClick = { onConfirm(state.hour * MinutesPerHour + state.minute) },
                 modifier = Modifier.heightIn(min = Dimensions.MinTouchTarget),
             ) { Text(stringResource(R.string.payment_reminder_time_save)) }
         },
         dismissButton = {
-            TextButton(
+            ExpressiveTextButton(
                 onClick = onDismiss,
                 modifier = Modifier.heightIn(min = Dimensions.MinTouchTarget),
             ) { Text(stringResource(R.string.payment_reminder_time_cancel)) }

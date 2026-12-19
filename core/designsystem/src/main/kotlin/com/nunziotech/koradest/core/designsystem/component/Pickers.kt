@@ -60,7 +60,7 @@ fun DateField(
         isError = errorMessage != null,
         singleLine = true,
         trailingIcon = {
-            IconButton(onClick = { open = true }) {
+            ExpressiveIconButton(onClick = { open = true }) {
                 Icon(
                     imageVector = Icons.Filled.CalendarMonth,
                     contentDescription = stringResource(R.string.ds_pick_date, label),
@@ -79,7 +79,7 @@ fun DateField(
         DatePickerDialog(
             onDismissRequest = { open = false },
             confirmButton = {
-                TextButton(
+                ExpressiveTextButton(
                     onClick = {
                         state.selectedDateMillis?.let { millis ->
                             onValueChange(Instant.ofEpochMilli(millis).atZone(ZoneOffset.UTC).toLocalDate())
@@ -88,7 +88,7 @@ fun DateField(
                     },
                 ) { Text(stringResource(R.string.ds_confirm)) }
             },
-            dismissButton = { TextButton(onClick = { open = false }) { Text(stringResource(R.string.ds_cancel)) } },
+            dismissButton = { ExpressiveTextButton(onClick = { open = false }) { Text(stringResource(R.string.ds_cancel)) } },
         ) {
             DatePicker(state = state)
         }

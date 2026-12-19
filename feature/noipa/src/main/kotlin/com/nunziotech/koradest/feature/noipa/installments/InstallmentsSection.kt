@@ -1,6 +1,8 @@
 package com.nunziotech.koradest.feature.noipa.installments
 
 import androidx.compose.foundation.layout.Arrangement
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveLoading
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveOutlinedButton
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -219,7 +221,7 @@ private fun InstallmentsOverviewCard(
                 )
             }
             if (allPending.isNotEmpty()) {
-                OutlinedButton(
+                ExpressiveOutlinedButton(
                     onClick = onVerifyPending,
                     enabled = !verifying,
                     modifier = Modifier
@@ -228,9 +230,8 @@ private fun InstallmentsOverviewCard(
                         .heightIn(min = Dimensions.MinTouchTarget),
                 ) {
                     if (verifying) {
-                        CircularProgressIndicator(
+                        ExpressiveLoading(
                             modifier = Modifier.size(16.dp),
-                            strokeWidth = 2.dp,
                         )
                         Spacer(Modifier.width(Spacing.Xs))
                         Text(stringResource(R.string.noipa_installments_verifying))

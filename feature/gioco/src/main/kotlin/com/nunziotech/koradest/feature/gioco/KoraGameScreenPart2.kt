@@ -1,6 +1,8 @@
 package com.nunziotech.koradest.feature.gioco
 
 import androidx.compose.ui.res.stringResource
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveIconButton
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveButton
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -105,7 +107,7 @@ internal fun LevelMapContent(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(Spacing.S),
             ) {
-                IconButton(
+                ExpressiveIconButton(
                     onClick = onBack,
                     modifier = Modifier
                         .size(Dimensions.MinTouchTarget)
@@ -366,7 +368,7 @@ internal fun LevelMapContent(
                                 fontSize = 13.sp,
                                 textAlign = TextAlign.Center,
                             )
-                            Button(
+                            ExpressiveButton(
                                 onClick = { onStartLevel(1) },
                                 colors = ButtonDefaults.buttonColors(containerColor = GamePalette3D.NeonTeal),
                             ) {

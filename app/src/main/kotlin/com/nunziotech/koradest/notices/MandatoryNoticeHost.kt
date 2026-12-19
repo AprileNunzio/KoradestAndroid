@@ -1,6 +1,7 @@
 package com.nunziotech.koradest.notices
 
 import android.content.Intent
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveTextButton
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -51,14 +52,14 @@ fun MandatoryNoticeHost(viewModel: MandatoryNoticeViewModel = hiltViewModel()) {
             }
         },
         confirmButton = {
-            TextButton(
+            ExpressiveTextButton(
                 onClick = { viewModel.acknowledge(notice.id) },
                 modifier = Modifier.androidxMinTouch(),
             ) { Text(stringResource(R.string.notice_acknowledge)) }
         },
         dismissButton = notice.url?.let { url ->
             {
-                TextButton(
+                ExpressiveTextButton(
                     onClick = {
                         runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, url.toUri())) }
                     },

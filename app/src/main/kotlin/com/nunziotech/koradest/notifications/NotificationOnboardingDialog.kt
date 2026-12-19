@@ -1,6 +1,8 @@
 package com.nunziotech.koradest.notifications
 
 import android.Manifest
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveButton
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveTextButton
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -150,7 +152,7 @@ fun NotificationOnboardingHost(
             }
         },
         confirmButton = {
-            Button(
+            ExpressiveButton(
                 onClick = {
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !alreadyGranted) {
                         permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
@@ -163,7 +165,7 @@ fun NotificationOnboardingHost(
             }
         },
         dismissButton = {
-            TextButton(onClick = { viewModel.onCompleted(enabled = alreadyGranted) }) {
+            ExpressiveTextButton(onClick = { viewModel.onCompleted(enabled = alreadyGranted) }) {
                 Text(stringResource(R.string.notif_onboarding_later))
             }
         },

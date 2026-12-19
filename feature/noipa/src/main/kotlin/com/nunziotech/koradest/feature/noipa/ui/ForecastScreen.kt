@@ -1,6 +1,8 @@
 package com.nunziotech.koradest.feature.noipa.ui
 
 import androidx.compose.foundation.layout.Arrangement
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveLinearProgress
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveTextButton
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -112,10 +114,9 @@ private fun NextPaymentCard(forecast: NextPaymentForecast, hidden: Boolean) {
             LabelValue(stringResource(R.string.noipa_fc_next_absences), "-" + amount(forecast.absenceDeductionCents, hidden))
         }
         LabelValue(stringResource(R.string.noipa_fc_probability), "${forecast.probabilityPercent}%")
-        LinearProgressIndicator(
+        ExpressiveLinearProgress(
             progress = { forecast.probabilityPercent / 100f },
-            modifier = Modifier.fillMaxWidth(),
-        )
+            modifier = Modifier.fillMaxWidth())
     }
 }
 
@@ -151,7 +152,7 @@ private fun HalfNetCard(forecast: AdjustmentForecast, year: Int, hidden: Boolean
         stringResource(R.string.noipa_fc_half_title),
         stringResource(R.string.noipa_fc_half_hint),
     ) {
-        TextButton(onClick = { open = !open }, modifier = Modifier.heightIn(min = Dimensions.MinTouchTarget)) {
+        ExpressiveTextButton(onClick = { open = !open }, modifier = Modifier.heightIn(min = Dimensions.MinTouchTarget)) {
             Text(stringResource(if (open) R.string.noipa_fc_half_hide else R.string.noipa_fc_half_show))
         }
         if (open) {
@@ -174,10 +175,9 @@ private fun PositionCard(monthlyCents: Long?, periods: List<ServicePeriod>, stat
         monthlyCents?.let {
             LabelValue(stringResource(R.string.noipa_fc_position_amount), amount(it, state.amountsHidden))
         }
-        LinearProgressIndicator(
+        ExpressiveLinearProgress(
             progress = { eligibility.monthsServed.coerceAtMost(eligibility.monthsRequired).toFloat() / eligibility.monthsRequired },
-            modifier = Modifier.fillMaxWidth(),
-        )
+            modifier = Modifier.fillMaxWidth())
         if (eligibility.eligible) {
             Text(stringResource(R.string.noipa_fc_position_ok), style = MaterialTheme.typography.bodyLarge)
         } else {

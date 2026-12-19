@@ -1,6 +1,9 @@
 package com.nunziotech.koradest.feature.famiglia
 
 import androidx.annotation.StringRes
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveIconButton
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveButton
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveOutlinedButton
 import com.nunziotech.koradest.core.designsystem.help.HelpText
 import com.nunziotech.koradest.core.designsystem.help.HelpHeader
 import androidx.compose.foundation.layout.Arrangement
@@ -317,7 +320,7 @@ private fun FamigliaContent(state: FamigliaUiState, dashboard: FamilyDashboard, 
                         type = movementType,
                     )
                 }
-                IconButton(onClick = { onEvent(FamigliaEvent.RemoveTransaction(transaction.id)) }) {
+                ExpressiveIconButton(onClick = { onEvent(FamigliaEvent.RemoveTransaction(transaction.id)) }) {
                     Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.famiglia_delete))
                 }
             }
@@ -330,7 +333,7 @@ private fun FamigliaContent(state: FamigliaUiState, dashboard: FamilyDashboard, 
 @Composable
 private fun MonthSelector(label: String, onEvent: (FamigliaEvent) -> Unit) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-        IconButton(onClick = { onEvent(FamigliaEvent.PreviousMonth) }) {
+        ExpressiveIconButton(onClick = { onEvent(FamigliaEvent.PreviousMonth) }) {
             Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = stringResource(R.string.famiglia_previous_month))
         }
         Text(
@@ -341,7 +344,7 @@ private fun MonthSelector(label: String, onEvent: (FamigliaEvent) -> Unit) {
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f),
         )
-        IconButton(onClick = { onEvent(FamigliaEvent.NextMonth) }) {
+        ExpressiveIconButton(onClick = { onEvent(FamigliaEvent.NextMonth) }) {
             Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = stringResource(R.string.famiglia_next_month))
         }
     }
@@ -353,22 +356,22 @@ private enum class Sheet { TRANSACTION, ACCOUNT, BUDGET, GOAL }
 private fun Actions(state: FamigliaUiState, onEvent: (FamigliaEvent) -> Unit) {
     var sheet by remember { mutableStateOf<Sheet?>(null) }
     val hasAccounts = state.ledger.accounts.isNotEmpty()
-    Button(onClick = { sheet = Sheet.TRANSACTION }, enabled = hasAccounts, modifier = Modifier.fillMaxWidth()) {
+    ExpressiveButton(onClick = { sheet = Sheet.TRANSACTION }, enabled = hasAccounts, modifier = Modifier.fillMaxWidth()) {
         Text(stringResource(R.string.famiglia_add_transaction))
     }
-    OutlinedButton(onClick = { sheet = Sheet.ACCOUNT }, modifier = Modifier.fillMaxWidth()) {
+    ExpressiveOutlinedButton(onClick = { sheet = Sheet.ACCOUNT }, modifier = Modifier.fillMaxWidth()) {
         Text(stringResource(R.string.famiglia_add_account))
     }
-    OutlinedButton(onClick = { sheet = Sheet.BUDGET }, modifier = Modifier.fillMaxWidth()) {
+    ExpressiveOutlinedButton(onClick = { sheet = Sheet.BUDGET }, modifier = Modifier.fillMaxWidth()) {
         Text(stringResource(R.string.famiglia_set_budget))
     }
-    OutlinedButton(onClick = { sheet = Sheet.GOAL }, modifier = Modifier.fillMaxWidth()) {
+    ExpressiveOutlinedButton(onClick = { sheet = Sheet.GOAL }, modifier = Modifier.fillMaxWidth()) {
         Text(stringResource(R.string.famiglia_add_goal))
     }
-    OutlinedButton(onClick = { onEvent(FamigliaEvent.ImportSalary) }, enabled = hasAccounts, modifier = Modifier.fillMaxWidth()) {
+    ExpressiveOutlinedButton(onClick = { onEvent(FamigliaEvent.ImportSalary) }, enabled = hasAccounts, modifier = Modifier.fillMaxWidth()) {
         Text(stringResource(R.string.famiglia_import_salary))
     }
-    OutlinedButton(onClick = { onEvent(FamigliaEvent.ApplyRecurring) }, modifier = Modifier.fillMaxWidth()) {
+    ExpressiveOutlinedButton(onClick = { onEvent(FamigliaEvent.ApplyRecurring) }, modifier = Modifier.fillMaxWidth()) {
         Text(stringResource(R.string.famiglia_apply_recurring))
     }
     val close = { sheet = null }

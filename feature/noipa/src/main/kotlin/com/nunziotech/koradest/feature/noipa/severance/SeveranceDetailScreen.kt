@@ -1,6 +1,8 @@
 package com.nunziotech.koradest.feature.noipa.severance
 
 import androidx.compose.foundation.layout.Arrangement
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveLinearProgress
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveButton
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -68,7 +70,7 @@ internal fun SeveranceDetailScreen(
                     )
                 }
                 if (state.detailLoading) {
-                    item(key = "loading") { LinearProgressIndicator(modifier = Modifier.fillMaxWidth()) }
+                    item(key = "loading") { ExpressiveLinearProgress(modifier = Modifier.fillMaxWidth()) }
                 }
                 if (detail != null && detail.lines.isNotEmpty()) {
                     item(key = "monthly-title") {
@@ -94,7 +96,7 @@ internal fun SeveranceDetailScreen(
                 if (detail == null && !state.detailLoading) {
                     item(key = "missing") { Explanation(stringResource(R.string.noipa_severance_detail_missing)) }
                     item(key = "reload") {
-                        Button(
+                        ExpressiveButton(
                             onClick = { onEvent(NoipaEvent.SeveranceSelected(file.detailId)) },
                             modifier = Modifier.fillMaxWidth().heightIn(min = Dimensions.MinTouchTarget),
                         ) { Text(stringResource(R.string.noipa_update)) }

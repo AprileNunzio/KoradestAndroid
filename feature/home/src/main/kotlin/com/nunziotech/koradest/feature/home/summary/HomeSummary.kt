@@ -1,6 +1,7 @@
 package com.nunziotech.koradest.feature.home.summary
 
 import androidx.compose.foundation.Canvas
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveIconButton
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -118,7 +119,7 @@ internal fun HeroCard(
                     )
                 }
             }
-            IconButton(onClick = onOpenSearch) {
+            ExpressiveIconButton(onClick = onOpenSearch) {
                 Icon(
                     imageVector = Icons.Filled.Search,
                     contentDescription = stringResource(R.string.search_title),
@@ -126,7 +127,7 @@ internal fun HeroCard(
                 )
             }
             if (showAmountsToggle) {
-                IconButton(onClick = onToggleAmounts) {
+                ExpressiveIconButton(onClick = onToggleAmounts) {
                     Icon(
                         imageVector = if (amountsHidden) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
                         contentDescription = stringResource(

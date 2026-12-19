@@ -1,6 +1,7 @@
 package com.nunziotech.koradest.feature.servizi.career.summary
 
 import androidx.compose.foundation.layout.Arrangement
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveLinearProgress
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -94,12 +95,12 @@ private fun MilestoneRow(item: Profile24MonthsMilestone) {
                 Pill(text = badgeText, accent = badgeAccent)
             }
         }
-        LinearProgressIndicator(
+        ExpressiveLinearProgress(
+            wavy = false,
             progress = { if (item.status == Milestone24Status.PERMANENT_ROLE) 1f else item.progress },
             modifier = Modifier
                 .fillMaxWidth()
                 .height(8.dp),
-            drawStopIndicator = {},
         )
         val detail = when (item.status) {
             Milestone24Status.PERMANENT_ROLE -> stringResource(

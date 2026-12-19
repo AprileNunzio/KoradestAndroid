@@ -1,6 +1,8 @@
 package com.nunziotech.koradest.feature.noipa
 
 import android.annotation.SuppressLint
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveButton
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveOutlinedButton
 import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.Intent
@@ -168,7 +170,7 @@ internal fun LoginScreen(
                 modifier = Modifier.padding(Spacing.M),
                 horizontalSpacing = Spacing.S,
                 first = { itemModifier ->
-                    OutlinedButton(
+                    ExpressiveOutlinedButton(
                         onClick = onCancelled,
                         modifier = itemModifier.heightIn(min = Dimensions.MinTouchTarget),
                     ) {
@@ -180,7 +182,7 @@ internal fun LoginScreen(
                     }
                 },
                 second = { itemModifier ->
-                    Button(
+                    ExpressiveButton(
                         onClick = onCompleted,
                         enabled = !busy,
                         modifier = itemModifier.heightIn(min = Dimensions.MinTouchTarget),

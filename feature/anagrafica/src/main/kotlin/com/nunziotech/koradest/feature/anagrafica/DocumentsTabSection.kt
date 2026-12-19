@@ -1,6 +1,9 @@
 package com.nunziotech.koradest.feature.anagrafica
 
 import androidx.annotation.StringRes
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveIconButton
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveFilledTonalButton
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveTextButton
 import com.nunziotech.koradest.core.designsystem.help.HelpText
 import com.nunziotech.koradest.core.designsystem.help.HelpHeader
 import androidx.compose.foundation.layout.Arrangement
@@ -80,7 +83,7 @@ internal fun DocumentsTabSection(
         )
     }
 
-    FilledTonalButton(
+    ExpressiveFilledTonalButton(
         onClick = { showAddDialog = true },
         modifier = Modifier.fillMaxWidth().heightIn(min = Dimensions.MinTouchTarget),
     ) {
@@ -116,7 +119,7 @@ internal fun DocumentsTabSection(
                     doc.issuer,
                 ),
                 trailing = {
-                    IconButton(onClick = { onEvent(AnagraficaEvent.RemoveDocument(doc.id)) }) {
+                    ExpressiveIconButton(onClick = { onEvent(AnagraficaEvent.RemoveDocument(doc.id)) }) {
                         Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.anagrafica_delete))
                     }
                 },
@@ -191,7 +194,7 @@ private fun AddDocumentDialog(
             }
         },
         confirmButton = {
-            TextButton(
+            ExpressiveTextButton(
                 enabled = ready,
                 onClick = {
                     val issued = issuedOn ?: return@TextButton
@@ -210,7 +213,7 @@ private fun AddDocumentDialog(
             ) { Text(stringResource(R.string.anagrafica_confirm)) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.anagrafica_cancel)) }
+            ExpressiveTextButton(onClick = onDismiss) { Text(stringResource(R.string.anagrafica_cancel)) }
         },
     )
 }

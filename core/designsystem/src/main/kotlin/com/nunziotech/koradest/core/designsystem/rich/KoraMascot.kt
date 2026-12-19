@@ -1,6 +1,9 @@
 package com.nunziotech.koradest.core.designsystem.rich
 
 import androidx.compose.ui.res.stringResource
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveIconButton
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveButton
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveFilledTonalButton
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -267,7 +270,7 @@ fun KoraAssistantOverlay(
                                     fontWeight = FontWeight.Bold,
                                 )
                             }
-                            IconButton(
+                            ExpressiveIconButton(
                                 onClick = { expanded = false },
                                 modifier = Modifier.size(Dimensions.MinTouchTarget),
                             ) {
@@ -283,7 +286,7 @@ fun KoraAssistantOverlay(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         if (actionLabel != null && onAction != null) {
-                            FilledTonalButton(
+                            ExpressiveFilledTonalButton(
                                 onClick = {
                                     expanded = false
                                     onAction()
@@ -296,7 +299,7 @@ fun KoraAssistantOverlay(
                             }
                         }
                         if (onPlay != null) {
-                            Button(
+                            ExpressiveButton(
                                 onClick = {
                                     expanded = false
                                     onPlay()

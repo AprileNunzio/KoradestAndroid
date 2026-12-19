@@ -1,6 +1,7 @@
 package com.nunziotech.koradest.feature.home.autofill
 
 import androidx.compose.foundation.layout.Arrangement
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveButton
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -82,7 +83,7 @@ fun AutoFillRoute(onBack: () -> Unit, modifier: Modifier = Modifier, viewModel: 
                         ProposalRow(proposal, proposal.id !in state.skipped) { viewModel.toggle(proposal.id) }
                     }
                     item(key = "apply") {
-                        Button(
+                        ExpressiveButton(
                             onClick = viewModel::apply,
                             enabled = !state.busy && state.selected.isNotEmpty(),
                             modifier = Modifier.fillMaxWidth().heightIn(min = Dimensions.MinTouchTarget),

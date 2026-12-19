@@ -1,6 +1,7 @@
 package com.nunziotech.koradest.boot
 
 import androidx.compose.animation.core.Animatable
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveLinearProgress
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -197,12 +198,12 @@ internal fun BootContent(
                 )
             }
             Spacer(Modifier.height(16.dp))
-            LinearProgressIndicator(
+            ExpressiveLinearProgress(
+                wavy = false,
                 progress = { progress },
                 modifier = Modifier.width(180.dp).height(4.dp),
                 color = BootMint,
                 trackColor = Color.White.copy(alpha = 0.15f),
-                drawStopIndicator = {},
             )
         }
     }

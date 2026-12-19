@@ -1,6 +1,7 @@
 package com.nunziotech.koradest.feature.servizi.career
 
 import androidx.compose.foundation.layout.Arrangement
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveTextButton
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.rememberScrollState
@@ -77,12 +78,12 @@ internal fun PolisImportDialog(preview: PolisPreview, onEvent: (CareerEvent) -> 
             }
         },
         confirmButton = {
-            TextButton(onClick = { onEvent(CareerEvent.PolisConfirmed) }) {
+            ExpressiveTextButton(onClick = { onEvent(CareerEvent.PolisConfirmed) }) {
                 Text(stringResource(R.string.career_import_confirm))
             }
         },
         dismissButton = {
-            TextButton(onClick = { onEvent(CareerEvent.PolisDismissed) }) {
+            ExpressiveTextButton(onClick = { onEvent(CareerEvent.PolisDismissed) }) {
                 Text(stringResource(R.string.career_cancel))
             }
         },

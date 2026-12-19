@@ -1,6 +1,10 @@
 package com.nunziotech.koradest.feature.noipa.ui
 
 import androidx.activity.compose.BackHandler
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveLinearProgress
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveLoading
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveIconButton
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveButton
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -69,7 +73,7 @@ internal fun NoipaHome(state: NoipaUiState, snackbar: SnackbarHostState, onEvent
         snackbarHostState = snackbar,
         actions = {
             if (state.hasData) {
-                IconButton(onClick = { onEvent(NoipaEvent.AmountsToggled) }) {
+                ExpressiveIconButton(onClick = { onEvent(NoipaEvent.AmountsToggled) }) {
                     Icon(
                         imageVector = if (state.amountsHidden) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
                         contentDescription = stringResource(
@@ -110,13 +114,12 @@ private fun Dashboard(state: NoipaUiState, onEvent: (NoipaEvent) -> Unit) {
         }
         if (state.busy) {
             if (state.syncProgress.active && state.syncProgress.completedSteps > 0) {
-                LinearProgressIndicator(
+                ExpressiveLinearProgress(
                     progress = { state.syncProgress.fraction },
                     modifier = Modifier.fillMaxWidth(),
-                    drawStopIndicator = {},
                 )
             } else {
-                LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                ExpressiveLinearProgress(modifier = Modifier.fillMaxWidth())
             }
         }
         AnimatedContent(
@@ -214,11 +217,11 @@ private fun Welcome(state: NoipaUiState, onEvent: (NoipaEvent) -> Unit) {
                         verticalArrangement = Arrangement.spacedBy(Spacing.S),
                         modifier = Modifier.fillMaxWidth(),
                     ) {
-                        CircularProgressIndicator()
+                        ExpressiveLoading()
                         Text(liveSyncStageText(state.syncProgress))
                     }
                 } else if (state.session is SessionState.Active) {
-                    Button(
+                    ExpressiveButton(
                         onClick = { onEvent(NoipaEvent.RefreshClicked) },
                         modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
                     ) { Text(stringResource(R.string.noipa_update)) }

@@ -1,6 +1,7 @@
 package com.nunziotech.koradest.feature.servizi.career.titles
 
 import androidx.compose.foundation.layout.Arrangement
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveSwitch
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -8,7 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.FilterChip
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveFilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SnackbarHostState
@@ -132,7 +133,7 @@ internal fun TitleFormScreen(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(stringResource(R.string.career_title_honors), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
-                Switch(checked = form.honors, onCheckedChange = null)
+                ExpressiveSwitch(checked = form.honors, onCheckedChange = null)
             }
         } else {
             OutlinedTextField(
@@ -175,7 +176,7 @@ internal fun TitleFormScreen(
                 ) {
                     AtaProfile.entries.filterNot { it == AtaProfile.SCHOOL_OPERATOR }.forEach { profile ->
                         val selected = profile in form.firstDeclaredDecreeByProfile
-                        FilterChip(
+                        ExpressiveFilterChip(
                             selected = selected,
                             onClick = {
                                 val next = if (selected) {

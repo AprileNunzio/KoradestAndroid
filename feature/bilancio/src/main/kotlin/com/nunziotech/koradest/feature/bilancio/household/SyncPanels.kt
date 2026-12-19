@@ -1,6 +1,11 @@
 package com.nunziotech.koradest.feature.bilancio.household
 
 import androidx.compose.foundation.layout.Arrangement
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveSwitch
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveIconButton
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveButton
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveFilledTonalButton
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveOutlinedButton
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -85,15 +90,15 @@ internal fun ConflictsSection(
                             modifier = Modifier.fillMaxWidth(),
                             verticalArrangement = Arrangement.spacedBy(Spacing.Xs),
                         ) {
-                            FilledTonalButton(
+                            ExpressiveFilledTonalButton(
                                 onClick = { onEvent(BudgetEvent.ResolveSyncConflict(conflict.id, ConflictResolution.KEEP_LOCAL)) },
                                 modifier = Modifier.fillMaxWidth(),
                             ) { Text(stringResource(R.string.sync_keep_mine)) }
-                            FilledTonalButton(
+                            ExpressiveFilledTonalButton(
                                 onClick = { onEvent(BudgetEvent.ResolveSyncConflict(conflict.id, ConflictResolution.KEEP_REMOTE)) },
                                 modifier = Modifier.fillMaxWidth(),
                             ) { Text(stringResource(R.string.sync_keep_partner)) }
-                            OutlinedButton(
+                            ExpressiveOutlinedButton(
                                 onClick = { onEvent(BudgetEvent.ResolveSyncConflict(conflict.id, ConflictResolution.KEEP_BOTH)) },
                                 modifier = Modifier.fillMaxWidth(),
                             ) { Text(stringResource(R.string.sync_keep_both)) }
@@ -103,15 +108,15 @@ internal fun ConflictsSection(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(Spacing.Xxs),
                         ) {
-                            FilledTonalButton(
+                            ExpressiveFilledTonalButton(
                                 onClick = { onEvent(BudgetEvent.ResolveSyncConflict(conflict.id, ConflictResolution.KEEP_LOCAL)) },
                                 modifier = Modifier.weight(1f),
                             ) { Text(stringResource(R.string.sync_keep_mine), maxLines = 1, overflow = TextOverflow.Ellipsis) }
-                            FilledTonalButton(
+                            ExpressiveFilledTonalButton(
                                 onClick = { onEvent(BudgetEvent.ResolveSyncConflict(conflict.id, ConflictResolution.KEEP_REMOTE)) },
                                 modifier = Modifier.weight(1f),
                             ) { Text(stringResource(R.string.sync_keep_partner), maxLines = 1, overflow = TextOverflow.Ellipsis) }
-                            OutlinedButton(
+                            ExpressiveOutlinedButton(
                                 onClick = { onEvent(BudgetEvent.ResolveSyncConflict(conflict.id, ConflictResolution.KEEP_BOTH)) },
                                 modifier = Modifier.weight(1f),
                             ) { Text(stringResource(R.string.sync_keep_both), maxLines = 1, overflow = TextOverflow.Ellipsis) }
@@ -144,7 +149,7 @@ internal fun P2pSyncSection(state: BudgetUiState, onEvent: (BudgetEvent) -> Unit
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-                Switch(
+                ExpressiveSwitch(
                     checked = sync.scanning,
                     onCheckedChange = { onEvent(BudgetEvent.ToggleLanDiscovery(it)) },
                 )
@@ -160,7 +165,7 @@ internal fun P2pSyncSection(state: BudgetUiState, onEvent: (BudgetEvent) -> Unit
             ResponsiveRowOrColumn(
                 horizontalSpacing = Spacing.Xs,
                 first = { itemModifier ->
-                    Button(
+                    ExpressiveButton(
                         onClick = { onEvent(BudgetEvent.StartPairingHost) },
                         modifier = itemModifier,
                     ) {
@@ -169,7 +174,7 @@ internal fun P2pSyncSection(state: BudgetUiState, onEvent: (BudgetEvent) -> Unit
                     }
                 },
                 second = { itemModifier ->
-                    FilledTonalButton(
+                    ExpressiveFilledTonalButton(
                         onClick = { showPairDialog = true },
                         modifier = itemModifier,
                     ) {
@@ -212,14 +217,14 @@ internal fun P2pSyncSection(state: BudgetUiState, onEvent: (BudgetEvent) -> Unit
                                     horizontalArrangement = Arrangement.spacedBy(Spacing.Xs, Alignment.End),
                                     verticalAlignment = Alignment.CenterVertically,
                                 ) {
-                                    FilledTonalButton(
+                                    ExpressiveFilledTonalButton(
                                         enabled = discovered != null && !sync.syncing,
                                         onClick = { onEvent(BudgetEvent.SyncWithPeer(peer.peerId)) },
                                     ) {
                                         Icon(Icons.Filled.Sync, contentDescription = null, modifier = Modifier.padding(end = Spacing.Xxs))
                                         Text(stringResource(R.string.sync_now))
                                     }
-                                    IconButton(onClick = { onEvent(BudgetEvent.RemoveTrustedPeer(peer.peerId)) }) {
+                                    ExpressiveIconButton(onClick = { onEvent(BudgetEvent.RemoveTrustedPeer(peer.peerId)) }) {
                                         Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.budget_delete))
                                     }
                                 }
@@ -245,14 +250,14 @@ internal fun P2pSyncSection(state: BudgetUiState, onEvent: (BudgetEvent) -> Unit
                                     )
                                 }
                                 Row(verticalAlignment = Alignment.CenterVertically) {
-                                    FilledTonalButton(
+                                    ExpressiveFilledTonalButton(
                                         enabled = discovered != null && !sync.syncing,
                                         onClick = { onEvent(BudgetEvent.SyncWithPeer(peer.peerId)) },
                                     ) {
                                         Icon(Icons.Filled.Sync, contentDescription = null, modifier = Modifier.padding(end = Spacing.Xxs))
                                         Text(stringResource(R.string.sync_now))
                                     }
-                                    IconButton(onClick = { onEvent(BudgetEvent.RemoveTrustedPeer(peer.peerId)) }) {
+                                    ExpressiveIconButton(onClick = { onEvent(BudgetEvent.RemoveTrustedPeer(peer.peerId)) }) {
                                         Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.budget_delete))
                                     }
                                 }
@@ -268,7 +273,7 @@ internal fun P2pSyncSection(state: BudgetUiState, onEvent: (BudgetEvent) -> Unit
                                 style = MaterialTheme.typography.bodySmall,
                                 modifier = Modifier.weight(1f),
                             )
-                            Switch(
+                            ExpressiveSwitch(
                                 checked = peer.autoSyncEnabled,
                                 onCheckedChange = { onEvent(BudgetEvent.TogglePeerAutoSync(peer.peerId, it)) },
                             )

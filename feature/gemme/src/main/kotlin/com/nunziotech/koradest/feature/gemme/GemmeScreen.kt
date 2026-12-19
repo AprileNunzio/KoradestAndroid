@@ -1,6 +1,7 @@
 package com.nunziotech.koradest.feature.gemme
 
 import androidx.compose.animation.core.Animatable
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveLinearProgress
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
@@ -184,12 +185,11 @@ internal fun Header(state: GemmeState) {
             }
             val progress = (state.score.toFloat() / state.level.targetScore).coerceIn(0f, 1f)
             val progressLabel = stringResource(R.string.gemme_score, state.score, state.level.targetScore)
-            LinearProgressIndicator(
+            ExpressiveLinearProgress(
                 progress = { progress },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .semantics { contentDescription = progressLabel },
-            )
+                    .semantics { contentDescription = progressLabel })
             Text(text = progressLabel, style = MaterialTheme.typography.bodyMedium)
         }
     }

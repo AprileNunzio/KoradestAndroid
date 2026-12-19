@@ -1,6 +1,9 @@
 package com.nunziotech.koradest.feature.anagrafica
 
 import androidx.annotation.StringRes
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveSwitch
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveButton
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveFilledTonalButton
 import com.nunziotech.koradest.core.designsystem.help.HelpText
 import com.nunziotech.koradest.core.designsystem.help.HelpHeader
 import androidx.compose.foundation.layout.Arrangement
@@ -151,7 +154,7 @@ private fun PersonalDataTabContent(state: AnagraficaUiState, onEvent: (Anagrafic
         progress = state.personalCompletenessPercent / 100f,
     )
     if (state.noipaAvailable) {
-        FilledTonalButton(
+        ExpressiveFilledTonalButton(
             onClick = { onEvent(AnagraficaEvent.ImportFromNoipa) },
             modifier = Modifier.fillMaxWidth().heightIn(min = Dimensions.MinTouchTarget),
         ) {
@@ -190,7 +193,7 @@ private fun PersonalDataTabContent(state: AnagraficaUiState, onEvent: (Anagrafic
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        Switch(checked = state.domicileDiffersFromResidence, onCheckedChange = null)
+        ExpressiveSwitch(checked = state.domicileDiffersFromResidence, onCheckedChange = null)
     }
     if (state.domicileDiffersFromResidence) {
         AddressSection(
@@ -208,7 +211,7 @@ private fun PersonalDataTabContent(state: AnagraficaUiState, onEvent: (Anagrafic
         label = stringResource(R.string.anagrafica_notes),
         singleLine = false,
     )
-    Button(
+    ExpressiveButton(
         onClick = { onEvent(AnagraficaEvent.Save) },
         enabled = !state.saving,
         modifier = Modifier.fillMaxWidth().heightIn(min = Dimensions.MinTouchTarget),

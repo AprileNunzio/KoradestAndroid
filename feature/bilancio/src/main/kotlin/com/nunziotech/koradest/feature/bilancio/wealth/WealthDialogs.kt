@@ -1,6 +1,9 @@
 package com.nunziotech.koradest.feature.bilancio.wealth
 
 import androidx.compose.foundation.layout.Arrangement
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveSwitch
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveButton
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveTextButton
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -99,12 +102,12 @@ internal fun NewGoalDialog(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(stringResource(R.string.wealth_sinking_fund_toggle), modifier = Modifier.weight(1f))
-                    Switch(checked = sinking, onCheckedChange = { sinking = it })
+                    ExpressiveSwitch(checked = sinking, onCheckedChange = { sinking = it })
                 }
             }
         },
         confirmButton = {
-            Button(
+            ExpressiveButton(
                 enabled = name.isNotBlank() && targetCents > 0L,
                 onClick = {
                     val months = monthsText.toLongOrNull()?.coerceIn(1L, 360L)
@@ -121,7 +124,7 @@ internal fun NewGoalDialog(
                 },
             ) { Text(stringResource(R.string.budget_save)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.budget_cancel)) } },
+        dismissButton = { ExpressiveTextButton(onClick = onDismiss) { Text(stringResource(R.string.budget_cancel)) } },
     )
 }
 
@@ -171,12 +174,12 @@ internal fun ContributeGoalDialog(
             }
         },
         confirmButton = {
-            Button(
+            ExpressiveButton(
                 enabled = amountCents > 0L,
                 onClick = { onConfirm(amountCents, selectedMember, note.trim()) },
             ) { Text(stringResource(R.string.budget_save)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.budget_cancel)) } },
+        dismissButton = { ExpressiveTextButton(onClick = onDismiss) { Text(stringResource(R.string.budget_cancel)) } },
     )
 }
 
@@ -233,7 +236,7 @@ internal fun NewAssetDialog(
             }
         },
         confirmButton = {
-            Button(
+            ExpressiveButton(
                 enabled = name.isNotBlank() && valueCents > 0L,
                 onClick = {
                     onSave(
@@ -248,7 +251,7 @@ internal fun NewAssetDialog(
                 },
             ) { Text(stringResource(R.string.budget_save)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.budget_cancel)) } },
+        dismissButton = { ExpressiveTextButton(onClick = onDismiss) { Text(stringResource(R.string.budget_cancel)) } },
     )
 }
 

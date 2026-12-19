@@ -1,6 +1,10 @@
 package com.nunziotech.koradest.feature.korapet
 
 import androidx.annotation.StringRes
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveLinearProgress
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveButton
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveFilledTonalButton
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveOutlinedButton
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -186,10 +190,9 @@ private fun PetHeader(state: PetUiState, reduced: Boolean) {
                 val span = next.minXp - pet.stage.minXp
                 val progress = ((pet.xp - pet.stage.minXp).toFloat() / span).coerceIn(0f, 1f)
                 val label = stringResource(R.string.pet_xp_progress, pet.xp, next.minXp)
-                LinearProgressIndicator(
+                ExpressiveLinearProgress(
                     progress = { progress },
-                    modifier = Modifier.fillMaxWidth().semantics { contentDescription = label },
-                )
+                    modifier = Modifier.fillMaxWidth().semantics { contentDescription = label })
                 Text(text = label, style = MaterialTheme.typography.bodySmall)
             } else {
                 Text(text = stringResource(R.string.pet_max_stage), style = MaterialTheme.typography.bodySmall)
@@ -296,10 +299,9 @@ private fun StatBar(@StringRes label: Int, value: Int) {
             Text(text = name, style = MaterialTheme.typography.bodyMedium)
             Text(text = "$value%", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
         }
-        LinearProgressIndicator(
+        ExpressiveLinearProgress(
             progress = { value / PetState.Max.toFloat() },
-            modifier = Modifier.fillMaxWidth(),
-        )
+            modifier = Modifier.fillMaxWidth())
     }
 }
 
@@ -313,7 +315,7 @@ private fun ActionButton(
     modifier: Modifier = Modifier,
 ) {
     val name = stringResource(label)
-    FilledTonalButton(
+    ExpressiveFilledTonalButton(
         onClick = onClick,
         modifier = modifier
             .heightIn(min = Dimensions.MinTouchTarget)
@@ -353,11 +355,11 @@ private fun QuizDialog(quiz: QuizState, onAnswer: (Int) -> Unit, onClose: () -> 
                     val showResult = quiz.answered
                     val optionModifier = Modifier.fillMaxWidth().heightIn(min = Dimensions.MinTouchTarget)
                     if (showResult && (chosen || isCorrect)) {
-                        Button(onClick = {}, enabled = false, modifier = optionModifier) {
+                        ExpressiveButton(onClick = {}, enabled = false, modifier = optionModifier) {
                             Text(stringResource(option))
                         }
                     } else {
-                        OutlinedButton(
+                        ExpressiveOutlinedButton(
                             onClick = { onAnswer(index) },
                             enabled = !showResult,
                             modifier = optionModifier,
@@ -377,7 +379,7 @@ private fun QuizDialog(quiz: QuizState, onAnswer: (Int) -> Unit, onClose: () -> 
         },
         confirmButton = {
             if (quiz.answered) {
-                Button(onClick = onClose, modifier = Modifier.heightIn(min = Dimensions.MinTouchTarget)) {
+                ExpressiveButton(onClick = onClose, modifier = Modifier.heightIn(min = Dimensions.MinTouchTarget)) {
                     Text(stringResource(R.string.pet_quiz_close))
                 }
             }
@@ -392,7 +394,7 @@ private fun EvolutionDialog(stage: PetStage, onDismiss: () -> Unit) {
         title = { Text(stringResource(R.string.pet_evolution_title)) },
         text = { Text(stringResource(R.string.pet_evolution_message, stringResource(stageName(stage)))) },
         confirmButton = {
-            Button(onClick = onDismiss, modifier = Modifier.heightIn(min = Dimensions.MinTouchTarget)) {
+            ExpressiveButton(onClick = onDismiss, modifier = Modifier.heightIn(min = Dimensions.MinTouchTarget)) {
                 Text(stringResource(R.string.pet_quiz_close))
             }
         },

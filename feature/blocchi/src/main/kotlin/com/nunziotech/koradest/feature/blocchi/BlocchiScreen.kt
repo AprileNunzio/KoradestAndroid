@@ -1,6 +1,10 @@
 package com.nunziotech.koradest.feature.blocchi
 
 import androidx.compose.foundation.gestures.detectTapGestures
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveIconButton
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveButton
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveOutlinedButton
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveTextButton
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -121,7 +125,7 @@ fun BlocchiScreen(
         onBack = onBack,
         actions = {
             val paused = state.phase == BlocchiPhase.Paused
-            IconButton(
+            ExpressiveIconButton(
                 onClick = onTogglePause,
                 modifier = Modifier.defaultMinSize(Dimensions.MinTouchTarget, Dimensions.MinTouchTarget),
             ) {
@@ -344,7 +348,7 @@ private fun LessonDialog(level: Int, onContinue: () -> Unit) {
             }
         },
         confirmButton = {
-            Button(onClick = onContinue, modifier = Modifier.heightIn(min = Dimensions.MinTouchTarget)) {
+            ExpressiveButton(onClick = onContinue, modifier = Modifier.heightIn(min = Dimensions.MinTouchTarget)) {
                 Text(stringResource(R.string.blocchi_lesson_continue))
             }
         },
@@ -358,12 +362,12 @@ private fun PausedDialog(onResume: () -> Unit, onBack: () -> Unit) {
         title = { Text(stringResource(R.string.blocchi_paused_title)) },
         text = { Text(stringResource(R.string.blocchi_hint)) },
         confirmButton = {
-            Button(onClick = onResume, modifier = Modifier.heightIn(min = Dimensions.MinTouchTarget)) {
+            ExpressiveButton(onClick = onResume, modifier = Modifier.heightIn(min = Dimensions.MinTouchTarget)) {
                 Text(stringResource(R.string.blocchi_resume))
             }
         },
         dismissButton = {
-            TextButton(onClick = onBack, modifier = Modifier.heightIn(min = Dimensions.MinTouchTarget)) {
+            ExpressiveTextButton(onClick = onBack, modifier = Modifier.heightIn(min = Dimensions.MinTouchTarget)) {
                 Text(stringResource(R.string.blocchi_back))
             }
         },
@@ -377,12 +381,12 @@ private fun GameOverDialog(state: BlocchiState, onRestart: () -> Unit, onBack: (
         title = { Text(stringResource(R.string.blocchi_game_over_title)) },
         text = { Text(stringResource(R.string.blocchi_game_over_message, state.score, state.level)) },
         confirmButton = {
-            Button(onClick = onRestart, modifier = Modifier.heightIn(min = Dimensions.MinTouchTarget)) {
+            ExpressiveButton(onClick = onRestart, modifier = Modifier.heightIn(min = Dimensions.MinTouchTarget)) {
                 Text(stringResource(R.string.blocchi_new_game))
             }
         },
         dismissButton = {
-            OutlinedButton(onClick = onBack, modifier = Modifier.heightIn(min = Dimensions.MinTouchTarget)) {
+            ExpressiveOutlinedButton(onClick = onBack, modifier = Modifier.heightIn(min = Dimensions.MinTouchTarget)) {
                 Text(stringResource(R.string.blocchi_back))
             }
         },

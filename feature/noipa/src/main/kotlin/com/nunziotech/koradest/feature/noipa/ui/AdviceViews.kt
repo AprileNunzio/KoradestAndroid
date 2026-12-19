@@ -1,6 +1,7 @@
 package com.nunziotech.koradest.feature.noipa.ui
 
 import androidx.compose.animation.AnimatedVisibility
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveFilledTonalButton
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -158,7 +159,7 @@ internal fun MentorHeader(count: Int, modifier: Modifier = Modifier, onClick: ()
 
 @Composable
 internal fun AnalysisButton(modifier: Modifier = Modifier, onClick: () -> Unit) {
-    FilledTonalButton(
+    ExpressiveFilledTonalButton(
         onClick = onClick,
         modifier = modifier.fillMaxWidth().heightIn(min = Dimensions.MinTouchTarget),
     ) {
@@ -169,7 +170,7 @@ internal fun AnalysisButton(modifier: Modifier = Modifier, onClick: () -> Unit) 
 
 @Composable
 internal fun ForecastButton(modifier: Modifier = Modifier, onClick: () -> Unit) {
-    FilledTonalButton(
+    ExpressiveFilledTonalButton(
         onClick = onClick,
         modifier = modifier.fillMaxWidth().heightIn(min = Dimensions.MinTouchTarget),
     ) {

@@ -1,6 +1,8 @@
 package com.nunziotech.koradest.feature.privacy
 
 import androidx.compose.foundation.layout.Arrangement
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveButton
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveTextButton
 import com.nunziotech.koradest.core.designsystem.help.HelpText
 import com.nunziotech.koradest.core.designsystem.help.HelpHeader
 import androidx.compose.foundation.layout.Column
@@ -42,7 +44,7 @@ internal fun ErasureSection(onErased: () -> Unit, viewModel: ErasureViewModel = 
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = Spacing.M),
         )
-        Button(
+        ExpressiveButton(
             onClick = { viewModel.onEvent(ErasureEvent.Open) },
             colors = ButtonDefaults.buttonColors(
                 containerColor = MaterialTheme.colorScheme.error,
@@ -77,13 +79,13 @@ internal fun ErasureSection(onErased: () -> Unit, viewModel: ErasureViewModel = 
                 }
             },
             confirmButton = {
-                TextButton(
+                ExpressiveTextButton(
                     onClick = { viewModel.onEvent(ErasureEvent.Confirm) },
                     enabled = state.confirmed && !state.erasing,
                 ) { Text(stringResource(R.string.erasure_confirm)) }
             },
             dismissButton = {
-                TextButton(onClick = { viewModel.onEvent(ErasureEvent.Dismiss) }, enabled = !state.erasing) {
+                ExpressiveTextButton(onClick = { viewModel.onEvent(ErasureEvent.Dismiss) }, enabled = !state.erasing) {
                     Text(stringResource(R.string.erasure_cancel))
                 }
             },

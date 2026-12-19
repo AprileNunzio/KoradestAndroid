@@ -1,6 +1,9 @@
 package com.nunziotech.koradest.feature.privacy
 
 import androidx.activity.compose.rememberLauncherForActivityResult
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveLoading
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveButton
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveOutlinedButton
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -47,7 +50,7 @@ internal fun RestoreSection(viewModel: RestoreViewModel = hiltViewModel()) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = Spacing.M),
         )
-        OutlinedButton(
+        ExpressiveOutlinedButton(
             onClick = { picker.launch(arrayOf("*/*")) },
             enabled = !state.busy,
             modifier = Modifier.fillMaxWidth().heightIn(min = Dimensions.MinTouchTarget),
@@ -71,26 +74,26 @@ internal fun RestoreSection(viewModel: RestoreViewModel = hiltViewModel()) {
                 label = stringResource(R.string.restore_passphrase),
                 errorMessage = stringResource(R.string.restore_error_empty).takeIf { state.invalidPassphrase },
             )
-            Button(
+            ExpressiveButton(
                 onClick = { viewModel.onEvent(RestoreEvent.InspectClicked) },
                 enabled = !state.busy,
                 modifier = Modifier.fillMaxWidth().heightIn(min = Dimensions.MinTouchTarget),
             ) {
-                if (state.busy) CircularProgressIndicator(modifier = Modifier.padding(end = Spacing.Xs))
+                if (state.busy) ExpressiveLoading(modifier = Modifier.padding(end = Spacing.Xs))
                 Text(stringResource(R.string.restore_inspect))
             }
         }
         state.preview?.let { summary ->
             BackupPreviewCard(summary)
-            Button(
+            ExpressiveButton(
                 onClick = { viewModel.onEvent(RestoreEvent.RestoreRequested) },
                 enabled = !state.busy,
                 modifier = Modifier.fillMaxWidth().heightIn(min = Dimensions.MinTouchTarget),
             ) {
-                if (state.busy) CircularProgressIndicator(modifier = Modifier.padding(end = Spacing.Xs))
+                if (state.busy) ExpressiveLoading(modifier = Modifier.padding(end = Spacing.Xs))
                 Text(stringResource(R.string.restore_action))
             }
-            OutlinedButton(
+            ExpressiveOutlinedButton(
                 onClick = { viewModel.onEvent(RestoreEvent.ClearPreview) },
                 enabled = !state.busy,
                 modifier = Modifier.fillMaxWidth().heightIn(min = Dimensions.MinTouchTarget),

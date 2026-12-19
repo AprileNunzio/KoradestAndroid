@@ -1,6 +1,9 @@
 package com.nunziotech.koradest.feature.giochi
 
 import androidx.compose.foundation.layout.Arrangement
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveSwitch
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveFilledTonalButton
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveTextButton
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -127,7 +130,7 @@ internal fun GiochiSettingsPanel(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                FilledTonalButton(
+                ExpressiveFilledTonalButton(
                     onClick = { pickingTime = true },
                     modifier = Modifier.fillMaxWidth().heightIn(min = Dimensions.MinTouchTarget),
                 ) {
@@ -164,7 +167,7 @@ internal fun GiochiSettingsPanel(
                 ) { TimePicker(state = pickerState) }
             },
             confirmButton = {
-                TextButton(
+                ExpressiveTextButton(
                     onClick = {
                         onReminderTimeChanged(pickerState.hour, pickerState.minute)
                         pickingTime = false
@@ -173,7 +176,7 @@ internal fun GiochiSettingsPanel(
                 ) { Text(stringResource(R.string.giochi_action_save)) }
             },
             dismissButton = {
-                TextButton(
+                ExpressiveTextButton(
                     onClick = { pickingTime = false },
                     modifier = Modifier.heightIn(min = Dimensions.MinTouchTarget),
                 ) { Text(stringResource(R.string.giochi_action_cancel)) }
@@ -205,6 +208,6 @@ private fun SettingSwitch(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        Switch(checked = checked, onCheckedChange = null)
+        ExpressiveSwitch(checked = checked, onCheckedChange = null)
     }
 }

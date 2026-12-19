@@ -1,6 +1,7 @@
 package com.nunziotech.koradest.feature.noipa
 
 import androidx.annotation.StringRes
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveTextButton
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.rememberScrollState
@@ -55,7 +56,7 @@ internal fun PayslipLineExplainDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss) {
+            ExpressiveTextButton(onClick = onDismiss) {
                 Text(stringResource(R.string.noipa_line_close))
             }
         },

@@ -1,6 +1,8 @@
 package com.nunziotech.koradest.feature.home.advisor
 
 import androidx.compose.ui.res.stringResource
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveFilledTonalButton
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveTextButton
 import com.nunziotech.koradest.feature.home.R
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -73,7 +75,7 @@ internal fun IseeDialog(
             }
         },
         confirmButton = {
-            TextButton(
+            ExpressiveTextButton(
                 onClick = {
                     val cents = parseEuroToCents(valueText)
                     val yr = yearText.toIntOrNull()
@@ -82,7 +84,7 @@ internal fun IseeDialog(
                 },
             ) { Text(stringResource(R.string.advisor_ui_salva)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.advisor_ui_annulla)) } },
+        dismissButton = { ExpressiveTextButton(onClick = onDismiss) { Text(stringResource(R.string.advisor_ui_annulla)) } },
     )
 }
 
@@ -135,7 +137,7 @@ internal fun AddExtraCuDialog(
                     text = stringResource(R.string.advisor_ui_importa_il_pdf_della_cu),
                     style = MaterialTheme.typography.bodyMedium,
                 )
-                FilledTonalButton(
+                ExpressiveFilledTonalButton(
                     onClick = { pdfPicker.launch(arrayOf("application/pdf")) },
                     modifier = Modifier.fillMaxWidth(),
                 ) { Text(stringResource(R.string.advisor_ui_importa_automaticamente_da_pdf_cu)) }
@@ -196,7 +198,7 @@ internal fun AddExtraCuDialog(
             }
         },
         confirmButton = {
-            TextButton(
+            ExpressiveTextButton(
                 onClick = {
                     val yr = yearText.toIntOrNull() ?: defaultYear
                     val income = parseEuroToCents(incomeText)
@@ -211,7 +213,7 @@ internal fun AddExtraCuDialog(
                 },
             ) { Text(stringResource(R.string.advisor_ui_aggiungi)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.advisor_ui_annulla)) } },
+        dismissButton = { ExpressiveTextButton(onClick = onDismiss) { Text(stringResource(R.string.advisor_ui_annulla)) } },
     )
 }
 
@@ -265,7 +267,7 @@ internal fun AddFiled730Dialog(
                     text = stringResource(R.string.advisor_ui_importa_il_pdf_del_tuo),
                     style = MaterialTheme.typography.bodyMedium,
                 )
-                FilledTonalButton(
+                ExpressiveFilledTonalButton(
                     onClick = { pdfPicker.launch(arrayOf("application/pdf")) },
                     modifier = Modifier.fillMaxWidth(),
                 ) { Text(stringResource(R.string.advisor_ui_importa_automaticamente_da_pdf_730)) }
@@ -315,7 +317,7 @@ internal fun AddFiled730Dialog(
             }
         },
         confirmButton = {
-            TextButton(
+            ExpressiveTextButton(
                 onClick = {
                     val yr = yearText.toIntOrNull() ?: defaultYear
                     val income = parseEuroToCents(incomeText)
@@ -339,7 +341,7 @@ internal fun AddFiled730Dialog(
                 },
             ) { Text(stringResource(R.string.advisor_ui_salva)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.advisor_ui_annulla)) } },
+        dismissButton = { ExpressiveTextButton(onClick = onDismiss) { Text(stringResource(R.string.advisor_ui_annulla)) } },
     )
 }
 
@@ -414,7 +416,7 @@ internal fun QuickMedicalExpenseDialog(
             }
         },
         confirmButton = {
-            TextButton(
+            ExpressiveTextButton(
                 onClick = {
                     val cents = parseEuroToCents(amountText)
                     if (cents == null || cents <= 0L) {
@@ -428,7 +430,7 @@ internal fun QuickMedicalExpenseDialog(
                 },
             ) { Text(stringResource(R.string.advisor_ui_salva_nel_730)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.advisor_ui_annulla)) } },
+        dismissButton = { ExpressiveTextButton(onClick = onDismiss) { Text(stringResource(R.string.advisor_ui_annulla)) } },
     )
 }
 

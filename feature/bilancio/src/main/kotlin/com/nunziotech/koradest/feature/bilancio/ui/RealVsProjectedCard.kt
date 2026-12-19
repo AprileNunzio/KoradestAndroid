@@ -1,6 +1,7 @@
 package com.nunziotech.koradest.feature.bilancio.ui
 
 import androidx.compose.foundation.layout.Arrangement
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveLinearProgress
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -133,11 +134,11 @@ private fun ComparisonBarRow(
                 Text(amountText, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = color)
             }
         }
-        LinearProgressIndicator(
+        ExpressiveLinearProgress(
+            wavy = false,
             progress = { progress.coerceIn(0f, 1f) },
             modifier = Modifier.fillMaxWidth().height(ComparisonBarHeight),
             color = color,
-            drawStopIndicator = {},
         )
     }
 }

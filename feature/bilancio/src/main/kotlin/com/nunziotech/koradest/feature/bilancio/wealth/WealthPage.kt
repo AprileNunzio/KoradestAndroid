@@ -1,6 +1,9 @@
 package com.nunziotech.koradest.feature.bilancio.wealth
 
 import androidx.compose.foundation.layout.Arrangement
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveLinearProgress
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveIconButton
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveFilledTonalButton
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -169,7 +172,7 @@ private fun GoalsSection(
                 )
             }
         }
-        FilledTonalButton(
+        ExpressiveFilledTonalButton(
             onClick = { showNewGoal = true },
             modifier = Modifier.fillMaxWidth(),
         ) {
@@ -235,14 +238,13 @@ private fun GoalCard(
                         )
                     }
                 }
-                IconButton(onClick = onDelete) {
+                ExpressiveIconButton(onClick = onDelete) {
                     Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.budget_delete))
                 }
             }
-            LinearProgressIndicator(
+            ExpressiveLinearProgress(
                 progress = { goal.progressFraction },
-                modifier = Modifier.fillMaxWidth(),
-            )
+                modifier = Modifier.fillMaxWidth())
             val progressText = "${money(goal.savedCents, hidden)} / ${money(goal.targetCents, hidden)} (${projection.progressPercent}%)"
             if (isLargeFontScale()) {
                 Column(
@@ -254,7 +256,7 @@ private fun GoalCard(
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.Medium,
                     )
-                    FilledTonalButton(onClick = onContribute, modifier = Modifier.fillMaxWidth()) {
+                    ExpressiveFilledTonalButton(onClick = onContribute, modifier = Modifier.fillMaxWidth()) {
                         Text(stringResource(R.string.wealth_goal_contribute))
                     }
                 }
@@ -270,7 +272,7 @@ private fun GoalCard(
                         fontWeight = FontWeight.Medium,
                         modifier = Modifier.weight(1f),
                     )
-                    FilledTonalButton(onClick = onContribute) {
+                    ExpressiveFilledTonalButton(onClick = onContribute) {
                         Text(stringResource(R.string.wealth_goal_contribute))
                     }
                 }
@@ -337,7 +339,7 @@ private fun AssetsSection(
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.Bold,
                                 )
-                                IconButton(onClick = { onEvent(BudgetEvent.DeleteFamilyAsset(asset.id)) }) {
+                                ExpressiveIconButton(onClick = { onEvent(BudgetEvent.DeleteFamilyAsset(asset.id)) }) {
                                     Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.budget_delete))
                                 }
                             }
@@ -362,7 +364,7 @@ private fun AssetsSection(
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.Bold,
                                 )
-                                IconButton(onClick = { onEvent(BudgetEvent.DeleteFamilyAsset(asset.id)) }) {
+                                ExpressiveIconButton(onClick = { onEvent(BudgetEvent.DeleteFamilyAsset(asset.id)) }) {
                                     Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.budget_delete))
                                 }
                             }
@@ -371,7 +373,7 @@ private fun AssetsSection(
                 }
             }
         }
-        FilledTonalButton(
+        ExpressiveFilledTonalButton(
             onClick = { showNewAsset = true },
             modifier = Modifier.fillMaxWidth(),
         ) {

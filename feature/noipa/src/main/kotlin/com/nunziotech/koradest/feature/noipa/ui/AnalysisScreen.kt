@@ -1,6 +1,7 @@
 package com.nunziotech.koradest.feature.noipa.ui
 
 import androidx.compose.foundation.layout.Arrangement
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveLinearProgress
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -233,10 +234,9 @@ private fun ShareRows(rows: List<Triple<String, Long, Long>>, hidden: Boolean) {
                 Text(label, modifier = Modifier.weight(1f))
                 Text(money(cents, hidden), style = MaterialTheme.typography.titleSmall)
             }
-            LinearProgressIndicator(
+            ExpressiveLinearProgress(
                 progress = { (weight.toFloat() / highest).coerceIn(0f, 1f) * entrance },
                 modifier = Modifier.fillMaxWidth(),
-                drawStopIndicator = {},
             )
         }
     }
@@ -412,10 +412,9 @@ private fun serviceAnalysis(state: NoipaUiState): LazyListScope.() -> Unit = {
                             "${year.firstYear}/${year.firstYear + 1}",
                             pluralStringResource(R.plurals.noipa_days, year.days, year.days),
                         )
-                        LinearProgressIndicator(
+                        ExpressiveLinearProgress(
                             progress = { (year.days.toFloat() / YearDays).coerceIn(0f, 1f) * entrance },
                             modifier = Modifier.fillMaxWidth(),
-                            drawStopIndicator = {},
                         )
                     }
                 }

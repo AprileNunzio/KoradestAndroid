@@ -1,6 +1,8 @@
 package com.nunziotech.koradest.feature.noipa.ui
 
 import androidx.compose.foundation.layout.Arrangement
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveLinearProgress
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveFilledTonalButton
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -164,10 +166,10 @@ private fun CurrentContract(contract: SchoolContract, today: LocalDate, onClick:
                 }
                 Icon(Icons.Filled.ChevronRight, contentDescription = null)
             }
-            LinearProgressIndicator(
+            ExpressiveLinearProgress(
+                wavy = false,
                 progress = { (elapsed.toFloat() / total).coerceIn(0f, 1f) * entrance },
                 modifier = Modifier.fillMaxWidth().height(10.dp),
-                drawStopIndicator = {},
             )
             Text(
                 text = stringResource(R.string.noipa_days_left, (total - elapsed).toInt()),
@@ -276,7 +278,7 @@ internal fun SyncCard(state: NoipaUiState, onEvent: (NoipaEvent) -> Unit) {
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    FilledTonalButton(
+                    ExpressiveFilledTonalButton(
                         onClick = { onEvent(NoipaEvent.RefreshClicked) },
                         enabled = !state.busy,
                         modifier = Modifier.fillMaxWidth().heightIn(min = Dimensions.MinTouchTarget),
@@ -295,7 +297,7 @@ internal fun SyncCard(state: NoipaUiState, onEvent: (NoipaEvent) -> Unit) {
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
-                    FilledTonalButton(
+                    ExpressiveFilledTonalButton(
                         onClick = { onEvent(NoipaEvent.RefreshClicked) },
                         enabled = !state.busy,
                         modifier = Modifier.heightIn(min = Dimensions.MinTouchTarget),

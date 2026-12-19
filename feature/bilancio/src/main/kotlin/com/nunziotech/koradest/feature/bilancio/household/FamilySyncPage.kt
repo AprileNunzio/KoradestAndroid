@@ -1,6 +1,10 @@
 package com.nunziotech.koradest.feature.bilancio.household
 
 import androidx.compose.foundation.layout.Arrangement
+import com.nunziotech.koradest.core.designsystem.component.ConnectedChoice
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveIconButton
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveFilledTonalButton
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveOutlinedButton
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -155,18 +159,12 @@ private fun ModeSection(selected: HouseholdMode, onEvent: (BudgetEvent) -> Unit)
                 onSelected = { mode -> if (mode != selected) onEvent(BudgetEvent.HouseholdModeChanged(mode)) },
             )
         } else {
-            SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                modes.forEachIndexed { idx, mode ->
-                    SegmentedButton(
-                        selected = mode == selected,
-                        onClick = { if (mode != selected) onEvent(BudgetEvent.HouseholdModeChanged(mode)) },
-                        shape = SegmentedButtonDefaults.itemShape(idx, modes.size),
-                        modifier = Modifier.heightIn(min = Dimensions.MinTouchTarget),
-                    ) {
-                        Text(stringResource(mode.shortLabel()), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    }
-                }
-            }
+            ConnectedChoice(
+                options = modes,
+                selected = selected,
+                label = { stringResource(it.shortLabel()) },
+                onSelected = { mode -> onEvent(BudgetEvent.HouseholdModeChanged(mode)) },
+            )
         }
         Explanation(stringResource(selected.description()))
     }
@@ -212,10 +210,10 @@ private fun MembersSection(
                                 horizontalArrangement = Arrangement.spacedBy(Spacing.Xs, Alignment.End),
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
-                                OutlinedButton(onClick = { editing = member }) {
+                                ExpressiveOutlinedButton(onClick = { editing = member }) {
                                     Text(stringResource(R.string.budget_edit))
                                 }
-                                IconButton(onClick = { onEvent(BudgetEvent.DeleteHouseholdMember(member.id)) }) {
+                                ExpressiveIconButton(onClick = { onEvent(BudgetEvent.DeleteHouseholdMember(member.id)) }) {
                                     Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.budget_delete))
                                 }
                             }
@@ -248,10 +246,10 @@ private fun MembersSection(
                                 }
                             }
                             Row {
-                                OutlinedButton(onClick = { editing = member }) {
+                                ExpressiveOutlinedButton(onClick = { editing = member }) {
                                     Text(stringResource(R.string.budget_edit))
                                 }
-                                IconButton(onClick = { onEvent(BudgetEvent.DeleteHouseholdMember(member.id)) }) {
+                                ExpressiveIconButton(onClick = { onEvent(BudgetEvent.DeleteHouseholdMember(member.id)) }) {
                                     Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.budget_delete))
                                 }
                             }
@@ -260,7 +258,7 @@ private fun MembersSection(
                 }
             }
         }
-        FilledTonalButton(onClick = { showAdd = true }, modifier = Modifier.fillMaxWidth()) {
+        ExpressiveFilledTonalButton(onClick = { showAdd = true }, modifier = Modifier.fillMaxWidth()) {
             Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.padding(end = Spacing.Xs))
             Text(stringResource(R.string.household_member_add))
         }
@@ -357,7 +355,7 @@ private fun SettlementSection(
                                 color = MaterialTheme.colorScheme.primary,
                                 fontWeight = FontWeight.Bold,
                             )
-                            FilledTonalButton(
+                            ExpressiveFilledTonalButton(
                                 onClick = onMarkSettled,
                                 modifier = Modifier.fillMaxWidth(),
                             ) {
@@ -388,7 +386,7 @@ private fun SettlementSection(
                                     fontWeight = FontWeight.Bold,
                                 )
                             }
-                            FilledTonalButton(onClick = onMarkSettled) {
+                            ExpressiveFilledTonalButton(onClick = onMarkSettled) {
                                 Icon(Icons.Filled.CheckCircle, contentDescription = null, modifier = Modifier.padding(end = Spacing.Xxs))
                                 Text(stringResource(R.string.household_mark_settled))
                             }

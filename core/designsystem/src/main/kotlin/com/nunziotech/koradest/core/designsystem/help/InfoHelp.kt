@@ -1,6 +1,8 @@
 package com.nunziotech.koradest.core.designsystem.help
 
 import androidx.compose.foundation.layout.Arrangement
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveIconButton
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveTextButton
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -38,7 +40,7 @@ import com.nunziotech.koradest.core.designsystem.theme.rememberWidthClass
 fun InfoHelp(help: HelpText, modifier: Modifier = Modifier) {
     var open by rememberSaveable(help.title) { mutableStateOf(false) }
     val wide = rememberWidthClass() != WidthClass.COMPACT
-    IconButton(onClick = { open = true }, modifier = modifier) {
+    ExpressiveIconButton(onClick = { open = true }, modifier = modifier) {
         Icon(
             imageVector = Icons.AutoMirrored.Outlined.HelpOutline,
             contentDescription = stringResource(R.string.ds_help_open, help.title),
@@ -50,7 +52,7 @@ fun InfoHelp(help: HelpText, modifier: Modifier = Modifier) {
             onDismissRequest = { open = false },
             title = { Text(help.title, modifier = Modifier.semantics { heading() }) },
             text = { HelpContent(help, Modifier.verticalScroll(rememberScrollState())) },
-            confirmButton = { TextButton(onClick = { open = false }) { Text(stringResource(R.string.ds_help_close)) } },
+            confirmButton = { ExpressiveTextButton(onClick = { open = false }) { Text(stringResource(R.string.ds_help_close)) } },
         )
     } else if (open) {
         ModalBottomSheet(onDismissRequest = { open = false }) {
@@ -64,7 +66,7 @@ fun InfoHelp(help: HelpText, modifier: Modifier = Modifier) {
             ) {
                 Text(help.title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
                 HelpContent(help)
-                TextButton(onClick = { open = false }, modifier = Modifier.fillMaxWidth()) {
+                ExpressiveTextButton(onClick = { open = false }, modifier = Modifier.fillMaxWidth()) {
                     Text(stringResource(R.string.ds_help_close))
                 }
             }

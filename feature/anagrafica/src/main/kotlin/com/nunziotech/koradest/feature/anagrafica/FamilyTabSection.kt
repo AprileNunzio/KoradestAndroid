@@ -1,6 +1,10 @@
 package com.nunziotech.koradest.feature.anagrafica
 
 import androidx.annotation.StringRes
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveSwitch
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveIconButton
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveFilledTonalButton
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveTextButton
 import com.nunziotech.koradest.core.designsystem.help.HelpText
 import com.nunziotech.koradest.core.designsystem.help.HelpHeader
 import androidx.compose.foundation.layout.Arrangement
@@ -121,7 +125,7 @@ internal fun FamilyTabSection(
 
     HelpHeader(stringResource(R.string.anagrafica_dependents), HelpText(stringResource(R.string.anagrafica_dependents), stringResource(R.string.anagrafica_dependents_help_body), stringResource(R.string.anagrafica_dependents_help_why)))
     Explanation(stringResource(R.string.anagrafica_family_career_link_hint))
-    FilledTonalButton(
+    ExpressiveFilledTonalButton(
         onClick = { showAddDialog = true },
         modifier = Modifier.fillMaxWidth().heightIn(min = Dimensions.MinTouchTarget),
     ) {
@@ -146,7 +150,7 @@ internal fun FamilyTabSection(
                 highlight = if (member.hasLaw104) stringResource(R.string.anagrafica_law104_short) else null,
                 subtitle = tags,
                 trailing = {
-                    IconButton(onClick = { onEvent(AnagraficaEvent.RemoveDependent(member.id)) }) {
+                    ExpressiveIconButton(onClick = { onEvent(AnagraficaEvent.RemoveDependent(member.id)) }) {
                         Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.anagrafica_delete))
                     }
                 },
@@ -184,7 +188,7 @@ private fun ToggleOptionRow(
             Text(title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
             Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        Switch(checked = checked, onCheckedChange = null)
+        ExpressiveSwitch(checked = checked, onCheckedChange = null)
     }
 }
 
@@ -255,7 +259,7 @@ private fun AddDependentDialog(
             }
         },
         confirmButton = {
-            TextButton(
+            ExpressiveTextButton(
                 enabled = ready,
                 onClick = {
                     val born = birthDate ?: return@TextButton
@@ -275,7 +279,7 @@ private fun AddDependentDialog(
             ) { Text(stringResource(R.string.anagrafica_confirm)) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.anagrafica_cancel)) }
+            ExpressiveTextButton(onClick = onDismiss) { Text(stringResource(R.string.anagrafica_cancel)) }
         },
     )
 }

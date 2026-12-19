@@ -1,6 +1,7 @@
 package com.nunziotech.koradest.feature.bilancio
 
 import com.nunziotech.koradest.core.designsystem.rich.GuideCard
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveIconButton
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
@@ -118,7 +119,7 @@ fun BudgetScreen(state: BudgetUiState, onEvent: (BudgetEvent) -> Unit, modifier:
 
 @Composable
 private fun AmountsToggleAction(hidden: Boolean, onToggle: () -> Unit) {
-    IconButton(onClick = onToggle) {
+    ExpressiveIconButton(onClick = onToggle) {
         Icon(
             imageVector = if (hidden) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
             contentDescription = stringResource(

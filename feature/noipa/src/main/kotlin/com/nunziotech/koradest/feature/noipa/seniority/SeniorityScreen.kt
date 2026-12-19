@@ -1,6 +1,9 @@
 package com.nunziotech.koradest.feature.noipa.seniority
 
 import kotlinx.coroutines.flow.flowOn
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveLinearProgress
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveSwitch
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveButton
 import com.nunziotech.koradest.core.designsystem.help.HelpGroupTitle
 import com.nunziotech.koradest.core.designsystem.help.HelpText
 import kotlinx.coroutines.Dispatchers
@@ -110,10 +113,9 @@ internal fun SeniorityCard(onClick: () -> Unit, viewModel: SeniorityViewModel = 
                 trailing = { Icon(Icons.Filled.ChevronRight, contentDescription = null) },
             )
             if (status != null) {
-                LinearProgressIndicator(
+                ExpressiveLinearProgress(
                     progress = { status.progress },
                     modifier = Modifier.fillMaxWidth(),
-                    drawStopIndicator = {},
                 )
             }
         }
@@ -164,10 +166,9 @@ internal fun SeniorityRoute(
                 }
                 item(key = "progress") {
                     Column(verticalArrangement = Arrangement.spacedBy(Spacing.Xxs)) {
-                        LinearProgressIndicator(
+                        ExpressiveLinearProgress(
                             progress = { status.progress },
                             modifier = Modifier.fillMaxWidth(),
-                            drawStopIndicator = {},
                         )
                         Text(summary(status), style = MaterialTheme.typography.titleMedium)
                         if (status.next != null) {
@@ -218,9 +219,9 @@ private fun Settings(saved: SenioritySettings, suggested: LocalDate, onSave: (Se
             title = stringResource(R.string.noipa_seniority_2013),
             subtitle = stringResource(R.string.noipa_seniority_2013_hint),
             onClick = { skip = !skip },
-            trailing = { Switch(checked = skip, onCheckedChange = { skip = it }) },
+            trailing = { ExpressiveSwitch(checked = skip, onCheckedChange = { skip = it }) },
         )
-        Button(
+        ExpressiveButton(
             onClick = { onSave(SenioritySettings(start, months.toIntOrNull() ?: 0, skip)) },
             modifier = Modifier.fillMaxWidth().heightIn(min = Dimensions.MinTouchTarget),
         ) { Text(stringResource(R.string.noipa_seniority_save)) }

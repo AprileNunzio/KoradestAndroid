@@ -1,6 +1,7 @@
 package com.nunziotech.koradest.feature.inbox
 
 import android.text.format.DateUtils
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveIconButton
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -75,12 +76,12 @@ internal fun InboxScreen(
         onBack = onBack,
         actions = {
             if (log.unreadCount > 0) {
-                IconButton(onClick = onMarkAllRead) {
+                ExpressiveIconButton(onClick = onMarkAllRead) {
                     Icon(Icons.Filled.DoneAll, contentDescription = stringResource(R.string.inbox_mark_all_read))
                 }
             }
             if (log.messages.isNotEmpty()) {
-                IconButton(onClick = { confirmClear = true }) {
+                ExpressiveIconButton(onClick = { confirmClear = true }) {
                     Icon(Icons.Filled.ClearAll, contentDescription = stringResource(R.string.inbox_clear))
                 }
             }
@@ -139,7 +140,7 @@ private fun InboxRow(message: InboxMessage, onOpen: () -> Unit, onRemove: () -> 
         highlight = if (message.read) whenText else stringResource(R.string.inbox_new, whenText),
         onClick = onOpen,
         trailing = {
-            IconButton(onClick = onRemove) {
+            ExpressiveIconButton(onClick = onRemove) {
                 Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.inbox_delete))
             }
         },

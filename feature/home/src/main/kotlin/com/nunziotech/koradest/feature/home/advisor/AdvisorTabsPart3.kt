@@ -1,6 +1,9 @@
 package com.nunziotech.koradest.feature.home.advisor
 
 import androidx.compose.ui.res.stringResource
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveIconButton
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveButton
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveFilledTonalButton
 import com.nunziotech.koradest.feature.home.R
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -84,7 +87,7 @@ internal fun LazyListScope.historyTabItems(
     item(key = "history_actions") {
         ResponsiveRowOrColumn(
             first = { mod ->
-                Button(
+                ExpressiveButton(
                     onClick = onOpenExtraCu,
                     modifier = mod.heightIn(min = Dimensions.MinTouchTarget),
                 ) {
@@ -93,7 +96,7 @@ internal fun LazyListScope.historyTabItems(
                 }
             },
             second = { mod ->
-                FilledTonalButton(
+                ExpressiveFilledTonalButton(
                     onClick = onOpenFiled730,
                     modifier = mod.heightIn(min = Dimensions.MinTouchTarget),
                 ) {
@@ -130,7 +133,7 @@ internal fun LazyListScope.historyTabItems(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
-                    IconButton(onClick = { onRemoveExtraCu(cu.id) }) {
+                    ExpressiveIconButton(onClick = { onRemoveExtraCu(cu.id) }) {
                         Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.advisor_ui_elimina_cu))
                     }
                 }
@@ -162,7 +165,7 @@ internal fun LazyListScope.historyTabItems(
                             Text(rec.notes, style = MaterialTheme.typography.bodySmall)
                         }
                     }
-                    IconButton(onClick = { onRemoveFiled730(rec.taxYear) }) {
+                    ExpressiveIconButton(onClick = { onRemoveFiled730(rec.taxYear) }) {
                         Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.advisor_ui_elimina_730))
                     }
                 }

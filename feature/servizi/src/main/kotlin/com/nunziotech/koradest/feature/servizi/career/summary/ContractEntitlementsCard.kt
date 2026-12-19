@@ -1,6 +1,7 @@
 package com.nunziotech.koradest.feature.servizi.career.summary
 
 import androidx.compose.foundation.layout.Arrangement
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveSwitch
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -118,7 +119,7 @@ internal fun ContractEntitlementsCard(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
-                    Switch(checked = summary.hasChildren, onCheckedChange = null)
+                    ExpressiveSwitch(checked = summary.hasChildren, onCheckedChange = null)
                 }
             }
         }

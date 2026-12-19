@@ -1,6 +1,8 @@
 package com.nunziotech.koradest.feature.bilancio.ui
 
 import androidx.compose.foundation.layout.Arrangement
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveIconButton
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveFilledTonalButton
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -82,7 +84,7 @@ internal fun LazyListScope.todayPage(state: BudgetUiState, onEvent: (BudgetEvent
     val current = picture.month == YearMonth.from(state.today)
     if (!current) {
         item(key = "back-to-today") {
-            FilledTonalButton(
+            ExpressiveFilledTonalButton(
                 onClick = { onEvent(BudgetEvent.MonthShifted(monthsBetween(picture.month, state.today))) },
                 modifier = Modifier.fillMaxWidth(),
             ) { Text(stringResource(R.string.budget_back_to_current)) }
@@ -124,7 +126,7 @@ internal fun LazyListScope.todayPage(state: BudgetUiState, onEvent: (BudgetEvent
                 stackTrailingOnLargeFont = true,
                 trailing = {
                     Row(horizontalArrangement = Arrangement.spacedBy(Spacing.Xxs), verticalAlignment = Alignment.CenterVertically) {
-                        FilledTonalButton(onClick = { onEvent(BudgetEvent.RecordNoipa(proposal.sourceId)) }) {
+                        ExpressiveFilledTonalButton(onClick = { onEvent(BudgetEvent.RecordNoipa(proposal.sourceId)) }) {
                             Text(stringResource(R.string.budget_noipa_record_action))
                         }
                         androidx.compose.material3.TextButton(
@@ -154,7 +156,7 @@ internal fun LazyListScope.todayPage(state: BudgetUiState, onEvent: (BudgetEvent
         items(shown.size, key = { "due-$it" }) { index -> DueRow(shown[index], state.today, state.amountsHidden, onEvent) }
         if (state.upcoming.size > UpcomingShown) {
             item(key = "upcoming-more") {
-                FilledTonalButton(
+                ExpressiveFilledTonalButton(
                     onClick = { onEvent(BudgetEvent.TabSelected(BudgetTab.PLAN)) },
                     modifier = Modifier.fillMaxWidth(),
                 ) { Text(stringResource(R.string.budget_see_plan)) }
@@ -309,7 +311,7 @@ internal fun DueRow(due: DueItem, today: LocalDate, hidden: Boolean, onEvent: (B
     ) {
         val id = due.plannedId
         if (id != null && due.settleable) {
-            FilledTonalButton(onClick = { onEvent(BudgetEvent.Settle(id)) }) {
+            ExpressiveFilledTonalButton(onClick = { onEvent(BudgetEvent.Settle(id)) }) {
                 Text(stringResource(if (income) R.string.budget_mark_received else R.string.budget_mark_paid))
             }
         } else if (id == null) {
@@ -322,7 +324,7 @@ internal fun DueRow(due: DueItem, today: LocalDate, hidden: Boolean, onEvent: (B
 internal fun MonthSelector(month: YearMonth, onEvent: (BudgetEvent) -> Unit) {
     SurfaceCard {
         Row(modifier = Modifier.padding(Spacing.Xs), verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = { onEvent(BudgetEvent.MonthShifted(-1)) }) {
+            ExpressiveIconButton(onClick = { onEvent(BudgetEvent.MonthShifted(-1)) }) {
                 Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, stringResource(R.string.budget_previous_month))
             }
             Text(
@@ -330,7 +332,7 @@ internal fun MonthSelector(month: YearMonth, onEvent: (BudgetEvent) -> Unit) {
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.weight(1f).padding(horizontal = Spacing.S),
             )
-            IconButton(onClick = { onEvent(BudgetEvent.MonthShifted(1)) }) {
+            ExpressiveIconButton(onClick = { onEvent(BudgetEvent.MonthShifted(1)) }) {
                 Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, stringResource(R.string.budget_next_month))
             }
         }
@@ -353,7 +355,7 @@ internal fun LazyListScope.movementsPage(
         )
     }
     item(key = "import-csv") {
-        FilledTonalButton(
+        ExpressiveFilledTonalButton(
             onClick = onImportCsv,
             modifier = Modifier.fillMaxWidth(),
         ) {
@@ -469,7 +471,7 @@ private fun IgnoredNoipaCreditsPanel(
                         stackTrailingOnLargeFont = true,
                         trailing = {
                             Row(horizontalArrangement = Arrangement.spacedBy(Spacing.Xxs), verticalAlignment = Alignment.CenterVertically) {
-                                FilledTonalButton(onClick = { onEvent(BudgetEvent.RecordNoipa(proposal.sourceId)) }) {
+                                ExpressiveFilledTonalButton(onClick = { onEvent(BudgetEvent.RecordNoipa(proposal.sourceId)) }) {
                                     Text(stringResource(R.string.budget_noipa_record_action))
                                 }
                                 androidx.compose.material3.TextButton(

@@ -19,9 +19,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.FilterChip
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveFilterChip
 import androidx.compose.material3.Icon
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.toShape
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -63,10 +66,11 @@ fun Accent.content(): Color = when (this) {
     Accent.NEUTRAL -> MaterialTheme.colorScheme.onSurface
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun IconBadge(icon: ImageVector, accent: Accent, modifier: Modifier = Modifier) {
     Box(
-        modifier = modifier.size(40.dp).background(accent.container(), MaterialTheme.shapes.medium),
+        modifier = modifier.size(44.dp).background(accent.container(), MaterialShapes.Cookie9Sided.toShape()),
         contentAlignment = Alignment.Center,
     ) {
         Icon(icon, contentDescription = null, tint = accent.content())
@@ -283,7 +287,7 @@ fun <T> ChoiceChips(options: List<T>, selected: T, label: @Composable (T) -> Str
         horizontalArrangement = Arrangement.spacedBy(Spacing.Xs),
     ) {
         options.forEach { option ->
-            FilterChip(
+            ExpressiveFilterChip(
                 selected = option == selected,
                 onClick = { onSelected(option) },
                 label = { Text(label(option)) },

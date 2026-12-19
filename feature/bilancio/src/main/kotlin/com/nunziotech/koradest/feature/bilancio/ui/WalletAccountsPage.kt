@@ -1,6 +1,7 @@
 package com.nunziotech.koradest.feature.bilancio.ui
 
 import androidx.compose.foundation.layout.Arrangement
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveLinearProgress
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -174,11 +175,11 @@ private fun CreditCardView(status: CardStatus, hidden: Boolean, onEvent: (Budget
             val percent = status.usedPercent
             val available = status.availableCents
             if (percent != null && available != null) {
-                LinearProgressIndicator(
+                ExpressiveLinearProgress(
+                    wavy = false,
                     progress = { (percent / 100f).coerceIn(0f, 1f) },
                     color = OnGradient,
                     trackColor = OnGradient.copy(alpha = 0.25f),
-                    drawStopIndicator = {},
                     modifier = Modifier.fillMaxWidth().heightIn(min = 8.dp),
                 )
             }

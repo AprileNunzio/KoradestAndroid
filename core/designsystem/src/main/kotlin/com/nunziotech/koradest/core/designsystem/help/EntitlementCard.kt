@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -41,6 +42,7 @@ data class Entitlement(
     val certaintyHelp: HelpText,
 )
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun EntitlementCard(entitlement: Entitlement, detailed: Boolean, modifier: Modifier = Modifier, hidden: Boolean = false) {
     val amount = remember(entitlement.amountCents, hidden) {
@@ -55,7 +57,7 @@ fun EntitlementCard(entitlement: Entitlement, detailed: Boolean, modifier: Modif
             )
             FittedSingleLineText(
                 text = amount,
-                style = MaterialTheme.typography.displaySmall,
+                style = MaterialTheme.typography.displaySmallEmphasized,
                 fontWeight = FontWeight.Bold,
             )
             Text(entitlement.dateText, style = MaterialTheme.typography.bodyMedium)

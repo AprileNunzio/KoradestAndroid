@@ -1,6 +1,8 @@
 package com.nunziotech.koradest.feature.noipa.ui
 
 import androidx.compose.foundation.clickable
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveLinearProgress
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveOutlinedButton
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -137,10 +139,10 @@ private fun ContractCard(contract: SchoolContract, today: LocalDate, onClick: ((
                 val elapsed = ChronoUnit.DAYS.between(contract.start, today) + 1
                 val share = (elapsed.toFloat() / days).coerceIn(0f, 1f)
                 val entrance = entranceProgress(contract.start)
-                LinearProgressIndicator(
+                ExpressiveLinearProgress(
+                    wavy = false,
                     progress = { share * entrance },
                     modifier = Modifier.fillMaxWidth().height(10.dp),
-                    drawStopIndicator = {},
                 )
                 Text(
                     text = stringResource(R.string.noipa_days_left, (days - elapsed).toInt()),
@@ -266,7 +268,7 @@ internal fun personalContent(state: NoipaUiState, onEvent: (NoipaEvent) -> Unit)
     }
     if (state.session is SessionState.Active) {
         item(key = "sign-out") {
-            OutlinedButton(
+            ExpressiveOutlinedButton(
                 onClick = { onEvent(NoipaEvent.SignOutClicked) },
                 enabled = !state.busy,
                 modifier = Modifier.fillMaxWidth().heightIn(min = Dimensions.MinTouchTarget),

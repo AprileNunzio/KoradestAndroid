@@ -1,6 +1,10 @@
 package com.nunziotech.koradest.feature.servizi.career
 
 import androidx.activity.compose.BackHandler
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveLinearProgress
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveIconButton
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveButton
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveFilledTonalButton
 import com.nunziotech.koradest.core.designsystem.help.HelpGroupTitle
 import com.nunziotech.koradest.core.designsystem.help.HelpText
 import androidx.compose.foundation.Canvas
@@ -97,7 +101,7 @@ internal fun LazyListScope.sectionTitle(key: String, text: Int, helpBody: Int? =
 
 @Composable
 internal fun ActionButton(text: String, icon: ImageVector, onClick: () -> Unit) {
-    FilledTonalButton(
+    ExpressiveFilledTonalButton(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth().heightIn(min = Dimensions.MinTouchTarget),
     ) {
@@ -275,9 +279,9 @@ internal fun LazyListScope.projectionRows(state: CareerUiState) {
                     if (point.date == state.today) stringResource(R.string.career_today) else shortDate(point.date),
                     stringResource(R.string.career_points, PointsFormatter.format(point.result.totalMilli)),
                 )
-                LinearProgressIndicator(
+                ExpressiveLinearProgress(
+                    wavy = false,
                     progress = { point.result.totalMilli.toFloat() / highest },
-                    drawStopIndicator = {},
                     modifier = Modifier.fillMaxWidth().heightIn(min = 8.dp),
                 )
                 Explanation(stringResource(R.string.career_point_requirement, durationText(point.requirementDays)))
@@ -304,7 +308,7 @@ internal fun CareerFormScaffold(
         snackbarHostState = snackbar,
         actions = {
             if (!isNew) {
-                IconButton(onClick = { onEvent(CareerEvent.DeleteRequested) }) {
+                ExpressiveIconButton(onClick = { onEvent(CareerEvent.DeleteRequested) }) {
                     Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.career_delete))
                 }
             }
@@ -325,7 +329,7 @@ internal fun CareerFormScaffold(
             ) {
                 content()
                 if (!ready) Explanation(stringResource(R.string.career_form_missing))
-                Button(
+                ExpressiveButton(
                     onClick = { onEvent(CareerEvent.FormSaved) },
                     enabled = ready,
                     modifier = Modifier.fillMaxWidth().heightIn(min = ButtonHeight),

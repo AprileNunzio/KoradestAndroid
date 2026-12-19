@@ -1,6 +1,7 @@
 package com.nunziotech.koradest.feature.privacy
 
 import android.content.Intent
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveFilledTonalButton
 import android.os.Build
 import android.provider.Settings
 import androidx.compose.foundation.layout.Arrangement
@@ -86,7 +87,7 @@ private fun AppDetails() {
         color = OnGradient,
     )
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-        FilledTonalButton(
+        ExpressiveFilledTonalButton(
             onClick = {
                 runCatching {
                     context.startActivity(
@@ -128,7 +129,7 @@ private fun TextBlock(title: String, body: String, modifier: Modifier = Modifier
 @Composable
 private fun GaranteButton() {
     val uris = LocalUriHandler.current
-    FilledTonalButton(
+    ExpressiveFilledTonalButton(
         onClick = { runCatching { uris.openUri(GaranteSite) } },
         modifier = Modifier.fillMaxWidth().heightIn(min = Dimensions.MinTouchTarget),
     ) {

@@ -1,6 +1,8 @@
 package com.nunziotech.koradest.feature.noipa.payslips
 
 import androidx.compose.foundation.layout.Arrangement
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveLoading
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveButton
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -86,15 +88,14 @@ internal fun OfficialPayslipMessagesCard(
                         } else {
                             stringResource(R.string.noipa_payslip_open_message_pdf_indexed, index + 1)
                         }
-                        Button(
+                        ExpressiveButton(
                             onClick = { onOpenMessagePdf(messageId) },
                             enabled = !disabled && loadingMessageId == null,
                             modifier = Modifier.heightIn(min = Dimensions.MinTouchTarget),
                         ) {
                             if (isLoading) {
-                                CircularProgressIndicator(
+                                ExpressiveLoading(
                                     modifier = Modifier.padding(end = Spacing.Xs).size(16.dp),
-                                    strokeWidth = 2.dp,
                                 )
                             } else {
                                 Icon(

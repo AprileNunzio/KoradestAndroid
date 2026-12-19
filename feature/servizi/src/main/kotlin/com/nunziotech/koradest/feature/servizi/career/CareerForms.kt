@@ -1,6 +1,7 @@
 package com.nunziotech.koradest.feature.servizi.career
 
 import androidx.compose.foundation.layout.Arrangement
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveTextButton
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -227,7 +228,7 @@ private fun SchoolSheet(school: School, branches: List<School>, onBranch: (Schoo
                     style = MaterialTheme.typography.labelLarge,
                 )
                 branches.take(BranchesShown).forEach { branch ->
-                    TextButton(onClick = { onBranch(branch) }) {
+                    ExpressiveTextButton(onClick = { onBranch(branch) }) {
                         Text("${branch.code} · ${branch.name} · ${branch.municipality}")
                     }
                 }
@@ -262,12 +263,12 @@ internal fun ImportDialog(state: CareerUiState, onEvent: (CareerEvent) -> Unit) 
             }
         },
         confirmButton = {
-            TextButton(onClick = { onEvent(CareerEvent.ImportConfirmed) }) {
+            ExpressiveTextButton(onClick = { onEvent(CareerEvent.ImportConfirmed) }) {
                 Text(stringResource(R.string.career_import_confirm))
             }
         },
         dismissButton = {
-            TextButton(onClick = { onEvent(CareerEvent.ImportToggled(false)) }) {
+            ExpressiveTextButton(onClick = { onEvent(CareerEvent.ImportToggled(false)) }) {
                 Text(stringResource(R.string.career_cancel))
             }
         },

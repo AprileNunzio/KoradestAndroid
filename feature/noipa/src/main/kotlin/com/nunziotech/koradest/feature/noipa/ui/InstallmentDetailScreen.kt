@@ -1,6 +1,8 @@
 package com.nunziotech.koradest.feature.noipa.ui
 
 import androidx.compose.foundation.layout.Arrangement
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveLinearProgress
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveButton
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -132,7 +134,7 @@ internal fun InstallmentDetailScreen(
                 )
             }
             if (state.detailLoading) {
-                item(key = "loading") { LinearProgressIndicator(modifier = Modifier.fillMaxWidth()) }
+                item(key = "loading") { ExpressiveLinearProgress(modifier = Modifier.fillMaxWidth()) }
             }
             if (reversed) {
                 item(key = "warning") {
@@ -359,7 +361,7 @@ internal fun InstallmentDetailScreen(
             if (missingDetail && !state.detailLoading) {
                 item(key = "missing") { Explanation(stringResource(R.string.noipa_detail_missing)) }
                 item(key = "update") {
-                    Button(
+                    ExpressiveButton(
                         onClick = { onEvent(NoipaEvent.RefreshClicked) },
                         modifier = Modifier.fillMaxWidth().heightIn(min = Dimensions.MinTouchTarget),
                     ) { Text(stringResource(R.string.noipa_update)) }

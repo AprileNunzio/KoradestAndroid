@@ -1,6 +1,9 @@
 package com.nunziotech.koradest.feature.assenze
 
 import java.time.temporal.ChronoUnit
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveSwitch
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveIconButton
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveButton
 import com.nunziotech.koradest.core.designsystem.help.LabelWithHelp
 import com.nunziotech.koradest.core.designsystem.help.HelpText
 import java.time.LocalDate
@@ -241,7 +244,7 @@ private fun AbsenceRow(absence: Absence, onEvent: (AbsencesEvent) -> Unit) {
                     Text(absence.notes, style = MaterialTheme.typography.bodySmall)
                 }
             }
-            IconButton(onClick = { onEvent(AbsencesEvent.DeleteRequested(absence)) }) {
+            ExpressiveIconButton(onClick = { onEvent(AbsencesEvent.DeleteRequested(absence)) }) {
                 Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.absences_delete))
             }
         }
@@ -259,7 +262,7 @@ private fun Option(label: String, checked: Boolean, onChange: (Boolean) -> Unit)
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(label, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
-        Switch(checked = checked, onCheckedChange = null)
+        ExpressiveSwitch(checked = checked, onCheckedChange = null)
     }
 }
 
@@ -375,7 +378,7 @@ private fun AbsenceEditor(form: AbsenceForm, invalid: Set<String>, onEvent: (Abs
                 label = stringResource(R.string.absences_notes),
                 singleLine = false,
             )
-            Button(
+            ExpressiveButton(
                 onClick = { onEvent(AbsencesEvent.SaveClicked) },
                 modifier = Modifier
                     .fillMaxWidth()

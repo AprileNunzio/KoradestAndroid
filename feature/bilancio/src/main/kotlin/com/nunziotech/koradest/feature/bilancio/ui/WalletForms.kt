@@ -1,6 +1,10 @@
 package com.nunziotech.koradest.feature.bilancio.ui
 
 import androidx.activity.compose.BackHandler
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveSwitch
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveIconButton
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveButton
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveTextButton
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -69,7 +73,7 @@ internal fun WalletFormScreen(
         snackbarHostState = snackbar,
         actions = {
             if (!form.isNew) {
-                IconButton(onClick = { onEvent(BudgetEvent.DeleteRequested) }) {
+                ExpressiveIconButton(onClick = { onEvent(BudgetEvent.DeleteRequested) }) {
                     Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.budget_delete))
                 }
             }
@@ -90,7 +94,7 @@ internal fun WalletFormScreen(
                 }
             }
             if (invalid.isNotEmpty()) Explanation(stringResource(R.string.budget_form_missing))
-            Button(
+            ExpressiveButton(
                 onClick = { onEvent(BudgetEvent.FormSaved) },
                 enabled = invalid.isEmpty(),
                 modifier = Modifier.fillMaxWidth().heightIn(min = ButtonHeight),
@@ -145,7 +149,7 @@ private fun FieldInput(
                 modifier = Modifier.fillMaxWidth(),
             )
             if (field.type == FieldType.OPTIONAL_DATE && value.isNotEmpty()) {
-                TextButton(onClick = { change("") }) { Text(stringResource(R.string.budget_clear_date)) }
+                ExpressiveTextButton(onClick = { change("") }) { Text(stringResource(R.string.budget_clear_date)) }
             }
         }
         FieldType.ACCOUNT -> Choices(label) {
@@ -181,7 +185,7 @@ private fun FieldInput(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-            Switch(checked = value.toBoolean(), onCheckedChange = null)
+            ExpressiveSwitch(checked = value.toBoolean(), onCheckedChange = null)
         }
     }
 }

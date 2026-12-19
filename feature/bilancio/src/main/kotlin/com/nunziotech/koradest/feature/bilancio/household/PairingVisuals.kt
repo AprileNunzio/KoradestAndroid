@@ -1,6 +1,10 @@
 package com.nunziotech.koradest.feature.bilancio.household
 
 import android.content.ClipData
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveButton
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveFilledTonalButton
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveOutlinedButton
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveTextButton
 import android.content.ClipboardManager
 import android.content.Context
 import androidx.compose.foundation.Canvas
@@ -97,7 +101,7 @@ internal fun PairingHostCard(
             ResponsiveRowOrColumn(
                 horizontalSpacing = Spacing.Xs,
                 first = { itemModifier ->
-                    FilledTonalButton(
+                    ExpressiveFilledTonalButton(
                         onClick = {
                             val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
                             cm?.setPrimaryClip(ClipData.newPlainText("koradest-sync", payload))
@@ -109,7 +113,7 @@ internal fun PairingHostCard(
                     }
                 },
                 second = { itemModifier ->
-                    OutlinedButton(onClick = onStop, modifier = itemModifier) {
+                    ExpressiveOutlinedButton(onClick = onStop, modifier = itemModifier) {
                         Text(stringResource(R.string.sync_stop_hosting))
                     }
                 },
@@ -204,12 +208,12 @@ internal fun PairDeviceDialog(
             }
         },
         confirmButton = {
-            Button(
+            ExpressiveButton(
                 enabled = payload.startsWith("koradest-sync://"),
                 onClick = { onPair(payload) },
             ) { Text(stringResource(R.string.sync_pair_confirm)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.budget_cancel)) } },
+        dismissButton = { ExpressiveTextButton(onClick = onDismiss) { Text(stringResource(R.string.budget_cancel)) } },
     )
 }
 
@@ -261,7 +265,7 @@ internal fun HouseholdMemberDialog(
             }
         },
         confirmButton = {
-            Button(
+            ExpressiveButton(
                 enabled = name.isNotBlank(),
                 onClick = {
                     onSave(
@@ -276,6 +280,6 @@ internal fun HouseholdMemberDialog(
                 },
             ) { Text(stringResource(R.string.budget_save)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.budget_cancel)) } },
+        dismissButton = { ExpressiveTextButton(onClick = onDismiss) { Text(stringResource(R.string.budget_cancel)) } },
     )
 }

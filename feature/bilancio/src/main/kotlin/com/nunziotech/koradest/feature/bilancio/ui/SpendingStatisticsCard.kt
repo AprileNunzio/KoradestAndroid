@@ -1,6 +1,7 @@
 package com.nunziotech.koradest.feature.bilancio.ui
 
 import androidx.compose.animation.AnimatedVisibility
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveTextButton
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -102,7 +103,7 @@ internal fun SeasonalReserveCard(
                 SeasonalRow(item, monthLabel, hidden)
             }
             if (toSetAside.size > ReserveItemsPreview) {
-                TextButton(
+                ExpressiveTextButton(
                     onClick = { showAll = !showAll },
                     modifier = Modifier.fillMaxWidth(),
                 ) {

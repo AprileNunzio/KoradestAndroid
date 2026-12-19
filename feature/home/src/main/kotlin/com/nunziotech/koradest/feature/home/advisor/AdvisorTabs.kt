@@ -1,6 +1,10 @@
 package com.nunziotech.koradest.feature.home.advisor
 
 import androidx.compose.ui.res.stringResource
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveLinearProgress
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveButton
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveFilledTonalButton
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveOutlinedButton
 import com.nunziotech.koradest.feature.home.R
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -151,13 +155,13 @@ internal fun LazyListScope.overviewTabItems(
         Column(verticalArrangement = Arrangement.spacedBy(Spacing.Xs)) {
             ResponsiveRowOrColumn(
                 first = { mod ->
-                    Button(
+                    ExpressiveButton(
                         onClick = onOpenMedical,
                         modifier = mod.heightIn(min = Dimensions.MinTouchTarget),
                     ) { Text(stringResource(R.string.advisor_ui_farmaco_visita)) }
                 },
                 second = { mod ->
-                    FilledTonalButton(
+                    ExpressiveFilledTonalButton(
                         onClick = onOpenExtraCu,
                         modifier = mod.heightIn(min = Dimensions.MinTouchTarget),
                     ) { Text(stringResource(R.string.advisor_ui_altra_cu_pdf)) }
@@ -165,13 +169,13 @@ internal fun LazyListScope.overviewTabItems(
             )
             ResponsiveRowOrColumn(
                 first = { mod ->
-                    OutlinedButton(
+                    ExpressiveOutlinedButton(
                         onClick = onExportCafPdf,
                         modifier = mod.heightIn(min = Dimensions.MinTouchTarget),
                     ) { Text(stringResource(R.string.advisor_ui_esporta_fascicolo_caf_pdf)) }
                 },
                 second = { mod ->
-                    OutlinedButton(
+                    ExpressiveOutlinedButton(
                         onClick = onOpenIsee,
                         modifier = mod.heightIn(min = Dimensions.MinTouchTarget),
                     ) { Text(stringResource(R.string.advisor_ui_imposta_isee)) }
@@ -251,7 +255,7 @@ internal fun LazyListScope.reliefsTabItems(
                     )
                 }
                 LabelValue("Speso in Salute (tracciabile)", MoneyFormatter.format(report.medicalSpentCents))
-                LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth())
+                ExpressiveLinearProgress(progress = { progress }, modifier = Modifier.fillMaxWidth())
                 Text(
                     text = when {
                         report.hasLaw104Exemption -> "Legge 104 attiva: nessuna franchigia sulle spese sanitarie specifiche."
@@ -263,13 +267,13 @@ internal fun LazyListScope.reliefsTabItems(
                 )
                 ResponsiveRowOrColumn(
                     first = { mod ->
-                        Button(
+                        ExpressiveButton(
                             onClick = onOpenMedical,
                             modifier = mod.heightIn(min = Dimensions.MinTouchTarget),
                         ) { Text(stringResource(R.string.advisor_ui_registra_farmaco)) }
                     },
                     second = { mod ->
-                        OutlinedButton(
+                        ExpressiveOutlinedButton(
                             onClick = onExportCafPdf,
                             modifier = mod.heightIn(min = Dimensions.MinTouchTarget),
                         ) { Text(stringResource(R.string.advisor_ui_esporta_pdf_caf)) }
@@ -290,7 +294,7 @@ internal fun LazyListScope.reliefsTabItems(
                     "ISEE attuale",
                     dossier.isee.valueCents?.let { "${MoneyFormatter.format(it)} (${dossier.isee.year ?: ""})" } ?: "Non inserito",
                 )
-                FilledTonalButton(
+                ExpressiveFilledTonalButton(
                     onClick = onOpenIsee,
                     modifier = Modifier.fillMaxWidth().heightIn(min = Dimensions.MinTouchTarget),
                 ) { Text(stringResource(R.string.advisor_ui_aggiorna_valore_isee)) }

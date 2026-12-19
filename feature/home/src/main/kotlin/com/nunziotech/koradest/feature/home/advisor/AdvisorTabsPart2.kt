@@ -1,6 +1,7 @@
 package com.nunziotech.koradest.feature.home.advisor
 
 import androidx.compose.ui.res.stringResource
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveSwitch
 import com.nunziotech.koradest.feature.home.R
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -258,7 +259,7 @@ internal fun LazyListScope.esperoTabItems(
                         style = MaterialTheme.typography.bodyMedium,
                         modifier = Modifier.weight(1f),
                     )
-                    Switch(
+                    ExpressiveSwitch(
                         checked = hiredAfter2019,
                         onCheckedChange = { onUpdateEspero(null, null, null, it) },
                     )
@@ -273,7 +274,7 @@ internal fun LazyListScope.esperoTabItems(
                         style = MaterialTheme.typography.bodyMedium,
                         modifier = Modifier.weight(1f),
                     )
-                    Switch(
+                    ExpressiveSwitch(
                         checked = hiredBefore2001,
                         onCheckedChange = { onUpdateEsperoHistory(null, it) },
                     )

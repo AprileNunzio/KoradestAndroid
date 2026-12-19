@@ -1,6 +1,9 @@
 package com.nunziotech.koradest.feature.bilancio.ui
 
 import androidx.activity.compose.BackHandler
+import com.nunziotech.koradest.core.designsystem.component.ConnectedChoice
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveIconButton
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveButton
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -106,7 +109,7 @@ internal fun QuickEntryScreen(
         snackbarHostState = snackbar,
         actions = {
             if (!draft.isNew) {
-                IconButton(onClick = { onEvent(BudgetEvent.DeleteRequested) }) {
+                ExpressiveIconButton(onClick = { onEvent(BudgetEvent.DeleteRequested) }) {
                     Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.budget_delete))
                 }
             }
@@ -233,7 +236,7 @@ private fun SaveBar(ready: Boolean, onSave: () -> Unit) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            Button(onClick = onSave, enabled = ready, modifier = Modifier.fillMaxWidth().heightIn(min = KeyHeight)) {
+            ExpressiveButton(onClick = onSave, enabled = ready, modifier = Modifier.fillMaxWidth().heightIn(min = KeyHeight)) {
                 Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.padding(end = Spacing.Xs))
                 Text(stringResource(R.string.budget_save))
             }
@@ -246,22 +249,12 @@ private const val NoteLength = 80
 @Composable
 private fun TypeSwitch(selected: MovementType, onSelected: (MovementType) -> Unit) {
     val options = listOf(MovementType.EXPENSE, MovementType.INCOME)
-    SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-        options.forEachIndexed { index, type ->
-            SegmentedButton(
-                selected = type == selected,
-                onClick = { if (type != selected) onSelected(type) },
-                shape = SegmentedButtonDefaults.itemShape(index, options.size),
-                modifier = Modifier.heightIn(min = Dimensions.MinTouchTarget),
-            ) {
-                Text(
-                    text = stringResource(if (type == MovementType.INCOME) R.string.budget_income else R.string.budget_expense),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-        }
-    }
+    ConnectedChoice(
+        options = options,
+        selected = selected,
+        label = { stringResource(if (it == MovementType.INCOME) R.string.budget_income else R.string.budget_expense) },
+        onSelected = onSelected,
+    )
 }
 
 @Composable

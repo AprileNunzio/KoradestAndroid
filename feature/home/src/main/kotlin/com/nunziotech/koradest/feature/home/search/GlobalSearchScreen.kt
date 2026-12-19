@@ -1,6 +1,7 @@
 package com.nunziotech.koradest.feature.home.search
 
 import androidx.compose.foundation.layout.Arrangement
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveIconButton
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -83,7 +84,7 @@ fun GlobalSearchScreen(
             TopAppBar(
                 title = { Text(stringResource(R.string.search_title)) },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
+                    ExpressiveIconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.search_back))
                     }
                 },
@@ -108,7 +109,7 @@ fun GlobalSearchScreen(
                         leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
                         trailingIcon = if (state.query.isNotEmpty()) {
                             {
-                                IconButton(onClick = { onQueryChanged("") }) {
+                                ExpressiveIconButton(onClick = { onQueryChanged("") }) {
                                     Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.search_clear))
                                 }
                             }

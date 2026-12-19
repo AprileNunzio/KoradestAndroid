@@ -1,6 +1,8 @@
 package com.nunziotech.koradest.feature.noipa
 
 import androidx.compose.foundation.layout.Arrangement
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveLoading
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveButton
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -55,11 +57,11 @@ internal fun CertificateRoute(
             contentPadding = PaddingValues(Spacing.M),
             verticalArrangement = Arrangement.spacedBy(Spacing.S),
         ) {
-            if (state.loading) item(key = "loading") { CircularProgressIndicator() }
+            if (state.loading) item(key = "loading") { ExpressiveLoading() }
             if (failure != null) {
                 item(key = "failure") { Text(failure, style = MaterialTheme.typography.bodyMedium) }
                 item(key = "retry") {
-                    Button(
+                    ExpressiveButton(
                         onClick = { viewModel.load(certificate) },
                         modifier = Modifier.fillMaxWidth().heightIn(min = Dimensions.MinTouchTarget),
                     ) { Text(stringResource(R.string.noipa_view_pdf)) }

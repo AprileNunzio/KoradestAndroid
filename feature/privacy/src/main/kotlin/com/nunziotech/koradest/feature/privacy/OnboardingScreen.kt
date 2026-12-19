@@ -1,6 +1,9 @@
 package com.nunziotech.koradest.feature.privacy
 
 import androidx.activity.compose.BackHandler
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveSwitch
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveButton
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveOutlinedButton
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -105,7 +108,7 @@ fun OnboardingScreen(state: OnboardingUiState, onEvent: (OnboardingEvent) -> Uni
             NoticeSection(R.string.notice_retention_title, R.string.notice_retention_body)
             NoticeSection(R.string.notice_rights_title, R.string.notice_rights_body)
             NoticeSection(R.string.notice_security_title, R.string.notice_security_body)
-            OutlinedButton(
+            ExpressiveOutlinedButton(
                 onClick = { fullNotice = true },
                 modifier = Modifier.fillMaxWidth().heightIn(min = Dimensions.MinTouchTarget),
             ) { Text(stringResource(R.string.settings_read_notice)) }
@@ -141,7 +144,7 @@ fun OnboardingScreen(state: OnboardingUiState, onEvent: (OnboardingEvent) -> Uni
                 Checkbox(checked = state.noticeAcknowledged, onCheckedChange = null)
                 Text(stringResource(R.string.onboarding_acknowledge), modifier = Modifier.weight(1f))
             }
-            Button(
+            ExpressiveButton(
                 onClick = { onEvent(OnboardingEvent.Continue) },
                 enabled = state.noticeAcknowledged && !state.saving,
                 modifier = Modifier.fillMaxWidth().heightIn(min = Dimensions.MinTouchTarget),
@@ -182,6 +185,6 @@ internal fun ConsentSwitch(
             Text(title, style = MaterialTheme.typography.titleSmall)
             Text(description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        Switch(checked = checked, onCheckedChange = null)
+        ExpressiveSwitch(checked = checked, onCheckedChange = null)
     }
 }

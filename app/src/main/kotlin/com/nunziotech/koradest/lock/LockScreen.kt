@@ -1,6 +1,7 @@
 package com.nunziotech.koradest.lock
 
 import androidx.compose.foundation.layout.Arrangement
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveButton
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.heightIn
@@ -71,7 +72,7 @@ fun LockScreen(
                 textAlign = TextAlign.Center,
             )
         }
-        Button(onClick = onAuthenticate, modifier = Modifier.heightIn(min = Dimensions.MinTouchTarget)) {
+        ExpressiveButton(onClick = onAuthenticate, modifier = Modifier.heightIn(min = Dimensions.MinTouchTarget)) {
             Text(stringResource(R.string.lock_screen_unlock))
         }
     }

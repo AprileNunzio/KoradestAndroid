@@ -1,6 +1,10 @@
 package com.nunziotech.koradest.feature.bilancio.ui
 
 import androidx.compose.foundation.layout.Arrangement
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveLinearProgress
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveSwitch
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveFilledTonalButton
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveTextButton
 import com.nunziotech.koradest.core.designsystem.help.HelpText
 import com.nunziotech.koradest.core.designsystem.help.HelpHeader
 import androidx.compose.foundation.layout.Column
@@ -186,11 +190,10 @@ private fun Meter(label: String, value: String, progress: Float, color: Color) {
                 Text(value, style = MaterialTheme.typography.titleSmall)
             }
         }
-        LinearProgressIndicator(
+        ExpressiveLinearProgress(
             progress = { progress.coerceIn(0f, 1f) * entrance },
             modifier = Modifier.fillMaxWidth(),
             color = color,
-            drawStopIndicator = {},
         )
     }
 }
@@ -331,7 +334,7 @@ internal fun LazyListScope.planPage(state: BudgetUiState, onEvent: (BudgetEvent)
                     Text(stringResource(R.string.budget_noipa_title), style = MaterialTheme.typography.titleMedium)
                     Text(stringResource(R.string.budget_noipa_hint), style = MaterialTheme.typography.bodyMedium)
                 }
-                Switch(
+                ExpressiveSwitch(
                     checked = state.plan.noipaIncome,
                     onCheckedChange = { onEvent(BudgetEvent.NoipaIncomeToggled(it)) },
                 )
@@ -346,7 +349,7 @@ internal fun LazyListScope.planPage(state: BudgetUiState, onEvent: (BudgetEvent)
     val items = state.plan.items.sortedBy { it.nextDue }
     items(items.size, key = { "planned-${items[it].id}" }) { index -> RecurringRow(items[index], hidden, onEvent) }
     item(key = "recurring-add") {
-        FilledTonalButton(
+        ExpressiveFilledTonalButton(
             onClick = { onEvent(BudgetEvent.NewEntry(MovementType.EXPENSE, DraftTarget.PLANNED)) },
             modifier = Modifier.fillMaxWidth().heightIn(min = Dimensions.MinTouchTarget),
         ) {
@@ -404,10 +407,10 @@ internal fun LimitDialog(category: BudgetCategory, current: Long, onSave: (Long)
             )
         },
         confirmButton = {
-            TextButton(onClick = { onSave((text.toLongOrNull() ?: 0L) * 100L) }) {
+            ExpressiveTextButton(onClick = { onSave((text.toLongOrNull() ?: 0L) * 100L) }) {
                 Text(stringResource(R.string.budget_save))
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.budget_cancel)) } },
+        dismissButton = { ExpressiveTextButton(onClick = onDismiss) { Text(stringResource(R.string.budget_cancel)) } },
     )
 }

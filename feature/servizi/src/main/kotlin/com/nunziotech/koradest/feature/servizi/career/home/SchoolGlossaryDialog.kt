@@ -1,6 +1,7 @@
 package com.nunziotech.koradest.feature.servizi.career.home
 
 import androidx.annotation.StringRes
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveIconButton
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -143,7 +144,7 @@ internal fun SchoolGlossaryDialog(onDismiss: () -> Unit) {
                             leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
                             trailingIcon = if (query.isNotEmpty()) {
                                 {
-                                    IconButton(onClick = { query = "" }) {
+                                    ExpressiveIconButton(onClick = { query = "" }) {
                                         Icon(
                                             imageVector = Icons.Filled.Clear,
                                             contentDescription = stringResource(R.string.career_glossary_close),

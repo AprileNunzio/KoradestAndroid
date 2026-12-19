@@ -8,7 +8,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedSecureTextField
 import androidx.compose.material3.OutlinedTextField
@@ -81,7 +81,7 @@ fun LabeledProgress(
             style = MaterialTheme.typography.labelLarge,
             modifier = Modifier.clearAndSetSemantics { },
         )
-        LinearProgressIndicator(
+        LinearWavyProgressIndicator(
             progress = { clamped },
             modifier = Modifier
                 .fillMaxWidth()
@@ -113,8 +113,8 @@ fun ConfirmDialog(
                 Text(message)
             }
         },
-        confirmButton = { TextButton(onClick = onConfirm) { Text(confirmLabel) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(dismissLabel) } },
+        confirmButton = { ExpressiveTextButton(onClick = onConfirm) { Text(confirmLabel) } },
+        dismissButton = { ExpressiveTextButton(onClick = onDismiss) { Text(dismissLabel) } },
     )
 }
 

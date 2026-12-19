@@ -1,6 +1,7 @@
 package com.nunziotech.koradest.feature.home.summary
 
 import androidx.compose.foundation.layout.Arrangement
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveIconButton
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -79,7 +80,7 @@ internal fun HomeTopBar(
             modifier = Modifier.weight(1f),
         )
         Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onOpenInbox) {
+            ExpressiveIconButton(onClick = onOpenInbox) {
                 BadgedBox(
                     badge = {
                         if (unreadAlerts > 0) {
@@ -93,10 +94,10 @@ internal fun HomeTopBar(
                     )
                 }
             }
-            IconButton(onClick = onOpenSearch) {
+            ExpressiveIconButton(onClick = onOpenSearch) {
                 Icon(Icons.Filled.Search, contentDescription = stringResource(R.string.search_title))
             }
-            IconButton(onClick = onToggleAmounts) {
+            ExpressiveIconButton(onClick = onToggleAmounts) {
                 Icon(
                     imageVector = if (amountsHidden) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
                     contentDescription = stringResource(

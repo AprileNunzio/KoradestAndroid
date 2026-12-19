@@ -1,6 +1,7 @@
 package com.nunziotech.koradest.ui
 
 import androidx.compose.animation.AnimatedVisibility
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveLinearProgress
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -52,10 +53,9 @@ internal fun NoipaLiveSyncBar(
                         style = MaterialTheme.typography.labelSmall,
                     )
                 }
-                LinearProgressIndicator(
+                ExpressiveLinearProgress(
                     progress = { progress.fraction },
-                    modifier = Modifier.fillMaxWidth(),
-                )
+                    modifier = Modifier.fillMaxWidth())
             }
         }
     }
