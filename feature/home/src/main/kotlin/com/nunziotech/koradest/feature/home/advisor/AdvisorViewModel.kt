@@ -114,10 +114,11 @@ class AdvisorViewModel @Inject constructor(
     private val sourcesB = combine(
         absenceRepository.observeAll(),
         schoolRepository.observe(),
-        currentServiceSource.observe(),
+        combine(currentServiceSource.observe(), currentServiceSource.observeServiceIntervals()) { current, intervals -> current to intervals },
         profileApi.observe(),
         selectedYear,
-    ) { absences, school, service, profile, year ->
+    ) { absences, school, serviceAndIntervals, profile, year ->
+        val (service, intervals) = serviceAndIntervals
         val person = FiscalPersonContext(
             birthDate = profile.identity.birthDate,
             personalLaw104 = profile.familyCare.personalLaw104,
@@ -132,6 +133,7 @@ class AdvisorViewModel @Inject constructor(
             },
             schoolProfile = school,
             currentService = service,
+            serviceIntervals = intervals,
         )
         AdvisorSourcesB(absences = absences, person = person, selectedYear = year)
     }

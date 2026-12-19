@@ -13,6 +13,7 @@ object WorkDaysEstimator {
         payslipMonths: Set<YearMonth>,
         serviceStart: LocalDate?,
         serviceEnd: LocalDate?,
+        extraIntervals: List<ClosedRange<LocalDate>> = emptyList(),
     ): Int {
         if (permanent) return FullYearDays
         val yearStart = LocalDate.of(year, 1, 1)
@@ -29,6 +30,14 @@ object WorkDaysEstimator {
         if (serviceStart != null && serviceEnd != null && !serviceEnd.isBefore(serviceStart)) {
             var day = maxOf(serviceStart, yearStart)
             val last = minOf(serviceEnd, yearEnd)
+            while (!day.isAfter(last)) {
+                days.add(day)
+                day = day.plusDays(1)
+            }
+        }
+        extraIntervals.forEach { range ->
+            var day = maxOf(range.start, yearStart)
+            val last = minOf(range.endInclusive, yearEnd)
             while (!day.isAfter(last)) {
                 days.add(day)
                 day = day.plusDays(1)

@@ -42,5 +42,14 @@ class WorkDaysEstimatorTest {
         assertEquals(138_000L, FiscalRules.employmentDeductionCents(900_000L, days, true))
         assertEquals(69_000L, FiscalRules.employmentDeductionCents(900_000L, days, false))
     }
-}
 
+    @Test
+    fun separateServiceIntervalsInTheSameYearAreSummed() {
+        val intervals = listOf(
+            LocalDate.of(2024, 1, 1)..LocalDate.of(2024, 3, 31),
+            LocalDate.of(2024, 5, 1)..LocalDate.of(2024, 7, 31),
+            LocalDate.of(2024, 9, 1)..LocalDate.of(2024, 12, 31),
+        )
+        assertEquals(305, WorkDaysEstimator.estimate(2024, false, emptySet(), null, null, intervals))
+    }
+}

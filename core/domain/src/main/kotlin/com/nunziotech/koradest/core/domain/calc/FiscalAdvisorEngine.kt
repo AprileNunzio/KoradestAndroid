@@ -37,6 +37,7 @@ data class FiscalPersonContext(
     val dependents: List<AdvisorDependent> = emptyList(),
     val schoolProfile: SchoolProfile? = null,
     val currentService: CurrentService? = null,
+    val serviceIntervals: List<ClosedRange<LocalDate>> = emptyList(),
 ) {
     fun ageAt(date: LocalDate): Int? = birthDate?.let { Period.between(it, date).years.coerceAtLeast(0) }
 }
@@ -539,6 +540,7 @@ object FiscalAdvisorEngine {
             payslipMonths = yearPayslips.map { it.referenceMonth }.toSet(),
             serviceStart = person.currentService?.start,
             serviceEnd = person.currentService?.end,
+            extraIntervals = person.serviceIntervals,
         )
         val empDeduction = FiscalRules.employmentDeductionCents(totalIncome, workDays, fixedTerm)
         val cuneo2025Ded = FiscalRules.cuneo2025AdditionalDeductionCents(totalIncome, year)
