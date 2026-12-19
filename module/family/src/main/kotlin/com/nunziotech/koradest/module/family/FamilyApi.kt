@@ -248,13 +248,12 @@ class DefaultFamilyApi(
         val autoRules = ledger.rules.filter { it.autoPay }.map { it.id }.toSet()
         val settled = ledger.transactions.map { transaction ->
             val account = ledger.accounts.firstOrNull { it.id == transaction.accountId }
-            val eligible = account != null &&
-                transaction.status == PaymentStatus.TO_PAY &&
+            val eligible = transaction.status == PaymentStatus.TO_PAY &&
                 transaction.splits.isEmpty() &&
                 !transaction.estimated &&
                 !transaction.date.isAfter(now) &&
                 (transaction.recurringRuleId in autoRules || transaction.sourcePayslipId != null)
-            if (!eligible || account == null) {
+            if (account == null || !eligible) {
                 transaction
             } else {
                 val method = if (transaction.sourcePayslipId != null) PaymentLogic.methodFor(account.type) else PaymentMethod.DIRECT_DEBIT
