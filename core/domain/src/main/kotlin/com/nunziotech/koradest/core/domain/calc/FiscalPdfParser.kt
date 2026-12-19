@@ -23,6 +23,7 @@ data class Parsed730Result(
 
 object FiscalPdfParser {
 
+    private const val HeaderLines = 15
     private val AmountRegex = Regex("(?<![\\d,])(\\d{1,3}(?:\\.\\d{3})*,\\d{2})(?![\\d,])")
     private val CuYearRegex = Regex("certificazione\\s+unica\\s+(20[2-3]\\d)", RegexOption.IGNORE_CASE)
     private val PeriodYearRegex = Regex("(?:anno\\s+d['’]imposta|periodo\\s+d['’]imposta|redditi)\\s*[:\\-]?\\s*(20[1-3]\\d)", RegexOption.IGNORE_CASE)
@@ -36,7 +37,8 @@ object FiscalPdfParser {
         val joined = lines.joinToString("\n")
         val lower = joined.lowercase()
 
-        val isInps = "inps" in lower || "naspi" in lower || "istituto nazionale della previdenza sociale" in lower
+        val header = lines.take(HeaderLines).joinToString(" ").lowercase()
+        val isInps = "naspi" in lower || "inps" in header || "istituto nazionale della previdenza sociale" in header
         val sourceType = when {
             isInps -> ExtraCuSource.INPS_NASPI
             "pensione" in lower -> ExtraCuSource.PENSION

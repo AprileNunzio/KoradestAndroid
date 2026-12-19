@@ -116,29 +116,29 @@ object FondoEsperoSimulator {
             years >= 12 && !isFixedTerm -> Triple(
                 EsperoVerdict.HIGHLY_RECOMMENDED,
                 "Sì, nel tuo caso conviene molto",
-                "Con $years anni davanti alla pensione sfrutti al massimo il +1% gratuito dello Stato (${formatEuro(employerMatch)}/anno), lo sconto IRPEF annuo (${formatEuro(annualTaxSaving)}/anno) e la tassa finale ridotta (${formatPercent(esperoTaxRate)} contro ≥$tfrTaxRate% dell'INPS). Comparto consigliato: Crescita o Dinamico.",
+                "Con $years anni davanti alla pensione sfrutti al massimo il +1% dell'Amministrazione (se versi almeno l'1%) (${formatEuro(employerMatch)}/anno), lo sconto IRPEF annuo (${formatEuro(annualTaxSaving)}/anno) e la tassa finale ridotta (${formatPercent(esperoTaxRate)} contro ≥$tfrTaxRate% dell'INPS). Comparto consigliato: Crescita o Dinamico.",
             )
             years >= 12 && isFixedTerm -> Triple(
                 EsperoVerdict.HIGHLY_RECOMMENDED,
                 "Conviene anche da precario (con un'accortezza)",
-                "Anche col contratto a tempo determinato incassi il +1% gratis dello Stato e paghi meno tasse. Ricorda solo che, se a fine supplenza vuoi i soldi subito in liquidità, dovrai inviare il modulo di riscatto a Espero invece di attendere il TFR INPS automatico.",
+                "Anche col contratto a tempo determinato incassi il +1% a carico dell'Amministrazione (se versi almeno l'1%) e paghi meno tasse. Ricorda solo che, se a fine supplenza vuoi i soldi subito in liquidità, dovrai inviare il modulo di riscatto a Espero invece di attendere il TFR INPS automatico.",
             )
             years in 6..11 -> Triple(
                 EsperoVerdict.RECOMMENDED_PRUDENT,
                 "Conviene, scegliendo il comparto Garanzia",
-                "Ti mancano $years anni alla pensione: il contributo gratis dello Stato (+1%) e lo sconto IRPEF restano un vantaggio sicuro. Per proteggere il capitale vicino alla pensione è consigliabile il comparto Garanzia.",
+                "Ti mancano $years anni alla pensione: il contributo dell'Amministrazione (+1%, se versi almeno l'1%) e lo sconto IRPEF restano un vantaggio sicuro. Per proteggere il capitale vicino alla pensione è consigliabile il comparto Garanzia.",
             )
             else -> Triple(
                 EsperoVerdict.EVALUATE_CAREFULLY,
                 "Valuta con attenzione (pochi anni alla pensione)",
-                "Mancando meno di 6 anni alla pensione, il vantaggio fiscale e il +1% dello Stato sono più contenuti. Se decidi di aderire, usa il comparto Garanzia per evitare oscillazioni di mercato a ridosso dell'uscita.",
+                "Mancando meno di 6 anni alla pensione, il vantaggio fiscale e il +1% dell'Amministrazione sono più contenuti. Se decidi di aderire, usa il comparto Garanzia per evitare oscillazioni di mercato a ridosso dell'uscita.",
             )
         }
 
         val comparisonRows = listOf(
             EsperoComparisonRow(
-                topic = "Contributo extra dello Stato",
-                esperoValue = "+1% gratis (${formatEuro(employerMatch)}/anno)",
+                topic = "Contributo extra dell'Amministrazione",
+                esperoValue = "+1% dell'Amministrazione (${formatEuro(employerMatch)}/anno)",
                 tfrInpsValue = "0 € (nessun contributo)",
             ),
             EsperoComparisonRow(
@@ -178,12 +178,12 @@ object FondoEsperoSimulator {
             ),
             EsperoFaq(
                 question = "Come mi iscrivo passo passo (o come cambio comparto)?",
-                answer = "1) Accedi a NoiPA con SPID o CIE → Servizi → Previdenza → Adesione Fondo Espero.\n2) Scegli la percentuale a tuo carico (minimo 1%) e il comparto (Garanzia, Crescita o Dinamico).\n3) Conferma con OTP: dal mese successivo vedrai la voce sul cedolino e il +1% gratuito dello Stato. Potrai cambiare comparto una volta l'anno dall'area riservata fondoespero.it.",
+                answer = "1) Accedi a NoiPA con SPID o CIE → Servizi → Previdenza → Adesione Fondo Espero.\n2) Scegli la percentuale a tuo carico (minimo 1%) e il comparto (Garanzia, Crescita o Dinamico).\n3) Conferma con OTP: dal mese successivo vedrai la voce sul cedolino e il +1% dell'Amministrazione (se versi almeno l'1%). Potrai cambiare comparto una volta l'anno dall'area riservata fondoespero.it.",
             ),
         )
 
         val pros = buildList {
-            add("Contributo gratuito dello Stato (+1%): circa ${formatEuro(employerMatch)}/anno in più che altrimenti perdi.")
+            add("Contributo dell'Amministrazione (+1%, se versi almeno l'1%): circa ${formatEuro(employerMatch)}/anno in più che altrimenti perdi.")
             add("Risparmio IRPEF immediato: i versamenti (fino a ${formatEuro(deductionCap)}/anno) abbattono il reddito imponibile (stima ${formatEuro(annualTaxSaving)}/anno al $marginalRate%).")
             add("Tassazione finale agevolata dal 15% fino al 9% (contro almeno il 23% del TFR lasciato in INPS).")
             add("Puoi chiedere anticipi fino al 75% per spese sanitarie gravi o acquisto/ristrutturazione prima casa (dopo 8 anni), o fino al 30% senza motivazione.")

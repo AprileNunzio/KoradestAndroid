@@ -29,7 +29,7 @@ object Reminders {
     ): List<Reminder> {
         val until = now.toLocalDate().plusDays(HorizonDays)
         val payments = dues.filter { it.category.type == MovementType.EXPENSE }
-            .map { Reminder(it.date.minusDays(1).atTime(Morning), ReminderKind.PAYMENT_DUE) }
+            .map { Reminder(WorkingCalendar.previousWorkingDay(it.date.minusDays(1)).atTime(Morning), ReminderKind.PAYMENT_DUE) }
         val credits = listOfNotNull(credit?.date?.let { date: LocalDate ->
             Reminder(date.atTime(creditTime), ReminderKind.CREDIT)
         })
