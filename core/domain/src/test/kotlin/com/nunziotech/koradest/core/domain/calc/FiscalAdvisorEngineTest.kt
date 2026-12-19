@@ -69,7 +69,7 @@ class FiscalAdvisorEngineTest {
             requestedYear = 2025,
         )
 
-        assertEquals(2_400_000L, report.yearlyHistory.first { it.taxYear == 2025 }.totalIncomeCents)
+        assertEquals(2_400_000L * 9_085L / 10_000L, report.yearlyHistory.first { it.taxYear == 2025 }.totalIncomeCents)
     }
 
     @Test

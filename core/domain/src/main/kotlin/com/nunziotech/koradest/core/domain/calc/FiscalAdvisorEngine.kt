@@ -504,8 +504,8 @@ object FiscalAdvisorEngine {
         val annualSalary = annualSalaries.firstOrNull { it.year == year }
 
         val noipaIncome = noipaCu?.employmentIncomeCents
-            ?: annualSalary?.grossCents
-            ?: yearPayslips.sumOf { it.grossCents }
+            ?: annualSalary?.grossCents?.let { withoutEmployeeContributions(it) }
+            ?: withoutEmployeeContributions(yearPayslips.sumOf { it.grossCents })
         val extraIncome = extraCus.sumOf { it.employmentIncomeCents }
         val totalIncome = noipaIncome + extraIncome
 
@@ -1042,6 +1042,9 @@ object FiscalAdvisorEngine {
             ),
         ),
     )
+
+    private fun withoutEmployeeContributions(grossCents: Long): Long =
+        grossCents * (10_000L - GrossNetCalculator.DefaultSocialBasisPoints) / 10_000L
 
     private fun euros(cents: Long): String {
         val negative = cents < 0L

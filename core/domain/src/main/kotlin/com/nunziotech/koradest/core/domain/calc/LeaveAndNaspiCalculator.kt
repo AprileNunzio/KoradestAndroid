@@ -45,6 +45,8 @@ data class NaspiEstimate(
     val estimatedDurationWeeks: Int,
     val estimatedMonthlyCents: Long?,
     val monthlySchedule: List<NaspiMonthProjection> = emptyList(),
+    val grossEstimatedFromNet: Boolean = false,
+    val meetsContributionRequirement: Boolean = true,
 )
 
 object LeaveAndNaspiCalculator {
@@ -61,6 +63,7 @@ object LeaveAndNaspiCalculator {
     private const val NaspiMaxWeeks = 104
     private const val DecalageStartMonthStandard = 6
     private const val Over55Age = 55
+    private const val NaspiMinContributionWeeks = 13
     private const val DecalageStartMonthOver55 = 8
     private const val DecalagePercent = 3L
 
@@ -201,6 +204,8 @@ object LeaveAndNaspiCalculator {
             estimatedDurationWeeks = durationWeeks,
             estimatedMonthlyCents = estimatedMonthly,
             monthlySchedule = schedule,
+            grossEstimatedFromNet = recentPayslips.any { it.grossCents <= 0L },
+            meetsContributionRequirement = contributedWeeks >= NaspiMinContributionWeeks,
         )
     }
 
