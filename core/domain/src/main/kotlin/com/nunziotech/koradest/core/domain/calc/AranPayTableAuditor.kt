@@ -41,22 +41,22 @@ object AranPayTableAuditor {
 
     private val MonthlyBaseTable: Map<AranRoleGroup, Map<Int, Long>> = mapOf(
         AranRoleGroup.DOCENTE_INFANZIA_PRIMARIA to mapOf(
-            0 to 176_800L, 9 to 195_100L, 15 to 213_600L, 21 to 232_200L, 28 to 251_000L, 35 to 263_500L,
+            0 to 186_837L, 9 to 206_608L, 15 to 223_949L, 21 to 240_894L, 28 to 257_704L, 35 to 270_412L,
         ),
         AranRoleGroup.DOCENTE_SECONDARIA_I to mapOf(
-            0 to 191_800L, 9 to 213_500L, 15 to 235_400L, 21 to 257_200L, 28 to 280_100L, 35 to 294_500L,
+            0 to 202_236L, 9 to 225_258L, 15 to 245_366L, 21 to 265_199L, 28 to 284_956L, 35 to 299_639L,
         ),
         AranRoleGroup.DOCENTE_SECONDARIA_II to mapOf(
-            0 to 191_800L, 9 to 219_000L, 15 to 241_700L, 21 to 269_800L, 28 to 292_800L, 35 to 307_500L,
+            0 to 202_236L, 9 to 231_047L, 15 to 252_843L, 21 to 281_033L, 28 to 299_639L, 35 to 314_410L,
         ),
         AranRoleGroup.ATA_CS to mapOf(
-            0 to 139_200L, 9 to 150_600L, 15 to 159_800L, 21 to 168_200L, 28 to 176_100L, 35 to 181_500L,
+            0 to 145_472L, 9 to 157_990L, 15 to 167_110L, 21 to 176_285L, 28 to 183_055L, 35 to 187_995L,
         ),
         AranRoleGroup.ATA_AA_AT to mapOf(
-            0 to 155_300L, 9 to 170_400L, 15 to 181_900L, 21 to 193_500L, 28 to 204_800L, 35 to 212_500L,
+            0 to 162_159L, 9 to 178_032L, 15 to 190_039L, 21 to 201_900L, 28 to 210_494L, 35 to 217_088L,
         ),
         AranRoleGroup.ATA_DSGA to mapOf(
-            0 to 212_500L, 9 to 235_800L, 15 to 259_400L, 21 to 283_200L, 28 to 308_000L, 35 to 326_000L,
+            0 to 212_403L, 9 to 236_853L, 15 to 258_650L, 21 to 281_977L, 28 to 306_299L, 35 to 330_003L,
         ),
     )
 
@@ -71,13 +71,13 @@ object AranPayTableAuditor {
         AranRoleGroup.DOCENTE_SECONDARIA_I,
         AranRoleGroup.DOCENTE_SECONDARIA_II,
         -> "RPD" to when {
-            stepYears >= 28 -> 30_430L
-            stepYears >= 15 -> 23_920L
-            else -> 19_450L
+            stepYears >= 28 -> 32_030L
+            stepYears >= 15 -> 25_210L
+            else -> 20_510L
         }
-        AranRoleGroup.ATA_CS -> "CIA" to 7_500L
-        AranRoleGroup.ATA_AA_AT -> "CIA" to 8_240L
-        AranRoleGroup.ATA_DSGA -> "Indennità direzione" to 15_400L
+        AranRoleGroup.ATA_CS -> "CIA" to 8_880L
+        AranRoleGroup.ATA_AA_AT -> "CIA" to 9_780L
+        AranRoleGroup.ATA_DSGA -> "Indennità direzione" to 25_266L
     }
 
     fun detectRoleGroup(profile: SchoolProfile?): AranRoleGroup {
@@ -137,7 +137,7 @@ object AranPayTableAuditor {
                 nextStepMonthlyGrossGainCents = nextGain,
                 status = AranAuditStatus.INSUFFICIENT_DATA,
                 summary = "Collega NoiPA per confrontare il tuo cedolino mensile con le tabelle ufficiali ARAN (${roleGroup.label}, fascia $normalizedStep).",
-                legalReference = "CCNL Istruzione e Ricerca 2019–21 / 2022–24 (Tabelle ARAN)",
+                legalReference = "CCNL Istruzione e Ricerca 2022–24 del 5/11/2025, tabelle A2, A3, A4 e A5 (dal 1/1/2025)",
             )
         }
 
@@ -170,7 +170,7 @@ object AranPayTableAuditor {
             nextStepMonthlyGrossGainCents = nextGain,
             status = status,
             summary = summary,
-            legalReference = "CCNL Istruzione e Ricerca 2019–21 / 2022–24 (Tabelle ARAN)",
+            legalReference = "CCNL Istruzione e Ricerca 2022–24 del 5/11/2025, tabelle A2, A3, A4 e A5 (dal 1/1/2025)",
         )
     }
 

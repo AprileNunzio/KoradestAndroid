@@ -43,10 +43,14 @@ object Tax730Calculator {
     private const val RecoveryPercent = 19L
     private const val MortgageInterestCapCents = 400_000L
     private const val InsuranceCapCents = 53_000L
+    private const val LongTermCareCapCents = 129_114L
     private val CashExemptHealthKeywords = listOf("farmac", "ticket", "ssn", "asl", "ospedal", "dispositiv")
 
     private val EligibleInsuranceKeywords = listOf("vita", "infortun", "morte", "invalidit", "autosufficienza")
     private val ExcludedInsuranceWords = listOf("rc", "rca", "auto", "moto", "casa", "abitazione", "furto", "incendio", "viaggio", "animali")
+
+    private fun isLongTermCareInsurance(entry: BudgetEntry): Boolean =
+        "autosufficienza" in "${entry.description} ${entry.notes}".lowercase()
 
     private fun isEligibleInsurance(entry: BudgetEntry): Boolean {
         val text = "${entry.description} ${entry.notes}".lowercase()
@@ -86,8 +90,10 @@ object Tax730Calculator {
         val medical = yearEntries.filter { it.category == BudgetCategory.HEALTH }.sumOf { it.amountCents }
         val medicalEligible = (medical - MedicalFranchiseCents).coerceAtLeast(0L)
         val education = yearEntries.filter { it.category == BudgetCategory.EDUCATION }.sumOf { it.amountCents }
-        val insuranceRaw = yearEntries.filter { it.category == BudgetCategory.INSURANCE }.sumOf { it.amountCents }
-        val insurance = insuranceRaw.coerceAtMost(InsuranceCapCents)
+        val insuranceEntries = yearEntries.filter { it.category == BudgetCategory.INSURANCE }
+        val (longTermCare, ordinaryInsurance) = insuranceEntries.partition(::isLongTermCareInsurance)
+        val insurance = ordinaryInsurance.sumOf { it.amountCents }.coerceAtMost(InsuranceCapCents) +
+            longTermCare.sumOf { it.amountCents }.coerceAtMost(LongTermCareCapCents)
         val other = yearEntries
             .filter { it.category !in setOf(BudgetCategory.HEALTH, BudgetCategory.EDUCATION, BudgetCategory.INSURANCE) }
             .sumOf { it.amountCents }
