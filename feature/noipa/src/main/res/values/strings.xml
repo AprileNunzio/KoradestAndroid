@@ -611,4 +611,8 @@
     <string name="noipa_help_earnings_why">Sono lorde: prima di imposte e contributi. Quello che ricevi davvero è il netto, in fondo alla pagina.</string>
     <string name="noipa_help_deductions_body">Sono le somme tolte dal lordo: contributi previdenziali, imposte, addizionali e altri recuperi.</string>
     <string name="noipa_help_deductions_why">Alcune trattenute sono obbligatorie, altre sono recuperi di somme pagate in più o rate. Tocca una voce per vedere perché c\'è.</string>
+    <string name="noipa_pending_group_payments_help_body">Sono pagamenti che NoiPA ha già disposto ma che non risultano ancora accreditati sul tuo conto.</string>
+    <string name="noipa_pending_group_payments_help_why">Di solito sono arretrati, conguagli o emissioni speciali. Non devi restituire nulla: è denaro in arrivo, la data dipende dal calendario di NoiPA.</string>
+    <string name="noipa_pending_group_installments_help_body">Sono rate di somme che ti spettano e che vengono pagate un po\' alla volta.</string>
+    <string name="noipa_pending_group_installments_help_why">Ogni rata arriva in un mese diverso. Il totale mostra quanto ti spetta ancora in tutto, non quanto devi restituire.</string>
 </resources>

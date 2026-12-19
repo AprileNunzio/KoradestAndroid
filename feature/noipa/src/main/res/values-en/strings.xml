@@ -611,4 +611,8 @@
     <string name="noipa_help_earnings_why">They are gross: before taxes and contributions. What you actually receive is the net amount at the bottom.</string>
     <string name="noipa_help_deductions_body">These are the amounts taken from the gross pay: social contributions, taxes, surtaxes and other recoveries.</string>
     <string name="noipa_help_deductions_why">Some deductions are mandatory, others recover overpayments or installments. Tap a line to see why it is there.</string>
+    <string name="noipa_pending_group_payments_help_body">These are payments NoiPA has already ordered but that have not yet reached your account.</string>
+    <string name="noipa_pending_group_payments_help_why">They are usually back pay, adjustments or special issues. You owe nothing: this is money on its way, and the date depends on the NoiPA calendar.</string>
+    <string name="noipa_pending_group_installments_help_body">These are installments of amounts owed to you and paid a little at a time.</string>
+    <string name="noipa_pending_group_installments_help_why">Each installment arrives in a different month. The total shows how much is still owed to you overall, not what you must pay back.</string>
 </resources>

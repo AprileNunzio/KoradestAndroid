@@ -50,6 +50,8 @@ import com.nunziotech.koradest.core.designsystem.rich.GlassBadge
 import com.nunziotech.koradest.core.designsystem.rich.GlassPill
 import com.nunziotech.koradest.core.designsystem.rich.GradientCard
 import com.nunziotech.koradest.core.designsystem.rich.Gradients
+import com.nunziotech.koradest.core.designsystem.help.HelpGroupTitle
+import com.nunziotech.koradest.core.designsystem.help.HelpText
 import com.nunziotech.koradest.core.designsystem.rich.GroupTitle
 import com.nunziotech.koradest.core.designsystem.rich.ListRow
 import com.nunziotech.koradest.core.designsystem.rich.OnGradient
@@ -331,8 +333,13 @@ private fun PendingPaymentsList(
                                 details[it.reference]?.netCents ?: it.amountCents
                             } + uncreditedAnnounced.sumOf { it.netCents } + uncreditedPayslips.sumOf { it.netCents }
                             item(key = "group-incoming-payments") {
-                                GroupTitle(
+                                HelpGroupTitle(
                                     text = stringResource(R.string.noipa_pending_group_payments),
+                                    help = HelpText(
+                                        title = stringResource(R.string.noipa_pending_group_payments),
+                                        body = stringResource(R.string.noipa_pending_group_payments_help_body),
+                                        why = stringResource(R.string.noipa_pending_group_payments_help_why),
+                                    ),
                                     trailing = paymentsSubtotal.takeIf { it > 0L }?.let { formatAmount(it, hidden) },
                                 )
                             }
@@ -406,8 +413,13 @@ private fun PendingPaymentsList(
 
                         if (pendingInstallments.isNotEmpty()) {
                             item(key = "group-pending-installments") {
-                                GroupTitle(
+                                HelpGroupTitle(
                                     text = stringResource(R.string.noipa_pending_group_installments),
+                                    help = HelpText(
+                                        title = stringResource(R.string.noipa_pending_group_installments),
+                                        body = stringResource(R.string.noipa_pending_group_installments_help_body),
+                                        why = stringResource(R.string.noipa_pending_group_installments_help_why),
+                                    ),
                                     trailing = pendingInstallments.sumOf { it.totalAmountCents }
                                         .takeIf { it > 0L }
                                         ?.let { formatAmount(it, hidden) },
