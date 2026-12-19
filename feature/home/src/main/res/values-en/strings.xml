@@ -300,4 +300,13 @@
     <string name="advisor_espero_years_enrolled">Years already enrolled in Espero</string>
     <string name="advisor_espero_hired_before_2001">Hired in schools before 2001 (TFS scheme)</string>
     <string name="advisor_extra_task_single_payslip">Accessory pay (FIS, extra hours, PNRR) is paid in a single special payslip: the real net depends on the payment month and the tax already withheld.</string>
+    <string name="home_help_current_title">This month\'s payment</string>
+    <string name="home_help_current_body">It is the net total of this month\'s payslips: what actually reaches your account after deductions. Several payslips in the same month are added up.</string>
+    <string name="home_help_current_why">Net pay is gross pay minus contributions, taxes and other deductions. Any amount to pay back appears in the payslip detail.</string>
+    <string name="home_help_next_title">Next payment</string>
+    <string name="home_help_next_body">It is the next amount expected from NoiPA, with its expected date. Pending payments such as installments or back pay are shown here.</string>
+    <string name="home_help_next_why">Back pay is money owed to you for past months and paid later. A pending payment is not a debt: it is money you have yet to receive.</string>
+    <string name="home_help_real_balance_title">Real availability</string>
+    <string name="home_help_real_balance_body">It is what you can still spend this month, after the expenses already recorded and those already planned.</string>
+    <string name="home_help_real_balance_why">It starts from your pay and subtracts outgoings, so you see how much you can spend each day without going into the red.</string>
 </resources>

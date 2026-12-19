@@ -300,4 +300,13 @@
     <string name="advisor_espero_years_enrolled">Anni di adesione a Espero già maturati</string>
     <string name="advisor_espero_hired_before_2001">Assunto/a nella scuola prima del 2001 (regime TFS)</string>
     <string name="advisor_extra_task_single_payslip">I compensi accessori (FIS, ore eccedenti, PNRR) vengono pagati con un cedolino unico: il netto reale dipende dal mese di pagamento e dall\'imposta già trattenuta.</string>
+    <string name="home_help_current_title">Pagamento del mese</string>
+    <string name="home_help_current_body">È la somma netta dei cedolini del mese: quello che arriva davvero sul conto, dopo le trattenute. Se hai più cedolini nello stesso mese li trovi sommati.</string>
+    <string name="home_help_current_why">Il netto è il lordo meno contributi, imposte e altre trattenute. Se in un cedolino c\'è una somma da restituire, la vedi nel dettaglio del cedolino.</string>
+    <string name="home_help_next_title">Prossimo pagamento</string>
+    <string name="home_help_next_body">È il prossimo importo atteso da NoiPA, con la data prevista. Se ci sono pagamenti in sospeso, come rate o arretrati, vengono mostrati qui.</string>
+    <string name="home_help_next_why">Gli arretrati sono somme che ti spettavano in mesi passati e ti vengono pagate dopo. Un pagamento in sospeso non è un debito: è denaro che devi ancora ricevere.</string>
+    <string name="home_help_real_balance_title">Disponibilità reale</string>
+    <string name="home_help_real_balance_body">È quanto ti resta da spendere nel mese, dopo le spese già registrate e quelle già previste.</string>
+    <string name="home_help_real_balance_why">Parte dallo stipendio e toglie le uscite: così vedi quanto puoi spendere ogni giorno senza andare in rosso.</string>
 </resources>

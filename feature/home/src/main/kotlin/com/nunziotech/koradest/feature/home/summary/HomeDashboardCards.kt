@@ -17,6 +17,8 @@ import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Badge
 import androidx.compose.material.icons.filled.Notifications
@@ -32,6 +34,8 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import com.nunziotech.koradest.core.designsystem.format.MoneyFormatter
+import com.nunziotech.koradest.core.designsystem.help.HelpText
+import com.nunziotech.koradest.core.designsystem.help.InfoHelp
 import com.nunziotech.koradest.core.designsystem.rich.GlassBadge
 import com.nunziotech.koradest.core.designsystem.rich.GlassPill
 import com.nunziotech.koradest.core.designsystem.rich.GradientCard
@@ -268,6 +272,7 @@ internal fun CurrentMonthPaymentBigCard(
         onClick = onClick,
         fillCardHeight = fillCardHeight,
         modifier = modifier,
+        help = homeHelp(R.string.home_help_current_title, R.string.home_help_current_body, R.string.home_help_current_why),
     )
 }
 
@@ -370,6 +375,7 @@ internal fun NextPaymentBigCard(
         onClick = onClick,
         fillCardHeight = fillCardHeight,
         modifier = modifier,
+        help = homeHelp(R.string.home_help_next_title, R.string.home_help_next_body, R.string.home_help_next_why),
     )
 }
 
@@ -431,6 +437,7 @@ internal fun RealAvailabilityBigCard(
         onClick = onClick,
         fillCardHeight = fillCardHeight,
         modifier = modifier,
+        help = homeHelp(R.string.home_help_real_balance_title, R.string.home_help_real_balance_body, R.string.home_help_real_balance_why),
     )
 }
 
@@ -447,6 +454,7 @@ private fun HomeBigFeatureCard(
     onClick: () -> Unit,
     fillCardHeight: Boolean,
     modifier: Modifier = Modifier,
+    help: HelpText? = null,
 ) {
     val largeFont = com.nunziotech.koradest.core.designsystem.theme.isLargeFontScale()
     GradientCard(
@@ -477,6 +485,7 @@ private fun HomeBigFeatureCard(
                             color = OnGradient,
                             modifier = Modifier.weight(1f),
                         )
+                        help?.let { HelpOnGradient(it) }
                     }
                     GlassPill(badgeText)
                 }
@@ -498,6 +507,7 @@ private fun HomeBigFeatureCard(
                             fontWeight = FontWeight.Bold,
                             color = OnGradient,
                         )
+                        help?.let { HelpOnGradient(it) }
                     }
                     if (badgeText != null) {
                         GlassPill(badgeText)
@@ -538,3 +548,12 @@ private fun HomeBigFeatureCard(
         }
     }
 }
+
+@Composable
+private fun HelpOnGradient(help: HelpText) {
+    CompositionLocalProvider(LocalContentColor provides OnGradient) { InfoHelp(help) }
+}
+
+@Composable
+private fun homeHelp(@androidx.annotation.StringRes title: Int, @androidx.annotation.StringRes body: Int, @androidx.annotation.StringRes why: Int): HelpText =
+    HelpText(title = stringResource(title), body = stringResource(body), why = stringResource(why))
