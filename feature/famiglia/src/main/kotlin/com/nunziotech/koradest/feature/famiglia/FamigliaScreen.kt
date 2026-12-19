@@ -2,10 +2,11 @@ package com.nunziotech.koradest.feature.famiglia
 
 import androidx.annotation.StringRes
 import com.nunziotech.koradest.core.designsystem.component.ExpressiveIconButton
-import com.nunziotech.koradest.core.designsystem.component.ExpressiveButton
+import com.nunziotech.koradest.core.designsystem.component.ExpressiveFilterChip
 import com.nunziotech.koradest.core.designsystem.component.ExpressiveOutlinedButton
 import com.nunziotech.koradest.core.designsystem.help.HelpText
 import com.nunziotech.koradest.core.designsystem.help.HelpHeader
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -20,7 +21,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.AccountBalanceWallet
-import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -33,6 +33,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -54,14 +55,10 @@ import com.nunziotech.koradest.core.designsystem.format.MoneyFormatter
 import com.nunziotech.koradest.core.designsystem.theme.Dimensions
 import com.nunziotech.koradest.core.designsystem.theme.Spacing
 import com.nunziotech.koradest.core.designsystem.theme.isLargeFontScale
-import com.nunziotech.koradest.core.model.MovementType
 import com.nunziotech.koradest.module.family.BudgetStatus
 import com.nunziotech.koradest.module.family.FamilyCategory
 import com.nunziotech.koradest.module.family.FamilyDashboard
-import com.nunziotech.koradest.module.family.MoneyFlow
-import java.time.YearMonth
 import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
 
 @Composable
 fun FamigliaRoute(
@@ -121,7 +118,9 @@ fun FamigliaScreen(
 @Composable
 private fun FamigliaContent(state: FamigliaUiState, dashboard: FamilyDashboard, onEvent: (FamigliaEvent) -> Unit) {
     val monthFormatter = remember { DateTimeFormatter.ofPattern("LLLL yyyy") }
-    val dateFormatter = remember { DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM) }
+    var selectedId by remember { mutableStateOf<String?>(null) }
+    var tab by rememberSaveable { mutableStateOf(FamigliaTab.OVERVIEW) }
+    TransactionHost(state, selectedId, { selectedId = null }, onEvent)
     Column(
         modifier = Modifier
             .widthIn(max = Dimensions.ContentMaxWidth)
@@ -138,91 +137,81 @@ private fun FamigliaContent(state: FamigliaUiState, dashboard: FamilyDashboard, 
                 message = stringResource(R.string.famiglia_empty_message),
             )
         }
-        KpiCard(
-            label = stringResource(R.string.famiglia_income),
-            value = MoneyFormatter.format(dashboard.summary.incomeCents),
-        )
-        KpiCard(
-            label = stringResource(R.string.famiglia_expense),
-            value = MoneyFormatter.format(dashboard.summary.expenseCents),
-        )
-        KpiCard(
-            label = stringResource(R.string.famiglia_balance),
-            value = MoneyFormatter.format(dashboard.summary.balanceCents),
-            supporting = dashboard.summary.savingsRateBasisPoints?.let { stringResource(R.string.famiglia_savings_rate, it / 100) },
-        )
-        KpiCard(
-            label = stringResource(R.string.famiglia_net_worth),
-            value = MoneyFormatter.format(dashboard.netWorthCents),
-        )
-        dashboard.salary?.let { salary ->
+        FamigliaTabs(tab) { tab = it }
+        val largeFont = isLargeFontScale()
+        if (tab == FamigliaTab.OVERVIEW) {
             KpiCard(
-                label = stringResource(R.string.famiglia_noipa_salary),
-                value = MoneyFormatter.format(salary.netCents),
-                supporting = salary.month.format(monthFormatter),
+                label = stringResource(R.string.famiglia_income),
+                value = MoneyFormatter.format(dashboard.summary.incomeCents),
             )
-        }
-
-        HelpHeader(stringResource(R.string.famiglia_forecast), HelpText(stringResource(R.string.famiglia_forecast), stringResource(R.string.famiglia_forecast_help_body), stringResource(R.string.famiglia_forecast_help_why)))
-        KpiCard(
-            label = stringResource(R.string.famiglia_forecast_balance),
-            value = MoneyFormatter.format(dashboard.forecast.projectedBalanceCents),
-            supporting = stringResource(
-                R.string.famiglia_forecast_detail,
-                MoneyFormatter.format(dashboard.forecast.projectedIncomeCents),
-                MoneyFormatter.format(dashboard.forecast.projectedExpenseCents),
-            ),
-        )
-        val probability = dashboard.solvency.probabilityWithinIncome
-        if (probability != null) {
-            LabeledProgress(
-                label = stringResource(R.string.famiglia_probability),
-                valueText = stringResource(R.string.famiglia_percent, (probability * 100).toInt()),
-                progress = probability.toFloat(),
+            KpiCard(
+                label = stringResource(R.string.famiglia_expense),
+                value = MoneyFormatter.format(dashboard.summary.expenseCents),
             )
-            Text(
-                text = pluralStringResource(
-                    R.plurals.famiglia_probability_basis,
-                    dashboard.solvency.monthsObserved,
-                    dashboard.solvency.monthsObserved,
-                    MoneyFormatter.format(dashboard.solvency.meanExpenseCents),
-                ),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            KpiCard(
+                label = stringResource(R.string.famiglia_balance),
+                value = MoneyFormatter.format(dashboard.summary.balanceCents),
+                supporting = dashboard.summary.savingsRateBasisPoints?.let { stringResource(R.string.famiglia_savings_rate, it / 100) },
             )
-        } else {
-            Text(
-                text = stringResource(R.string.famiglia_probability_missing),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            MonthExtras(dashboard)
+            KpiCard(
+                label = stringResource(R.string.famiglia_net_worth),
+                value = MoneyFormatter.format(dashboard.netWorthCents),
             )
-        }
-
-        if (dashboard.usage.isNotEmpty()) {
-            HelpHeader(stringResource(R.string.famiglia_budgets), HelpText(stringResource(R.string.famiglia_budgets), stringResource(R.string.famiglia_budgets_help_body), stringResource(R.string.famiglia_budgets_help_why)))
-            dashboard.usage.forEach { usage ->
-                LabeledProgress(
-                    label = stringResource(categoryLabel(usage.category)),
-                    valueText = stringResource(
-                        R.string.famiglia_budget_value,
-                        MoneyFormatter.format(usage.spentCents),
-                        MoneyFormatter.format(usage.limitCents),
-                        statusText(usage.status),
-                    ),
-                    progress = usage.usageBasisPoints / 10_000f,
+            dashboard.salary?.let { salary ->
+                KpiCard(
+                    label = stringResource(R.string.famiglia_noipa_salary),
+                    value = MoneyFormatter.format(salary.netCents),
+                    supporting = salary.month.format(monthFormatter),
                 )
             }
-        }
 
-        val largeFont = isLargeFontScale()
-        if (state.ledger.accounts.isNotEmpty()) {
-            HelpHeader(stringResource(R.string.famiglia_accounts), HelpText(stringResource(R.string.famiglia_accounts), stringResource(R.string.famiglia_accounts_help_body), stringResource(R.string.famiglia_accounts_help_why)))
-            state.ledger.accounts.forEach { account ->
-                val balance = dashboard.balances[account.id] ?: account.openingBalanceCents
+            HelpHeader(stringResource(R.string.famiglia_forecast), HelpText(stringResource(R.string.famiglia_forecast), stringResource(R.string.famiglia_forecast_help_body), stringResource(R.string.famiglia_forecast_help_why)))
+            KpiCard(
+                label = stringResource(R.string.famiglia_forecast_balance),
+                value = MoneyFormatter.format(dashboard.forecast.projectedBalanceCents),
+                supporting = stringResource(
+                    R.string.famiglia_forecast_detail,
+                    MoneyFormatter.format(dashboard.forecast.projectedIncomeCents),
+                    MoneyFormatter.format(dashboard.forecast.projectedExpenseCents),
+                ),
+            )
+            val probability = dashboard.solvency.probabilityWithinIncome
+            if (probability != null) {
+                LabeledProgress(
+                    label = stringResource(R.string.famiglia_probability),
+                    valueText = stringResource(R.string.famiglia_percent, (probability * 100).toInt()),
+                    progress = probability.toFloat(),
+                )
+                Text(
+                    text = pluralStringResource(
+                        R.plurals.famiglia_probability_basis,
+                        dashboard.solvency.monthsObserved,
+                        dashboard.solvency.monthsObserved,
+                        MoneyFormatter.format(dashboard.solvency.meanExpenseCents),
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            } else {
+                Text(
+                    text = stringResource(R.string.famiglia_probability_missing),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+
+            HelpHeader(stringResource(R.string.famiglia_cashflow), HelpText(stringResource(R.string.famiglia_cashflow), stringResource(R.string.famiglia_cashflow_help_body), stringResource(R.string.famiglia_cashflow_help_why)))
+            state.cashflow.forEach { point ->
                 if (largeFont) {
                     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Spacing.Xxs)) {
-                        Text(account.name, style = MaterialTheme.typography.bodyLarge)
-                        AmountText(cents = balance)
+                        Text(point.month.format(monthFormatter), style = MaterialTheme.typography.bodyLarge)
+                        Text(
+                            stringResource(R.string.famiglia_cashflow_net, MoneyFormatter.format(point.netCents)),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        AmountText(cents = point.closingBalanceCents)
                     }
                 } else {
                     Row(
@@ -230,104 +219,106 @@ private fun FamigliaContent(state: FamigliaUiState, dashboard: FamilyDashboard, 
                         horizontalArrangement = Arrangement.spacedBy(Spacing.S),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Text(account.name, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-                        AmountText(cents = balance)
+                        Column(Modifier.weight(1f)) {
+                            Text(point.month.format(monthFormatter), style = MaterialTheme.typography.bodyLarge)
+                            Text(
+                                stringResource(R.string.famiglia_cashflow_net, MoneyFormatter.format(point.netCents)),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        AmountText(cents = point.closingBalanceCents)
                     }
                 }
             }
-        }
 
-        if (dashboard.goals.isNotEmpty()) {
-            HelpHeader(stringResource(R.string.famiglia_goals), HelpText(stringResource(R.string.famiglia_goals), stringResource(R.string.famiglia_goals_help_body), stringResource(R.string.famiglia_goals_help_why)))
-            dashboard.goals.forEach { progress ->
-                LabeledProgress(
-                    label = progress.goal.name,
-                    valueText = stringResource(
-                        R.string.famiglia_goal_value,
-                        MoneyFormatter.format(progress.goal.savedCents),
-                        MoneyFormatter.format(progress.goal.targetCents),
-                    ),
-                    progress = progress.progressBasisPoints / 10_000f,
-                )
-                val eta = progress.monthsToCompletion
-                Text(
-                    text = if (eta == null) {
-                        stringResource(R.string.famiglia_goal_no_saving)
-                    } else {
-                        pluralStringResource(R.plurals.famiglia_goal_eta, eta, eta)
-                    },
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
         }
+        if (tab == FamigliaTab.MOVEMENTS) {
+            AdviceSection(dashboard) { selectedId = it }
 
-        HelpHeader(stringResource(R.string.famiglia_cashflow), HelpText(stringResource(R.string.famiglia_cashflow), stringResource(R.string.famiglia_cashflow_help_body), stringResource(R.string.famiglia_cashflow_help_why)))
-        state.cashflow.forEach { point ->
-            if (largeFont) {
-                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Spacing.Xxs)) {
-                    Text(point.month.format(monthFormatter), style = MaterialTheme.typography.bodyLarge)
-                    Text(
-                        stringResource(R.string.famiglia_cashflow_net, MoneyFormatter.format(point.netCents)),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+            RecurringSection(state.ledger, onEvent)
+            MovementsSection(state, dashboard.month) { selectedId = it }
+
+            AddTransactionAction(state, onEvent)
+
+        }
+        if (tab == FamigliaTab.ACCOUNTS) {
+            if (dashboard.usage.isNotEmpty()) {
+                HelpHeader(stringResource(R.string.famiglia_budgets), HelpText(stringResource(R.string.famiglia_budgets), stringResource(R.string.famiglia_budgets_help_body), stringResource(R.string.famiglia_budgets_help_why)))
+                dashboard.usage.forEach { usage ->
+                    LabeledProgress(
+                        label = stringResource(categoryLabel(usage.category)),
+                        valueText = if (usage.committedCents > 0L) {
+                            stringResource(
+                                R.string.famiglia_budget_value_committed,
+                                MoneyFormatter.format(usage.spentCents),
+                                MoneyFormatter.format(usage.committedCents),
+                                MoneyFormatter.format(usage.limitCents),
+                                statusText(usage.status),
+                            )
+                        } else {
+                            stringResource(
+                                R.string.famiglia_budget_value,
+                                MoneyFormatter.format(usage.spentCents),
+                                MoneyFormatter.format(usage.limitCents),
+                                statusText(usage.status),
+                            )
+                        },
+                        progress = usage.usageBasisPoints / 10_000f,
                     )
-                    AmountText(cents = point.closingBalanceCents)
-                }
-            } else {
-                Row(
-                    Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(Spacing.S),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Column(Modifier.weight(1f)) {
-                        Text(point.month.format(monthFormatter), style = MaterialTheme.typography.bodyLarge)
-                        Text(
-                            stringResource(R.string.famiglia_cashflow_net, MoneyFormatter.format(point.netCents)),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                    AmountText(cents = point.closingBalanceCents)
                 }
             }
-        }
 
-        HelpHeader(stringResource(R.string.famiglia_movements), HelpText(stringResource(R.string.famiglia_movements), stringResource(R.string.famiglia_movements_help_body), stringResource(R.string.famiglia_movements_help_why)))
-        val movements = state.ledger.transactions
-            .filter { YearMonth.from(it.date) == dashboard.month }
-            .sortedByDescending { it.date }
-        movements.forEach { transaction ->
-            val movementType = if (transaction.category.flow == MoneyFlow.INCOME) MovementType.INCOME else MovementType.EXPENSE
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.S)) {
-                Column(Modifier.weight(1f)) {
-                    Text(transaction.description, style = MaterialTheme.typography.bodyLarge)
-                    Text(
-                        stringResource(R.string.famiglia_movement_line, stringResource(categoryLabel(transaction.category)), transaction.date.format(dateFormatter)),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+            if (state.ledger.accounts.isNotEmpty()) {
+                HelpHeader(stringResource(R.string.famiglia_accounts), HelpText(stringResource(R.string.famiglia_accounts), stringResource(R.string.famiglia_accounts_help_body), stringResource(R.string.famiglia_accounts_help_why)))
+                state.ledger.accounts.forEach { account ->
+                    val balance = dashboard.balances[account.id] ?: account.openingBalanceCents
                     if (largeFont) {
-                        AmountText(
-                            cents = transaction.amountCents,
-                            type = movementType,
-                        )
+                        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Spacing.Xxs)) {
+                            Text(account.name, style = MaterialTheme.typography.bodyLarge)
+                            AmountText(cents = balance)
+                        }
+                    } else {
+                        Row(
+                            Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(Spacing.S),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(account.name, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                            AmountText(cents = balance)
+                        }
                     }
                 }
-                if (!largeFont) {
-                    AmountText(
-                        cents = transaction.amountCents,
-                        type = movementType,
+            }
+
+            if (dashboard.goals.isNotEmpty()) {
+                HelpHeader(stringResource(R.string.famiglia_goals), HelpText(stringResource(R.string.famiglia_goals), stringResource(R.string.famiglia_goals_help_body), stringResource(R.string.famiglia_goals_help_why)))
+                dashboard.goals.forEach { progress ->
+                    LabeledProgress(
+                        label = progress.goal.name,
+                        valueText = stringResource(
+                            R.string.famiglia_goal_value,
+                            MoneyFormatter.format(progress.goal.savedCents),
+                            MoneyFormatter.format(progress.goal.targetCents),
+                        ),
+                        progress = progress.progressBasisPoints / 10_000f,
+                    )
+                    val eta = progress.monthsToCompletion
+                    Text(
+                        text = if (eta == null) {
+                            stringResource(R.string.famiglia_goal_no_saving)
+                        } else {
+                            pluralStringResource(R.plurals.famiglia_goal_eta, eta, eta)
+                        },
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-                ExpressiveIconButton(onClick = { onEvent(FamigliaEvent.RemoveTransaction(transaction.id)) }) {
-                    Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.famiglia_delete))
-                }
             }
-        }
 
-        Actions(state, onEvent)
-    }
+            ManageSection(state, dashboard.month, onEvent)
+
+        }
 }
 
 @Composable
@@ -347,40 +338,6 @@ private fun MonthSelector(label: String, onEvent: (FamigliaEvent) -> Unit) {
         ExpressiveIconButton(onClick = { onEvent(FamigliaEvent.NextMonth) }) {
             Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = stringResource(R.string.famiglia_next_month))
         }
-    }
-}
-
-private enum class Sheet { TRANSACTION, ACCOUNT, BUDGET, GOAL }
-
-@Composable
-private fun Actions(state: FamigliaUiState, onEvent: (FamigliaEvent) -> Unit) {
-    var sheet by remember { mutableStateOf<Sheet?>(null) }
-    val hasAccounts = state.ledger.accounts.isNotEmpty()
-    ExpressiveButton(onClick = { sheet = Sheet.TRANSACTION }, enabled = hasAccounts, modifier = Modifier.fillMaxWidth()) {
-        Text(stringResource(R.string.famiglia_add_transaction))
-    }
-    ExpressiveOutlinedButton(onClick = { sheet = Sheet.ACCOUNT }, modifier = Modifier.fillMaxWidth()) {
-        Text(stringResource(R.string.famiglia_add_account))
-    }
-    ExpressiveOutlinedButton(onClick = { sheet = Sheet.BUDGET }, modifier = Modifier.fillMaxWidth()) {
-        Text(stringResource(R.string.famiglia_set_budget))
-    }
-    ExpressiveOutlinedButton(onClick = { sheet = Sheet.GOAL }, modifier = Modifier.fillMaxWidth()) {
-        Text(stringResource(R.string.famiglia_add_goal))
-    }
-    ExpressiveOutlinedButton(onClick = { onEvent(FamigliaEvent.ImportSalary) }, enabled = hasAccounts, modifier = Modifier.fillMaxWidth()) {
-        Text(stringResource(R.string.famiglia_import_salary))
-    }
-    ExpressiveOutlinedButton(onClick = { onEvent(FamigliaEvent.ApplyRecurring) }, modifier = Modifier.fillMaxWidth()) {
-        Text(stringResource(R.string.famiglia_apply_recurring))
-    }
-    val close = { sheet = null }
-    when (sheet) {
-        Sheet.TRANSACTION -> TransactionDialog(state.ledger, state.month, close) { onEvent(FamigliaEvent.AddTransaction(it)); close() }
-        Sheet.ACCOUNT -> AccountDialog(close) { onEvent(FamigliaEvent.AddAccount(it)); close() }
-        Sheet.BUDGET -> BudgetDialog(close) { onEvent(FamigliaEvent.SetBudget(it)); close() }
-        Sheet.GOAL -> GoalDialog(close) { onEvent(FamigliaEvent.AddGoal(it)); close() }
-        null -> Unit
     }
 }
 
@@ -411,4 +368,24 @@ internal fun categoryLabel(category: FamilyCategory): Int = when (category) {
     FamilyCategory.LEISURE -> R.string.famiglia_cat_leisure
     FamilyCategory.SAVINGS_TRANSFER -> R.string.famiglia_cat_savings
     FamilyCategory.OTHER_EXPENSE -> R.string.famiglia_cat_other_expense
+}
+
+internal enum class FamigliaTab(val label: Int) {
+    OVERVIEW(R.string.famiglia_tab_overview),
+    MOVEMENTS(R.string.famiglia_tab_movements),
+    ACCOUNTS(R.string.famiglia_tab_accounts),
+}
+
+@Composable
+private fun FamigliaTabs(selected: FamigliaTab, onSelect: (FamigliaTab) -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.Xs),
+    ) {
+        FamigliaTab.entries.forEach { tab ->
+            ExpressiveFilterChip(selected = tab == selected, onClick = { onSelect(tab) }) {
+                Text(stringResource(tab.label))
+            }
+        }
+    }
 }

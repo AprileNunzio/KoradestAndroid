@@ -85,15 +85,13 @@ class FamigliaViewModelTest {
         val dashboard = viewModel.state.value.dashboard
         assertNotNull(dashboard)
         assertEquals(25_000L, dashboard!!.summary.expenseCents)
-        assertEquals(75_000L, dashboard.netWorthCents)
+        assertEquals(255_000L, dashboard.netWorthCents)
     }
 
     @Test
     fun salaryImportReportsNoticeOnce() {
         viewModel.onEvent(FamigliaEvent.AddAccount(FamilyAccount("a1", "Conto", AccountType.CHECKING, 0)))
-        viewModel.onEvent(FamigliaEvent.ImportSalary)
-        assertEquals(Notice.SalaryImported, viewModel.state.value.notice)
-        viewModel.onEvent(FamigliaEvent.FeedbackShown)
+        assertEquals(1, viewModel.state.value.ledger.transactions.count { it.sourcePayslipId == "p1" })
         viewModel.onEvent(FamigliaEvent.ImportSalary)
         assertEquals(Notice.NoNewSalary, viewModel.state.value.notice)
     }

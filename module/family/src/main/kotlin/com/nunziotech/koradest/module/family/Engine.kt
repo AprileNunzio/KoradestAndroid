@@ -14,6 +14,10 @@ data class MonthSummary(
     val savingsRateBasisPoints: Int?,
     val expenseByCategory: Map<FamilyCategory, Long>,
     val expenseByMember: Map<String?, Long>,
+    val dueIncomeCents: Long = 0L,
+    val dueExpenseCents: Long = 0L,
+    val overdueCount: Int = 0,
+    val expenseByMethod: Map<PaymentMethod, Long> = emptyMap(),
 )
 
 data class BudgetUsage(
@@ -22,6 +26,7 @@ data class BudgetUsage(
     val spentCents: Long,
     val usageBasisPoints: Int,
     val status: BudgetStatus,
+    val committedCents: Long = 0L,
 )
 
 data class MonthForecast(
@@ -51,42 +56,67 @@ data class SolvencyEstimate(
 object FamilyEngine {
     const val WarningThresholdBasisPoints = 8_000
 
-    fun accountBalances(ledger: FamilyLedger): Map<String, Long> =
-        ledger.accounts.associate { account ->
-            account.id to account.openingBalanceCents +
-                ledger.transactions.filter { it.accountId == account.id }.sumOf { it.signedCents }
+    fun accountBalances(ledger: FamilyLedger): Map<String, Long> {
+        val deltas = HashMap<String, Long>()
+        ledger.transactions.forEach { transaction ->
+            val sign = if (transaction.category.flow == MoneyFlow.INCOME) 1L else -1L
+            PaymentLogic.breakdown(transaction, ledger).forEach { part ->
+                val id = part.accountId ?: return@forEach
+                deltas.merge(id, sign * part.amountCents, Long::plus)
+            }
         }
+        ledger.transfers.forEach { transfer ->
+            deltas.merge(transfer.fromAccountId, -transfer.amountCents, Long::plus)
+            deltas.merge(transfer.toAccountId, transfer.amountCents, Long::plus)
+        }
+        return ledger.accounts.associate { it.id to it.openingBalanceCents + (deltas[it.id] ?: 0L) }
+    }
 
     fun netWorthCents(ledger: FamilyLedger): Long = accountBalances(ledger).values.sum()
 
-    fun summarize(ledger: FamilyLedger, month: YearMonth): MonthSummary {
-        val monthly = ledger.transactions.filter { YearMonth.from(it.date) == month }
-        val income = monthly.filter { it.category.flow == MoneyFlow.INCOME }.sumOf { it.amountCents }
-        val expenses = monthly.filter { it.category.flow == MoneyFlow.EXPENSE }
-        val expense = expenses.sumOf { it.amountCents }
+    fun summarize(ledger: FamilyLedger, month: YearMonth, today: LocalDate? = null): MonthSummary {
+        val live = ledger.transactions.filter { it.status != PaymentStatus.SKIPPED }
+        val paid = live.flatMap { transaction ->
+            PaymentLogic.breakdown(transaction, ledger).filter { YearMonth.from(it.date) == month }.map { transaction to it }
+        }
+        val income = paid.filter { it.first.category.flow == MoneyFlow.INCOME }.sumOf { it.second.amountCents }
+        val expenseParts = paid.filter { it.first.category.flow == MoneyFlow.EXPENSE }
+        val expense = expenseParts.sumOf { it.second.amountCents }
         val balance = income - expense
+        val due = live.filter { YearMonth.from(it.date) == month }
         return MonthSummary(
             month = month,
             incomeCents = income,
             expenseCents = expense,
             balanceCents = balance,
             savingsRateBasisPoints = if (income > 0) ((balance * 10_000L) / income).coerceIn(-10_000L, 10_000L).toInt() else null,
-            expenseByCategory = expenses.groupBy { it.category }.mapValues { (_, v) -> v.sumOf { it.amountCents } }
+            expenseByCategory = expenseParts.groupBy { it.first.category }.mapValues { (_, v) -> v.sumOf { it.second.amountCents } }
                 .toList().sortedByDescending { it.second }.toMap(),
-            expenseByMember = expenses.groupBy { it.memberId }.mapValues { (_, v) -> v.sumOf { it.amountCents } }
+            expenseByMember = expenseParts.groupBy { it.first.memberId }.mapValues { (_, v) -> v.sumOf { it.second.amountCents } }
                 .toList().sortedByDescending { it.second }.toMap(),
+            dueIncomeCents = due.filter { it.category.flow == MoneyFlow.INCOME }.sumOf(PaymentLogic::remainingCents),
+            dueExpenseCents = due.filter { it.category.flow == MoneyFlow.EXPENSE }.sumOf(PaymentLogic::remainingCents),
+            overdueCount = if (today == null) 0 else due.count { PaymentLogic.isOverdue(it, today) },
+            expenseByMethod = expenseParts.groupBy { it.second.method }.mapValues { (_, v) -> v.sumOf { it.second.amountCents } },
         )
     }
 
     fun budgetUsage(ledger: FamilyLedger, month: YearMonth): List<BudgetUsage> {
         val spent = summarize(ledger, month).expenseByCategory
+        val committed = ledger.transactions
+            .filter { it.category.flow == MoneyFlow.EXPENSE && YearMonth.from(it.date) == month }
+            .groupBy { it.category }
+            .mapValues { (_, v) -> v.sumOf(PaymentLogic::remainingCents) }
         return ledger.budgets.filter { it.monthlyLimitCents > 0 }.map { budget ->
-            val used = spent[budget.category] ?: 0L
+            val paid = spent[budget.category] ?: 0L
+            val pending = committed[budget.category] ?: 0L
+            val used = paid + pending
             val basisPoints = (used * 10_000L / budget.monthlyLimitCents).coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
             BudgetUsage(
                 category = budget.category,
                 limitCents = budget.monthlyLimitCents,
-                spentCents = used,
+                spentCents = paid,
+                committedCents = pending,
                 usageBasisPoints = basisPoints,
                 status = when {
                     used > budget.monthlyLimitCents -> BudgetStatus.EXCEEDED
@@ -97,27 +127,42 @@ object FamilyEngine {
         }.sortedByDescending { it.usageBasisPoints }
     }
 
-    fun materializeRecurring(ledger: FamilyLedger, month: YearMonth): List<FamilyTransaction> {
+    fun materializeRecurring(ledger: FamilyLedger, month: YearMonth, today: LocalDate? = null): List<FamilyTransaction> {
         val existing = ledger.transactions.mapNotNull { t -> t.recurringRuleId?.let { it to YearMonth.from(t.date) } }.toSet()
         return ledger.rules.filter { it.appliesTo(month) && (it.id to month) !in existing }.map { rule ->
+            val date = rule.dateIn(month)
+            val settled = rule.autoPay && rule.accountId != null && today != null && !date.isAfter(today)
             FamilyTransaction(
                 id = "${rule.id}:$month",
-                date = rule.dateIn(month),
+                date = date,
                 accountId = rule.accountId,
                 memberId = rule.memberId,
                 category = rule.category,
                 amountCents = rule.amountCents,
                 description = rule.description,
                 recurringRuleId = rule.id,
+                status = if (settled) PaymentStatus.PAID else PaymentStatus.TO_PAY,
+                splits = if (settled) {
+                    listOf(PaymentSplit("${rule.id}:$month:auto", PaymentMethod.DIRECT_DEBIT, rule.amountCents, rule.accountId, date))
+                } else {
+                    emptyList()
+                },
+                notes = rule.notes,
+                estimated = rule.estimated,
             )
         }
+    }
+
+    private fun signedRemaining(transaction: FamilyTransaction): Long {
+        val remaining = PaymentLogic.remainingCents(transaction)
+        return if (transaction.category.flow == MoneyFlow.INCOME) remaining else -remaining
     }
 
     fun forecastMonth(ledger: FamilyLedger, month: YearMonth, today: LocalDate, salary: SalaryReference?): MonthForecast {
         val actual = summarize(ledger, month)
         val pending = materializeRecurring(ledger, month).filter { !it.date.isBefore(today) || YearMonth.from(today) != month }
-        val pendingIncome = pending.filter { it.category.flow == MoneyFlow.INCOME }.sumOf { it.amountCents }
-        val pendingFixed = pending.filter { it.category.flow == MoneyFlow.EXPENSE }.sumOf { it.amountCents }
+        val pendingIncome = pending.filter { it.category.flow == MoneyFlow.INCOME }.sumOf { it.amountCents } + actual.dueIncomeCents
+        val pendingFixed = pending.filter { it.category.flow == MoneyFlow.EXPENSE }.sumOf { it.amountCents } + actual.dueExpenseCents
         val salaryAlready = ledger.transactions.any { it.category == FamilyCategory.SALARY && YearMonth.from(it.date) == month } ||
             pending.any { it.category == FamilyCategory.SALARY }
         val salaryExtra = if (salary != null && !salaryAlready) salary.netCents else 0L
@@ -131,7 +176,9 @@ object FamilyEngine {
         if (YearMonth.from(today) != month) return 0L
         val recurringIds = ledger.rules.map { it.id }.toSet()
         val variableSoFar = ledger.transactions
-            .filter { YearMonth.from(it.date) == month && it.category.flow == MoneyFlow.EXPENSE && it.recurringRuleId !in recurringIds }
+            .filter { it.category.flow == MoneyFlow.EXPENSE && it.status != PaymentStatus.SKIPPED && it.recurringRuleId !in recurringIds }
+            .flatMap { PaymentLogic.breakdown(it, ledger) }
+            .filter { YearMonth.from(it.date) == month }
             .sumOf { it.amountCents }
         val elapsed = today.dayOfMonth.coerceAtLeast(1)
         val remaining = month.lengthOfMonth() - today.dayOfMonth
@@ -145,11 +192,21 @@ object FamilyEngine {
             val projected = materializeRecurring(ledger, month)
             val hasSalaryRule = ledger.rules.any { it.category == FamilyCategory.SALARY && it.appliesTo(month) }
             val salaryNet = if (salary != null && !hasSalaryRule) salary.netCents else 0L
-            val net = projected.sumOf { it.signedCents } + salaryNet
+            val due = ledger.transactions.filter {
+                val own = YearMonth.from(it.date)
+                own == month || (offset == 0 && own.isBefore(month))
+            }.sumOf { signedRemaining(it) }
+            val net = projected.sumOf { it.signedCents } + due + salaryNet
             balance += net
             CashflowPoint(month, net, balance)
         }
     }
+
+    fun goalContributions(ledger: FamilyLedger, goalId: String, month: YearMonth? = null): Long =
+        ledger.transactions.filter { it.goalId == goalId && it.status != PaymentStatus.SKIPPED }
+            .flatMap { PaymentLogic.breakdown(it, ledger) }
+            .filter { month == null || YearMonth.from(it.date) == month }
+            .sumOf { it.amountCents }
 
     fun goalProgress(goal: SavingsGoal, monthlySavingCents: Long, today: LocalDate): GoalProgress {
         val remaining = (goal.targetCents - goal.savedCents).coerceAtLeast(0L)

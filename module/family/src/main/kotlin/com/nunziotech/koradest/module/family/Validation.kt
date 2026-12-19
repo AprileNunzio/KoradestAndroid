@@ -17,8 +17,16 @@ object FamilyValidator {
     fun transaction(value: FamilyTransaction, ledger: FamilyLedger): AppError.Validation? = when {
         value.description.isBlank() || value.description.length > 200 -> AppError.Validation("transaction.description")
         value.amountCents !in 1..MaxAmountCents -> AppError.Validation("transaction.amount")
-        ledger.accounts.none { it.id == value.accountId } -> AppError.Validation("transaction.account")
+        value.accountId != null && ledger.accounts.none { it.id == value.accountId } -> AppError.Validation("transaction.account")
         value.memberId != null && ledger.members.none { it.id == value.memberId } -> AppError.Validation("transaction.member")
+        value.status == PaymentStatus.PAID && value.splits.isEmpty() && value.accountId == null -> AppError.Validation("transaction.account")
+        value.notes.length > 500 -> AppError.Validation("transaction.notes")
+        value.goalId != null && ledger.goals.none { it.id == value.goalId } -> AppError.Validation("transaction.goal")
+        value.reservedCents !in 0..value.amountCents -> AppError.Validation("transaction.reserved")
+        value.splits.size > 20 -> AppError.Validation("transaction.splits")
+        value.splits.any { it.amountCents !in 1..MaxAmountCents } -> AppError.Validation("transaction.splitAmount")
+        value.splits.any { it.accountId != null && ledger.accounts.none { a -> a.id == it.accountId } } -> AppError.Validation("transaction.splitAccount")
+        value.splits.sumOf { it.amountCents } > value.amountCents -> AppError.Validation("transaction.splitTotal")
         else -> null
     }
 
@@ -27,7 +35,19 @@ object FamilyValidator {
         value.amountCents !in 1..MaxAmountCents -> AppError.Validation("rule.amount")
         value.dayOfMonth !in 1..31 -> AppError.Validation("rule.day")
         value.endMonth != null && value.endMonth.isBefore(value.startMonth) -> AppError.Validation("rule.endMonth")
-        ledger.accounts.none { it.id == value.accountId } -> AppError.Validation("rule.account")
+        value.everyMonths !in 1..24 -> AppError.Validation("rule.interval")
+        value.notes.length > 500 -> AppError.Validation("rule.notes")
+        value.accountId != null && ledger.accounts.none { it.id == value.accountId } -> AppError.Validation("rule.account")
+        value.autoPay && value.accountId == null -> AppError.Validation("rule.autoPay")
+        else -> null
+    }
+
+    fun transfer(value: AccountTransfer, ledger: FamilyLedger): AppError.Validation? = when {
+        value.amountCents !in 1..MaxAmountCents -> AppError.Validation("transfer.amount")
+        value.fromAccountId == value.toAccountId -> AppError.Validation("transfer.same")
+        ledger.accounts.none { it.id == value.fromAccountId } || ledger.accounts.none { it.id == value.toAccountId } ->
+            AppError.Validation("transfer.account")
+        value.note.length > 200 -> AppError.Validation("transfer.note")
         else -> null
     }
 

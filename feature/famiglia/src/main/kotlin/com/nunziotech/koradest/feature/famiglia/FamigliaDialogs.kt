@@ -1,14 +1,8 @@
 package com.nunziotech.koradest.feature.famiglia
 
-import androidx.compose.foundation.layout.Arrangement
-import com.nunziotech.koradest.core.designsystem.component.ExpressiveTextButton
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -19,17 +13,21 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import com.nunziotech.koradest.core.designsystem.component.ChoiceField
+import com.nunziotech.koradest.core.designsystem.component.ConnectedChoice
 import com.nunziotech.koradest.core.designsystem.component.DateField
 import com.nunziotech.koradest.core.designsystem.component.KoradestTextField
-import com.nunziotech.koradest.core.designsystem.theme.Spacing
 import com.nunziotech.koradest.module.family.AccountType
 import com.nunziotech.koradest.module.family.CategoryBudget
 import com.nunziotech.koradest.module.family.FamilyAccount
 import com.nunziotech.koradest.module.family.FamilyCategory
 import com.nunziotech.koradest.module.family.FamilyLedger
+import com.nunziotech.koradest.module.family.FamilyMember
 import com.nunziotech.koradest.module.family.FamilyTransaction
 import com.nunziotech.koradest.module.family.FamilyValidator
 import com.nunziotech.koradest.module.family.MoneyFlow
+import com.nunziotech.koradest.module.family.PaymentLogic
+import com.nunziotech.koradest.module.family.PaymentSplit
+import com.nunziotech.koradest.module.family.PaymentStatus
 import com.nunziotech.koradest.module.family.SavingsGoal
 import java.time.LocalDate
 import java.time.YearMonth
@@ -38,48 +36,33 @@ import java.util.UUID
 private val MoneyKeyboard = KeyboardOptions(keyboardType = KeyboardType.Decimal)
 
 @Composable
-private fun FormDialog(
-    title: String,
-    onDismiss: () -> Unit,
-    onConfirm: () -> Unit,
-    content: @Composable () -> Unit,
-) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(title) },
-        text = {
-            Column(
-                modifier = Modifier.verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(Spacing.S),
-            ) { content() }
-        },
-        confirmButton = { ExpressiveTextButton(onClick = onConfirm) { Text(stringResource(R.string.famiglia_confirm)) } },
-        dismissButton = { ExpressiveTextButton(onClick = onDismiss) { Text(stringResource(R.string.famiglia_cancel)) } },
-    )
-}
-
-@Composable
 internal fun TransactionDialog(
     ledger: FamilyLedger,
     month: YearMonth,
+    initial: FamilyTransaction?,
     onDismiss: () -> Unit,
     onConfirm: (FamilyTransaction) -> Unit,
 ) {
-    var category by remember { mutableStateOf(FamilyCategory.GROCERIES) }
-    var account by remember { mutableStateOf(ledger.accounts.first()) }
-    var amount by remember { mutableStateOf("") }
-    var description by remember { mutableStateOf("") }
-    var date by remember { mutableStateOf<LocalDate?>(month.atDay(1).coerceAtMost(LocalDate.now())) }
+    var category by remember { mutableStateOf(initial?.category ?: FamilyCategory.GROCERIES) }
+    var account by remember { mutableStateOf(ledger.accounts.firstOrNull { it.id == initial?.accountId } ?: ledger.accounts.firstOrNull().takeIf { initial == null }) }
+    var amount by remember { mutableStateOf(initial?.let { formatCents(it.amountCents) }.orEmpty()) }
+    var description by remember { mutableStateOf(initial?.description.orEmpty()) }
+    var notes by remember { mutableStateOf(initial?.notes.orEmpty()) }
+    var goal by remember { mutableStateOf(ledger.goals.firstOrNull { it.id == initial?.goalId }) }
+    var member by remember { mutableStateOf(ledger.members.firstOrNull { it.id == initial?.memberId }) }
+    var paid by remember { mutableStateOf(true) }
+    var date by remember { mutableStateOf<LocalDate?>(initial?.date ?: month.atDay(1).coerceAtMost(LocalDate.now())) }
     var invalid by remember { mutableStateOf(false) }
     val error = stringResource(R.string.famiglia_error_invalid).takeIf { invalid }
     FormDialog(
-        title = stringResource(R.string.famiglia_add_transaction),
+        title = stringResource(if (initial == null) R.string.famiglia_add_transaction else R.string.famiglia_edit_transaction),
+        confirmLabel = stringResource(if (initial == null) R.string.famiglia_confirm else R.string.famiglia_save),
         onDismiss = onDismiss,
         onConfirm = {
             val cents = parseCents(amount)
             val day = date
             val candidate = if (cents != null && day != null) {
-                FamilyTransaction(UUID.randomUUID().toString(), day, account.id, null, category, cents, description.trim())
+                buildTransaction(initial, category, account, member?.id, goal?.id.takeIf { category == FamilyCategory.SAVINGS_TRANSFER }, cents, description.trim(), notes.trim(), day, paid)
             } else {
                 null
             }
@@ -93,103 +76,108 @@ internal fun TransactionDialog(
             onSelect = { category = it },
             label = stringResource(R.string.famiglia_category),
         )
+        KoradestTextField(description, { description = it.take(200) }, stringResource(R.string.famiglia_description), errorMessage = error.takeIf { description.isBlank() })
+        KoradestTextField(amount, { amount = moneyInput(it) }, stringResource(R.string.famiglia_amount), errorMessage = error.takeIf { parseCents(amount) == null }, keyboardOptions = MoneyKeyboard)
+        DateField(
+            date,
+            { date = it },
+            stringResource(R.string.famiglia_date_due),
+            errorMessage = error.takeIf { date == null },
+            supportingText = stringResource(R.string.famiglia_date_due_hint),
+        )
+        HelpedLabel(R.string.famiglia_account_optional, R.string.famiglia_account_optional_help_body, R.string.famiglia_account_optional_help_why)
         ChoiceField(
             value = account,
-            options = ledger.accounts,
-            optionLabel = { it.name },
+            options = listOf<FamilyAccount?>(null) + ledger.accounts,
+            optionLabel = { it?.name ?: stringResource(R.string.famiglia_account_undefined) },
             onSelect = { account = it },
             label = stringResource(R.string.famiglia_account),
         )
-        KoradestTextField(description, { description = it.take(200) }, stringResource(R.string.famiglia_description), errorMessage = error.takeIf { description.isBlank() })
-        KoradestTextField(amount, { amount = it.filter { c -> c.isDigit() || c == ',' || c == '.' }.take(12) }, stringResource(R.string.famiglia_amount), errorMessage = error.takeIf { parseCents(amount) == null }, keyboardOptions = MoneyKeyboard)
-        DateField(date, { date = it }, stringResource(R.string.famiglia_date), errorMessage = error.takeIf { date == null })
-    }
-}
-
-@Composable
-internal fun AccountDialog(onDismiss: () -> Unit, onConfirm: (FamilyAccount) -> Unit) {
-    var name by remember { mutableStateOf("") }
-    var type by remember { mutableStateOf(AccountType.CHECKING) }
-    var balance by remember { mutableStateOf("0") }
-    var invalid by remember { mutableStateOf(false) }
-    val error = stringResource(R.string.famiglia_error_invalid).takeIf { invalid }
-    FormDialog(
-        title = stringResource(R.string.famiglia_add_account),
-        onDismiss = onDismiss,
-        onConfirm = {
-            val cents = parseCents(balance)
-            val candidate = cents?.let { FamilyAccount(UUID.randomUUID().toString(), name.trim(), type, it) }
-            if (candidate == null || FamilyValidator.account(candidate) != null) invalid = true else onConfirm(candidate)
-        },
-    ) {
-        KoradestTextField(name, { name = it.take(60) }, stringResource(R.string.famiglia_account_name), errorMessage = error.takeIf { name.isBlank() }, keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words))
-        ChoiceField(
-            value = type,
-            options = AccountType.entries,
-            optionLabel = { stringResource(accountTypeLabel(it)) },
-            onSelect = { type = it },
-            label = stringResource(R.string.famiglia_account_type),
-        )
-        KoradestTextField(balance, { balance = it.filter { c -> c.isDigit() || c == ',' || c == '.' }.take(12) }, stringResource(R.string.famiglia_opening_balance), errorMessage = error.takeIf { parseCents(balance) == null }, keyboardOptions = MoneyKeyboard)
-    }
-}
-
-@Composable
-internal fun BudgetDialog(onDismiss: () -> Unit, onConfirm: (CategoryBudget) -> Unit) {
-    var category by remember { mutableStateOf(FamilyCategory.GROCERIES) }
-    var limit by remember { mutableStateOf("") }
-    var invalid by remember { mutableStateOf(false) }
-    val error = stringResource(R.string.famiglia_error_invalid).takeIf { invalid }
-    FormDialog(
-        title = stringResource(R.string.famiglia_set_budget),
-        onDismiss = onDismiss,
-        onConfirm = {
-            val cents = parseCents(limit)
-            val candidate = cents?.let { CategoryBudget(category, it) }
-            if (candidate == null || FamilyValidator.budget(candidate) != null) invalid = true else onConfirm(candidate)
-        },
-    ) {
-        ChoiceField(
-            value = category,
-            options = FamilyCategory.entries.filter { it.flow == MoneyFlow.EXPENSE },
-            optionLabel = { stringResource(categoryLabel(it)) },
-            onSelect = { category = it },
-            label = stringResource(R.string.famiglia_category),
-        )
-        KoradestTextField(limit, { limit = it.filter { c -> c.isDigit() || c == ',' || c == '.' }.take(12) }, stringResource(R.string.famiglia_monthly_limit), errorMessage = error.takeIf { parseCents(limit)?.let { v -> v > 0 } != true }, keyboardOptions = MoneyKeyboard)
-    }
-}
-
-@Composable
-internal fun GoalDialog(onDismiss: () -> Unit, onConfirm: (SavingsGoal) -> Unit) {
-    var name by remember { mutableStateOf("") }
-    var target by remember { mutableStateOf("") }
-    var saved by remember { mutableStateOf("0") }
-    var deadline by remember { mutableStateOf<LocalDate?>(null) }
-    var invalid by remember { mutableStateOf(false) }
-    val error = stringResource(R.string.famiglia_error_invalid).takeIf { invalid }
-    FormDialog(
-        title = stringResource(R.string.famiglia_add_goal),
-        onDismiss = onDismiss,
-        onConfirm = {
-            val targetCents = parseCents(target)
-            val savedCents = parseCents(saved)
-            val candidate = if (targetCents != null && savedCents != null) {
-                SavingsGoal(UUID.randomUUID().toString(), name.trim(), targetCents, savedCents, deadline)
-            } else {
-                null
+        if (initial == null) {
+            HelpedLabel(R.string.famiglia_new_status, R.string.famiglia_new_status_help_body, R.string.famiglia_new_status_help_why)
+            ConnectedChoice(
+                options = listOf(true, false),
+                selected = paid,
+                label = { stringResource(if (it) R.string.famiglia_already_paid else R.string.famiglia_pay_to_pay) },
+                onSelected = { paid = it },
+            )
+            if (paid && account == null) {
+                Text(stringResource(R.string.famiglia_paid_needs_account), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
             }
-            if (candidate == null || FamilyValidator.goal(candidate) != null) invalid = true else onConfirm(candidate)
-        },
-    ) {
-        KoradestTextField(name, { name = it.take(60) }, stringResource(R.string.famiglia_goal_name), errorMessage = error.takeIf { name.isBlank() })
-        KoradestTextField(target, { target = it.filter { c -> c.isDigit() || c == ',' || c == '.' }.take(12) }, stringResource(R.string.famiglia_goal_target), errorMessage = error.takeIf { parseCents(target)?.let { v -> v > 0 } != true }, keyboardOptions = MoneyKeyboard)
-        KoradestTextField(saved, { saved = it.filter { c -> c.isDigit() || c == ',' || c == '.' }.take(12) }, stringResource(R.string.famiglia_goal_saved), errorMessage = error.takeIf { parseCents(saved) == null }, keyboardOptions = MoneyKeyboard)
-        DateField(deadline, { deadline = it }, stringResource(R.string.famiglia_goal_deadline))
+        }
+        if (category == FamilyCategory.SAVINGS_TRANSFER && ledger.goals.isNotEmpty()) {
+            HelpedLabel(R.string.famiglia_goal_link, R.string.famiglia_goal_link_help_body, R.string.famiglia_goal_link_help_why)
+            ChoiceField(
+                value = goal,
+                options = listOf<SavingsGoal?>(null) + ledger.goals,
+                optionLabel = { it?.name ?: stringResource(R.string.famiglia_goal_none) },
+                onSelect = { goal = it },
+                label = stringResource(R.string.famiglia_goal_link),
+            )
+        }
+        if (ledger.members.isNotEmpty()) {
+            ChoiceField(
+                value = member,
+                options = listOf<FamilyMember?>(null) + ledger.members,
+                optionLabel = { it?.name ?: stringResource(R.string.famiglia_member_none) },
+                onSelect = { member = it },
+                label = stringResource(R.string.famiglia_member),
+            )
+        }
+        KoradestTextField(notes, { notes = it.take(500) }, stringResource(R.string.famiglia_notes), singleLine = false)
     }
 }
 
-private fun accountTypeLabel(type: AccountType): Int = when (type) {
+private fun buildTransaction(
+    initial: FamilyTransaction?,
+    category: FamilyCategory,
+    account: FamilyAccount?,
+    memberId: String?,
+    goalId: String?,
+    cents: Long,
+    description: String,
+    notes: String,
+    date: LocalDate,
+    paid: Boolean,
+): FamilyTransaction {
+    if (initial != null) {
+        return PaymentLogic.normalized(
+            initial.copy(
+                category = category,
+                accountId = account?.id,
+                memberId = memberId,
+                goalId = goalId,
+                estimated = initial.estimated && cents == initial.amountCents,
+                amountCents = cents,
+                description = description,
+                notes = notes,
+                date = date,
+                reservedCents = initial.reservedCents.coerceAtMost(cents),
+            ),
+        )
+    }
+    val id = UUID.randomUUID().toString()
+    val splits = if (paid && account != null) {
+        listOf(PaymentSplit(UUID.randomUUID().toString(), PaymentLogic.methodFor(account.type), cents, account.id, date))
+    } else {
+        emptyList()
+    }
+    return FamilyTransaction(
+        id = id,
+        date = date,
+        accountId = account?.id,
+        memberId = memberId,
+        goalId = goalId,
+        category = category,
+        amountCents = cents,
+        description = description,
+        status = if (paid && account != null) PaymentStatus.PAID else PaymentStatus.TO_PAY,
+        splits = splits,
+        notes = notes,
+    )
+}
+
+internal fun accountTypeLabel(type: AccountType): Int = when (type) {
     AccountType.CHECKING -> R.string.famiglia_acc_checking
     AccountType.SAVINGS -> R.string.famiglia_acc_savings
     AccountType.CASH -> R.string.famiglia_acc_cash

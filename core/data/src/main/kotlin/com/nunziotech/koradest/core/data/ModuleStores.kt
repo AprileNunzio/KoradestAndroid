@@ -5,6 +5,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.CoroutineDispatcher
 import com.nunziotech.koradest.module.schools.DeferredSchoolCatalog
 import com.nunziotech.koradest.core.domain.Computation
+import com.nunziotech.koradest.core.domain.repository.FamilyDueSource
 import com.nunziotech.koradest.core.domain.repository.NoipaRepository
 import com.nunziotech.koradest.core.model.Outcome
 import com.nunziotech.koradest.core.security.SecurePreferences
@@ -113,7 +114,7 @@ internal class NoipaSalarySource @Inject constructor(
         snapshot.payslips
             .filter { it.netCents > 0L }
             .maxWithOrNull(compareBy({ it.referenceMonth }, { it.producedOn }))
-            ?.let { SalaryReference(it.referenceMonth, it.netCents, it.id) }
+            ?.let { SalaryReference(it.referenceMonth, it.netCents, it.id, it.payableOn) }
     }
 }
 
@@ -141,6 +142,10 @@ internal object ModuleApisModule {
     @Provides
     @Singleton
     fun salarySource(impl: NoipaSalarySource): SalarySource = impl
+
+    @Provides
+    @Singleton
+    fun familyDueSource(impl: FamilyDueSourceImpl): FamilyDueSource = impl
 
     @Provides
     @Singleton
