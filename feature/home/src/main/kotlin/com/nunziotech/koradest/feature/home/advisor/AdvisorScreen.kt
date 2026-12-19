@@ -87,7 +87,7 @@ fun AdvisorScreen(
     onSaveIsee: (Long?, Int?) -> Unit,
     onUpdateRentType: (RentContractType) -> Unit,
     onUpdateEspero: (EsperoCompartment?, Int?, Int?, Boolean?) -> Unit,
-    onUpdateEsperoHistory: (Int) -> Unit,
+    onUpdateEsperoHistory: (Int?, Boolean?) -> Unit,
     onAddExtraCu: (Int, String, ExtraCuSource, Long, Long, Long) -> Unit,
     onRemoveExtraCu: (String) -> Unit,
     onSaveFiled730: (Filed730Record) -> Unit,
@@ -213,6 +213,7 @@ fun AdvisorScreen(
                         hiredAfter2019 = state.plan.fiscalDossier.espero.hiredAfter2019,
                         onUpdateEspero = onUpdateEspero,
                         yearsAlreadyParticipated = state.plan.fiscalDossier.espero.yearsAlreadyParticipated,
+                        hiredBefore2001 = state.plan.fiscalDossier.espero.hiredBefore2001,
                         onUpdateEsperoHistory = onUpdateEsperoHistory,
                     )
                     AdvisorTab.HISTORY -> {

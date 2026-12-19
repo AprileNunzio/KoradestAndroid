@@ -53,6 +53,8 @@ data class EsperoSimulationResult(
 )
 
 object FondoEsperoSimulator {
+    private const val TfsRegimeNote = "Assunto prima del 2001: l'adesione converte il tuo TFS in TFR e la quota accantonata è diversa dal 6,91% usato nel confronto. Il risultato è indicativo: verifica la tua situazione con Espero o con la segreteria."
+
 
     private const val EmployerMatchBps = 100
     private const val TfrRate = 0.0691
@@ -190,6 +192,9 @@ object FondoEsperoSimulator {
         }
 
         val cons = buildList {
+            if (profile.hiredBefore2001) {
+                add(TfsRegimeNote)
+            }
             add("Scelta irreversibile: una volta trasferito il TFR al Fondo Espero non puoi riportarlo in INPS.")
             add("Il capitale investito segue i mercati finanziari (il comparto Garanzia riduce il rischio ma rende meno di Crescita/Dinamico).")
             add("Alla pensione puoi ritirare il 100% in capitale solo se la rendita derivante dal 70% del montante è inferiore al 50% dell'assegno sociale; altrimenti fino al 50% in capitale e il resto in rendita.")

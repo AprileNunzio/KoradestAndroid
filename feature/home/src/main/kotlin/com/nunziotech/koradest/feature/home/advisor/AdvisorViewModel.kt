@@ -279,13 +279,14 @@ class AdvisorViewModel @Inject constructor(
         }
     }
 
-    fun updateEsperoHistory(yearsAlreadyParticipated: Int) {
+    fun updateEsperoHistory(yearsAlreadyParticipated: Int? = null, hiredBefore2001: Boolean? = null) {
         viewModelScope.launch {
             familyPlanRepository.update { plan ->
                 plan.copy(
                     fiscalDossier = plan.fiscalDossier.copy(
                         espero = plan.fiscalDossier.espero.copy(
-                            yearsAlreadyParticipated = yearsAlreadyParticipated.coerceIn(0, 45),
+                            yearsAlreadyParticipated = (yearsAlreadyParticipated ?: plan.fiscalDossier.espero.yearsAlreadyParticipated).coerceIn(0, 45),
+                            hiredBefore2001 = hiredBefore2001 ?: plan.fiscalDossier.espero.hiredBefore2001,
                         ),
                     ),
                 )

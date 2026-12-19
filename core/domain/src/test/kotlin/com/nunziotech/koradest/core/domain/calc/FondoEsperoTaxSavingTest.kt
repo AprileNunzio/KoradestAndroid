@@ -68,4 +68,12 @@ class FondoEsperoExitTaxTest {
         assertEquals(15.0 - 0.3 * 10, exitTax(5, 20), 0.0001)
         assertEquals(9.0, exitTax(30, 30), 0.0001)
     }
+
+    @Test
+    fun hiredBefore2001AddsTfsCaution() {
+        val profile = EsperoProfile(enrolled = true, hiredBefore2001 = true, yearsToRetirement = 15)
+        val withFlag = FondoEsperoSimulator.simulate(2_800_000L, 0L, profile, 2026)
+        val without = FondoEsperoSimulator.simulate(2_800_000L, 0L, profile.copy(hiredBefore2001 = false), 2026)
+        assertEquals(without.cons.size + 1, withFlag.cons.size)
+    }
 }

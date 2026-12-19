@@ -340,7 +340,8 @@ internal fun LazyListScope.esperoTabItems(
     hiredAfter2019: Boolean,
     onUpdateEspero: (EsperoCompartment?, Int?, Int?, Boolean?) -> Unit,
     yearsAlreadyParticipated: Int,
-    onUpdateEsperoHistory: (Int) -> Unit,
+    hiredBefore2001: Boolean,
+    onUpdateEsperoHistory: (Int?, Boolean?) -> Unit,
 ) {
     item(key = "espero_verdict") {
         val (mood, pillAccent, badgeText) = when (sim.verdict) {
@@ -507,7 +508,7 @@ internal fun LazyListScope.esperoTabItems(
                     options = listOf(0, 3, 5, 10, 15, 20),
                     selected = yearsAlreadyParticipated,
                     label = { it.toString() },
-                    onSelected = onUpdateEsperoHistory,
+                    onSelected = { onUpdateEsperoHistory(it, null) },
                 )
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -522,6 +523,21 @@ internal fun LazyListScope.esperoTabItems(
                     Switch(
                         checked = hiredAfter2019,
                         onCheckedChange = { onUpdateEspero(null, null, null, it) },
+                    )
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.S),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = stringResource(R.string.advisor_espero_hired_before_2001),
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Switch(
+                        checked = hiredBefore2001,
+                        onCheckedChange = { onUpdateEsperoHistory(null, it) },
                     )
                 }
                 LabelValue(

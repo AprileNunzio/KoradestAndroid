@@ -69,6 +69,7 @@ data class EsperoProfile(
     val hiredAfter2019: Boolean = false,
     val yearsToRetirement: Int = 20,
     val yearsAlreadyParticipated: Int = 0,
+    val hiredBefore2001: Boolean = false,
 )
 
 @Serializable

@@ -113,6 +113,8 @@ object FiscalAdvisorEngine {
 
     private val SportKeywords = listOf("sport", "piscin", "palestr", "calcio", "danza", "nuoto", "basket", "volley", "tennis", "ginnastic")
     private val NidoKeywords = listOf("nido", "asilo")
+    private const val EducationMinAge = 3
+    private const val EducationMaxAge = 25
     private const val RpdMonthlyEstimateCents = 19_450L
     private const val CiaMonthlyEstimateCents = 7_500L
 
@@ -339,7 +341,10 @@ object FiscalAdvisorEngine {
         }
 
         val educationSpent = traceableExpenses.filter { it.category == BudgetCategory.EDUCATION }.sumOf { it.amountCents }
-        val childrenCount = person.dependents.count { it.isChild }.coerceAtLeast(1)
+        val schoolAgeChildren = person.dependents.filter { it.isChild }.mapNotNull { dep ->
+            dep.birthDate?.let { Period.between(it, LocalDate.of(year, 12, 31)).years }
+        }.count { it in EducationMinAge..EducationMaxAge }
+        val childrenCount = (if (schoolAgeChildren > 0) schoolAgeChildren else person.dependents.count { it.isChild }).coerceAtLeast(1)
         val educationCap = FiscalRules.educationCapPerChildCents(year) * childrenCount
         val educationEligible = educationSpent.coerceAtMost(educationCap)
         val educationRecovery = (educationEligible * 19L) / 100L
