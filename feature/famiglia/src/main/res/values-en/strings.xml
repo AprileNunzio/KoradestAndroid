@@ -160,10 +160,10 @@
     <string name="famiglia_add_recurring">Add recurring payment</string>
     <string name="famiglia_edit_recurring">Edit recurring payment</string>
     <string name="famiglia_delete_recurring">Delete recurrence</string>
-    <string name="famiglia_rule_day">Day of the month (1-31)</string>
+    <string name="famiglia_rule_day">Day of the month (1–31)</string>
     <string name="famiglia_rule_day_help_body">The day the payment is due. In shorter months the last day is used.</string>
     <string name="famiglia_rule_day_help_why">For example 1 for rent due on the first of every month.</string>
-    <string name="famiglia_rule_every">Every how many months (1-24)</string>
+    <string name="famiglia_rule_every">Every how many months (1–24)</string>
     <string name="famiglia_rule_every_help_body">1 means monthly, 3 quarterly, 12 once a year.</string>
     <string name="famiglia_rule_every_help_why">So you also see rare expenses such as insurance in advance.</string>
     <string name="famiglia_rule_start">First month</string>

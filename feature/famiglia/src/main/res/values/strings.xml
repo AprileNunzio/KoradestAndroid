@@ -160,10 +160,10 @@
     <string name="famiglia_add_recurring">Aggiungi pagamento ricorrente</string>
     <string name="famiglia_edit_recurring">Modifica pagamento ricorrente</string>
     <string name="famiglia_delete_recurring">Elimina ricorrenza</string>
-    <string name="famiglia_rule_day">Giorno del mese (1-31)</string>
+    <string name="famiglia_rule_day">Giorno del mese (1–31)</string>
     <string name="famiglia_rule_day_help_body">Il giorno in cui scade il pagamento. Se il mese è più corto si usa l\'ultimo giorno.</string>
     <string name="famiglia_rule_day_help_why">Per esempio 1 per un affitto da pagare ogni primo del mese.</string>
-    <string name="famiglia_rule_every">Ogni quanti mesi (1-24)</string>
+    <string name="famiglia_rule_every">Ogni quanti mesi (1–24)</string>
     <string name="famiglia_rule_every_help_body">1 vale ogni mese, 3 ogni trimestre, 12 una volta all\'anno.</string>
     <string name="famiglia_rule_every_help_why">Così vedi in anticipo anche le spese che arrivano di rado, come l\'assicurazione.</string>
     <string name="famiglia_rule_start">Primo mese</string>
