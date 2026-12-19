@@ -212,4 +212,16 @@
     </plurals>
     <string name="career_reclassify_from_noipa">Rileva profili da NoiPA (SIDI)</string>
     <string name="career_entitlements_source">Fonte normativa: %1$s</string>
+    <string name="career_breakdown_help_body">Mostra da quali titoli e servizi nasce il tuo punteggio.</string>
+    <string name="career_breakdown_help_why">Ogni titolo vale un certo numero di punti: qui vedi quanto pesa ciascuno e cosa puoi aggiungere.</string>
+    <string name="career_rules_help_body">Sono le regole usate per assegnare i punti.</string>
+    <string name="career_rules_help_why">Le regole cambiano con le nuove norme: il calcolo le applica da solo, tu non devi fare nulla.</string>
+    <string name="career_numbers_help_body">Sono i numeri principali della tua carriera: anni di servizio, anzianità e punteggio.</string>
+    <string name="career_numbers_help_why">Si calcolano dai tuoi contratti e dai tuoi servizi già presenti nell\'app, senza che tu debba reinserirli.</string>
+    <string name="career_missing_help_body">Sono le informazioni che mancano per un calcolo più preciso.</string>
+    <string name="career_missing_help_why">Sono facoltative: l\'app funziona anche senza, ma il risultato si affina appena le aggiungi.</string>
+    <string name="career_scenarios_help_body">Sono ipotesi su cosa succede se, per esempio, ottieni un nuovo titolo.</string>
+    <string name="career_scenarios_help_why">Sono simulazioni, non promesse: servono a capire cosa conviene fare, senza cambiare i tuoi dati reali.</string>
+    <string name="career_projection_help_body">Mostra come potrebbero crescere stipendio e anzianità nei prossimi anni.</string>
+    <string name="career_projection_help_why">È una proiezione basata sulle regole di oggi: se le regole cambiano, la stima si aggiorna.</string>
 </resources>

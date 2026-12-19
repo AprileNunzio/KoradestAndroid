@@ -81,7 +81,7 @@ internal fun LazyListScope.scoresPage(state: CareerUiState, onEvent: (CareerEven
     state.teacherSummary?.let { teacher ->
         item(key = "teacher-score") { TeacherSummaryCard(teacher) }
     }
-    sectionTitle("breakdown-title", R.string.career_breakdown)
+    sectionTitle("breakdown-title", R.string.career_breakdown, R.string.career_breakdown_help_body, R.string.career_breakdown_help_why)
     item(key = "breakdown") {
         AnnualBreakdownSection(
             result = result,
@@ -115,7 +115,7 @@ internal fun LazyListScope.scoresPage(state: CareerUiState, onEvent: (CareerEven
         )
     }
     state.rules?.let { rules ->
-        sectionTitle("rules-title", R.string.career_rules)
+        sectionTitle("rules-title", R.string.career_rules, R.string.career_rules_help_body, R.string.career_rules_help_why)
         item(key = "rules") {
             SurfaceCard {
                 Column(modifier = Modifier.padding(Spacing.S), verticalArrangement = Arrangement.spacedBy(Spacing.Xxs)) {

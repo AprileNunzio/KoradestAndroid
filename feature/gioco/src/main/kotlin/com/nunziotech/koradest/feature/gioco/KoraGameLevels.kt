@@ -16,7 +16,7 @@ internal object KoraGameLevels {
     )
 
     val all: List<GameLevel> by lazy {
-        (KoraGameChapters1to5.seeds + KoraGameChapters6to10.seeds).map(::buildLevel)
+        (KoraGameChapters1to5.seeds + KoraGameChapters1to5B.seeds + KoraGameChapters6to10.seeds + KoraGameChapters6to10B.seeds).map(::buildLevel)
     }
 
     private fun buildLevel(seed: LevelSeed): GameLevel {

@@ -1,6 +1,8 @@
 package com.nunziotech.koradest.feature.anagrafica
 
 import androidx.annotation.StringRes
+import com.nunziotech.koradest.core.designsystem.help.HelpText
+import com.nunziotech.koradest.core.designsystem.help.HelpHeader
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -52,7 +54,7 @@ internal fun DocumentsTabSection(
 ) {
     var showAddDialog by remember { mutableStateOf(false) }
 
-    SectionHeader(stringResource(R.string.anagrafica_documents))
+    HelpHeader(stringResource(R.string.anagrafica_documents), HelpText(stringResource(R.string.anagrafica_documents), stringResource(R.string.anagrafica_documents_help_body), stringResource(R.string.anagrafica_documents_help_why)))
     if (state.expiredDocumentsCount > 0) {
         ListRow(
             icon = Icons.Filled.Warning,

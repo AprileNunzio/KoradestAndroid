@@ -134,4 +134,6 @@
     <string name="absences_outlook_parental_near">Congedo parentale quasi esaurito: restano circa %1$s del limite individuale di 6 mesi.</string>
     <string name="absences_outlook_104">Legge 104: superi di %1$s i 3 giorni mensili retribuiti; gli altri vanno coperti con altre assenze.</string>
     <string name="absences_outlook_unpaid">Aspettativa non retribuita: circa %1$s in meno sul netto.</string>
+    <string name="absences_year_help_body">Riepiloga i giorni di assenza dell\'anno divisi per tipo, come malattia e permessi.</string>
+    <string name="absences_year_help_why">Ogni tipo ha regole diverse: alcuni giorni non riducono lo stipendio, altri sì. Il calcolo della trattenuta si aggiorna da solo e finisce nella previsione.</string>
 </resources>

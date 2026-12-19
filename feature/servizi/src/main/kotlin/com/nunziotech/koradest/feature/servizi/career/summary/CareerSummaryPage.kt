@@ -81,7 +81,7 @@ internal fun LazyListScope.summaryPage(
         }
     }
 
-    sectionTitle("numbers-title", R.string.career_numbers)
+    sectionTitle("numbers-title", R.string.career_numbers, R.string.career_numbers_help_body, R.string.career_numbers_help_why)
     item(key = "numbers") {
         StatGrid(
             listOf(
@@ -113,7 +113,7 @@ internal fun LazyListScope.summaryPage(
         if (state.scoring.titles.isEmpty()) add(R.string.career_missing_titles to CareerTab.TITLES)
     }
     if (missing.isNotEmpty()) {
-        sectionTitle("missing-title", R.string.career_missing)
+        sectionTitle("missing-title", R.string.career_missing, R.string.career_missing_help_body, R.string.career_missing_help_why)
         items(missing.size, key = { "missing-$it" }) { index ->
             ListRow(
                 icon = Icons.Filled.Info,

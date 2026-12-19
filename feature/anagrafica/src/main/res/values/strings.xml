@@ -111,4 +111,14 @@
     <string name="anagrafica_delete">Elimina</string>
     <string name="anagrafica_confirm">Aggiungi</string>
     <string name="anagrafica_cancel">Annulla</string>
+    <string name="anagrafica_family_status_section_help_body">Indica la tua situazione familiare, per esempio se sei coniugato o hai figli.</string>
+    <string name="anagrafica_family_status_section_help_why">Serve a calcolare le detrazioni fiscali e gli assegni a cui hai diritto: più il dato è preciso, più il calcolo è corretto.</string>
+    <string name="anagrafica_dependents_help_body">Sono i familiari a tuo carico, cioè con un reddito basso che mantieni tu.</string>
+    <string name="anagrafica_dependents_help_why">Ogni persona a carico può dare una detrazione che aumenta il tuo netto. Il calcolo si aggiorna da solo quando li inserisci.</string>
+    <string name="anagrafica_documents_help_body">Sono i tuoi documenti con la data di scadenza, come carta d\'identità e codice fiscale.</string>
+    <string name="anagrafica_documents_help_why">L\'app ti avvisa prima che scadano, così non rischi di perdere pratiche o pagamenti.</string>
+    <string name="anagrafica_identity_help_body">Sono i tuoi dati anagrafici: nome, cognome, data e luogo di nascita.</string>
+    <string name="anagrafica_identity_help_why">Servono a collegare in modo corretto cedolini e documenti a te. Restano sul tuo telefono.</string>
+    <string name="anagrafica_contacts_help_body">Sono i tuoi recapiti: telefono ed email.</string>
+    <string name="anagrafica_contacts_help_why">Sono facoltativi e servono solo a te, per esempio per recuperare l\'accesso. Non vengono condivisi.</string>
 </resources>

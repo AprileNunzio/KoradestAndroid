@@ -615,4 +615,21 @@
     <string name="noipa_pending_group_payments_help_why">They are usually back pay, adjustments or special issues. You owe nothing: this is money on its way, and the date depends on the NoiPA calendar.</string>
     <string name="noipa_pending_group_installments_help_body">These are installments of amounts owed to you and paid a little at a time.</string>
     <string name="noipa_pending_group_installments_help_why">Each installment arrives in a different month. The total shows how much is still owed to you overall, not what you must pay back.</string>
+    <string name="noipa_ent_title">What you are owed</string>
+    <string name="noipa_ent_date_unknown">Payment date not shown</string>
+    <string name="noipa_ent_expected_on">Expected on %1$s</string>
+    <string name="noipa_ent_paid_on">Paid on %1$s</string>
+    <string name="noipa_ent_reason">Gross %1$s minus deductions %2$s</string>
+    <string name="noipa_ent_repay_reason">Reason: %1$s</string>
+    <string name="noipa_ent_amount_help_body">It is the net amount of this payslip: what actually reaches your account.</string>
+    <string name="noipa_ent_amount_help_why">It is the gross pay minus contributions, taxes and other deductions. Each item is listed below.</string>
+    <string name="noipa_ent_reason_help_title">How it is worked out</string>
+    <string name="noipa_ent_reason_help_body">Gross is pay before deductions. Deductions are contributions, taxes and recoveries. Net is the difference.</string>
+    <string name="noipa_ent_repay_help_title">Do you owe anything back?</string>
+    <string name="noipa_ent_repay_help_body">We check whether the payslip contains recoveries or adjustments in your charge, meaning amounts overpaid in the past.</string>
+    <string name="noipa_ent_repay_help_why">If there are none, you owe nothing. If there are, they are already withheld from the payslip: you do not have to make other payments.</string>
+    <string name="noipa_ent_certainty_help_title">How reliable it is</string>
+    <string name="noipa_ent_certainty_help_body">Confirmed means the figure comes from a real payslip. Forecast means it is an estimate. Missing data means one more piece of information is needed.</string>
+    <string name="noipa_seniority_steps_help_body">These are seniority steps: pay rises that come after a certain number of years of service.</string>
+    <string name="noipa_seniority_steps_help_why">Each step has an expected date, worked out from your years of service: you do not need to enter anything by hand.</string>
 </resources>

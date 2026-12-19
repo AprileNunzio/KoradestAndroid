@@ -212,4 +212,16 @@
     </plurals>
     <string name="career_reclassify_from_noipa">Detect profiles from NoiPA (SIDI)</string>
     <string name="career_entitlements_source">Legal source: %1$s</string>
+    <string name="career_breakdown_help_body">It shows which qualifications and services your score comes from.</string>
+    <string name="career_breakdown_help_why">Each qualification is worth a number of points: here you see how much each weighs and what you can add.</string>
+    <string name="career_rules_help_body">These are the rules used to award points.</string>
+    <string name="career_rules_help_why">Rules change with new legislation: the calculation applies them by itself, you need to do nothing.</string>
+    <string name="career_numbers_help_body">These are the main numbers of your career: years of service, seniority and score.</string>
+    <string name="career_numbers_help_why">They are worked out from the contracts and services already in the app, without you having to re-enter them.</string>
+    <string name="career_missing_help_body">This is the information still missing for a more accurate calculation.</string>
+    <string name="career_missing_help_why">It is optional: the app works without it, but the result improves as soon as you add it.</string>
+    <string name="career_scenarios_help_body">These are what-if cases, for example if you earn a new qualification.</string>
+    <string name="career_scenarios_help_why">They are simulations, not promises: they help you decide what is worthwhile, without changing your real data.</string>
+    <string name="career_projection_help_body">It shows how pay and seniority could grow over the coming years.</string>
+    <string name="career_projection_help_why">It is a projection based on today\'s rules: if the rules change, the estimate updates.</string>
 </resources>

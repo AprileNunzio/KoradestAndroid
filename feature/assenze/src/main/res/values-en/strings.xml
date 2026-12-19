@@ -134,4 +134,6 @@
     <string name="absences_outlook_parental_near">Parental leave almost used up: about %1$s left of the 6-month individual limit.</string>
     <string name="absences_outlook_104">Law 104: you exceed the 3 paid days a month by %1$s; the rest must be covered by other leave.</string>
     <string name="absences_outlook_unpaid">Unpaid leave: about %1$s less in your net pay.</string>
+    <string name="absences_year_help_body">It sums up this year\'s absence days by type, such as sick leave and permits.</string>
+    <string name="absences_year_help_why">Each type has different rules: some days do not reduce your pay, others do. The deduction updates by itself and feeds the forecast.</string>
 </resources>

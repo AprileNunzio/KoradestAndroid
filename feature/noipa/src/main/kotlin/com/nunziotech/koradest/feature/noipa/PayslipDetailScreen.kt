@@ -36,6 +36,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nunziotech.koradest.core.designsystem.component.AmountText
 import com.nunziotech.koradest.core.designsystem.component.ScreenScaffold
 import com.nunziotech.koradest.core.designsystem.help.DetailLevelToggle
+import com.nunziotech.koradest.core.designsystem.help.EntitlementCard
 import com.nunziotech.koradest.core.designsystem.help.HelpText
 import com.nunziotech.koradest.core.designsystem.help.rememberDetailLevel
 import com.nunziotech.koradest.core.designsystem.help.HelpHeader
@@ -58,6 +59,7 @@ import com.nunziotech.koradest.core.model.PayslipLine
 import com.nunziotech.koradest.feature.noipa.payslips.OfficialPayslipMessagesCard
 import com.nunziotech.koradest.feature.noipa.pdf.PdfViewerScreen
 import com.nunziotech.koradest.feature.noipa.ui.NoipaAmountsToggle
+import com.nunziotech.koradest.feature.noipa.ui.rememberPayslipEntitlement
 import com.nunziotech.koradest.feature.noipa.ui.ResponsiveDetailContainer
 import com.nunziotech.koradest.feature.noipa.ui.formatAmount
 import java.time.format.TextStyle
@@ -243,6 +245,9 @@ private fun PayslipDetailContent(
                     }
                 },
             )
+        }
+        item(key = "entitlement") {
+            EntitlementCard(rememberPayslipEntitlement(payslip, amountsHidden), detailed = detail.detailed, hidden = amountsHidden)
         }
         item(key = "detail-toggle") { DetailLevelToggle(detail) }
         if (detail.detailed) item(key = "comparison-prev-month") {

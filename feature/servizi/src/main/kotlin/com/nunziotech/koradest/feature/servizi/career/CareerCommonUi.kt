@@ -1,6 +1,8 @@
 package com.nunziotech.koradest.feature.servizi.career
 
 import androidx.activity.compose.BackHandler
+import com.nunziotech.koradest.core.designsystem.help.HelpGroupTitle
+import com.nunziotech.koradest.core.designsystem.help.HelpText
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -75,8 +77,22 @@ private const val FullCircle = 360f
 private const val TopAngle = -90f
 private val ButtonHeight = 56.dp
 
-internal fun LazyListScope.sectionTitle(key: String, text: Int) {
-    item(key = key) { GroupTitle(stringResource(text), Modifier.semantics { heading() }) }
+internal fun LazyListScope.sectionTitle(key: String, text: Int, helpBody: Int? = null, helpWhy: Int? = null) {
+    item(key = key) {
+        if (helpBody == null) {
+            GroupTitle(stringResource(text), Modifier.semantics { heading() })
+        } else {
+            HelpGroupTitle(
+                text = stringResource(text),
+                help = HelpText(
+                    title = stringResource(text),
+                    body = stringResource(helpBody),
+                    why = helpWhy?.let { stringResource(it) },
+                ),
+                modifier = Modifier.semantics { heading() },
+            )
+        }
+    }
 }
 
 @Composable

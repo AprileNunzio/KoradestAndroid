@@ -98,7 +98,6 @@ internal class NoipaRepositoryImpl @Inject constructor(
     }
 
     override fun observeArchive(): Flow<NoipaArchive> = archive.observe()
-
     override fun observeSyncProgress(): Flow<NoipaSyncProgress> = syncProgress.asStateFlow()
 
     override fun observeSession(): Flow<SessionState> = combine(sessions.observeExpiry(), ticker()) { expiry, _ ->

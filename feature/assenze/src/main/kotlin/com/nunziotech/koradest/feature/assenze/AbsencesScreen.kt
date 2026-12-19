@@ -1,6 +1,8 @@
 package com.nunziotech.koradest.feature.assenze
 
 import java.time.temporal.ChronoUnit
+import com.nunziotech.koradest.core.designsystem.help.LabelWithHelp
+import com.nunziotech.koradest.core.designsystem.help.HelpText
 import java.time.LocalDate
 import com.nunziotech.koradest.core.designsystem.rich.StatGrid
 import com.nunziotech.koradest.core.designsystem.rich.Stat
@@ -275,7 +277,15 @@ private fun YearTotals(absences: List<Absence>) {
         }
         .sortedByDescending { it.second }
     if (totals.isEmpty()) return
-    Text(stringResource(R.string.absences_year_title), style = MaterialTheme.typography.titleSmall)
+    LabelWithHelp(
+        label = stringResource(R.string.absences_year_title),
+        help = HelpText(
+            title = stringResource(R.string.absences_year_title),
+            body = stringResource(R.string.absences_year_help_body),
+            why = stringResource(R.string.absences_year_help_why),
+        ),
+        style = MaterialTheme.typography.titleSmall,
+    )
     StatGrid(
         totals.map { (category, days) ->
             Stat(

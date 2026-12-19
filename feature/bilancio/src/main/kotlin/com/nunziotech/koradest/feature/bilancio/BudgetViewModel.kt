@@ -436,53 +436,11 @@ class BudgetViewModel @Inject constructor(
         )
     }
 
-    private fun entry(draft: EntryDraft, category: BudgetCategory, description: String, recurring: Boolean): BudgetEntry {
-        val previous = mutableState.value.ledger.firstOrNull { it.entry.id == draft.id }?.entry
-        val cleanNotes = previous?.notes.orEmpty()
-            .replace(com.nunziotech.koradest.core.domain.calc.Tax730Calculator.Tag730, "", ignoreCase = true)
-            .replace(com.nunziotech.koradest.core.domain.calc.Tax730Calculator.TagCash, "", ignoreCase = true)
-            .trim()
-        val tags = buildList {
-            if (cleanNotes.isNotEmpty()) add(cleanNotes)
-            if (draft.type == MovementType.EXPENSE && draft.deductible730) {
-                add(com.nunziotech.koradest.core.domain.calc.Tax730Calculator.Tag730)
-            }
-            if (draft.type == MovementType.EXPENSE && draft.cashPayment) {
-                add(com.nunziotech.koradest.core.domain.calc.Tax730Calculator.TagCash)
-            }
-        }
-        return BudgetEntry(
-            id = draft.id,
-            date = draft.date,
-            description = description,
-            amountCents = draft.amountCents,
-            category = category,
-            recurring = previous?.recurring ?: recurring,
-            notes = tags.joinToString(" "),
-            sourcePayslipId = previous?.sourcePayslipId,
-        )
-    }
+    private fun entry(draft: EntryDraft, category: BudgetCategory, description: String, recurring: Boolean): BudgetEntry =
+        buildBudgetEntry(mutableState.value, draft, category, description, recurring)
 
-    private fun planned(draft: EntryDraft, category: BudgetCategory, description: String, settled: Int): PlannedItem {
-        val existing = if (!draft.isNew && draft.target == DraftTarget.PLANNED) {
-            mutableState.value.plan.items.firstOrNull { it.id == draft.id }
-        } else {
-            null
-        }
-        val keepAnchor = existing != null &&
-            existing.frequency == draft.frequency &&
-            (existing.nextDue ?: existing.anchor) == draft.date
-        return PlannedItem(
-            id = draft.id,
-            description = description,
-            amountCents = draft.amountCents,
-            category = category,
-            frequency = draft.frequency,
-            anchor = if (keepAnchor) existing.anchor else draft.date,
-            settled = if (keepAnchor) existing.settled else settled,
-            sourceId = draft.sourceId,
-        )
-    }
+    private fun planned(draft: EntryDraft, category: BudgetCategory, description: String, settled: Int): PlannedItem =
+        buildPlannedItem(mutableState.value, draft, category, description, settled)
 
     private fun delete() {
         val form = mutableState.value.form

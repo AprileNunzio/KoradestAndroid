@@ -1,6 +1,8 @@
 package com.nunziotech.koradest.feature.anagrafica
 
 import androidx.annotation.StringRes
+import com.nunziotech.koradest.core.designsystem.help.HelpText
+import com.nunziotech.koradest.core.designsystem.help.HelpHeader
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -219,7 +221,7 @@ private fun IdentitySection(state: AnagraficaUiState, onEvent: (AnagraficaEvent)
     val invalid = state.invalidFields
     val update = { value: Identity -> onEvent(AnagraficaEvent.IdentityChanged(value)) }
     val invalidText = stringResource(R.string.anagrafica_error_invalid)
-    SectionHeader(stringResource(R.string.anagrafica_identity))
+    HelpHeader(stringResource(R.string.anagrafica_identity), HelpText(stringResource(R.string.anagrafica_identity), stringResource(R.string.anagrafica_identity_help_body), stringResource(R.string.anagrafica_identity_help_why)))
     KoradestTextField(
         value = identity.firstName,
         onValueChange = { update(identity.copy(firstName = it)) },
@@ -334,7 +336,7 @@ private fun ContactsSection(state: AnagraficaUiState, onEvent: (AnagraficaEvent)
     val invalid = state.invalidFields
     val invalidText = stringResource(R.string.anagrafica_error_invalid)
     val update = { value: Contacts -> onEvent(AnagraficaEvent.ContactsChanged(value)) }
-    SectionHeader(stringResource(R.string.anagrafica_contacts))
+    HelpHeader(stringResource(R.string.anagrafica_contacts), HelpText(stringResource(R.string.anagrafica_contacts), stringResource(R.string.anagrafica_contacts_help_body), stringResource(R.string.anagrafica_contacts_help_why)))
     KoradestTextField(
         value = contacts.email,
         onValueChange = { update(contacts.copy(email = it.trim())) },

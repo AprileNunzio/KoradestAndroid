@@ -21,6 +21,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.nunziotech.koradest.core.designsystem.R
 import com.nunziotech.koradest.core.designsystem.format.MoneyFormatter
+import com.nunziotech.koradest.core.designsystem.rich.HiddenAmount
 import com.nunziotech.koradest.core.designsystem.rich.SurfaceCard
 import com.nunziotech.koradest.core.designsystem.theme.FittedSingleLineText
 import com.nunziotech.koradest.core.designsystem.theme.Spacing
@@ -41,8 +42,10 @@ data class Entitlement(
 )
 
 @Composable
-fun EntitlementCard(entitlement: Entitlement, detailed: Boolean, modifier: Modifier = Modifier) {
-    val amount = remember(entitlement.amountCents) { MoneyFormatter.format(entitlement.amountCents) }
+fun EntitlementCard(entitlement: Entitlement, detailed: Boolean, modifier: Modifier = Modifier, hidden: Boolean = false) {
+    val amount = remember(entitlement.amountCents, hidden) {
+        if (hidden) HiddenAmount else MoneyFormatter.format(entitlement.amountCents)
+    }
     SurfaceCard(modifier = modifier) {
         Column(modifier = Modifier.padding(Spacing.M), verticalArrangement = Arrangement.spacedBy(Spacing.S)) {
             LabelWithHelp(
@@ -63,7 +66,7 @@ fun EntitlementCard(entitlement: Entitlement, detailed: Boolean, modifier: Modif
                     style = MaterialTheme.typography.bodyMedium,
                 )
             }
-            RepayRow(entitlement)
+            RepayRow(entitlement, hidden)
             Row(verticalAlignment = Alignment.CenterVertically) {
                 CertaintyChip(entitlement.certainty)
                 InfoHelp(entitlement.certaintyHelp)
@@ -73,10 +76,10 @@ fun EntitlementCard(entitlement: Entitlement, detailed: Boolean, modifier: Modif
 }
 
 @Composable
-private fun RepayRow(entitlement: Entitlement) {
+private fun RepayRow(entitlement: Entitlement, hidden: Boolean) {
     val due = entitlement.repayCents > 0L
     val text = if (due) {
-        stringResource(R.string.ds_ent_repay_due, MoneyFormatter.format(entitlement.repayCents))
+        stringResource(R.string.ds_ent_repay_due, if (hidden) HiddenAmount else MoneyFormatter.format(entitlement.repayCents))
     } else {
         stringResource(R.string.ds_ent_repay_none)
     }

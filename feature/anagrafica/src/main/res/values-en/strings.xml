@@ -111,4 +111,14 @@
     <string name="anagrafica_delete">Delete</string>
     <string name="anagrafica_confirm">Add</string>
     <string name="anagrafica_cancel">Cancel</string>
+    <string name="anagrafica_family_status_section_help_body">It records your family situation, for example whether you are married or have children.</string>
+    <string name="anagrafica_family_status_section_help_why">It is used to work out the tax deductions and allowances you are entitled to: the more accurate it is, the more correct the calculation.</string>
+    <string name="anagrafica_dependents_help_body">These are the family members who depend on you, meaning those with a low income whom you support.</string>
+    <string name="anagrafica_dependents_help_why">Each dependent can give a deduction that raises your net pay. The calculation updates by itself when you add them.</string>
+    <string name="anagrafica_documents_help_body">These are your documents with their expiry date, such as ID card and tax code.</string>
+    <string name="anagrafica_documents_help_why">The app warns you before they expire, so you do not risk losing paperwork or payments.</string>
+    <string name="anagrafica_identity_help_body">These are your personal details: name, surname, date and place of birth.</string>
+    <string name="anagrafica_identity_help_why">They are needed to link payslips and documents to you correctly. They stay on your phone.</string>
+    <string name="anagrafica_contacts_help_body">These are your contact details: phone and email.</string>
+    <string name="anagrafica_contacts_help_why">They are optional and only for you, for example to recover access. They are not shared.</string>
 </resources>

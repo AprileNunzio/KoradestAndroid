@@ -153,7 +153,7 @@ fun GemmeScreen(
 }
 
 @Composable
-private fun Hint() {
+internal fun Hint() {
     Text(
         text = stringResource(R.string.gemme_hint),
         style = MaterialTheme.typography.bodySmall,
@@ -164,7 +164,7 @@ private fun Hint() {
 }
 
 @Composable
-private fun Header(state: GemmeState) {
+internal fun Header(state: GemmeState) {
     Surface(
         shape = MaterialTheme.shapes.large,
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
@@ -196,7 +196,7 @@ private fun Header(state: GemmeState) {
 }
 
 @Composable
-private fun BoardStage(
+internal fun BoardStage(
     state: GemmeState,
     reducedEffects: Boolean,
     onTap: (Int) -> Unit,
@@ -212,7 +212,7 @@ private fun BoardStage(
 }
 
 @Composable
-private fun Board(
+internal fun Board(
     state: GemmeState,
     reducedEffects: Boolean,
     boardSize: Dp,
@@ -308,7 +308,7 @@ private fun Board(
 }
 
 @Composable
-private fun GemCell(
+internal fun GemCell(
     type: Int,
     index: Int,
     partner: Int?,
@@ -377,11 +377,11 @@ private fun GemCell(
     }
 }
 
-private class CellTracker(var type: Int) {
+internal class CellTracker(var type: Int) {
     var handledToken: Int = 0
 }
 
-private fun DrawScope.drawWell(flat: Boolean) {
+internal fun DrawScope.drawWell(flat: Boolean) {
     val corner = size.width * WellCorner
     drawSoftShadow(
         topLeft = Offset(size.width * 0.02f, size.width * 0.05f),
@@ -415,7 +415,7 @@ private fun DrawScope.drawWell(flat: Boolean) {
     )
 }
 
-private fun gemName(type: Int): Int = when (type) {
+internal fun gemName(type: Int): Int = when (type) {
     1 -> R.string.gemme_gem_red
     2 -> R.string.gemme_gem_blue
     3 -> R.string.gemme_gem_green
@@ -425,7 +425,7 @@ private fun gemName(type: Int): Int = when (type) {
 }
 
 @Composable
-private fun Stars(count: Int) {
+internal fun Stars(count: Int) {
     Row(horizontalArrangement = Arrangement.spacedBy(Spacing.Xxs)) {
         repeat(StarMax) { index ->
             Icon(
@@ -436,75 +436,3 @@ private fun Stars(count: Int) {
         }
     }
 }
-
-@Composable
-private fun WonDialog(state: GemmeState, onNext: () -> Unit, onBack: () -> Unit) {
-    val lesson = GemmeLessons.forLevel(state.level.number)
-    AlertDialog(
-        onDismissRequest = {},
-        title = { Text(stringResource(R.string.gemme_won_title, state.level.number)) },
-        text = {
-            Column(
-                modifier = Modifier.verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(Spacing.S),
-            ) {
-                Stars(state.stars)
-                Text(
-                    text = stringResource(R.string.gemme_lesson_heading),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.primary,
-                )
-                Text(
-                    text = stringResource(lesson.title),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                )
-                Text(text = stringResource(lesson.body), style = MaterialTheme.typography.bodyMedium)
-            }
-        },
-        confirmButton = {
-            Button(onClick = onNext, modifier = Modifier.heightIn(min = Dimensions.MinTouchTarget)) {
-                Text(stringResource(R.string.gemme_next_level))
-            }
-        },
-        dismissButton = {
-            OutlinedButton(onClick = onBack, modifier = Modifier.heightIn(min = Dimensions.MinTouchTarget)) {
-                Text(stringResource(R.string.gemme_back))
-            }
-        },
-    )
-}
-
-@Composable
-private fun LostDialog(state: GemmeState, onRetry: () -> Unit, onBack: () -> Unit) {
-    AlertDialog(
-        onDismissRequest = {},
-        title = { Text(stringResource(R.string.gemme_lost_title)) },
-        text = { Text(stringResource(R.string.gemme_lost_message, state.score, state.level.targetScore)) },
-        confirmButton = {
-            Button(onClick = onRetry, modifier = Modifier.heightIn(min = Dimensions.MinTouchTarget)) {
-                Text(stringResource(R.string.gemme_retry))
-            }
-        },
-        dismissButton = {
-            OutlinedButton(onClick = onBack, modifier = Modifier.heightIn(min = Dimensions.MinTouchTarget)) {
-                Text(stringResource(R.string.gemme_back))
-            }
-        },
-    )
-}
-
-private val WideLayoutWidth = 720.dp
-private val WidePanelWidth = 320.dp
-private val WellTop = Color(0xFF2A1B4D)
-private val WellBottom = Color(0xFF120A26)
-private const val WellCorner = 0.04f
-private const val TiltDegrees = 14f
-private const val HintMaxLines = 3
-private const val HighlightScale = 1.22f
-private const val SelectedScale = 1.12f
-private const val SwapMillis = 160
-private const val FallCells = 1.6f
-private const val NoCell = -1f
-private const val SwipeThreshold = 0.45f
-private const val StarMax = 3

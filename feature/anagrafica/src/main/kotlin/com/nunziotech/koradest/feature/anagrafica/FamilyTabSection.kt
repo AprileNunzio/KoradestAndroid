@@ -1,6 +1,8 @@
 package com.nunziotech.koradest.feature.anagrafica
 
 import androidx.annotation.StringRes
+import com.nunziotech.koradest.core.designsystem.help.HelpText
+import com.nunziotech.koradest.core.designsystem.help.HelpHeader
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -60,7 +62,7 @@ internal fun FamilyTabSection(
     val care = state.familyCare
     val sex = state.identity.sex
 
-    SectionHeader(stringResource(R.string.anagrafica_family_status_section))
+    HelpHeader(stringResource(R.string.anagrafica_family_status_section), HelpText(stringResource(R.string.anagrafica_family_status_section), stringResource(R.string.anagrafica_family_status_section_help_body), stringResource(R.string.anagrafica_family_status_section_help_why)))
     SurfaceCard {
         Column(modifier = Modifier.padding(Spacing.S), verticalArrangement = Arrangement.spacedBy(Spacing.Xs)) {
             ToggleOptionRow(
@@ -117,7 +119,7 @@ internal fun FamilyTabSection(
         }
     }
 
-    SectionHeader(stringResource(R.string.anagrafica_dependents))
+    HelpHeader(stringResource(R.string.anagrafica_dependents), HelpText(stringResource(R.string.anagrafica_dependents), stringResource(R.string.anagrafica_dependents_help_body), stringResource(R.string.anagrafica_dependents_help_why)))
     Explanation(stringResource(R.string.anagrafica_family_career_link_hint))
     FilledTonalButton(
         onClick = { showAddDialog = true },

@@ -70,7 +70,7 @@ internal fun LazyListScope.futurePage(state: CareerUiState, onEvent: (CareerEven
             }
         }
     }
-    sectionTitle("scenario-title", R.string.career_scenarios)
+    sectionTitle("scenario-title", R.string.career_scenarios, R.string.career_scenarios_help_body, R.string.career_scenarios_help_why)
     items(state.scenarios.size, key = { "scenario-" + state.scenarios[it].scenario.name }) { index ->
         val scenario = state.scenarios[index]
         ListRow(
@@ -87,6 +87,6 @@ internal fun LazyListScope.futurePage(state: CareerUiState, onEvent: (CareerEven
             },
         )
     }
-    sectionTitle("timeline-title", R.string.career_projection)
+    sectionTitle("timeline-title", R.string.career_projection, R.string.career_projection_help_body, R.string.career_projection_help_why)
     projectionRows(state)
 }

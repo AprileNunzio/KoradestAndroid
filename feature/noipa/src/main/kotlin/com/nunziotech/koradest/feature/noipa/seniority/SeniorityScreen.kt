@@ -1,6 +1,8 @@
 package com.nunziotech.koradest.feature.noipa.seniority
 
 import kotlinx.coroutines.flow.flowOn
+import com.nunziotech.koradest.core.designsystem.help.HelpGroupTitle
+import com.nunziotech.koradest.core.designsystem.help.HelpText
 import kotlinx.coroutines.Dispatchers
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -174,7 +176,7 @@ internal fun SeniorityRoute(
                         }
                     }
                 }
-                item(key = "steps") { GroupTitle(stringResource(R.string.noipa_seniority_steps)) }
+                item(key = "steps") { HelpGroupTitle(stringResource(R.string.noipa_seniority_steps), HelpText(stringResource(R.string.noipa_seniority_steps), stringResource(R.string.noipa_seniority_steps_help_body), stringResource(R.string.noipa_seniority_steps_help_why))) }
                 status.steps.forEach { step ->
                     item(key = "step-${step.fromYears}") {
                         val done = !step.date.isAfter(state.today)

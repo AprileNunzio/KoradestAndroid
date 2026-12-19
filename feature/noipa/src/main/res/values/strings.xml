@@ -615,4 +615,21 @@
     <string name="noipa_pending_group_payments_help_why">Di solito sono arretrati, conguagli o emissioni speciali. Non devi restituire nulla: è denaro in arrivo, la data dipende dal calendario di NoiPA.</string>
     <string name="noipa_pending_group_installments_help_body">Sono rate di somme che ti spettano e che vengono pagate un po\' alla volta.</string>
     <string name="noipa_pending_group_installments_help_why">Ogni rata arriva in un mese diverso. Il totale mostra quanto ti spetta ancora in tutto, non quanto devi restituire.</string>
+    <string name="noipa_ent_title">Quanto ti spetta</string>
+    <string name="noipa_ent_date_unknown">Data di pagamento non indicata</string>
+    <string name="noipa_ent_expected_on">Previsto il %1$s</string>
+    <string name="noipa_ent_paid_on">Pagato il %1$s</string>
+    <string name="noipa_ent_reason">Lordo %1$s meno trattenute %2$s</string>
+    <string name="noipa_ent_repay_reason">Motivo: %1$s</string>
+    <string name="noipa_ent_amount_help_body">È l\'importo netto di questo cedolino: la somma che arriva davvero sul tuo conto.</string>
+    <string name="noipa_ent_amount_help_why">Si ottiene dal lordo togliendo contributi, imposte e altre trattenute. Sotto trovi ogni voce una per una.</string>
+    <string name="noipa_ent_reason_help_title">Come si calcola</string>
+    <string name="noipa_ent_reason_help_body">Il lordo è la retribuzione prima delle trattenute. Le trattenute sono contributi, imposte e recuperi. Il netto è la differenza.</string>
+    <string name="noipa_ent_repay_help_title">Devi restituire qualcosa?</string>
+    <string name="noipa_ent_repay_help_body">Controlliamo se nel cedolino ci sono recuperi o conguagli a tuo carico, cioè somme pagate in più in passato.</string>
+    <string name="noipa_ent_repay_help_why">Se non ce ne sono, non devi restituire nulla. Se ci sono, vengono già trattenuti dal cedolino: non devi fare altri pagamenti.</string>
+    <string name="noipa_ent_certainty_help_title">Quanto è sicuro</string>
+    <string name="noipa_ent_certainty_help_body">Confermato significa che il dato arriva da un cedolino reale. Previsione significa che è una stima. Dato mancante significa che serve un\'informazione in più.</string>
+    <string name="noipa_seniority_steps_help_body">Sono gli scatti di anzianità: aumenti di stipendio che arrivano dopo un certo numero di anni di servizio.</string>
+    <string name="noipa_seniority_steps_help_why">Ogni scatto ha una data prevista, calcolata dai tuoi anni di servizio: non devi inserire nulla a mano.</string>
 </resources>
