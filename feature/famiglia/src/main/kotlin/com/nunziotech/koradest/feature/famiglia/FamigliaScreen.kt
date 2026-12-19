@@ -317,8 +317,8 @@ private fun FamigliaContent(state: FamigliaUiState, dashboard: FamilyDashboard, 
             }
 
             ManageSection(state, dashboard.month, onEvent)
-
         }
+    }
 }
 
 @Composable
