@@ -122,6 +122,12 @@ internal fun NaspiCard(naspi: NaspiEstimate, amountsHidden: Boolean) {
             ) {
                 Text(stringResource(R.string.absences_naspi_export_ics))
             }
+            if (!naspi.meetsContributionRequirement) {
+                Explanation(stringResource(R.string.absences_naspi_requirement_missing))
+            }
+            if (naspi.grossEstimatedFromNet) {
+                Explanation(stringResource(R.string.absences_naspi_gross_estimated))
+            }
             Explanation(stringResource(R.string.absences_naspi_disclaimer))
         }
     }

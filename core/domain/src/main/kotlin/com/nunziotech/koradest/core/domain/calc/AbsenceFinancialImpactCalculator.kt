@@ -66,8 +66,10 @@ object AbsenceFinancialImpactCalculator {
             SickLeaveRegime.SHORT_SUBSTITUTION -> (sick.daysAtFiftyPercent.toLong() * dailyNet) / 2L
             SickLeaveRegime.FIXED_TERM -> (sick.daysAtFiftyPercent.toLong() * dailyNet) / 2L +
                 sick.daysUnpaid.toLong() * dailyNet
-            SickLeaveRegime.PERMANENT -> (sick.daysAtNinetyPercent.toLong() * dailyNet) / 10L +
-                (sick.daysAtFiftyPercent.toLong() * dailyNet) / 2L
+            SickLeaveRegime.PERMANENT -> {
+                val (ninety, fifty) = SickLeaveCalculator.currentYearTierDays(absences, today)
+                (ninety.toLong() * dailyNet) / 10L + (fifty.toLong() * dailyNet) / 2L
+            }
             SickLeaveRegime.UNKNOWN -> 0L
         }
 

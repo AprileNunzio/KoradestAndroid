@@ -139,6 +139,22 @@ object SickLeaveCalculator {
         }
     }
 
+    fun currentYearTierDays(absences: List<Absence>, today: LocalDate): Pair<Int, Int> {
+        val sick = absences.filter { it.category.countsTowardSickLeaveCeiling }
+        val syStart = schoolYearStart(today)
+        val rollingStart = today.minusYears(WindowYears).plusDays(1)
+        val yearDays = sick.sumOf { overlapDays(it, syStart, today) }
+        val windowDays = sick.sumOf { overlapDays(it, rollingStart, today) }
+        val prior = (windowDays - yearDays).coerceAtLeast(0)
+        val end = prior + yearDays
+        val ninety = rangeOverlap(prior, end, FullPayDays, FullPayDays + NinetyPercentDays)
+        val fifty = rangeOverlap(prior, end, FullPayDays + NinetyPercentDays, FullPayDays + NinetyPercentDays + FiftyPercentDays)
+        return ninety to fifty
+    }
+
+    private fun rangeOverlap(from: Int, to: Int, tierFrom: Int, tierTo: Int): Int =
+        (minOf(to, tierTo) - maxOf(from, tierFrom)).coerceAtLeast(0)
+
     private fun overlapDays(absence: Absence, windowStart: LocalDate, windowEnd: LocalDate): Int {
         val start = maxOf(absence.startDate, windowStart)
         val end = minOf(absence.endDate, windowEnd)

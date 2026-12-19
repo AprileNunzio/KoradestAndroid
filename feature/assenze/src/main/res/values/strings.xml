@@ -114,4 +114,6 @@
     <string name="absences_error_no_contract">Nessun contratto attivo oggi: impossibile registrare una nuova assenza</string>
     <string name="absences_naspi_decalage_month">Stima dal %1$d° mese (−3%% décalage)</string>
     <string name="absences_naspi_export_ics">Esporta scadenze calendario (.ics)</string>
+    <string name="absences_naspi_requirement_missing">Dai dati salvati non risultano ancora 13 settimane di contribuzione negli ultimi 4 anni, requisito per la NASpI.</string>
+    <string name="absences_naspi_gross_estimated">Il lordo di alcuni cedolini non è disponibile: l\'importo è stimato dal netto, con un margine di circa il 15%.</string>
 </resources>

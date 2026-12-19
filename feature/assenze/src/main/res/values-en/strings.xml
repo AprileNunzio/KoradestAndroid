@@ -114,4 +114,6 @@
     <string name="absences_error_no_contract">No active contract today: cannot record a new absence</string>
     <string name="absences_naspi_decalage_month">Estimate from month %1$d (−3%% reduction)</string>
     <string name="absences_naspi_export_ics">Export calendar deadlines (.ics)</string>
+    <string name="absences_naspi_requirement_missing">The saved data does not yet show 13 weeks of contributions in the last 4 years, which NASpI requires.</string>
+    <string name="absences_naspi_gross_estimated">The gross amount of some payslips is not available: the figure is estimated from net pay, with a margin of about 15%.</string>
 </resources>
