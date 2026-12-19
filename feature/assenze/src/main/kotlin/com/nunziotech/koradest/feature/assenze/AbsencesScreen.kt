@@ -154,6 +154,9 @@ private fun AbsencesContent(state: AbsencesUiState, onEvent: (AbsencesEvent) -> 
                 }
             }
             if (state.inService) {
+                state.outlook?.takeIf { it.alerts.isNotEmpty() }?.let { outlook ->
+                    item(key = "outlook") { AbsenceOutlookCard(outlook, state.amountsHidden) }
+                }
                 state.stats?.let { stats ->
                     item(key = "stats") { SickLeaveCard(stats) }
                 }

@@ -52,6 +52,7 @@ class NoipaViewModel @Inject constructor(
     observeSession: ObserveNoipaSessionUseCase,
     observeConsents: ObserveConsentsUseCase,
     observeSettings: ObserveSettingsUseCase,
+    observeLeave: com.nunziotech.koradest.core.domain.usecase.ObserveLeaveAndNaspiUseCase,
     scoring: ScoringApi,
     private val updateSettings: UpdateSettingsUseCase,
     private val captureSession: CaptureNoipaSessionUseCase,
@@ -90,6 +91,11 @@ class NoipaViewModel @Inject constructor(
                         isPermanentStaff = computed.second,
                     )
                 }
+            }
+        }
+        viewModelScope.launch {
+            observeLeave().flowOn(computation).collect { overview ->
+                mutableState.update { it.copy(absenceDeductionCents = overview.outlook?.monthlyDeductionCents ?: 0L) }
             }
         }
         viewModelScope.launch {

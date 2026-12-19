@@ -58,6 +58,7 @@ data class AbsencesUiState(
     val stats: SickLeaveStats? = null,
     val leave: LeaveSummary? = null,
     val naspi: NaspiEstimate? = null,
+    val outlook: com.nunziotech.koradest.core.domain.calc.AbsenceOutlook? = null,
     val amountsHidden: Boolean = false,
     val editor: AbsenceForm? = null,
     val invalidFields: Set<String> = emptySet(),

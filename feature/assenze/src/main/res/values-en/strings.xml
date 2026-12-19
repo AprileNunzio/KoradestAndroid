@@ -116,4 +116,22 @@
     <string name="absences_naspi_export_ics">Export calendar deadlines (.ics)</string>
     <string name="absences_naspi_requirement_missing">The saved data does not yet show 13 weeks of contributions in the last 4 years, which NASpI requires.</string>
     <string name="absences_naspi_gross_estimated">The gross amount of some payslips is not available: the figure is estimated from net pay, with a margin of about 15%.</string>
+    <string name="absences_outlook_title">Pay alerts</string>
+    <string name="absences_outlook_disclaimer">Estimates based on your recent average net pay and your contract: check with the school office.</string>
+    <plurals name="absences_outlook_days">
+        <item quantity="one">%d day</item>
+        <item quantity="other">%d days</item>
+    </plurals>
+    <string name="absences_outlook_sick_full">Sick leave: you still have %1$s at full pay in the reference period.</string>
+    <string name="absences_outlook_sick_next">Warning: in %1$s your pay drops to %2$s.</string>
+    <string name="absences_outlook_sick_reduced">Sick leave: you receive %1$s of your pay; %2$s remain before the next level or the limit.</string>
+    <string name="absences_outlook_sick_unpaid">Sick leave: %1$s are unpaid.</string>
+    <string name="absences_outlook_sick_near">%1$s left to the maximum sick leave (18 months in three years for permanent staff): beyond it the employment can be terminated. Consider unpaid leave or protections for serious illness.</string>
+    <string name="absences_outlook_sick_reached">Sick leave limit reached or exceeded: the administration can start terminating the employment. Contact the school office or a union now.</string>
+    <string name="absences_outlook_sick_short">Short substitution: %1$s of paid sick leave remain in this contract.</string>
+    <string name="absences_outlook_sick_cost">Estimated sick leave cost this school year: %1$s less in your net pay.</string>
+    <string name="absences_outlook_parental">Parental leave: %1$s paid at %2$s of salary, about %3$s less in your net pay.</string>
+    <string name="absences_outlook_parental_near">Parental leave almost used up: about %1$s left of the 6-month individual limit.</string>
+    <string name="absences_outlook_104">Law 104: you exceed the 3 paid days a month by %1$s; the rest must be covered by other leave.</string>
+    <string name="absences_outlook_unpaid">Unpaid leave: about %1$s less in your net pay.</string>
 </resources>

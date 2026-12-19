@@ -46,7 +46,7 @@ internal fun forecastContent(state: NoipaUiState): LazyListScope.() -> Unit = {
     val payslips = state.snapshot.payslips
     val year = state.today.year
     val adjustment = AdjustmentForecaster.forecast(year, payslips)
-    val nextPayment = NextPaymentForecaster.forecast(payslips, state.today)
+    val nextPayment = NextPaymentForecaster.forecast(payslips, state.today, state.absenceDeductionCents)
     val position = EconomicPositionTracker.detect(payslips)
     val periods = state.derived.contracts.map { ServicePeriod(it.start, it.end) }
     if (adjustment == null && nextPayment == null && position == null) {

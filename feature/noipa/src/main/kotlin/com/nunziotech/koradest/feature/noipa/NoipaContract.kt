@@ -34,6 +34,7 @@ enum class NoipaNotice { SYNCED, SALARY_APPLIED, PENDING_VERIFIED }
 data class NoipaUiState(
     val today: LocalDate = LocalDate.ofEpochDay(0),
     val loading: Boolean = true,
+    val absenceDeductionCents: Long = 0L,
     val snapshot: NoipaSnapshot = NoipaSnapshot(null, emptyList(), emptyList(), emptyList()),
     val archive: NoipaArchive = NoipaArchive(),
     val derived: NoipaDerivedData = NoipaDerivedData(),

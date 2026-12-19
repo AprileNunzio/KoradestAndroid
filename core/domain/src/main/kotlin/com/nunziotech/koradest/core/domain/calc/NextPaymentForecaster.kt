@@ -10,12 +10,13 @@ data class NextPaymentForecast(
     val minNetCents: Long,
     val maxNetCents: Long,
     val probabilityPercent: Int,
+    val absenceDeductionCents: Long = 0L,
 )
 
 object NextPaymentForecaster {
     private const val Window = 6
 
-    fun forecast(payslips: List<Payslip>, today: LocalDate): NextPaymentForecast? {
+    fun forecast(payslips: List<Payslip>, today: LocalDate, absenceDeductionCents: Long = 0L): NextPaymentForecast? {
         val recent = payslips
             .filter { it.netCents > 0L }
             .sortedBy { it.referenceMonth }
@@ -30,6 +31,15 @@ object NextPaymentForecaster {
         val probability = (30 + 40 * regularity + 25 * continuity).toInt().coerceIn(10, 95)
         val next = recent.last().referenceMonth.plusMonths(1)
         val upcoming = if (next.atDay(1).isBefore(today.withDayOfMonth(1))) YearMonth.from(today) else next
-        return NextPaymentForecast(upcoming, median, nets.first(), nets.last(), probability)
+        val deduction = absenceDeductionCents.coerceAtLeast(0L)
+        val adjustedProbability = if (deduction > 0L) (probability - 10).coerceAtLeast(10) else probability
+        return NextPaymentForecast(
+            upcoming,
+            (median - deduction).coerceAtLeast(0L),
+            (nets.first() - deduction).coerceAtLeast(0L),
+            (nets.last() - deduction).coerceAtLeast(0L),
+            adjustedProbability,
+            deduction,
+        )
     }
 }

@@ -56,6 +56,7 @@ class AbsencesViewModel @Inject constructor(
                         stats = stats,
                         leave = overview.leave,
                         naspi = overview.naspi,
+                        outlook = overview.outlook,
                         amountsHidden = settings.hideAmounts,
                     )
                 }

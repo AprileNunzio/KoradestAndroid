@@ -116,4 +116,22 @@
     <string name="absences_naspi_export_ics">Esporta scadenze calendario (.ics)</string>
     <string name="absences_naspi_requirement_missing">Dai dati salvati non risultano ancora 13 settimane di contribuzione negli ultimi 4 anni, requisito per la NASpI.</string>
     <string name="absences_naspi_gross_estimated">Il lordo di alcuni cedolini non è disponibile: l\'importo è stimato dal netto, con un margine di circa il 15%.</string>
+    <string name="absences_outlook_title">Avvisi sullo stipendio</string>
+    <string name="absences_outlook_disclaimer">Stime basate sul netto medio degli ultimi cedolini e sul tuo contratto: verifica con la segreteria.</string>
+    <plurals name="absences_outlook_days">
+        <item quantity="one">%d giorno</item>
+        <item quantity="other">%d giorni</item>
+    </plurals>
+    <string name="absences_outlook_sick_full">Malattia: hai ancora %1$s a stipendio pieno nel periodo di riferimento.</string>
+    <string name="absences_outlook_sick_next">Attenzione: tra %1$s la retribuzione scende al %2$s.</string>
+    <string name="absences_outlook_sick_reduced">Malattia: percepisci il %1$s dello stipendio; restano %2$s prima del livello successivo o del limite.</string>
+    <string name="absences_outlook_sick_unpaid">Malattia: %1$s non sono retribuiti.</string>
+    <string name="absences_outlook_sick_near">Mancano %1$s al limite massimo di malattia (18 mesi nel triennio per il personale di ruolo): oltre il limite il rapporto di lavoro può essere risolto. Valuta aspettativa o tutele per patologie gravi.</string>
+    <string name="absences_outlook_sick_reached">Limite di malattia raggiunto o superato: l\'amministrazione può avviare la risoluzione del rapporto. Contatta subito la segreteria o un sindacato.</string>
+    <string name="absences_outlook_sick_short">Supplenza breve: restano %1$s di malattia indennizzabile in questo contratto.</string>
+    <string name="absences_outlook_sick_cost">Costo stimato della malattia nell\'anno scolastico: %1$s in meno sul netto.</string>
+    <string name="absences_outlook_parental">Congedo parentale: %1$s indennizzati al %2$s dello stipendio, circa %3$s in meno sul netto.</string>
+    <string name="absences_outlook_parental_near">Congedo parentale quasi esaurito: restano circa %1$s del limite individuale di 6 mesi.</string>
+    <string name="absences_outlook_104">Legge 104: superi di %1$s i 3 giorni mensili retribuiti; gli altri vanno coperti con altre assenze.</string>
+    <string name="absences_outlook_unpaid">Aspettativa non retribuita: circa %1$s in meno sul netto.</string>
 </resources>

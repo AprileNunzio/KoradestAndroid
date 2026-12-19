@@ -94,4 +94,14 @@ class ForecastersTest {
     fun nextPaymentNeedsHistory() {
         assertNull(NextPaymentForecaster.forecast(emptyList(), LocalDate.of(2026, 5, 2)))
     }
+
+    @Test
+    fun absenceDeductionLowersNextPaymentForecast() {
+        val slips = (1..4).map { slip(YearMonth.of(2026, it), 250_000L, 200_000L, 30_000L) }
+        val today = LocalDate.of(2026, 5, 10)
+        val base = NextPaymentForecaster.forecast(slips, today)!!
+        val reduced = NextPaymentForecaster.forecast(slips, today, 10_000L)!!
+        assertEquals(base.expectedNetCents - 10_000L, reduced.expectedNetCents)
+        assertTrue(reduced.probabilityPercent < base.probabilityPercent)
+    }
 }
