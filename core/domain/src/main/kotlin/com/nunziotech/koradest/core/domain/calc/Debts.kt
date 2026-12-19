@@ -62,7 +62,7 @@ object Debts {
 
     fun dayIn(month: YearMonth, day: Int): LocalDate = month.atDay(minOf(day, month.lengthOfMonth()))
 
-    fun following(date: LocalDate, day: Int): LocalDate = dayIn(YearMonth.from(date).plusMonths(1), day)
+    fun following(date: LocalDate, day: Int, months: Int = 1): LocalDate = dayIn(YearMonth.from(date).plusMonths(months.toLong()), day)
 
     fun schedule(loan: Loan): LoanPlan {
         val rows = ArrayList<Installment>()

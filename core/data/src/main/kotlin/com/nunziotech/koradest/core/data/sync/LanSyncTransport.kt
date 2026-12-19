@@ -5,6 +5,11 @@ package com.nunziotech.koradest.core.data.sync
 import com.nunziotech.koradest.core.model.BudgetEntry
 import com.nunziotech.koradest.core.model.EntryAttribution
 import com.nunziotech.koradest.core.model.FamilyAsset
+import com.nunziotech.koradest.core.model.Account
+import com.nunziotech.koradest.core.model.Card
+import com.nunziotech.koradest.core.model.Lease
+import com.nunziotech.koradest.core.model.Loan
+import com.nunziotech.koradest.core.model.PlannedItem
 import com.nunziotech.koradest.core.model.LocalDateSerializer
 import com.nunziotech.koradest.core.model.SavingsGoal
 import com.nunziotech.koradest.core.model.SettlementRecord
@@ -29,6 +34,12 @@ internal data class SyncWirePacket(
     val goals: List<SavingsGoal> = emptyList(),
     val assets: List<FamilyAsset> = emptyList(),
     val settlements: List<SettlementRecord> = emptyList(),
+    val accounts: List<Account> = emptyList(),
+    val cards: List<Card> = emptyList(),
+    val loans: List<Loan> = emptyList(),
+    val items: List<PlannedItem> = emptyList(),
+    val leases: List<Lease> = emptyList(),
+    val sources: Map<String, String> = emptyMap(),
 )
 
 internal object LanSyncTransport {

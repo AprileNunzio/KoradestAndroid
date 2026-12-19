@@ -70,6 +70,12 @@ class BudgetHouseholdCoordinator @Inject constructor(
             is BudgetEvent.HouseholdModeChanged -> runAction(BudgetNotice.SAVED) {
                 updateHousehold { it.copy(mode = event.mode) }
             }
+            is BudgetEvent.SyncShareToggled -> runAction(BudgetNotice.SAVED) {
+                updateHousehold { cfg ->
+                    val next = if (event.kind in cfg.sharedKinds) cfg.sharedKinds - event.kind else cfg.sharedKinds + event.kind
+                    cfg.copy(sharedKinds = next)
+                }
+            }
             is BudgetEvent.SaveHouseholdMember -> runAction(BudgetNotice.SAVED) {
                 val err = HouseholdMember.validate(event.member)
                 if (err != null) Outcome.Failure(err)

@@ -17,7 +17,7 @@ import java.time.format.DateTimeParseException
 
 enum class FormKind { ACCOUNT, CARD, TRANSFER, LOAN, LEASE }
 
-enum class FieldType { TEXT, MONEY, RATE, DAY, DIGITS, DATE, OPTIONAL_DATE, ACCOUNT, ACCOUNT_KIND, CARD_KIND, LOAN_KIND, TOGGLE }
+enum class FieldType { TEXT, MONEY, RATE, DAY, INTERVAL, DIGITS, DATE, OPTIONAL_DATE, ACCOUNT, ACCOUNT_KIND, CARD_KIND, LOAN_KIND, TOGGLE }
 
 enum class Field(val type: FieldType) {
     NAME(FieldType.TEXT),
@@ -50,6 +50,7 @@ enum class Field(val type: FieldType) {
     CHARGES(FieldType.MONEY),
     DEPOSIT(FieldType.MONEY),
     ENDS_ON(FieldType.OPTIONAL_DATE),
+    EVERY_MONTHS(FieldType.INTERVAL),
 }
 
 data class WalletForm(
@@ -90,8 +91,8 @@ data class WalletForm(
                 Field.RATE, Field.NEXT_DUE,
             ) + if (this[Field.LOAN_TYPE] == LoanKind.SALARY_BACKED.name) emptyList() else listOf(Field.ACCOUNT)
             FormKind.LEASE -> listOf(
-                Field.NAME, Field.LANDLORD, Field.RENT, Field.CHARGES, Field.DEPOSIT, Field.NEXT_DUE, Field.ENDS_ON,
-                Field.ACCOUNT,
+                Field.NAME, Field.LANDLORD, Field.RENT, Field.CHARGES, Field.DEPOSIT, Field.NEXT_DUE, Field.EVERY_MONTHS,
+                Field.ENDS_ON, Field.ACCOUNT,
             )
         }
 
@@ -102,6 +103,7 @@ data class WalletForm(
                 FieldType.MONEY -> raw.isNotEmpty() && cents(raw) == null
                 FieldType.RATE -> raw.isNotEmpty() && rate(raw) == null
                 FieldType.DAY -> raw.toIntOrNull()?.let { it in 1..31 } != true
+                FieldType.INTERVAL -> raw.toIntOrNull()?.let { it in 1..24 } != true
                 FieldType.DIGITS -> raw.isNotEmpty() && (raw.length != 4 || raw.any { !it.isDigit() })
                 FieldType.DATE -> date(raw) == null
                 else -> false
@@ -190,6 +192,8 @@ data class WalletForm(
                         accountId = text(Field.ACCOUNT),
                         landlord = text(Field.LANDLORD),
                         dueDay = previous?.takeIf { it.nextDue == next }?.dueDay ?: next.dayOfMonth,
+                        everyMonths = text(Field.EVERY_MONTHS).toIntOrNull() ?: 1,
+                        partialPaidCents = previous?.takeIf { it.nextDue == next }?.partialPaidCents ?: 0L,
                     ),
                 )
             }
@@ -237,7 +241,8 @@ data class WalletForm(
                 Field.OPENING_DATE to today.toString(),
                 Field.DATE to today.toString(),
                 Field.NEXT_DUE to today.toString(),
-                Field.ACCOUNT to first,
+                Field.ACCOUNT to if (kind == FormKind.LEASE) "" else first,
+                Field.EVERY_MONTHS to "1",
                 Field.FROM to first,
                 Field.TO to plan.accounts.getOrNull(1)?.id.orEmpty(),
                 Field.CLOSING_DAY to DefaultClosing.toString(),
@@ -289,6 +294,7 @@ data class WalletForm(
                     Field.RENT to amount(it.rentCents), Field.CHARGES to amount(it.chargesCents),
                     Field.DEPOSIT to amount(it.depositCents), Field.NEXT_DUE to it.nextDue.toString(),
                     Field.ENDS_ON to it.endsOn?.toString().orEmpty(), Field.ACCOUNT to it.accountId,
+                    Field.EVERY_MONTHS to it.everyMonths.toString(),
                 )
             }
         }

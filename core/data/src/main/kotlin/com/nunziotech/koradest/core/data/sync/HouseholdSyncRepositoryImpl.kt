@@ -4,6 +4,8 @@ import android.content.Context
 import com.nunziotech.koradest.core.domain.ApplicationScope
 import com.nunziotech.koradest.core.domain.IoDispatcher
 import com.nunziotech.koradest.core.domain.calc.HouseholdSyncMergeEngine
+import com.nunziotech.koradest.core.domain.calc.PlanSyncMerge
+import com.nunziotech.koradest.core.domain.calc.SharedStructures
 import com.nunziotech.koradest.core.domain.calc.SyncMergeResult
 import com.nunziotech.koradest.core.domain.repository.BudgetRepository
 import com.nunziotech.koradest.core.domain.repository.DiscoveredLanPeer
@@ -394,7 +396,18 @@ internal class HouseholdSyncRepositoryImpl @Inject constructor(
             val updatedPeers = current.household.trustedPeers.map { p ->
                 if (p.peerId == peer.peerId) p.copy(lastSyncEpochMs = clock.millis()) else p
             }
-            current.copy(
+            val kinds = current.household.sharedKinds
+            val incoming = SharedStructures(packet.accounts, packet.cards, packet.loans, packet.items, packet.leases)
+            val result = PlanSyncMerge.structures(current, incoming, kinds)
+            val structured = result.plan
+            structured.copy(
+                sources = PlanSyncMerge.sources(
+                    structured.sources,
+                    packet.sources,
+                    mergedIds,
+                    PlanSyncMerge.sourceIds(structured),
+                    result.idMap,
+                ),
                 savingsGoals = merged.goals,
                 assets = merged.assets,
                 household = current.household.copy(
@@ -416,6 +429,7 @@ internal class HouseholdSyncRepositoryImpl @Inject constructor(
     ): SyncWirePacket {
         val entries = budgetRepository.observeEntries().first()
         val plan = planRepository.observe().first()
+        val shared = SharedStructures.of(plan, plan.household.sharedKinds)
         return SyncWirePacket(
             senderPeerId = localId,
             senderName = localName.ifBlank { DefaultMemberName },
@@ -427,6 +441,12 @@ internal class HouseholdSyncRepositoryImpl @Inject constructor(
             goals = plan.savingsGoals,
             assets = plan.assets,
             settlements = plan.household.settlements,
+            accounts = shared.accounts,
+            cards = shared.cards,
+            loans = shared.loans,
+            items = shared.items,
+            leases = shared.leases,
+            sources = plan.sources,
         )
     }
 

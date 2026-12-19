@@ -77,6 +77,9 @@ data class SettlementRecord(
 )
 
 @Serializable
+enum class SyncShare { ACCOUNTS, CARDS, LOANS, PLANNED_ITEMS, LEASES }
+
+@Serializable
 data class HouseholdConfig(
     val mode: HouseholdMode = HouseholdMode.SINGLE,
     val members: List<HouseholdMember> = emptyList(),
@@ -86,6 +89,7 @@ data class HouseholdConfig(
     val pendingConflicts: List<SyncConflict> = emptyList(),
     val tombstones: Map<String, Long> = emptyMap(),
     val settlements: List<SettlementRecord> = emptyList(),
+    val sharedKinds: Set<SyncShare> = emptySet(),
 ) {
     fun memberName(memberId: String): String =
         members.firstOrNull { it.id == memberId }?.name.orEmpty()

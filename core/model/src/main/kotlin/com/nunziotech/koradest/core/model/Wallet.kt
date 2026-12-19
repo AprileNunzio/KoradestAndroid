@@ -133,6 +133,8 @@ data class Loan(
     }
 }
 
+data class PaymentPart(val sourceId: String, val amountCents: Long)
+
 @Serializable
 data class Lease(
     val id: String,
@@ -145,9 +147,14 @@ data class Lease(
     val accountId: String = "",
     val landlord: String = "",
     val dueDay: Int = nextDue.dayOfMonth,
+    val everyMonths: Int = 1,
+    val partialPaidCents: Long = 0L,
 ) {
     val monthlyCents: Long
         get() = rentCents + chargesCents
+
+    val remainingCents: Long
+        get() = (monthlyCents - partialPaidCents).coerceAtLeast(0L)
 
     companion object {
         fun validate(lease: Lease): AppError.Validation? = when {
@@ -155,6 +162,7 @@ data class Lease(
             lease.rentCents <= 0L || lease.chargesCents < 0L || lease.depositCents < 0L ->
                 AppError.Validation("rentCents")
             lease.endsOn != null && lease.endsOn.isBefore(lease.nextDue) -> AppError.Validation("endsOn")
+            lease.everyMonths !in 1..24 -> AppError.Validation("everyMonths")
             else -> null
         }
     }

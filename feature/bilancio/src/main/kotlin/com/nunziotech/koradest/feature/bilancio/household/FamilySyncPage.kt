@@ -72,6 +72,9 @@ internal fun LazyListScope.familySyncPage(state: BudgetUiState, onEvent: (Budget
     item(key = "mode-section") {
         ModeSection(household.mode, onEvent)
     }
+    item(key = "share-section") {
+        ShareSection(household.sharedKinds, onEvent)
+    }
     item(key = "members-section") {
         MembersSection(household.members, state.amountsHidden, onEvent)
     }

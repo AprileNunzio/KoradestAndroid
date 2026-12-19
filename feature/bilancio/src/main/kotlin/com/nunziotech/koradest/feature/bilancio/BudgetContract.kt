@@ -20,6 +20,7 @@ import com.nunziotech.koradest.core.model.FamilyPlan
 import com.nunziotech.koradest.core.model.Frequency
 import com.nunziotech.koradest.core.model.HouseholdMember
 import com.nunziotech.koradest.core.model.HouseholdMode
+import com.nunziotech.koradest.core.model.SyncShare
 import com.nunziotech.koradest.core.model.MovementType
 import com.nunziotech.koradest.core.model.SavingsGoal
 import com.nunziotech.koradest.core.model.SplitRule
@@ -127,6 +128,7 @@ data class BudgetUiState(
     val form: WalletForm? = null,
     val deletePrompt: Boolean = false,
     val amountsHidden: Boolean = false,
+    val homeDetailed: Boolean = false,
     val failure: AppError? = null,
     val notice: BudgetNotice? = null,
 ) {
@@ -171,6 +173,8 @@ sealed interface BudgetEvent {
     data object DeleteConfirmed : BudgetEvent
     data object DeleteDismissed : BudgetEvent
     data class Settle(val plannedId: String) : BudgetEvent
+    data class SettleParts(val dueId: String, val parts: List<com.nunziotech.koradest.core.model.PaymentPart>) : BudgetEvent
+    data class SkipDue(val dueId: String) : BudgetEvent
     data class RecordNoipa(val sourceId: String) : BudgetEvent
     data class DismissNoipa(val sourceId: String) : BudgetEvent
     data class RestoreIgnoredNoipa(val sourceId: String) : BudgetEvent
@@ -186,8 +190,10 @@ sealed interface BudgetEvent {
     data object LimitDismissed : BudgetEvent
     data class NoipaIncomeToggled(val enabled: Boolean) : BudgetEvent
     data object AmountsToggled : BudgetEvent
+    data object HomeDetailToggled : BudgetEvent
     data object FeedbackShown : BudgetEvent
     data class HouseholdModeChanged(val mode: HouseholdMode) : BudgetEvent
+    data class SyncShareToggled(val kind: SyncShare) : BudgetEvent
     data class SaveHouseholdMember(val member: HouseholdMember) : BudgetEvent
     data class DeleteHouseholdMember(val memberId: String) : BudgetEvent
     data class SaveSavingsGoal(val goal: SavingsGoal) : BudgetEvent

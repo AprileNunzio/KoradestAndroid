@@ -102,11 +102,12 @@ internal fun LazyListScope.todayPage(state: BudgetUiState, onEvent: (BudgetEvent
     }
     item(key = "hero") { Hero(picture, current, excludedLiquidity, state.amountsHidden) }
     item(key = "actions") { QuickActions(onEvent) }
-    if (current && (picture.expectedCents > 0L || picture.toPayCents > 0L)) {
+    item(key = "detail-toggle") { HomeDetailToggle(state.homeDetailed, onEvent, Modifier.appear(2)) }
+    if (state.homeDetailed && current && (picture.expectedCents > 0L || picture.toPayCents > 0L)) {
         item(key = "real-vs-projected") { RealVsProjectedCard(picture, state.amountsHidden) }
     }
     state.spendingStats
-        ?.takeIf { it.totalRecommendedReserveCents > 0L }
+        ?.takeIf { state.homeDetailed && it.totalRecommendedReserveCents > 0L }
         ?.let { stats ->
             item(key = "seasonal-reserve") { SeasonalReserveCard(stats, picture, state.amountsHidden) }
         }

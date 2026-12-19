@@ -84,7 +84,6 @@ dependencies {
     implementation(projects.feature.assenze)
     implementation(projects.feature.privacy)
     implementation(projects.feature.anagrafica)
-    implementation(projects.feature.famiglia)
     implementation(projects.feature.servizi)
     implementation(projects.feature.gioco)
     implementation(projects.feature.giochi)

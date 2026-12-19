@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="budget_title_personal">Personal budget</string>
     <string name="budget_title">Family budget</string>
     <string name="budget_tab_today">Today</string>
     <string name="budget_tab_movements">Activity</string>
@@ -53,6 +54,8 @@
     <string name="budget_hero_explain">Income already received minus spent and due. Future credits appear as a forecast until their payment date.</string>
     <string name="budget_back_to_current">Back to this month</string>
     <string name="budget_upcoming">Coming up</string>
+    <string name="budget_view_detailed">Detailed view</string>
+    <string name="budget_view_simple">Simple view</string>
     <string name="budget_see_plan">See the whole plan</string>
     <string name="budget_mentor">Advice for you</string>
     <string name="budget_overdue">Overdue since %1$s</string>
@@ -101,6 +104,12 @@
     <string name="budget_advice_overdue_title">Overdue payments</string>
     <string name="budget_advice_overdue">Items to pay: %1$d, for %2$s.</string>
     <string name="budget_advice_overdue_more">If already paid, mark them. Otherwise agree a new date to limit penalties.</string>
+    <string name="budget_advice_aside_title">To set aside</string>
+    <plurals name="budget_advice_aside">
+        <item quantity="one">You have %1$d due date in the next 6 months: set aside %2$s a month.</item>
+        <item quantity="other">You have %1$d due dates in the next 6 months: set aside %2$s a month.</item>
+    </plurals>
+    <string name="budget_advice_aside_more">Each future due amount is divided by the months left, so the money is ready when the day comes.</string>
     <string name="budget_advice_over_title">%1$s over the limit</string>
     <string name="budget_advice_over">You are %1$s over the cap.</string>
     <string name="budget_advice_close_title">%1$s close to the limit</string>
@@ -225,7 +234,7 @@
     <string name="budget_hint_account">Enter the balance on the date shown. From that day movements assigned to this account count.</string>
     <string name="budget_hint_card">Never enter the full number or security code: the last 4 digits are enough. An empty instalment means paid in full.</string>
     <string name="budget_hint_loan">Use the figures from your latest repayment schedule or bank statement.</string>
-    <string name="budget_hint_lease">Rent appears among due dates and moves to movements when you mark it paid.</string>
+    <string name="budget_hint_lease">The rent shows up among the due dates on the day of the first due date and repeats every N months. The account is optional: you choose it when you pay, even splitting the amount between cash and card.</string>
     <string name="budget_account_checking">Current account</string>
     <string name="budget_account_savings">Savings</string>
     <string name="budget_account_prepaid">Prepaid</string>
@@ -260,6 +269,7 @@
     <string name="budget_field_opening_debt">Already spent and unpaid</string>
     <string name="budget_field_original">Initial amount</string>
     <string name="budget_field_residual">Outstanding amount</string>
+    <string name="budget_field_every_months">Every how many months (1–24)</string>
     <string name="budget_field_next_due">Next due date</string>
     <string name="budget_field_rent">Monthly rent</string>
     <string name="budget_field_charges">Monthly service charges</string>
@@ -423,6 +433,18 @@
     <string name="wealth_asset_kind_other">Other asset</string>
     <string name="household_hero_title">Household &amp; Sync</string>
     <string name="household_hero_members_count">Registered members: %1$d</string>
+    <string name="share_title">What to share</string>
+    <string name="share_explain">Everyone decides what to send to the others. Items with the same name are merged, new ones are added. Deletions do not spread. It only works if the other phone turned on the same item.</string>
+    <string name="share_accounts">Accounts</string>
+    <string name="share_accounts_hint">Name, type and opening balance</string>
+    <string name="share_cards">Cards</string>
+    <string name="share_cards_hint">Credit and debit cards</string>
+    <string name="share_loans">Loans and mortgages</string>
+    <string name="share_loans_hint">Installments and repayment plans</string>
+    <string name="share_items">Planned items</string>
+    <string name="share_items_hint">Recurring expenses and income</string>
+    <string name="share_leases">Rents</string>
+    <string name="share_leases_hint">Merged by name, with due dates and partial payments</string>
     <string name="household_mode_title">Household mode</string>
     <string name="household_mode_single">Solo mode</string>
     <string name="household_mode_shared">Shared family pool</string>
@@ -503,4 +525,22 @@
     <string name="budget_recurring_title_help_why">We recognize them from your movements so you do not have to remember them: they help predict what you really have left.</string>
     <string name="budget_limits_title_help_body">These are spending limits per category.</string>
     <string name="budget_limits_title_help_why">They warn you when you get close to the chosen limit, before you exceed it.</string>
+    <string name="budget_lease_pay_hint">Choose how you paid. You can split the amount between methods, for example cash and card, or pay only part of it now.</string>
+    <string name="budget_lease_already_paid">Already paid %1$s</string>
+    <string name="budget_lease_to_pay">To pay %1$s</string>
+    <string name="budget_lease_source_undefined">To be chosen</string>
+    <string name="budget_lease_part_source">Account or card used</string>
+    <string name="budget_lease_part_amount">Amount paid</string>
+    <string name="budget_lease_part_invalid">Enter a valid amount</string>
+    <string name="budget_lease_add_part">Add another method</string>
+    <string name="budget_lease_over">You exceed the amount due by %1$s</string>
+    <string name="budget_lease_partial">Partial payment: %1$s still to pay</string>
+    <string name="budget_lease_full">Full payment</string>
+    <string name="budget_lease_skip">Skip this due date</string>
+    <string name="budget_lease_register">Record payment</string>
+    <string name="budget_lease_cancel">Cancel</string>
+    <plurals name="budget_lease_every">
+        <item quantity="one">Every %1$d month</item>
+        <item quantity="other">Every %1$d months</item>
+    </plurals>
 </resources>

@@ -66,13 +66,26 @@ object Wallet {
     fun picture(plan: FamilyPlan, ledger: List<LedgerEntry>, today: LocalDate): WalletPicture {
         val debitCards = plan.cards.filter { it.kind == CardKind.DEBIT }.associate { it.id to it.accountId }
         val done = ledger.filter { !it.expected && !it.entry.date.isAfter(today) }
+        val accountIds = plan.accounts.map { it.id }.toSet()
+        val creditIds = plan.cards.filter { it.kind == CardKind.CREDIT }.map { it.id }.toSet()
+        val fallbackId = (plan.accounts.firstOrNull { it.countsInMonthlyBudget } ?: plan.accounts.firstOrNull())?.id
+        val noipaTargets = plan.accounts.filter { it.receivesNoipa }.map { it.id }.toSet().ifEmpty { setOfNotNull(fallbackId) }
+        fun targetOf(item: LedgerEntry): String? {
+            if (item.origin == LedgerOrigin.NOIPA) return null
+            val source = plan.sources[item.entry.id]
+            val direct = debitCards[source] ?: source
+            return when {
+                direct != null && direct in accountIds -> direct
+                source != null && source in creditIds -> null
+                else -> fallbackId
+            }
+        }
         val accounts = plan.accounts.map { account ->
             val movements = done.filter { item ->
                 !item.entry.date.isBefore(account.openingDate) && if (item.origin == LedgerOrigin.NOIPA) {
-                    account.receivesNoipa
+                    account.id in noipaTargets
                 } else {
-                    val source = plan.sources[item.entry.id]
-                    (debitCards[source] ?: source) == account.id
+                    targetOf(item) == account.id
                 }
             }.sumOf { it.entry.signedAmountCents }
             val transfers = plan.transfers
