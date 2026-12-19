@@ -2,7 +2,6 @@ package com.nunziotech.koradest.core.designsystem.component
 
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.material3.ToggleButton
-import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 
@@ -16,7 +15,6 @@ fun ExpressiveFilterChip(
     ToggleButton(
         checked = selected,
         onCheckedChange = { onClick() },
-        shapes = ToggleButtonDefaults.shapes(),
         modifier = modifier,
         content = label,
     )
