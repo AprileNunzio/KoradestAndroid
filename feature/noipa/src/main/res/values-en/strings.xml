@@ -607,4 +607,8 @@
     </plurals>
     <string name="noipa_fc_disclaimer">Indicative estimates: call timing and real amounts depend on NoiPA and the contract.</string>
     <string name="noipa_fc_next_absences">Estimated deduction for absences</string>
+    <string name="noipa_help_earnings_body">These are the gross amounts that make up this month\'s pay: base salary, allowances and other items in your favour.</string>
+    <string name="noipa_help_earnings_why">They are gross: before taxes and contributions. What you actually receive is the net amount at the bottom.</string>
+    <string name="noipa_help_deductions_body">These are the amounts taken from the gross pay: social contributions, taxes, surtaxes and other recoveries.</string>
+    <string name="noipa_help_deductions_why">Some deductions are mandatory, others recover overpayments or installments. Tap a line to see why it is there.</string>
 </resources>

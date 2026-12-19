@@ -159,4 +159,8 @@
     <string name="payment_reminder_time_value">At %1$02d:%2$02d · tap to change</string>
     <string name="payment_reminder_time_save">Save</string>
     <string name="payment_reminder_time_cancel">Cancel</string>
+    <string name="privacy_export_help_body">Creates a copy of your data to keep or move to another phone.</string>
+    <string name="privacy_export_help_why">You have the right to your data: the copy stays under your control and is not sent to anyone.</string>
+    <string name="privacy_erasure_help_body">Deletes your data from the app and from the phone.</string>
+    <string name="privacy_erasure_help_why">This cannot be undone: if you wish, make a copy of your data first with the export.</string>
 </resources>

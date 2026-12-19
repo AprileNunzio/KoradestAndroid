@@ -499,4 +499,8 @@
     </plurals>
     <string name="budget_noipa_ignored_hide">Nascondi accrediti ignorati</string>
     <string name="budget_noipa_restore_action">Ripristina</string>
+    <string name="budget_recurring_title_help_body">Sono le spese che si ripetono ogni mese, come affitto o abbonamenti.</string>
+    <string name="budget_recurring_title_help_why">Le riconosciamo noi dai tuoi movimenti, così non devi ricordarle: servono a prevedere quanto ti resta davvero.</string>
+    <string name="budget_limits_title_help_body">Sono i limiti di spesa per categoria.</string>
+    <string name="budget_limits_title_help_why">Ti avvisano quando ti avvicini al limite scelto, prima di superarlo.</string>
 </resources>

@@ -35,7 +35,8 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nunziotech.koradest.core.designsystem.component.AmountText
 import com.nunziotech.koradest.core.designsystem.component.ScreenScaffold
-import com.nunziotech.koradest.core.designsystem.component.SectionHeader
+import com.nunziotech.koradest.core.designsystem.help.HelpText
+import com.nunziotech.koradest.core.designsystem.help.HelpHeader
 import com.nunziotech.koradest.core.designsystem.component.message
 import com.nunziotech.koradest.core.designsystem.rich.HiddenAmount
 import com.nunziotech.koradest.core.designsystem.rich.LabelValue
@@ -292,13 +293,31 @@ private fun PayslipDetailContent(
             }
         }
         if (payslip.earnings.isNotEmpty()) {
-            item(key = "earnings-header") { SectionHeader(stringResource(R.string.noipa_earnings)) }
+            item(key = "earnings-header") {
+                HelpHeader(
+                    text = stringResource(R.string.noipa_earnings),
+                    help = HelpText(
+                        title = stringResource(R.string.noipa_earnings),
+                        body = stringResource(R.string.noipa_help_earnings_body),
+                        why = stringResource(R.string.noipa_help_earnings_why),
+                    ),
+                )
+            }
             itemsIndexed(payslip.earnings, key = { index, line -> "e-$index-${line.code}-${line.description}" }) { _, line ->
                 LineRow(line, MovementType.INCOME, amountsHidden) { explained = line to MovementType.INCOME }
             }
         }
         if (payslip.deductions.isNotEmpty()) {
-            item(key = "deductions-header") { SectionHeader(stringResource(R.string.noipa_deductions)) }
+            item(key = "deductions-header") {
+                HelpHeader(
+                    text = stringResource(R.string.noipa_deductions),
+                    help = HelpText(
+                        title = stringResource(R.string.noipa_deductions),
+                        body = stringResource(R.string.noipa_help_deductions_body),
+                        why = stringResource(R.string.noipa_help_deductions_why),
+                    ),
+                )
+            }
             itemsIndexed(payslip.deductions, key = { index, line -> "d-$index-${line.code}-${line.description}" }) { _, line ->
                 LineRow(line, MovementType.EXPENSE, amountsHidden) { explained = line to MovementType.EXPENSE }
             }

@@ -499,4 +499,8 @@
     </plurals>
     <string name="budget_noipa_ignored_hide">Hide ignored credits</string>
     <string name="budget_noipa_restore_action">Restore</string>
+    <string name="budget_recurring_title_help_body">These are expenses that repeat every month, such as rent or subscriptions.</string>
+    <string name="budget_recurring_title_help_why">We recognize them from your movements so you do not have to remember them: they help predict what you really have left.</string>
+    <string name="budget_limits_title_help_body">These are spending limits per category.</string>
+    <string name="budget_limits_title_help_why">They warn you when you get close to the chosen limit, before you exceed it.</string>
 </resources>

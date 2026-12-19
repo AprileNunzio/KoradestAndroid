@@ -1,0 +1,21 @@
+package com.nunziotech.koradest.core.designsystem.help
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import com.nunziotech.koradest.core.designsystem.component.SectionHeader
+
+@Composable
+fun HelpHeader(text: String, help: HelpText, modifier: Modifier = Modifier) {
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        SectionHeader(text, modifier = Modifier.weight(1f))
+        InfoHelp(help)
+    }
+}

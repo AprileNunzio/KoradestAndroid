@@ -88,4 +88,16 @@
     <string name="famiglia_cat_leisure">Leisure</string>
     <string name="famiglia_cat_savings">Savings transfer</string>
     <string name="famiglia_cat_other_expense">Other expenses</string>
+    <string name="famiglia_forecast_help_body">Shows how much will come in and go out of the family budget in the coming months.</string>
+    <string name="famiglia_forecast_help_why">It is an estimate based on the recurring income and expenses you already recorded: it updates by itself.</string>
+    <string name="famiglia_budgets_help_body">These are the spending limits you chose per category, such as food or transport.</string>
+    <string name="famiglia_budgets_help_why">They let you see at a glance where you spend more than planned.</string>
+    <string name="famiglia_accounts_help_body">These are the family accounts and wallets with their balance.</string>
+    <string name="famiglia_accounts_help_why">The total balance is the sum of the accounts: you do not need to enter it by hand if it already comes from your data.</string>
+    <string name="famiglia_goals_help_body">These are your savings goals, for example a holiday or an emergency fund.</string>
+    <string name="famiglia_goals_help_why">They show how much you have already set aside and how much is left.</string>
+    <string name="famiglia_cashflow_help_body">It compares what comes in with what goes out, month by month.</string>
+    <string name="famiglia_cashflow_help_why">If outgoings exceed income for several months, the balance falls: here you see it in advance.</string>
+    <string name="famiglia_movements_help_body">This is the list of all recorded income and expenses.</string>
+    <string name="famiglia_movements_help_why">Items coming from NoiPA are added automatically: add by hand only those the app cannot know.</string>
 </resources>

@@ -1,6 +1,8 @@
 package com.nunziotech.koradest.feature.bilancio.ui
 
 import androidx.compose.foundation.layout.Arrangement
+import com.nunziotech.koradest.core.designsystem.help.HelpText
+import com.nunziotech.koradest.core.designsystem.help.HelpHeader
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -336,7 +338,7 @@ internal fun LazyListScope.planPage(state: BudgetUiState, onEvent: (BudgetEvent)
             }
         }
     }
-    item(key = "recurring-title") { GroupTitle(stringResource(R.string.budget_recurring_title)) }
+    item(key = "recurring-title") { HelpHeader(stringResource(R.string.budget_recurring_title), HelpText(stringResource(R.string.budget_recurring_title), stringResource(R.string.budget_recurring_title_help_body), stringResource(R.string.budget_recurring_title_help_why))) }
     item(key = "recurring-hint") {
         val fixed = state.plan.items.filter { it.type == MovementType.EXPENSE }.sumOf { it.monthlyCents }
         Explanation(stringResource(R.string.budget_recurring_hint, money(fixed, hidden)))
@@ -352,7 +354,7 @@ internal fun LazyListScope.planPage(state: BudgetUiState, onEvent: (BudgetEvent)
             Text(stringResource(R.string.budget_new_recurring))
         }
     }
-    item(key = "limits-title") { GroupTitle(stringResource(R.string.budget_limits_title)) }
+    item(key = "limits-title") { HelpHeader(stringResource(R.string.budget_limits_title), HelpText(stringResource(R.string.budget_limits_title), stringResource(R.string.budget_limits_title_help_body), stringResource(R.string.budget_limits_title_help_why))) }
     item(key = "limits-hint") { Explanation(stringResource(R.string.budget_limits_hint)) }
     val limits = state.picture?.limits.orEmpty()
     items(limits.size, key = { "limit-${limits[it].category}" }) { index ->

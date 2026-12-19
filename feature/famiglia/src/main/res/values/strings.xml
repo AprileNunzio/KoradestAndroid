@@ -88,4 +88,16 @@
     <string name="famiglia_cat_leisure">Tempo libero</string>
     <string name="famiglia_cat_savings">Accantonamento</string>
     <string name="famiglia_cat_other_expense">Altre uscite</string>
+    <string name="famiglia_forecast_help_body">Mostra quanto entrerà e uscirà dal bilancio della famiglia nei prossimi mesi.</string>
+    <string name="famiglia_forecast_help_why">È una stima basata sulle entrate e sulle spese ricorrenti che hai già registrato: si aggiorna da sola.</string>
+    <string name="famiglia_budgets_help_body">Sono i limiti di spesa che hai scelto per categoria, come cibo o trasporti.</string>
+    <string name="famiglia_budgets_help_why">Servono a capire a colpo d\'occhio dove stai spendendo di più del previsto.</string>
+    <string name="famiglia_accounts_help_body">Sono i conti e i portafogli della famiglia con il loro saldo.</string>
+    <string name="famiglia_accounts_help_why">Il saldo totale è la somma dei conti: non devi inserirlo a mano se arriva già dai tuoi dati.</string>
+    <string name="famiglia_goals_help_body">Sono gli obiettivi di risparmio, per esempio una vacanza o un fondo emergenze.</string>
+    <string name="famiglia_goals_help_why">Ti mostrano quanto hai già messo da parte e quanto manca.</string>
+    <string name="famiglia_cashflow_help_body">Confronta ciò che entra con ciò che esce, mese per mese.</string>
+    <string name="famiglia_cashflow_help_why">Se le uscite superano le entrate per più mesi, il saldo scende: qui lo vedi in anticipo.</string>
+    <string name="famiglia_movements_help_body">È l\'elenco di tutte le entrate e uscite registrate.</string>
+    <string name="famiglia_movements_help_why">Le voci che arrivano da NoiPA sono inserite in automatico: aggiungi a mano solo quelle che l\'app non può conoscere.</string>
 </resources>

@@ -607,4 +607,8 @@
     </plurals>
     <string name="noipa_fc_disclaimer">Stime indicative: i tempi dei bandi e gli importi reali dipendono da NoiPA e dal contratto.</string>
     <string name="noipa_fc_next_absences">Trattenuta stimata per assenze</string>
+    <string name="noipa_help_earnings_body">Sono le somme lorde che compongono la tua retribuzione del mese: stipendio base, indennità e altre voci a tuo favore.</string>
+    <string name="noipa_help_earnings_why">Sono lorde: prima di imposte e contributi. Quello che ricevi davvero è il netto, in fondo alla pagina.</string>
+    <string name="noipa_help_deductions_body">Sono le somme tolte dal lordo: contributi previdenziali, imposte, addizionali e altri recuperi.</string>
+    <string name="noipa_help_deductions_why">Alcune trattenute sono obbligatorie, altre sono recuperi di somme pagate in più o rate. Tocca una voce per vedere perché c\'è.</string>
 </resources>

@@ -1,6 +1,8 @@
 package com.nunziotech.koradest.feature.famiglia
 
 import androidx.annotation.StringRes
+import com.nunziotech.koradest.core.designsystem.help.HelpText
+import com.nunziotech.koradest.core.designsystem.help.HelpHeader
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -158,7 +160,7 @@ private fun FamigliaContent(state: FamigliaUiState, dashboard: FamilyDashboard, 
             )
         }
 
-        SectionHeader(stringResource(R.string.famiglia_forecast))
+        HelpHeader(stringResource(R.string.famiglia_forecast), HelpText(stringResource(R.string.famiglia_forecast), stringResource(R.string.famiglia_forecast_help_body), stringResource(R.string.famiglia_forecast_help_why)))
         KpiCard(
             label = stringResource(R.string.famiglia_forecast_balance),
             value = MoneyFormatter.format(dashboard.forecast.projectedBalanceCents),
@@ -194,7 +196,7 @@ private fun FamigliaContent(state: FamigliaUiState, dashboard: FamilyDashboard, 
         }
 
         if (dashboard.usage.isNotEmpty()) {
-            SectionHeader(stringResource(R.string.famiglia_budgets))
+            HelpHeader(stringResource(R.string.famiglia_budgets), HelpText(stringResource(R.string.famiglia_budgets), stringResource(R.string.famiglia_budgets_help_body), stringResource(R.string.famiglia_budgets_help_why)))
             dashboard.usage.forEach { usage ->
                 LabeledProgress(
                     label = stringResource(categoryLabel(usage.category)),
@@ -211,7 +213,7 @@ private fun FamigliaContent(state: FamigliaUiState, dashboard: FamilyDashboard, 
 
         val largeFont = isLargeFontScale()
         if (state.ledger.accounts.isNotEmpty()) {
-            SectionHeader(stringResource(R.string.famiglia_accounts))
+            HelpHeader(stringResource(R.string.famiglia_accounts), HelpText(stringResource(R.string.famiglia_accounts), stringResource(R.string.famiglia_accounts_help_body), stringResource(R.string.famiglia_accounts_help_why)))
             state.ledger.accounts.forEach { account ->
                 val balance = dashboard.balances[account.id] ?: account.openingBalanceCents
                 if (largeFont) {
@@ -233,7 +235,7 @@ private fun FamigliaContent(state: FamigliaUiState, dashboard: FamilyDashboard, 
         }
 
         if (dashboard.goals.isNotEmpty()) {
-            SectionHeader(stringResource(R.string.famiglia_goals))
+            HelpHeader(stringResource(R.string.famiglia_goals), HelpText(stringResource(R.string.famiglia_goals), stringResource(R.string.famiglia_goals_help_body), stringResource(R.string.famiglia_goals_help_why)))
             dashboard.goals.forEach { progress ->
                 LabeledProgress(
                     label = progress.goal.name,
@@ -257,7 +259,7 @@ private fun FamigliaContent(state: FamigliaUiState, dashboard: FamilyDashboard, 
             }
         }
 
-        SectionHeader(stringResource(R.string.famiglia_cashflow))
+        HelpHeader(stringResource(R.string.famiglia_cashflow), HelpText(stringResource(R.string.famiglia_cashflow), stringResource(R.string.famiglia_cashflow_help_body), stringResource(R.string.famiglia_cashflow_help_why)))
         state.cashflow.forEach { point ->
             if (largeFont) {
                 Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Spacing.Xxs)) {
@@ -288,7 +290,7 @@ private fun FamigliaContent(state: FamigliaUiState, dashboard: FamilyDashboard, 
             }
         }
 
-        SectionHeader(stringResource(R.string.famiglia_movements))
+        HelpHeader(stringResource(R.string.famiglia_movements), HelpText(stringResource(R.string.famiglia_movements), stringResource(R.string.famiglia_movements_help_body), stringResource(R.string.famiglia_movements_help_why)))
         val movements = state.ledger.transactions
             .filter { YearMonth.from(it.date) == dashboard.month }
             .sortedByDescending { it.date }

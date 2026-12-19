@@ -1,6 +1,8 @@
 package com.nunziotech.koradest.feature.privacy
 
 import androidx.compose.foundation.layout.Arrangement
+import com.nunziotech.koradest.core.designsystem.help.HelpText
+import com.nunziotech.koradest.core.designsystem.help.HelpHeader
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -32,7 +34,7 @@ internal fun ErasureSection(onErased: () -> Unit, viewModel: ErasureViewModel = 
     LaunchedEffect(state.erased) {
         if (state.erased) onErased()
     }
-    SectionHeader(stringResource(R.string.privacy_erasure))
+    HelpHeader(stringResource(R.string.privacy_erasure), HelpText(stringResource(R.string.privacy_erasure), stringResource(R.string.privacy_erasure_help_body), stringResource(R.string.privacy_erasure_help_why)))
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.S)) {
         Text(
             text = stringResource(R.string.erasure_description),

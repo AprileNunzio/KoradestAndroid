@@ -1,6 +1,8 @@
 package com.nunziotech.koradest.feature.privacy
 
 import androidx.activity.compose.rememberLauncherForActivityResult
+import com.nunziotech.koradest.core.designsystem.help.HelpText
+import com.nunziotech.koradest.core.designsystem.help.HelpHeader
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -36,7 +38,7 @@ internal fun ExportSection(viewModel: ExportViewModel = hiltViewModel()) {
     LaunchedEffect(state.awaitingDestination) {
         state.awaitingDestination?.let { launcher.launch(it) }
     }
-    SectionHeader(stringResource(R.string.privacy_export))
+    HelpHeader(stringResource(R.string.privacy_export), HelpText(stringResource(R.string.privacy_export), stringResource(R.string.privacy_export_help_body), stringResource(R.string.privacy_export_help_why)))
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.S)) {
         Text(
             text = stringResource(R.string.export_description),

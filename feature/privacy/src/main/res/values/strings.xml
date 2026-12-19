@@ -159,4 +159,8 @@
     <string name="payment_reminder_time_value">Ore %1$02d:%2$02d · tocca per cambiare</string>
     <string name="payment_reminder_time_save">Salva</string>
     <string name="payment_reminder_time_cancel">Annulla</string>
+    <string name="privacy_export_help_body">Crea una copia dei tuoi dati da conservare o spostare su un altro telefono.</string>
+    <string name="privacy_export_help_why">Hai il diritto di avere i tuoi dati: la copia resta sotto il tuo controllo e non viene inviata a nessuno.</string>
+    <string name="privacy_erasure_help_body">Cancella i tuoi dati dall\'app e dal telefono.</string>
+    <string name="privacy_erasure_help_why">L\'operazione non si può annullare: se vuoi, fai prima una copia dei dati con l\'esportazione.</string>
 </resources>
