@@ -140,12 +140,21 @@ object FiscalRules {
         }
     }
 
+    private fun spouseBandSupplementCents(taxableIncomeCents: Long): Long = when {
+        taxableIncomeCents in 2_900_001L..2_920_000L -> 1_000L
+        taxableIncomeCents in 2_920_001L..3_470_000L -> 2_000L
+        taxableIncomeCents in 3_470_001L..3_500_000L -> 3_000L
+        taxableIncomeCents in 3_500_001L..3_510_000L -> 2_000L
+        taxableIncomeCents in 3_510_001L..3_520_000L -> 1_000L
+        else -> 0L
+    }
+
     fun spouseDeductionCents(taxableIncomeCents: Long): Long = when {
         taxableIncomeCents <= 0L || taxableIncomeCents >= 8_000_000L -> 0L
         taxableIncomeCents <= 1_500_000L -> {
             (80_000.0 - 11_000.0 * (taxableIncomeCents.toDouble() / 1_500_000.0)).roundToLong()
         }
-        taxableIncomeCents <= 4_000_000L -> 69_000L
+        taxableIncomeCents <= 4_000_000L -> 69_000L + spouseBandSupplementCents(taxableIncomeCents)
         else -> (69_000.0 * ((8_000_000.0 - taxableIncomeCents.toDouble()) / 4_000_000.0)).roundToLong()
     }
 

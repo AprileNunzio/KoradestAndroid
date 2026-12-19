@@ -42,6 +42,9 @@ object AccessoryCompensationCalculator {
         return (taxable - irpef).coerceAtLeast(0L)
     }
 
+    fun estimateNetCents(grossEmployeeCents: Long, annualIncomeCents: Long, taxYear: Int): Long =
+        estimateNetCents(grossEmployeeCents, FiscalRules.marginalRatePercent(annualIncomeCents, taxYear) * 100L)
+
     fun summarize(tasks: List<AccessoryTask>, marginalIrpefBps: Long = DefaultIrpefBps): AccessorySummary {
         var totalGross = 0L
         var totalNet = 0L

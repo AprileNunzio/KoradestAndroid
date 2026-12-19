@@ -142,6 +142,11 @@ internal fun ContractEntitlementsCard(
                 }
             }
         }
+        Text(
+            text = stringResource(R.string.career_entitlements_source, summary.normativeSource),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 
     selected?.let { item ->

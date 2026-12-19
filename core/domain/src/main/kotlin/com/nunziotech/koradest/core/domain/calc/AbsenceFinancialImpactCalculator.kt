@@ -35,6 +35,19 @@ object AbsenceFinancialImpactCalculator {
     private const val DefaultBrunettaAtaDailyCents = 450L
     private const val DefaultBrunettaTeacherDailyCents = 750L
 
+    private val AccessoryKeywords = listOf("retribuzione prof", "r.p.d.", "compenso indiv", "c.i.a.", "indennita di direzione", "indennità di direzione")
+
+    private fun accessoryDailyCents(snapshot: NoipaSnapshot): Long? {
+        val latest = snapshot.payslips
+            .filter { it.earnings.isNotEmpty() }
+            .maxByOrNull { it.referenceMonth }
+            ?: return null
+        val accessory = latest.earnings
+            .filter { line -> line.amountCents > 0L && AccessoryKeywords.any { it in line.description.lowercase() } }
+            .sumOf { it.amountCents }
+        return if (accessory > 0L) accessory / DaysPerSalaryMonth else null
+    }
+
     fun evaluate(
         absences: List<Absence>,
         currentService: CurrentService?,
@@ -55,11 +68,12 @@ object AbsenceFinancialImpactCalculator {
         val leave = LeaveAndNaspiCalculator.leaveSummary(absences, currentService, archive, today)
         val sick = SickLeaveCalculator.calculate(absences, currentService?.contract, today)
 
-        val brunettaDaily = if (currentService?.staffCategory == StaffCategory.TEACHER) {
+        val fallbackBrunettaDaily = if (currentService?.staffCategory == StaffCategory.TEACHER) {
             DefaultBrunettaTeacherDailyCents
         } else {
             DefaultBrunettaAtaDailyCents
         }
+        val brunettaDaily = accessoryDailyCents(snapshot) ?: fallbackBrunettaDaily
         val brunettaCents = leave.brunettaDaysThisYear.toLong() * brunettaDaily
 
         val sickTierCents = when (sick.regime) {

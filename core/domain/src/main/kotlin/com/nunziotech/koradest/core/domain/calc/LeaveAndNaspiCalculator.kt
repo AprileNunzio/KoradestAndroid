@@ -105,7 +105,12 @@ object LeaveAndNaspiCalculator {
             }
             .sumOf { it.days }
         val brunettaDays = yearAbsences
-            .filter { it.category == AbsenceCategory.SICK_LEAVE }
+            .filter { absence ->
+                absence.category == AbsenceCategory.SICK_LEAVE &&
+                    "${absence.notes} ${absence.certificateProtocol}".lowercase().let { note ->
+                        PayslipAuditor.ExemptSickKeywords.none { it in note }
+                    }
+            }
             .sumOf { minOf(it.days, BrunettaPerEventCap) }
 
         val contract = currentService?.contract

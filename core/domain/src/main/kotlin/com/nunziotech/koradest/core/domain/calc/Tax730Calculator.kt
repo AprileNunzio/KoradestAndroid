@@ -38,6 +38,10 @@ data class SummerFundPlan(
 object Tax730Calculator {
 
     const val Tag730 = "#730"
+    const val DefaultEssentialPercent = 70L
+    const val DefaultReserveMonths = 2L
+    const val Tag26 = "#730-26"
+    const val Tag30 = "#730-30"
     const val TagCash = "#contanti"
     private const val MedicalFranchiseCents = 12_911L
     private const val RecoveryPercent = 19L
@@ -99,7 +103,7 @@ object Tax730Calculator {
             .sumOf { it.amountCents }
 
         val mortgageInterest = plan.loans
-            .filter { it.kind == LoanKind.MORTGAGE && it.residualCents > 0L }
+            .filter { it.kind == LoanKind.MORTGAGE }
             .sumOf { loan ->
                 val loanPlan = Debts.schedule(loan)
                 val scheduledInYear = loanPlan.installments.filter { it.date.year == taxYear }
@@ -113,7 +117,7 @@ object Tax730Calculator {
                     loanPlan.endsOn != null && taxYear > loanPlan.endsOn.year -> 0L
                     else -> {
                         val annualRate = loan.rateBps.toDouble() / 10_000.0
-                        (loan.residualCents * annualRate).toLong().coerceAtLeast(0L)
+                        if (loan.residualCents > 0L) (loan.residualCents * annualRate).toLong().coerceAtLeast(0L) else 0L
                     }
                 }
             }
@@ -125,7 +129,12 @@ object Tax730Calculator {
             .coerceAtMost(FiscalRules.pensionFundDeductionCapCents(taxYear))
         val marginalIrpefPercent = FiscalRules.marginalRatePercent(certificate?.employmentIncomeCents ?: 0L, taxYear).toLong()
         val fondoEsperoSaving = (fondoEspero * marginalIrpefPercent) / 100L
-        val recovery = (totalEligible * RecoveryPercent) / 100L + fondoEsperoSaving
+        val otherEntries = yearEntries.filter { it.category !in setOf(BudgetCategory.HEALTH, BudgetCategory.EDUCATION, BudgetCategory.INSURANCE) }
+        val taggedDonations26 = otherEntries.filter { Tag26 in it.notes.lowercase() }.sumOf { it.amountCents }
+        val taggedDonations30 = otherEntries.filter { Tag30 in it.notes.lowercase() }.sumOf { it.amountCents }
+        val higherRateBase = taggedDonations26 + taggedDonations30
+        val recovery = ((totalEligible - higherRateBase).coerceAtLeast(0L) * RecoveryPercent) / 100L +
+            (taggedDonations26 * 26L) / 100L + (taggedDonations30 * 30L) / 100L + fondoEsperoSaving
 
         return Tax730Summary(
             taxYear = taxYear,
@@ -195,12 +204,17 @@ object Tax730Calculator {
         return "%s%d,%02d €".format(sign, whole, dec)
     }
 
-    fun summerFund(history: List<MonthFlow>, today: LocalDate): SummerFundPlan? {
+    fun summerFund(
+        history: List<MonthFlow>,
+        today: LocalDate,
+        essentialPercent: Long = DefaultEssentialPercent,
+        reserveMonths: Long = DefaultReserveMonths,
+    ): SummerFundPlan? {
         val activeMonths = history.filter { it.expenseCents > 0L }
         if (activeMonths.isEmpty()) return null
         val avgExpense = activeMonths.map { it.expenseCents }.average().toLong()
-        val essential = (avgExpense * 70L) / 100L
-        val target = essential * 2L
+        val essential = (avgExpense * essentialPercent.coerceIn(1L, 100L)) / 100L
+        val target = essential * reserveMonths.coerceIn(1L, 12L)
         val nextJuly = if (today.monthValue < 7) YearMonth.of(today.year, 7) else YearMonth.of(today.year + 1, 7)
         val nowMonth = YearMonth.from(today)
         val months = ((nextJuly.year - nowMonth.year) * 12 + (nextJuly.monthValue - nowMonth.monthValue)).coerceAtLeast(1)

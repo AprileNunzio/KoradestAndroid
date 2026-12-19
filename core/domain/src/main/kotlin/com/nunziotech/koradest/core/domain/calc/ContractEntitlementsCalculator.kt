@@ -39,6 +39,11 @@ enum class EntitlementKey {
     DAILY_BREASTFEEDING_RESTS,
 }
 
+object EntitlementRulesVersion {
+    const val Source = "CCNL Istruzione e Ricerca 2019-21 (parte normativa, confermata dal CCNL 2022-24 del 5/11/2025); L. 104/1992; D.Lgs. 151/2001"
+    const val ReviewedOn = "2026-12-19"
+}
+
 data class FamilyEntitlementContext(
     val isFemale: Boolean = false,
     val isMale: Boolean = false,
@@ -67,6 +72,7 @@ data class ContractEntitlementsSummary(
     val seniorVacationTier: Boolean,
     val entitlements: List<ContractEntitlement>,
     val familyContext: FamilyEntitlementContext = FamilyEntitlementContext(),
+    val normativeSource: String = EntitlementRulesVersion.Source,
 )
 
 object ContractEntitlementsCalculator {

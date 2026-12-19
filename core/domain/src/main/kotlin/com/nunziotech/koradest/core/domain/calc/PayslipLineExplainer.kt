@@ -43,10 +43,15 @@ object PayslipLineExplainer {
         PayslipLineTopic.TFR_TFS to listOf("tfr", "tfs", "buonuscita", "fine rapporto", "fine servizio"),
     )
 
+    private const val ShortKeywordLength = 4
+
+    private fun matches(text: String, keyword: String): Boolean =
+        if (keyword.length <= ShortKeywordLength) text.containsWord(keyword) else keyword in text
+
     fun classify(description: String): PayslipLineTopic {
         val lower = description.trim().lowercase()
         if (lower.isEmpty()) return PayslipLineTopic.GENERIC
-        return Rules.firstOrNull { (_, keywords) -> keywords.any { it in lower } }?.first
+        return Rules.firstOrNull { (_, keywords) -> keywords.any { matches(lower, it) } }?.first
             ?: PayslipLineTopic.GENERIC
     }
 }

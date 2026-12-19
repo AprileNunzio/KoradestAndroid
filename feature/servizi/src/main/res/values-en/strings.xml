@@ -211,4 +211,5 @@
         <item quantity="other">%1$d contracts imported from NoiPA have no detected profile: tap them one by one to assign them, otherwise they are not counted.</item>
     </plurals>
     <string name="career_reclassify_from_noipa">Detect profiles from NoiPA (SIDI)</string>
+    <string name="career_entitlements_source">Legal source: %1$s</string>
 </resources>

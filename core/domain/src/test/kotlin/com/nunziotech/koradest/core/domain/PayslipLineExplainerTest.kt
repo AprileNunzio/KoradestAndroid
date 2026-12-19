@@ -19,5 +19,7 @@ class PayslipLineExplainerTest {
         assertEquals(PayslipLineTopic.CREDIT_FUND, PayslipLineExplainer.classify("FONDO CREDITO 0,35%"))
         assertEquals(PayslipLineTopic.UNION_FEE, PayslipLineExplainer.classify("QUOTA SINDACALE FLC CGIL"))
         assertEquals(PayslipLineTopic.GENERIC, PayslipLineExplainer.classify("VOCE GENERICA XYZ"))
+        assertEquals(PayslipLineTopic.GENERIC, PayslipLineExplainer.classify("RITENUTA 10,35"))
+        assertEquals(PayslipLineTopic.GENERIC, PayslipLineExplainer.classify("QUOTA GUILLAUME"))
     }
 }

@@ -113,6 +113,7 @@ object FiscalAdvisorEngine {
 
     private val SportKeywords = listOf("sport", "piscin", "palestr", "calcio", "danza", "nuoto", "basket", "volley", "tennis", "ginnastic")
     private val NidoKeywords = listOf("nido", "asilo")
+    private val RecoverableCreditIds = setOf("credit_rpd_cia_arrears", "credit_unused_vacation")
     private const val EducationMinAge = 3
     private const val EducationMaxAge = 25
     private const val RpdMonthlyEstimateCents = 19_450L
@@ -223,7 +224,7 @@ object FiscalAdvisorEngine {
         }
 
         val potentialExtraRights = credits
-            .filter { it.id != "credit_730_refund" }
+            .filter { it.id in RecoverableCreditIds }
             .sumOf { it.amountCents ?: 0L }
 
         return FiscalAdvisoryReport(
@@ -687,7 +688,8 @@ object FiscalAdvisorEngine {
                 ),
             )
         }
-        val cuneoBonus = FiscalRules.cuneo2025TaxFreeBonusCents(snap.totalIncomeCents, year)
+        val cuneoCapacity = FiscalRules.grossIrpefCents(snap.totalIncomeCents, year) > FiscalRules.employmentDeductionCents(snap.totalIncomeCents)
+        val cuneoBonus = if (cuneoCapacity) FiscalRules.cuneo2025TaxFreeBonusCents(snap.totalIncomeCents, year) else 0L
         if (year >= 2025 && cuneoBonus > 0L) {
             add(
                 AdvisorFinding(

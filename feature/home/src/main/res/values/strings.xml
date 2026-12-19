@@ -299,4 +299,5 @@
     <string name="advisor_ui_nota_informativa_i_calcoli_sono">Nota informativa: i calcoli sono stime basate su TUIR, Leggi di Bilancio, INPS e accordi ARAN/CCNL vigenti e sui dati presenti in Koradest. Non sostituiscono la dichiarazione ufficiale tramite CAF, commercialista o 730 precompilato Agenzia delle Entrate.</string>
     <string name="advisor_espero_years_enrolled">Anni di adesione a Espero già maturati</string>
     <string name="advisor_espero_hired_before_2001">Assunto/a nella scuola prima del 2001 (regime TFS)</string>
+    <string name="advisor_extra_task_single_payslip">I compensi accessori (FIS, ore eccedenti, PNRR) vengono pagati con un cedolino unico: il netto reale dipende dal mese di pagamento e dall\'imposta già trattenuta.</string>
 </resources>

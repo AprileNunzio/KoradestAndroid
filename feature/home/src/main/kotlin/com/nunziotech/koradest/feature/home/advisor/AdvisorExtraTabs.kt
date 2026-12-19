@@ -278,6 +278,11 @@ private fun WhatIfExtraTaskCard(
                 "Pressione fiscale effettiva sull'incarico",
                 String.format(Locale.ITALY, "%.1f%%", sim.effectiveTaxPercent),
             )
+            Text(
+                text = stringResource(R.string.advisor_extra_task_single_payslip),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
             if (sim.crossesBracketWarning) {
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(Spacing.Xs),

@@ -43,6 +43,16 @@ class CalculatorsTest {
     }
 
     @Test
+    fun serviceFromFebruaryToFinalScrutiniCountsAsFullYear() {
+        val stats = ServiceCalculator.calculate(
+            Fixtures.school(start = LocalDate.of(2027, 1, 10)),
+            LocalDate.of(2027, 6, 30),
+        )
+        assertEquals(172, stats.daysServed)
+        assertTrue(stats.fullYearRecognized)
+    }
+
+    @Test
     fun serviceRecognizesFullYearAtOneHundredEightyDays() {
         val stats = ServiceCalculator.calculate(Fixtures.school(start = today.minusDays(179)), today)
         assertEquals(180, stats.daysServed)

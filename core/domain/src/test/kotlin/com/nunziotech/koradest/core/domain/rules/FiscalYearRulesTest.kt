@@ -69,4 +69,11 @@ class FiscalYearRulesTest {
         assertEquals(50, FiscalRules.renovationRatePercent(2026, true))
         assertEquals(30, FiscalRules.renovationRatePercent(2027, false))
     }
+
+    @Test
+    fun spouseDeductionHasIncomeBandSupplements() {
+        assertEquals(69_000L, FiscalRules.spouseDeductionCents(2_000_000L))
+        assertEquals(70_000L, FiscalRules.spouseDeductionCents(2_910_000L))
+        assertEquals(72_000L, FiscalRules.spouseDeductionCents(3_480_000L))
+    }
 }

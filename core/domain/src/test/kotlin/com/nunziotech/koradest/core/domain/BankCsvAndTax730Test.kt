@@ -106,4 +106,14 @@ class BankCsvAndTax730Test {
         assertTrue("RIEPILOGO FISCALE 730 - ANNO 2026" in report)
         assertTrue("Fondo Espero deducibile" in report)
     }
+
+    @Test
+    fun taggedDonationsUseTheirOwnRate() {
+        val entries = listOf(
+            BudgetEntry("1", LocalDate.of(2026, 3, 10), "Donazione", 10_000L, BudgetCategory.GROCERIES, false, "#730-26", null),
+            BudgetEntry("2", LocalDate.of(2026, 4, 5), "Altra spesa", 10_000L, BudgetCategory.GROCERIES, false, "#730", null),
+        )
+        val summary = Tax730Calculator.summarize(entries, FamilyPlan(), emptyList(), 2026)
+        assertEquals(2_600L + 1_900L, summary.estimatedRecoveryCents)
+    }
 }

@@ -26,8 +26,16 @@ object ServiceCalculator {
             daysServed = days,
             daysRequired = DaysRequiredForRecognizedYear,
             progress = (days.toFloat() / DaysRequiredForRecognizedYear).coerceIn(0f, 1f),
-            fullYearRecognized = days >= DaysRequiredForRecognizedYear,
+            fullYearRecognized = days >= DaysRequiredForRecognizedYear || coversFebruaryToFinalScrutini(profile.serviceStart, referenceEnd),
             contractEnded = profile.contractEnd?.isBefore(today) == true,
         )
+    }
+
+    private fun coversFebruaryToFinalScrutini(start: LocalDate, end: LocalDate): Boolean {
+        if (end.isBefore(start)) return false
+        val schoolYearStartYear = if (end.monthValue >= 9) end.year else end.year - 1
+        val february = LocalDate.of(schoolYearStartYear + 1, 2, 1)
+        val finalScrutini = LocalDate.of(schoolYearStartYear + 1, 6, 30)
+        return !start.isAfter(february) && !end.isBefore(finalScrutini)
     }
 }

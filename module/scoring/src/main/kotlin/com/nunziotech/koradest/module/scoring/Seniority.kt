@@ -31,7 +31,8 @@ object Seniority {
     fun status(input: ScoringProfile, today: LocalDate, unpaid: List<Interval>): SeniorityStatus? {
         val settings = input.seniority
         val start = settings.tenureStart ?: defaultTenureStart(input) ?: return null
-        val base = start.minusMonths(settings.recognisedMonths.toLong())
+        val months = settings.recognisedMonths.takeIf { it > 0 } ?: PreRoleRecognition.estimateMonths(input, start)
+        val base = start.minusMonths(months.toLong())
         val frozen = if (settings.excludeYear2013 && !base.isAfter(FrozenEnd)) {
             ChronoUnit.DAYS.between(maxOf(base, FrozenStart), FrozenEnd) + 1
         } else {

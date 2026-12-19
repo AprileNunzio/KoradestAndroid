@@ -33,7 +33,7 @@ data class DetectedLoanDeduction(
 
 object PayslipAuditor {
 
-    private val ExemptSickKeywords = listOf(
+    internal val ExemptSickKeywords = listOf(
         "ricovero",
         "ospedale",
         "day hospital",
