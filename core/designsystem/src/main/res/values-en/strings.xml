@@ -78,4 +78,15 @@
     <string name="kora_mascot_kora_consulente">Kora · Advisor</string>
     <string name="kora_mascot_chiudi_consiglio_di_kora">Close Kora\'s tip</string>
     <string name="kora_mascot_suggerimento_tieni_premuto_e_trascina">Tip: press and hold, then drag Kora anywhere on the screen.</string>
+    <string name="ds_help_open">Explanation: %1$s</string>
+    <string name="ds_help_close">Close</string>
+    <string name="ds_help_why">Why</string>
+    <string name="ds_help_example">Example</string>
+    <string name="ds_detail_simple">Simple</string>
+    <string name="ds_detail_detailed">Detailed</string>
+    <string name="ds_certainty_confirmed">Confirmed</string>
+    <string name="ds_certainty_forecast">Forecast</string>
+    <string name="ds_certainty_missing">Missing data</string>
+    <string name="ds_ent_repay_none">You owe nothing back</string>
+    <string name="ds_ent_repay_due">You must pay back %1$s</string>
 </resources>
