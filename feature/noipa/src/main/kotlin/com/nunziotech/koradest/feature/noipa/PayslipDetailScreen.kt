@@ -35,7 +35,9 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nunziotech.koradest.core.designsystem.component.AmountText
 import com.nunziotech.koradest.core.designsystem.component.ScreenScaffold
+import com.nunziotech.koradest.core.designsystem.help.DetailLevelToggle
 import com.nunziotech.koradest.core.designsystem.help.HelpText
+import com.nunziotech.koradest.core.designsystem.help.rememberDetailLevel
 import com.nunziotech.koradest.core.designsystem.help.HelpHeader
 import com.nunziotech.koradest.core.designsystem.component.message
 import com.nunziotech.koradest.core.designsystem.rich.HiddenAmount
@@ -152,6 +154,7 @@ private fun PayslipDetailContent(
     modifier: Modifier = Modifier,
 ) {
     var explained by remember { mutableStateOf<Pair<PayslipLine, MovementType>?>(null) }
+    val detail = rememberDetailLevel("payslip_detail")
     val auditFindings = remember(payslip, previousComparison, state.pdfAnalysis) {
         com.nunziotech.koradest.core.domain.calc.PayslipAuditor.audit(
             payslip = payslip,
@@ -241,7 +244,8 @@ private fun PayslipDetailContent(
                 },
             )
         }
-        item(key = "comparison-prev-month") {
+        item(key = "detail-toggle") { DetailLevelToggle(detail) }
+        if (detail.detailed) item(key = "comparison-prev-month") {
             val expectedMonth = payslip.referenceMonth.minusMonths(1)
             if (previousComparison != null) {
                 ComparisonCard(
@@ -259,7 +263,7 @@ private fun PayslipDetailContent(
                 )
             }
         }
-        item(key = "comparison-last-year") {
+        if (detail.detailed) item(key = "comparison-last-year") {
             val expectedLastYear = payslip.referenceMonth.minusYears(1)
             if (lastYearComparison != null) {
                 ComparisonCard(
@@ -280,7 +284,7 @@ private fun PayslipDetailContent(
         if (auditFindings.isNotEmpty()) {
             item(key = "payslip-audit") { PayslipAuditCard(auditFindings, amountsHidden) }
         }
-        state.pdfAnalysis?.takeIf { it.items.isNotEmpty() }?.let { analysis ->
+        state.pdfAnalysis?.takeIf { detail.detailed && it.items.isNotEmpty() }?.let { analysis ->
             item(key = "pdf-analysis") { PdfAnalysisCard(analysis, amountsHidden) }
         }
         if (payslip.earnings.isNotEmpty() || payslip.deductions.isNotEmpty()) {
