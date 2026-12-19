@@ -271,6 +271,20 @@ class AdvisorViewModel @Inject constructor(
         }
     }
 
+    fun updateEsperoHistory(yearsAlreadyParticipated: Int) {
+        viewModelScope.launch {
+            familyPlanRepository.update { plan ->
+                plan.copy(
+                    fiscalDossier = plan.fiscalDossier.copy(
+                        espero = plan.fiscalDossier.espero.copy(
+                            yearsAlreadyParticipated = yearsAlreadyParticipated.coerceIn(0, 45),
+                        ),
+                    ),
+                )
+            }
+        }
+    }
+
     fun addExtraCu(
         taxYear: Int,
         issuerName: String,

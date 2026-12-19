@@ -297,4 +297,5 @@
     <string name="advisor_ui_metodo_di_pagamento">Metodo di pagamento:</string>
     <string name="advisor_ui_salva_nel_730">Salva nel 730</string>
     <string name="advisor_ui_nota_informativa_i_calcoli_sono">Nota informativa: i calcoli sono stime basate su TUIR, Leggi di Bilancio, INPS e accordi ARAN/CCNL vigenti e sui dati presenti in Koradest. Non sostituiscono la dichiarazione ufficiale tramite CAF, commercialista o 730 precompilato Agenzia delle Entrate.</string>
+    <string name="advisor_espero_years_enrolled">Anni di adesione a Espero già maturati</string>
 </resources>

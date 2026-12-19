@@ -297,4 +297,5 @@
     <string name="advisor_ui_metodo_di_pagamento">Payment method:</string>
     <string name="advisor_ui_salva_nel_730">Save in 730</string>
     <string name="advisor_ui_nota_informativa_i_calcoli_sono">Notice: calculations are estimates based on TUIR, Budget Laws, INPS and current ARAN/CCNL agreements and on the data in Koradest. They do not replace the official return through a tax assistance centre, an accountant or the Revenue Agency\'s pre-filled 730.</string>
+    <string name="advisor_espero_years_enrolled">Years already enrolled in Espero</string>
 </resources>

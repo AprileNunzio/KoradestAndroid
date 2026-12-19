@@ -67,6 +67,7 @@ fun AdvisorRoute(
         onSaveIsee = viewModel::saveIsee,
         onUpdateRentType = viewModel::updateRentType,
         onUpdateEspero = viewModel::updateEspero,
+        onUpdateEsperoHistory = viewModel::updateEsperoHistory,
         onAddExtraCu = viewModel::addExtraCu,
         onRemoveExtraCu = viewModel::removeExtraCu,
         onSaveFiled730 = viewModel::saveFiled730,
@@ -86,6 +87,7 @@ fun AdvisorScreen(
     onSaveIsee: (Long?, Int?) -> Unit,
     onUpdateRentType: (RentContractType) -> Unit,
     onUpdateEspero: (EsperoCompartment?, Int?, Int?, Boolean?) -> Unit,
+    onUpdateEsperoHistory: (Int) -> Unit,
     onAddExtraCu: (Int, String, ExtraCuSource, Long, Long, Long) -> Unit,
     onRemoveExtraCu: (String) -> Unit,
     onSaveFiled730: (Filed730Record) -> Unit,
@@ -210,6 +212,8 @@ fun AdvisorScreen(
                         sim = report.esperoSimulation,
                         hiredAfter2019 = state.plan.fiscalDossier.espero.hiredAfter2019,
                         onUpdateEspero = onUpdateEspero,
+                        yearsAlreadyParticipated = state.plan.fiscalDossier.espero.yearsAlreadyParticipated,
+                        onUpdateEsperoHistory = onUpdateEsperoHistory,
                     )
                     AdvisorTab.HISTORY -> {
                         deadlinesSectionItems(state.deadlines)

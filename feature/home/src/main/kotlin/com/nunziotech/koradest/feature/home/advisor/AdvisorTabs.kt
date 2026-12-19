@@ -339,6 +339,8 @@ internal fun LazyListScope.esperoTabItems(
     sim: EsperoSimulationResult,
     hiredAfter2019: Boolean,
     onUpdateEspero: (EsperoCompartment?, Int?, Int?, Boolean?) -> Unit,
+    yearsAlreadyParticipated: Int,
+    onUpdateEsperoHistory: (Int) -> Unit,
 ) {
     item(key = "espero_verdict") {
         val (mood, pillAccent, badgeText) = when (sim.verdict) {
@@ -499,6 +501,13 @@ internal fun LazyListScope.esperoTabItems(
                     selected = sim.yearsToRetirement,
                     label = { "$it anni" },
                     onSelected = { onUpdateEspero(null, null, it, null) },
+                )
+                Text(stringResource(R.string.advisor_espero_years_enrolled), style = MaterialTheme.typography.labelLarge)
+                ChoiceChips(
+                    options = listOf(0, 3, 5, 10, 15, 20),
+                    selected = yearsAlreadyParticipated,
+                    label = { it.toString() },
+                    onSelected = onUpdateEsperoHistory,
                 )
                 Row(
                     modifier = Modifier.fillMaxWidth(),
