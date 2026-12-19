@@ -457,7 +457,9 @@ object FiscalAdvisorEngine {
 
         val hasDependentSpouse = person.dependents.any { it.isSpouse && it.taxDependent }
         val childrenOver21 = person.dependents.count { dep ->
-            dep.isChild && dep.taxDependent && dep.birthDate?.let { Period.between(it, today).years >= 21 } == true
+            dep.isChild && dep.taxDependent && dep.birthDate?.let {
+                FiscalRules.childDeductionEligible(Period.between(it, LocalDate.of(year, 12, 31)).years, year, dep.hasLaw104)
+            } == true
         }
         val spouseDed = if (hasDependentSpouse) FiscalRules.spouseDeductionCents(totalIncomeCents) else 0L
         val childOver21Ded = FiscalRules.childOver21DeductionCents(totalIncomeCents, childrenOver21)

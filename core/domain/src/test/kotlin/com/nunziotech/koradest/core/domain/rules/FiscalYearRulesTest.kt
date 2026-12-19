@@ -52,4 +52,21 @@ class FiscalYearRulesTest {
         assertEquals(25, FiscalRules.marginalRatePercent(2_000_000L, 2022))
         assertEquals(43, FiscalRules.marginalRatePercent(6_000_000L, 2022))
     }
+
+    @Test
+    fun childDeductionFollowsAgeLimitFrom2025() {
+        assertTrue(FiscalRules.childDeductionEligible(25, 2025, false))
+        assertFalse(FiscalRules.childDeductionEligible(30, 2025, false))
+        assertTrue(FiscalRules.childDeductionEligible(32, 2025, true))
+        assertTrue(FiscalRules.childDeductionEligible(32, 2024, false))
+        assertFalse(FiscalRules.childDeductionEligible(20, 2024, false))
+    }
+
+    @Test
+    fun renovationRateFollowsYearAndResidence() {
+        assertEquals(50, FiscalRules.renovationRatePercent(2024, false))
+        assertEquals(36, FiscalRules.renovationRatePercent(2026, false))
+        assertEquals(50, FiscalRules.renovationRatePercent(2026, true))
+        assertEquals(30, FiscalRules.renovationRatePercent(2027, false))
+    }
 }

@@ -149,6 +149,20 @@ object FiscalRules {
         else -> (69_000.0 * ((8_000_000.0 - taxableIncomeCents.toDouble()) / 4_000_000.0)).roundToLong()
     }
 
+    fun childDeductionEligible(ageAtYearEnd: Int, taxYear: Int, hasDisability: Boolean): Boolean = when {
+        ageAtYearEnd < 21 -> false
+        taxYear < 2025 -> true
+        else -> ageAtYearEnd < 30 || hasDisability
+    }
+
+    fun renovationRatePercent(taxYear: Int, mainResidence: Boolean): Int = when {
+        taxYear <= 2024 -> 50
+        taxYear <= 2026 -> if (mainResidence) 50 else 36
+        else -> if (mainResidence) 36 else 30
+    }
+
+    const val RenovationSpendCapCents = 9_600_000L
+
     fun childOver21DeductionCents(taxableIncomeCents: Long, childrenOver21Count: Int): Long {
         if (childrenOver21Count <= 0 || taxableIncomeCents <= 0L) return 0L
         val threshold = 9_500_000L + (childrenOver21Count - 1) * 1_500_000L
