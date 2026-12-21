@@ -132,5 +132,18 @@
     <string name="more_settings_subtitle">Privacy, sicurezza, backup e giochi</string>
     <string name="more_chat_unavailable_note">La Chat Kora con Gemini Nano appare automaticamente sui dispositivi supportati da AICore.</string>
     <string name="school_laws_title">Leggi della Scuola</string>
-    <string name="school_laws_intro">Archivio modulare indipendente: ogni legge ha il proprio file ed è classificata automaticamente dallo scanner nell\'albero ternario.</string>
+    <plurals name="school_laws_count">
+        <item quantity="one">%1$d normativa indicizzata nell\'albero ternario</item>
+        <item quantity="other">%1$d normative indicizzate nell\'albero ternario</item>
+    </plurals>
+    <string name="school_laws_search_hint">Cerca legge, articolo o parola chiave…</string>
+    <string name="school_laws_filter_all">Tutti</string>
+    <string name="school_laws_role_teacher">Docente</string>
+    <string name="school_laws_role_ata">ATA</string>
+    <string name="school_laws_contract_ti">Ruolo (TI)</string>
+    <string name="school_laws_contract_30_06">30/06</string>
+    <string name="school_laws_contract_31_08">31/08</string>
+    <string name="school_laws_contract_short">Suppl. breve</string>
+    <string name="school_laws_empty">Nessuna norma trovata con questi filtri.</string>
+    <string name="school_laws_tap_expand">Tocca per formule, consigli, procedura e FAQ</string>
 </resources>
