@@ -1,0 +1,19 @@
+{
+  "id": "privacy_scuola_gdpr_fotografie",
+  "title": "Privacy a scuola, GDPR e divieto di pubblicazione foto/video",
+  "source": "Regolamento UE 2016/679 (GDPR) · D.Lgs. 196/2003",
+  "article": "Art. 6, 8, 32 GDPR · Linee guida Garante Privacy Scuola",
+  "year": 2024,
+  "lastVerifiedYear": 2026,
+  "summary": "La scuola tratta dati personali e particolari (salute, BES/DSA, disabilità) solo per finalità istituzionali e con misure di sicurezza adeguate. È vietato diffondere sui social network o in gruppi chat non autorizzati foto, video, voti o nominativi di alunni minorenni senza espresso consenso informato dei genitori.",
+  "appliesTo": ["DOCENTE", "ATA"],
+  "contractTypes": ["TI", "TD_30_06", "TD_31_08", "SUPPLENZA_BREVE"],
+  "practicalAdvice": [
+    "Non utilizzare mai app di messaggistica private o social personali per condividere foto di classe, elenchi o dati sanitari degli alunni.",
+    "Imposta il blocco schermo con PIN/biometria su tutti i dispositivi usati per il registro elettronico e non salvare password in chiaro.",
+    "In caso di smarrimento di documenti o invio errato di email contenenti dati sensibili (data breach), avvisa immediatamente il DS e il DPO entro 24 ore."
+  ],
+  "sanctionsOrDeadlines": "In caso di violazione dei dati personali (data breach), il Titolare (scuola) deve notificare al Garante Privacy entro 72 ore dalla scoperta.",
+  "keywords": ["privacy", "gdpr", "foto", "video", "minori", "social", "data breach", "dpo", "registro elettronico"],
+  "effective": true
+}

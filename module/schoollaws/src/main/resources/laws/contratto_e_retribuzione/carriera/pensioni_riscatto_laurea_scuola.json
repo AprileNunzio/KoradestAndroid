@@ -1,0 +1,24 @@
+{
+  "id": "pensioni_riscatto_laurea_scuola",
+  "title": "Pensioni scuola, riscatto laurea (ordinario e agevolato) e cumulo",
+  "source": "L. 214/2011 (Fornero) · D.Lgs. 184/1997 · D.L. 4/2019",
+  "article": "Riscatto laurea agevolato / Cessazioni annuali MIM",
+  "year": 2024,
+  "lastVerifiedYear": 2026,
+  "summary": "Il personale scolastico presenta domanda di cessazione dal servizio tramite Istanze OnLine (di norma entro ottobre) con decorrenza unica dal 1° settembre dell'anno successivo. Il riscatto della laurea può essere ordinario (onere percentuale sulla retribuzione) oppure agevolato (onere fisso forfettario, valido per i periodi nel sistema contributivo).",
+  "appliesTo": ["DOCENTE", "ATA"],
+  "contractTypes": ["TI"],
+  "practicalAdvice": [
+    "Richiedi l'estratto conto contributivo (ex ECO) su MyINPS almeno 2 anni prima della presunta pensione per sanare eventuali buchi di servizio pre-ruolo.",
+    "Ricorda che la finestra di cessazione nella scuola è unica (1° settembre): se perdi la scadenza di ottobre slitti all'anno successivo.",
+    "Prima di scegliere il riscatto laurea agevolato, fatti simulare da un patronato l'impatto effettivo sull'importo mensile dell'assegno."
+  ],
+  "procedureSteps": [
+    "1. Verifica i requisiti anagrafici e contributivi (vecchiaia, anticipata ordinaria, quota/opzioni vigenti) con l'estratto conto INPS.",
+    "2. Invia domanda di cessazione su Istanze OnLine entro la scadenza annuale MIM (in genere metà/fine ottobre).",
+    "3. Presenta separatamente la domanda di pensione all'INPS sul portale telematico."
+  ],
+  "sanctionsOrDeadlines": "Finestra unica annuale di uscita: 1° settembre (domanda su Polis di norma entro ottobre dell'anno precedente).",
+  "keywords": ["pensione", "riscatto laurea", "agevolato", "fornero", "quota", "inps", "cessazione", "1 settembre"],
+  "effective": true
+}

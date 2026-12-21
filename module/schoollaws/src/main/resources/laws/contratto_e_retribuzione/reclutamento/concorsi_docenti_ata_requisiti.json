@@ -1,0 +1,18 @@
+{
+  "id": "concorsi_docenti_ata_requisiti",
+  "title": "Concorsi docenti e graduatorie di merito (abilitazione e CFU)",
+  "source": "D.Lgs. 59/2017 · D.P.C.M. 4 agosto 2023",
+  "article": "Riforma reclutamento docenti / 60–30 CFU",
+  "year": 2024,
+  "lastVerifiedYear": 2026,
+  "summary": "L'accesso al ruolo docente avviene tramite concorsi banditi dal Ministero con prova scritta e orale (e lezione simulata). I candidati non abilitati accedono secondo i requisiti del bando vigente (es. 3 anni di servizio negli ultimi 5 o percorsi universitari 30/60 CFU), completando l'abilitazione secondo le regole del D.P.C.M. 4 agosto 2023.",
+  "appliesTo": ["DOCENTE"],
+  "contractTypes": ["TI", "TD_30_06", "TD_31_08", "SUPPLENZA_BREVE"],
+  "practicalAdvice": [
+    "Controlla sempre il portale inPA (inpa.gov.it) e il sito MIM: le domande di concorso scadono spesso in 30 giorni dalla pubblicazione.",
+    "Ricorda di conservare la ricevuta del bollettino/PagoPA e la conferma telematica della domanda.",
+    "Per la prova orale prepara in anticipo modelli di UdA (Unità di Apprendimento) adattati a classi con studenti BES/DSA."
+  ],
+  "keywords": ["concorso", "docenti", "60 cfu", "30 cfu", "abilitazione", "inpa", "prova orale", "graduatoria merito"],
+  "effective": true
+}

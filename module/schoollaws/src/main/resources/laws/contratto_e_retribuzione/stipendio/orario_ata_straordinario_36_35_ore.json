@@ -1,0 +1,19 @@
+{
+  "id": "orario_ata_straordinario_36_35_ore",
+  "title": "Orario di servizio ATA (36 ore / riduzione a 35 ore) e straordinario",
+  "source": "CCNL Istruzione e Ricerca 2019-2021 / CCNL 2007",
+  "article": "Art. 51 e 55 CCNL 2007 · Art. 63 CCNL 2019-2021",
+  "year": 2024,
+  "lastVerifiedYear": 2026,
+  "summary": "L'orario ordinario del personale ATA è di 36 ore settimanali (su 5 o 6 giorni). Il personale adibito a regimi di orario articolato su più turni o coinvolto in sistemi orari con oscillazioni significative (che determinano disagio) ha diritto alla riduzione dell'orario settimanale a 35 ore.",
+  "formula": "Orario ordinario: 36 h/sett. Con requisiti di turno/disagio (almeno 3 mesi): 35 h/sett. Limite massimo giornaliero: 9 ore (incluso straordinario).",
+  "appliesTo": ["ATA"],
+  "contractTypes": ["TI", "TD_30_06", "TD_31_08", "SUPPLENZA_BREVE"],
+  "practicalAdvice": [
+    "Verifica nel Piano delle Attività ATA della scuola se la tua turnazione dà diritto alla riduzione a 35 ore settimanali.",
+    "Ricorda la pausa obbligatoria di almeno 30 minuti se il turno giornaliero supera le 7 ore e 12 minuti.",
+    "Tieni traccia delle ore eccedenti autorizzate: puoi scegliere tra pagamento a carico FIS o recupero compensativo nei periodi di sospensione delle lezioni."
+  ],
+  "keywords": ["ata", "36 ore", "35 ore", "turnazione", "straordinario", "pausa 30 minuti", "riposo compensativo"],
+  "effective": true
+}

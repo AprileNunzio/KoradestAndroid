@@ -1,0 +1,19 @@
+{
+  "id": "sciopero_scuola_preavviso_trattenuta",
+  "title": "Diritto di sciopero nella scuola: regole, comunicazioni e trattenuta",
+  "source": "Legge 146/1990 · Accordo nazionale servizi essenziali 2/12/2020",
+  "article": "Art. 1–3 Accordo nazionale sciopero scuola",
+  "year": 2020,
+  "lastVerifiedYear": 2026,
+  "summary": "In caso di sciopero, il Dirigente invita il personale a rendere una comunicazione volontaria (si aderisce / non si aderisce / non ho ancora maturato decisione). La comunicazione non è obbligatoria ma, se inviata, è vincolante. Per chi aderisce si applica la trattenuta dell'intera giornata lavorativa (anche se l'orario del giorno è ridotto o lo sciopero dura solo alcune ore).",
+  "formula": "Trattenuta giornaliera = retribuzione mensile fissa lorda ÷ 30 (giornata intera).",
+  "appliesTo": ["DOCENTE", "ATA"],
+  "contractTypes": ["TI", "TD_30_06", "TD_31_08", "SUPPLENZA_BREVE"],
+  "practicalAdvice": [
+    "Puoi sempre rispondere 'Non ho ancora maturato alcuna decisione' alla circolare del DS senza incorrere in alcuna sanzione.",
+    "Ricorda che i docenti non in sciopero non possono essere obbligati a sostituire i colleghi scioperanti, ma solo a vigilare gli alunni nelle proprie ore.",
+    "Per scrutini ed esami finali esistono contingenti minimi di servizio essenziale da rispettare."
+  ],
+  "keywords": ["sciopero", "trattenuta", "servizi essenziali", "comunicazione volontaria", "contingente minimo", "1/30"],
+  "effective": true
+}

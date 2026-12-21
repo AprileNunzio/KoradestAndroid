@@ -11,7 +11,7 @@ class SchoolLawScannerTest {
     @Test
     fun loadsAllIndependentLawFilesAndBuildsTernaryTree() {
         val docs = SchoolLawScanner.loadBuiltInCatalog()
-        assertEquals(28, docs.size)
+        assertEquals(36, docs.size)
         val tree = SchoolLawScanner.buildTernaryTree(docs)
         assertEquals(3, tree.size)
         val malattia = SchoolLawScanner.classify(docs.first { it.id.contains("malattia") && !it.id.contains("bambino") })
@@ -58,5 +58,9 @@ class SchoolLawScannerTest {
         assertEquals("part_time_scuola", engine.search("part-time 15 marzo").matches.first().law.document.id)
         assertEquals("tfr_tfs_scuola", engine.search("tempi liquidazione tfr inps").matches.first().law.document.id)
         assertEquals("interpelli_mad_supplenze", engine.search("interpelli mad om 88").matches.first().law.document.id)
+        assertEquals("pensioni_riscatto_laurea_scuola", engine.search("riscatto laurea pensione").matches.first().law.document.id)
+        assertEquals("orario_ata_straordinario_36_35_ore", engine.search("35 ore turnazione ata").matches.first().law.document.id)
+        assertEquals("assemblea_sindacale_10_ore", engine.search("assemblea sindacale 10 ore").matches.first().law.document.id)
+        assertEquals("privacy_scuola_gdpr_fotografie", engine.search("gdpr foto social alunni").matches.first().law.document.id)
     }
 }

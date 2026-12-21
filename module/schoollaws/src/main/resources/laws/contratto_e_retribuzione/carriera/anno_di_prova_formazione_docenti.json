@@ -1,0 +1,26 @@
+{
+  "id": "anno_di_prova_formazione_docenti",
+  "title": "Anno di formazione e prova dei docenti neoassunti",
+  "source": "D.M. 226/2022 · Legge 107/2015",
+  "article": "Art. 1 c. 115–120 L. 107/2015 · D.M. 226/2022",
+  "year": 2022,
+  "lastVerifiedYear": 2026,
+  "summary": "Il superamento del periodo di formazione e prova richiede almeno 180 giorni di servizio complessivi nell'anno scolastico, di cui almeno 120 giorni di attività didattica effettiva, più 50 ore di formazione (incontri, laboratori, peer to peer, portfolio online su Indire) e il colloquio finale davanti al Comitato di valutazione.",
+  "formula": "Soglia minima: 180 giorni di servizio + 120 giorni di lezione/attività didattica (riproporzionati per part-time o orario ridotto).",
+  "appliesTo": ["DOCENTE"],
+  "contractTypes": ["TI"],
+  "practicalAdvice": [
+    "Annota giorno per giorno i giorni utili ai fini dei 180 e dei 120 giorni didattici, soprattutto se hai usufruito di permessi o congedi.",
+    "Avvia presto il Patto per lo sviluppo professionale con il DS e concorda il calendario di peer to peer (12 ore) con il tuo docente tutor.",
+    "Conserva attestati e materiali didattici per il dossier finale su piattaforma Indire."
+  ],
+  "procedureSteps": [
+    "1. Assegnazione del docente tutor e firma del Patto per lo sviluppo professionale.",
+    "2. Svolgimento dei 180 gg di servizio (120 didattici) e delle 50 ore di formazione.",
+    "3. Completamento del portfolio digitale e del bilancio delle competenze finale su Indire.",
+    "4. Colloquio davanti al Comitato di valutazione e parere finale del Dirigente Scolastico."
+  ],
+  "sanctionsOrDeadlines": "In caso di mancato raggiungimento dei 180/120 giorni o valutazione negativa, il periodo di prova può essere rinviato o ripetuto per un solo anno scolastico.",
+  "keywords": ["anno di prova", "neoassunti", "180 giorni", "120 giorni", "indire", "tutor", "comitato valutazione", "dm 226"],
+  "effective": true
+}

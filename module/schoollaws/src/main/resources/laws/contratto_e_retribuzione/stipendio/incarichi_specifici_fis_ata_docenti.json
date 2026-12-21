@@ -1,0 +1,18 @@
+{
+  "id": "incarichi_specifici_fis_ata_docenti",
+  "title": "FIS, incarichi specifici ATA e compensi accessori d'istituto",
+  "source": "CCNL Istruzione e Ricerca 2019-2021",
+  "article": "Art. 78 e 88 CCNL 2007 · Art. 54 e 78 CCNL 2019-2021",
+  "year": 2024,
+  "lastVerifiedYear": 2026,
+  "summary": "Il Fondo per il Miglioramento dell'Offerta Formativa (FMOF/FIS) remunera le attività aggiuntive dei docenti (ore eccedenti, funzioni strumentali, collaboratori DS) e del personale ATA (intensificazione, straordinario, incarichi specifici). La ripartizione avviene tramite contrattazione integrativa d'istituto tra Dirigente Scolastico e RSU/sindacati.",
+  "appliesTo": ["DOCENTE", "ATA"],
+  "contractTypes": ["TI", "TD_30_06", "TD_31_08"],
+  "practicalAdvice": [
+    "Accetta incarichi aggiuntivi o funzioni strumentali solo dopo aver ricevuto la lettera di incarico scritta con indicazione delle ore o del compenso forfettario.",
+    "A fine anno verifica il rendiconto delle attività svolte entro i termini fissati dalla contrattazione interna per evitare ritardi nella liquidazione su NoiPA.",
+    "Il cedolino accessorio FIS viene di norma emesso tra agosto e dicembre dell'anno successivo a quello di svolgimento."
+  ],
+  "keywords": ["fis", "fmof", "incarichi specifici", "funzioni strumentali", "rsu", "contrattazione", "cedolino unico"],
+  "effective": true
+}

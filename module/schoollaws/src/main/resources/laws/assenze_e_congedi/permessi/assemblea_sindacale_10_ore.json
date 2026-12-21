@@ -1,0 +1,19 @@
+{
+  "id": "assemblea_sindacale_10_ore",
+  "title": "Assemblee sindacali in orario di servizio (10 ore annue)",
+  "source": "CCNL Istruzione e Ricerca 2019-2021",
+  "article": "Art. 31 CCNL 2019-2021 (ex Art. 8 CCNL 2007)",
+  "year": 2024,
+  "lastVerifiedYear": 2026,
+  "summary": "Il personale docente e ATA ha diritto a partecipare ad assemblee sindacali durante l'orario di lavoro fino a un massimo di 10 ore per anno scolastico, senza decurtazione della retribuzione (inclusi i tempi di spostamento se l'assemblea è territoriale).",
+  "formula": "Limite massimo: 10 ore/anno scolastico per dipendente (non più di 2 assemblee al mese). Durata max per assemblea territoriale: 2–3 ore incluso il viaggio.",
+  "appliesTo": ["DOCENTE", "ATA"],
+  "contractTypes": ["TI", "TD_30_06", "TD_31_08", "SUPPLENZA_BREVE"],
+  "practicalAdvice": [
+    "Invia la dichiarazione individuale di partecipazione entro 48 ore dalla data dell'assemblea: la dichiarazione fa fede per il conteggio delle 10 ore.",
+    "Se partecipi fuori dal tuo orario di servizio, le ore non vengono scalate dal monte ore delle 10 ore annue.",
+    "Controlla la circolare interna per gli orari di uscita/entrata delle classi coinvolte."
+  ],
+  "keywords": ["assemblea sindacale", "10 ore", "48 ore", "permesso sindacale", "art 31", "ccnl"],
+  "effective": true
+}
