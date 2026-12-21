@@ -1,0 +1,25 @@
+{
+  "id": "interpelli_mad_supplenze",
+  "title": "Interpelli per supplenze (in sostituzione della MAD)",
+  "source": "O.M. 88/2024",
+  "article": "Art. 13, comma 23 O.M. 88/2024",
+  "year": 2024,
+  "lastVerifiedYear": 2026,
+  "summary": "L'O.M. 88/2024 ha sostituito le tradizionali domande di messa a disposizione (MAD) con gli interpelli pubblici pubblicati sui siti delle scuole e dell'Ambito Territoriale (UST) quando sono esaurite le graduatorie d'istituto e viciniori.",
+  "appliesTo": ["DOCENTE"],
+  "contractTypes": ["SUPPLENZA_BREVE", "TD_30_06", "TD_31_08"],
+  "practicalAdvice": [
+    "Monitora quotidianamente la bacheca 'Interpelli' dell'UST della tua provincia: molti bandi restano aperti solo 24–48 ore.",
+    "Attenzione: non può rispondere a un interpello chi è già destinatario di un contratto a tempo determinato da GaE/GPS/GI (neppure su spezzone) oppure chi ha subito sanzioni di esclusione.",
+    "Prepara un PDF unico con CV, titolo di accesso, abilitazione/specializzazione e documento d'identità per invii rapidi."
+  ],
+  "procedureSteps": [
+    "1. Individua l'avviso di interpello sul sito dell'istituto o dell'UST.",
+    "2. Verifica il titolo di studio richiesto e la scadenza oraria indicata nell'avviso.",
+    "3. Invia la candidatura esclusivamente tramite il canale indicato (PEC, email o form online della scuola).",
+    "4. In caso di nomina, rispondi nei tempi brevi indicati (spesso entro 24 ore) per non decadere."
+  ],
+  "sanctionsOrDeadlines": "Una volta accettata la nomina da interpello si applicano le stesse sanzioni per mancata presa di servizio o abbandono previste dall'Art. 14 O.M. 88/2024.",
+  "keywords": ["interpelli", "mad", "messa a disposizione", "om 88", "supplenze", "graduatorie esaurite", "ust"],
+  "effective": true
+}

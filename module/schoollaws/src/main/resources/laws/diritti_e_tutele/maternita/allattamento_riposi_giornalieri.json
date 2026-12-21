@@ -1,0 +1,25 @@
+{
+  "id": "allattamento_riposi_giornalieri",
+  "title": "Riposi giornalieri per allattamento (primo anno del bambino)",
+  "source": "D.Lgs. 151/2001",
+  "article": "Art. 39 e Art. 40 D.Lgs. 151/2001",
+  "aranReference": "ARAN SCU_019",
+  "year": 2001,
+  "lastVerifiedYear": 2026,
+  "summary": "Durante il primo anno di vita del bambino, la madre (o in casi specifici il padre) ha diritto a 2 ore di riposo giornaliero retribuite al 100% se l'orario di lavoro giornaliero è pari o superiore a 6 ore, oppure 1 ora se l'orario giornaliero è inferiore a 6 ore. In caso di parto plurimo i riposi raddoppiano.",
+  "formula": "Orario giornaliero >= 6 ore: 2 ore/giorno. Orario giornaliero < 6 ore: 1 ora/giorno. Parto gemellare/plurimo: ore raddoppiate.",
+  "appliesTo": ["DOCENTE", "ATA"],
+  "contractTypes": ["TI", "TD_30_06", "TD_31_08", "SUPPLENZA_BREVE"],
+  "practicalAdvice": [
+    "Le ore di riposo sono considerate a tutti gli effetti ore lavorative: non riducono stipendio, ferie, tredicesima né punteggio di servizio.",
+    "Per i docenti con orario inferiore a 6 ore al giorno spetta comunque 1 ora giornaliera di riduzione, anche se l'orario scolastico è frazionato.",
+    "Presenta la richiesta con almeno 15 giorni di anticipo per consentire l'adattamento dell'orario delle lezioni o del turno ATA."
+  ],
+  "procedureSteps": [
+    "1. Presenta domanda scritta al Dirigente Scolastico allegando certificato/autocertificazione di nascita del figlio.",
+    "2. Indica la fascia oraria richiesta (inizio o fine giornata) compatibile con le esigenze organizzative della scuola.",
+    "3. Il DS adotta il provvedimento e aggiorna l'orario giornaliero fino al compimento dell'anno di vita del bambino."
+  ],
+  "keywords": ["allattamento", "riposi giornalieri", "primo anno", "2 ore", "1 ora", "art 39", "genitori", "docenti", "ata"],
+  "effective": true
+}

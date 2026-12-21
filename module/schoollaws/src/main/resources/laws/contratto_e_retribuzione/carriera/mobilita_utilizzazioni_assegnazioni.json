@@ -1,0 +1,31 @@
+{
+  "id": "mobilita_utilizzazioni_assegnazioni",
+  "title": "Mobilità territoriale/professionale, utilizzazioni e assegnazioni provvisorie",
+  "source": "CCNI Mobilità · CCNI Utilizzazioni e Assegnazioni Provvisorie",
+  "article": "CCNI 2022–2025 / triennio successivo · D.Lgs. 297/1994",
+  "year": 2024,
+  "lastVerifiedYear": 2026,
+  "summary": "La mobilità consente al personale di ruolo di richiedere trasferimento o passaggio di cattedra/ruolo su base volontaria tramite Istanze OnLine (di norma tra febbraio e marzo). Le assegnazioni provvisorie e utilizzazioni (domande in estate) permettono lo spostamento annuale per ricongiungimento familiare, figli minori o Legge 104, salvo eventuali vincoli triennali di permanenza e relative deroghe.",
+  "appliesTo": ["DOCENTE", "ATA"],
+  "contractTypes": ["TI"],
+  "practicalAdvice": [
+    "Prepara in anticipo tutti gli allegati (stato di famiglia, dichiarazione servizi, certificazioni L. 104/92) in PDF leggibile prima dell'apertura di Istanze OnLine.",
+    "Controlla sempre le deroghe al vincolo triennale nell'OM annuale (figli minori di 12 anni, assistenza L. 104/92, sovrannumerari).",
+    "Salva sempre la ricevuta protocollata PDF inviata via PEC/email dal sistema Polis al termine dell'inoltro."
+  ],
+  "procedureSteps": [
+    "1. Verifica l'ordinanza ministeriale annuale su scadenze e deroghe ai vincoli.",
+    "2. Accedi a Istanze OnLine (SPID/CIE) e compila l'allegato D (servizi) e gli eventuali allegati di precedenza.",
+    "3. Indica fino al numero massimo di preferenze tra scuole singole, comuni o distretti nell'ordine esatto di interesse.",
+    "4. Inoltra la domanda entro la scadenza perentoria e conserva la ricevuta protocollata."
+  ],
+  "sanctionsOrDeadlines": "Le domande tardive o prive degli allegati richiesti non vengono valutate (o perdono il diritto al punteggio/precedenza non documentato).",
+  "qa": [
+    {
+      "question": "Qual è la differenza tra trasferimento e assegnazione provvisoria?",
+      "answer": "Il trasferimento cambia definitivamente la sede di titolarità; l'assegnazione provvisoria sposta il docente/ATA solo per un anno scolastico (con motivi familiari, figli o L. 104)."
+    }
+  ],
+  "keywords": ["mobilità", "trasferimento", "assegnazione provvisoria", "utilizzazione", "vincolo triennale", "istanze online", "precedenza"],
+  "effective": true
+}

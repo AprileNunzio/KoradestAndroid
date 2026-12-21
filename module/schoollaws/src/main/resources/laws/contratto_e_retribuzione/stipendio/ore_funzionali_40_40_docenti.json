@@ -1,0 +1,19 @@
+{
+  "id": "ore_funzionali_40_40_docenti",
+  "title": "Attività funzionali all'insegnamento (40 + 40 ore docenti)",
+  "source": "CCNL Istruzione e Ricerca 2019-2021",
+  "article": "Art. 44 CCNL 2019-2021 (ex Art. 29 CCNL 2007)",
+  "year": 2024,
+  "lastVerifiedYear": 2026,
+  "summary": "Oltre alle ore di lezione frontale (25 infanzia, 22+2 primaria, 18 secondarie), i docenti sono tenuti a svolgere: fino a 40 ore annue per Collegio docenti, programmazione e rapporti con le famiglie; fino a 40 ore annue per i Consigli di classe/interclasse/intersezione. Dal CCNL 2019-2021 le riunioni non deliberative possono tenersi anche a distanza secondo regolamento d'istituto.",
+  "formula": "Proporzionamento per spezzone/part-time: (ore settimanali ÷ orario cattedra) × 40 ore. Gli scrutini e gli esami sono sempre dovuti senza limite orario.",
+  "appliesTo": ["DOCENTE"],
+  "contractTypes": ["TI", "TD_30_06", "TD_31_08"],
+  "practicalAdvice": [
+    "Chiedi a inizio anno il Piano Annuale delle Attività approvato dal Collegio Docenti e tieni traccia delle ore effettive svolte (40 + 40).",
+    "Se hai uno spezzone su più scuole, comunica subito ai due Dirigenti il monte ore proporzionale complessivo per concordare a quali riunioni partecipare.",
+    "Ricorda che gli scrutini intermedi/finali e gli esami sono atti dovuti fuori dal tetto delle 40+40 ore."
+  ],
+  "keywords": ["40 ore", "collegio docenti", "consiglio di classe", "attività funzionali", "scrutini", "art 44", "piano annuale", "spezzone"],
+  "effective": true
+}

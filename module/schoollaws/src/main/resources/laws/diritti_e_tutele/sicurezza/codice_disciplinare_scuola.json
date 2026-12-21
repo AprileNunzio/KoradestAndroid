@@ -1,0 +1,25 @@
+{
+  "id": "codice_disciplinare_scuola",
+  "title": "Procedimento disciplinare e sanzioni (Docenti e ATA)",
+  "source": "D.Lgs. 165/2001 · CCNL Scuola 2019-2021 · D.Lgs. 297/1994",
+  "article": "Art. 55-bis D.Lgs. 165/2001 · Art. 22–26 CCNL 2019-2021",
+  "year": 2024,
+  "lastVerifiedYear": 2026,
+  "summary": "Regola le tipologie di sanzioni disciplinari (rimprovero verbale, rimprovero scritto, multa, sospensione dal servizio e, nei casi gravissimi, licenziamento) e le garanzie di difesa del lavoratore pubblico. Il Dirigente Scolastico è competente per le sanzioni fino alla sospensione per 10 giorni; oltre subentra l'UPD dell'UST.",
+  "appliesTo": ["DOCENTE", "ATA"],
+  "contractTypes": ["TI", "TD_30_06", "TD_31_08", "SUPPLENZA_BREVE"],
+  "practicalAdvice": [
+    "In caso di contestazione scritta di addebito, non rispondere d'impulso: contatta subito un sindacato o un legale.",
+    "Chiedi sempre per iscritto l'accesso agli atti del fascicolo disciplinare prima dell'audizione difensiva.",
+    "Puoi farti assistere da un rappresentante sindacale o da un procuratore legale durante l'audizione."
+  ],
+  "procedureSteps": [
+    "1. Ricezione della contestazione scritta di addebito con indicazione precisa dei fatti.",
+    "2. Preavviso minimo di 20 giorni per la convocazione all'audizione difensiva (facoltà di inviare memorie scritte).",
+    "3. Svolgimento dell'audizione con eventuale assistenza sindacale o legale.",
+    "4. Conclusione del procedimento (archiviazione o provvedimento sanzionatorio) entro 120 giorni dalla contestazione."
+  ],
+  "sanctionsOrDeadlines": "Termine massimo per la conclusione del procedimento: 120 giorni dalla contestazione di addebito (pena decadenza dell'azione disciplinare). Il preavviso minimo per l'audizione è di 20 giorni.",
+  "keywords": ["disciplinare", "sanzione", "contestazione", "addebito", "upd", "audizione", "difesa", "120 giorni"],
+  "effective": true
+}

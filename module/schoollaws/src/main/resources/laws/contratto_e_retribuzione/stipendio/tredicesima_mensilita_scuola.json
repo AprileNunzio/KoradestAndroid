@@ -1,0 +1,19 @@
+{
+  "id": "tredicesima_mensilita_scuola",
+  "title": "Tredicesima mensilità: calcolo dei ratei nella scuola",
+  "source": "D.Lgs. C.P.S. 263/1946 · CCNL Scuola",
+  "article": "Normativa generale tredicesima pubblico impiego",
+  "year": 2024,
+  "lastVerifiedYear": 2026,
+  "summary": "La tredicesima mensilità corrisponde a 1/12 dello stipendio tabellare annuo (+ IIS e quota RPD/CIA ove applicabile) per ogni mese di servizio lavorato nell'anno solare (gennaio–dicembre). Viene pagata di norma tra il 15 e il 18 dicembre su NoiPA.",
+  "formula": "Rateo tredicesima = 1 mese intero per ogni mese lavorato (o frazione >= 15 giorni). Formula: (retribuzione fissa mensile × mesi maturati) ÷ 12.",
+  "appliesTo": ["DOCENTE", "ATA"],
+  "contractTypes": ["TI", "TD_30_06", "TD_31_08", "SUPPLENZA_BREVE"],
+  "practicalAdvice": [
+    "Per le supplenze brevi, la tredicesima viene spesso liquidata mensilmente in busta paga come quota proporzionale (rateo) oppure a conguaglio a dicembre.",
+    "Ricorda che su periodi di aspettativa non retribuita o congedo biennale L. 104 non maturano ratei di tredicesima.",
+    "Controlla il cedolino speciale di dicembre su NoiPA (emissione di metà mese) per verificare i 12esimi effettivamente riconosciuti."
+  ],
+  "keywords": ["tredicesima", "13esima", "dicembre", "ratei", "noipa", "15 giorni", "supplenza breve", "calcolo"],
+  "effective": true
+}

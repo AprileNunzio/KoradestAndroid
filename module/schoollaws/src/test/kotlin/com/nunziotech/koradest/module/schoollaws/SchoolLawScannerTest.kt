@@ -11,7 +11,7 @@ class SchoolLawScannerTest {
     @Test
     fun loadsAllIndependentLawFilesAndBuildsTernaryTree() {
         val docs = SchoolLawScanner.loadBuiltInCatalog()
-        assertEquals(20, docs.size)
+        assertEquals(28, docs.size)
         val tree = SchoolLawScanner.buildTernaryTree(docs)
         assertEquals(3, tree.size)
         val malattia = SchoolLawScanner.classify(docs.first { it.id.contains("malattia") && !it.id.contains("bambino") })
@@ -54,5 +54,9 @@ class SchoolLawScannerTest {
         assertEquals("naspi_scuola_precari", engine.search("domanda naspi 68 giorni").matches.first().law.document.id)
         assertEquals("carta_del_docente", engine.search("carta docente 500 euro").matches.first().law.document.id)
         assertEquals("congedo_biennale_straordinario", engine.search("congedo biennale straordinario").matches.first().law.document.id)
+        assertEquals("mobilita_utilizzazioni_assegnazioni", engine.search("domanda mobilità trasferimento").matches.first().law.document.id)
+        assertEquals("part_time_scuola", engine.search("part-time 15 marzo").matches.first().law.document.id)
+        assertEquals("tfr_tfs_scuola", engine.search("tempi liquidazione tfr inps").matches.first().law.document.id)
+        assertEquals("interpelli_mad_supplenze", engine.search("interpelli mad om 88").matches.first().law.document.id)
     }
 }

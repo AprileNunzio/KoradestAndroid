@@ -1,0 +1,25 @@
+{
+  "id": "part_time_scuola",
+  "title": "Rapporto di lavoro a tempo parziale (Part-time) docenti e ATA",
+  "source": "CCNL Scuola · O.M. 446/1997",
+  "article": "Art. 39 e 58 CCNL 2007 · Art. 73 D.L. 112/2008",
+  "year": 2024,
+  "lastVerifiedYear": 2026,
+  "summary": "Il personale di ruolo può chiedere la trasformazione del contratto da tempo pieno a part-time (orizzontale, verticale o misto) fino al limite del 25% della dotazione organica provinciale. La durata minima è di 2 anni scolastici. La retribuzione, ferie e tredicesima sono riproporzionate alle ore lavorate.",
+  "formula": "Retribuzione part-time = (ore settimanali richieste ÷ orario pieno) × retribuzione intera. Limite contingente: 25% organico provinciale.",
+  "appliesTo": ["DOCENTE", "ATA"],
+  "contractTypes": ["TI"],
+  "practicalAdvice": [
+    "Presenta la domanda entro il 15 marzo tramite la segreteria della scuola indirizzata all'Ambito Territoriale (UST).",
+    "Se hai già un secondo lavoro o partita IVA, ricordati di indicarlo: il part-time <= 50% consente l'esercizio di altra attività non in conflitto d'interessi.",
+    "Verifica con un patronato l'impatto contributivo sul calcolo futuro della pensione."
+  ],
+  "procedureSteps": [
+    "1. Scegli la tipologia (orizzontale, verticale o misto) e il monte ore settimanale.",
+    "2. Consegna la domanda alla scuola entro il 15 marzo dell'anno scolastico precedente.",
+    "3. Attendi la pubblicazione dell'elenco autorizzati da parte dell'UST e stipula il nuovo contratto individuale prima del 1° settembre."
+  ],
+  "sanctionsOrDeadlines": "Scadenza annuale perentoria: 15 marzo. La durata minima del part-time è di 2 anni scolastici salvo gravi motivi documentati.",
+  "keywords": ["part-time", "tempo parziale", "15 marzo", "25%", "secondo lavoro", "50%", "docenti", "ata"],
+  "effective": true
+}

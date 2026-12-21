@@ -1,0 +1,25 @@
+{
+  "id": "tfr_tfs_scuola",
+  "title": "TFR e TFS nella scuola: maturazione e tempi di liquidazione",
+  "source": "D.P.C.M. 20/12/1999 · D.L. 78/2010 · INPS",
+  "article": "Regime TFR (post 31/12/2000) / Regime TFS (ante 2001)",
+  "year": 2024,
+  "lastVerifiedYear": 2026,
+  "summary": "Il personale assunto a tempo indeterminato dopo il 31/12/2000 e tutti i supplenti a tempo determinato rientrano nel regime TFR (6,91% della retribuzione utile accantonata ogni anno). Il personale di ruolo già in servizio prima del 2001 rientra nel TFS (Buonuscita), salvo adesione volontaria al fondo Espero.",
+  "formula": "TFR annuo ≈ 6,91% della retribuzione utile annua + rivalutazione ISTAT (1,5% fisso + 75% inflazione).",
+  "appliesTo": ["DOCENTE", "ATA"],
+  "contractTypes": ["TI", "TD_30_06", "TD_31_08", "SUPPLENZA_BREVE"],
+  "practicalAdvice": [
+    "Controlla nell'area riservata NoiPA (sezione 'TFR') che ogni contratto a tempo determinato sia stato correttamente trasmesso all'INPS dalla segreteria.",
+    "Per i supplenti: non serve presentare domanda per il TFR; l'INPS lo liquida d'ufficio decorsi i tempi di legge dalla fine dell'ultimo contratto (senza ripresa immediata).",
+    "Se entri di ruolo, valuta l'adesione al fondo pensione integrativo Espero per usufruire del contributo aggiuntivo del datore di lavoro."
+  ],
+  "procedureSteps": [
+    "1. Al termine del contratto TD, verifica la voce 'Prospetto TFR' su NoiPA.",
+    "2. Controlla sull'area MyINPS l'avvenuta acquisizione del modello TFR1/TFR2.",
+    "3. Attendi i termini di pagamento: 12 mesi (+90 gg istruttoria) per cessazione a scadenza contratto o pensione; 24 mesi per dimissioni volontarie."
+  ],
+  "sanctionsOrDeadlines": "Tempi standard INPS: 12 mesi + 90 giorni dalla cessazione del rapporto a scadenza; 24 mesi per dimissioni volontarie.",
+  "keywords": ["tfr", "tfs", "buonuscita", "liquidazione", "inps", "espero", "12 mesi", "supplenti"],
+  "effective": true
+}
