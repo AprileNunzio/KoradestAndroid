@@ -1,0 +1,24 @@
+{
+  "id": "congedo_biennale_straordinario",
+  "title": "Congedo biennale straordinario (Legge 104 / D.Lgs. 151/2001)",
+  "source": "D.Lgs. 151/2001 · Legge 104/1992",
+  "article": "Art. 42, comma 5 D.Lgs. 151/2001",
+  "aranReference": "ARAN CFL / Chiarimento 18 ore ATA",
+  "year": 2024,
+  "lastVerifiedYear": 2026,
+  "summary": "Consente fino a 2 anni di congedo retribuito nell'arco della vita lavorativa per assistere un familiare con disabilità grave (Art. 3, c. 3 L. 104/1992) secondo un ordine di priorità (coniuge convivente, genitori, figli conviventi, fratelli/sorelle conviventi, parenti entro il 3° grado). L'indennità è coperta da contribuzione figurativa ma non matura ferie, tredicesima né TFR/TFS.",
+  "appliesTo": ["DOCENTE", "ATA"],
+  "contractTypes": ["TI", "TD_30_06", "TD_31_08"],
+  "qa": [
+    {
+      "question": "Il congedo biennale riduce le 18 ore di permesso per visite ATA?",
+      "answer": "No: un chiarimento ARAN ha stabilito che le 18 ore annue per visite specialistiche/terapie ATA non si riducono in caso di fruizione del congedo biennale."
+    },
+    {
+      "question": "Il congedo biennale matura ferie e tredicesima?",
+      "answer": "No, durante il congedo biennale straordinario non maturano ferie, tredicesima né TFR/TFS, ma vale come contribuzione figurativa per la pensione."
+    }
+  ],
+  "keywords": ["congedo biennale", "straordinario", "104", "disabilità", "caregiver", "tfr", "ferie", "18 ore"],
+  "effective": true
+}

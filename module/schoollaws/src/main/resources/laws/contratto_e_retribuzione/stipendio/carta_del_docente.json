@@ -1,0 +1,25 @@
+{
+  "id": "carta_del_docente",
+  "title": "Carta Elettronica del Docente (500 €)",
+  "source": "Legge 107/2015 · Giurisprudenza Cassazione e CGUE",
+  "article": "Art. 1, comma 121 L. 107/2015",
+  "year": 2024,
+  "lastVerifiedYear": 2026,
+  "summary": "Voucher annuale di 500 € per l'aggiornamento e la formazione professionale (libri, hardware/software, corsi, teatro/musei, master). In via strutturale spetta ai docenti di ruolo (TI); la Cassazione e la Corte di Giustizia UE ne hanno riconosciuto la spettanza anche ai supplenti annuali (30/06 e 31/08).",
+  "appliesTo": ["DOCENTE"],
+  "contractTypes": ["TI", "TD_30_06", "TD_31_08"],
+  "rulesByContract": {
+    "TI": "500 € caricati annualmente sulla piattaforma dedicata (anche per part-time).",
+    "TD_30_06": "Riconosciuta dalla giurisprudenza (Cassazione/CGUE): verificabile tramite piattaforma o ricorso per le annualità pregresse (prescrizione 5 anni).",
+    "TD_31_08": "Come 30/06."
+  },
+  "qa": [
+    {
+      "question": "La Carta del Docente spetta anche ai precari al 30 giugno?",
+      "answer": "La Cassazione e la CGUE hanno stabilito che i docenti con incarico annuale (30/06 e 31/08) hanno diritto al bonus di 500 € per gli anni lavorati.",
+      "appliesToContract": "TD_30_06"
+    }
+  ],
+  "keywords": ["carta docente", "500 euro", "bonus", "formazione", "stipendio", "precari", "30 giugno", "ricorso"],
+  "effective": true
+}

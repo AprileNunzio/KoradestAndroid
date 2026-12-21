@@ -11,7 +11,7 @@ class SchoolLawScannerTest {
     @Test
     fun loadsAllIndependentLawFilesAndBuildsTernaryTree() {
         val docs = SchoolLawScanner.loadBuiltInCatalog()
-        assertEquals(16, docs.size)
+        assertEquals(20, docs.size)
         val tree = SchoolLawScanner.buildTernaryTree(docs)
         assertEquals(3, tree.size)
         val malattia = SchoolLawScanner.classify(docs.first { it.id.contains("malattia") && !it.id.contains("bambino") })
@@ -45,5 +45,14 @@ class SchoolLawScannerTest {
         val result = engine.search("18 ore visite permessi", role = "ATA", contractType = "TI")
         assertTrue(result.matches.isNotEmpty())
         assertEquals("ccnl_ata_permessi_retribuiti", result.matches.first().law.document.id)
+    }
+
+    @Test
+    fun findsNewHighDemandFaqLawsViaAutoIndex() {
+        val engine = SchoolLawSearchEngine(SchoolLawScanner.loadBuiltInCatalog().map(SchoolLawScanner::classify))
+        assertEquals("visita_fiscale_fasce_orarie", engine.search("orari visita fiscale reperibilità").matches.first().law.document.id)
+        assertEquals("naspi_scuola_precari", engine.search("domanda naspi 68 giorni").matches.first().law.document.id)
+        assertEquals("carta_del_docente", engine.search("carta docente 500 euro").matches.first().law.document.id)
+        assertEquals("congedo_biennale_straordinario", engine.search("congedo biennale straordinario").matches.first().law.document.id)
     }
 }

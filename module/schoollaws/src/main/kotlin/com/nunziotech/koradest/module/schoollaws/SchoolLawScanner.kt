@@ -55,30 +55,24 @@ object SchoolLawScanner {
         }
     }
 
-    /** Built-in catalog loaded from independent single-law JSON files under resources/laws/. */
+    /**
+     * Automatically loads every independent law file discovered at build time in `laws/index.txt`.
+     * Zero manual indexing: drop a `.json` file into any ternary folder under `resources/laws/`.
+     */
     fun loadBuiltInCatalog(): List<SchoolLawDocument> {
-        val files = listOf(
-            "laws/ccnl_2019_2021_malattia.json",
-            "laws/d_lgs_297_1994_ferie.json",
-            "laws/ccnl_ata_ferie_recuperi.json",
-            "laws/legge_104_1992_permessi.json",
-            "laws/ccnl_permessi_retribuiti_docenti.json",
-            "laws/ccnl_ata_permessi_retribuiti.json",
-            "laws/d_lgs_151_2001_maternita_parentale.json",
-            "laws/om_88_2024_supplenze_gps_sanzioni.json",
-            "laws/ccnl_dsu_permessi_studio_150_ore.json",
-            "laws/ccnl_permessi_brevi_recupero.json",
-            "laws/ccnl_malattia_bambino.json",
-            "laws/d_lgs_297_1994_ricostruzione_carriera.json",
-            "laws/ccnl_2019_2021_scatti_rpd_cia.json",
-            "laws/ccnl_infortunio_sul_lavoro.json",
-            "laws/ccnl_aspettativa_famiglia_motivi.json",
-            "laws/d_lgs_81_2008_sicurezza_scuola.json",
-        )
-        return files.mapNotNull { path ->
-            SchoolLawScanner::class.java.classLoader?.getResourceAsStream(path)
+        val loader = SchoolLawScanner::class.java.classLoader ?: return emptyList()
+        val paths = loader.getResourceAsStream(INDEX_RESOURCE)
+            ?.bufferedReader()
+            ?.use { it.readLines() }
+            ?.map(String::trim)
+            ?.filter { it.isNotEmpty() && it.endsWith(".json") }
+            .orEmpty()
+        return paths.mapNotNull { path ->
+            loader.getResourceAsStream(path)
                 ?.bufferedReader()
                 ?.use { parse(it.readText()) }
         }
     }
+
+    private const val INDEX_RESOURCE = "laws/index.txt"
 }

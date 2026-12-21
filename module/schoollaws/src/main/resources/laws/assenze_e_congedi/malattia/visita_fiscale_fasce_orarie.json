@@ -1,0 +1,24 @@
+{
+  "id": "visita_fiscale_fasce_orarie",
+  "title": "Visita fiscale e fasce orarie di reperibilità",
+  "source": "Decreto Funzione Pubblica / Armonizzazione INPS",
+  "article": "Fasce unificate 10-12 e 17-19",
+  "year": 2024,
+  "lastVerifiedYear": 2026,
+  "summary": "A seguito dell'armonizzazione delle fasce orarie tra pubblico e privato, il personale scolastico (docente e ATA) in malattia deve essere reperibile 7 giorni su 7 — compresi sabato, domenica, festivi e sospensione delle lezioni — dalle 10:00 alle 12:00 e dalle 17:00 alle 19:00.",
+  "formula": "Reperibilità: 10:00-12:00 e 17:00-19:00 (7/7). Esonero: gravi patologie con terapie salvavita, causa di servizio riconosciuta, stati patologici connessi a invalidità >= 67%.",
+  "appliesTo": ["DOCENTE", "ATA"],
+  "contractTypes": ["TI", "TD_30_06", "TD_31_08", "SUPPLENZA_BREVE"],
+  "qa": [
+    {
+      "question": "Quali sono gli orari della visita fiscale per docenti e ATA?",
+      "answer": "Dalle 10:00 alle 12:00 la mattina e dalle 17:00 alle 19:00 il pomeriggio, tutti i giorni compresi weekend e festivi."
+    },
+    {
+      "question": "Chi è esonerato dalla visita fiscale?",
+      "answer": "Chi ha patologie gravi che richiedono terapie salvavita, causa di servizio riconosciuta o invalidità >= 67% correlata alla malattia."
+    }
+  ],
+  "keywords": ["visita fiscale", "reperibilità", "fasce orarie", "10 12", "17 19", "esonero", "inps", "malattia"],
+  "effective": true
+}

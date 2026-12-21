@@ -1,0 +1,24 @@
+{
+  "id": "naspi_scuola_precari",
+  "title": "NASpI per personale scolastico precario",
+  "source": "D.Lgs. 22/2015 · Circolari INPS",
+  "article": "Art. 1-11 D.Lgs. 22/2015",
+  "year": 2024,
+  "lastVerifiedYear": 2026,
+  "summary": "I docenti e ATA a tempo determinato (30/06, 31/08 o supplenze brevi) che perdono involontariamente il lavoro possono richiedere la NASpI all'INPS entro 68 giorni dalla cessazione del contratto. Serve almeno un requisito di 13 settimane di contribuzione negli ultimi 4 anni.",
+  "formula": "Durata = metà delle settimane contributive degli ultimi 4 anni (non già usate). Importo: 75% della retribuzione media mensile fino alla soglia INPS + 25% della parte eccedente; riduzione progressiva del 3% mensile.",
+  "appliesTo": ["DOCENTE", "ATA"],
+  "contractTypes": ["TD_30_06", "TD_31_08", "SUPPLENZA_BREVE"],
+  "qa": [
+    {
+      "question": "Entro quanti giorni si presenta la domanda NASpI nella scuola?",
+      "answer": "Entro 68 giorni dalla cessazione del contratto (presentandola entro 8 giorni l'indennità decorre dall'8° giorno successivo alla fine del contratto)."
+    },
+    {
+      "question": "Quante settimane di contributi servono per la NASpI?",
+      "answer": "Almeno 13 settimane di contribuzione nei 4 anni precedenti alla cessazione."
+    }
+  ],
+  "keywords": ["naspi", "disoccupazione", "inps", "68 giorni", "13 settimane", "supplenze", "precari", "estiva"],
+  "effective": true
+}
