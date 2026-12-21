@@ -73,6 +73,26 @@ fun SchoolLawsScreen(
                                             text = entry.document.summary,
                                             style = MaterialTheme.typography.bodySmall,
                                         )
+                                        if (entry.document.practicalAdvice.isNotEmpty()) {
+                                            Text(
+                                                text = "Consigli pratici:\n" + entry.document.practicalAdvice.joinToString("\n") { "• $it" },
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = MaterialTheme.colorScheme.secondary,
+                                            )
+                                        }
+                                        if (entry.document.procedureSteps.isNotEmpty()) {
+                                            Text(
+                                                text = "Procedura:\n" + entry.document.procedureSteps.joinToString("\n"),
+                                                style = MaterialTheme.typography.bodySmall,
+                                            )
+                                        }
+                                        if (entry.document.sanctionsOrDeadlines.isNotBlank()) {
+                                            Text(
+                                                text = "Scadenze/sanzioni: ${entry.document.sanctionsOrDeadlines}",
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = MaterialTheme.colorScheme.error,
+                                            )
+                                        }
                                     }
                                 }
                             }

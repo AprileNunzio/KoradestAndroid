@@ -2,13 +2,26 @@
   "id": "naspi_scuola_precari",
   "title": "NASpI per personale scolastico precario",
   "source": "D.Lgs. 22/2015 · Circolari INPS",
-  "article": "Art. 1-11 D.Lgs. 22/2015",
+  "article": "Art. 1–11 D.Lgs. 22/2015",
   "year": 2024,
   "lastVerifiedYear": 2026,
-  "summary": "I docenti e ATA a tempo determinato (30/06, 31/08 o supplenze brevi) che perdono involontariamente il lavoro possono richiedere la NASpI all'INPS entro 68 giorni dalla cessazione del contratto. Serve almeno un requisito di 13 settimane di contribuzione negli ultimi 4 anni.",
+  "summary": "I docenti e ATA a tempo determinato (30/06, 31/08 o supplenze brevi) che perdono involontariamente il lavoro possono richiedere la NASpI all'INPS entro 68 giorni dalla cessazione del contratto. Serve un requisito di almeno 13 settimane di contribuzione negli ultimi 4 anni.",
   "formula": "Durata = metà delle settimane contributive degli ultimi 4 anni (non già usate). Importo: 75% della retribuzione media mensile fino alla soglia INPS + 25% della parte eccedente; riduzione progressiva del 3% mensile.",
   "appliesTo": ["DOCENTE", "ATA"],
   "contractTypes": ["TD_30_06", "TD_31_08", "SUPPLENZA_BREVE"],
+  "practicalAdvice": [
+    "Presenta la domanda entro i primi 8 giorni dalla scadenza del contratto per non perdere giorni di indennità.",
+    "Controlla la posizione assicurativa su NoiPA/INPS e tieni pronti IBAN e copia dell'ultimo contratto firmato.",
+    "Se accetti una nuova supplenza breve mentre percepisci NASpI, comunica subito il reddito presunto tramite modello NASpI-Com."
+  ],
+  "procedureSteps": [
+    "1. Attendi il giorno successivo alla cessazione del contratto (es. 1° luglio per contratto al 30 giugno).",
+    "2. Accedi al portale INPS (SPID/CIE) > 'Indennità NASpI' > 'Invio domanda' oppure rivolgiti a un patronato.",
+    "3. Verifica i dati anagrafici, l'IBAN e gli ultimi contratti scolastici caricati.",
+    "4. Sottoscrivi la DID (Dichiarazione di Immediata Disponibilità) e il patto di servizio presso il CPI competente.",
+    "5. In caso di nuova nomina, invia il modello NASpI-Com entro 30 giorni per sospensione o riduzione."
+  ],
+  "sanctionsOrDeadlines": "Termine decadenziale assoluto: 68 giorni dalla cessazione del rapporto di lavoro. La mancata comunicazione di un nuovo lavoro può comportare decadenza e recupero delle somme.",
   "qa": [
     {
       "question": "Entro quanti giorni si presenta la domanda NASpI nella scuola?",
@@ -19,6 +32,6 @@
       "answer": "Almeno 13 settimane di contribuzione nei 4 anni precedenti alla cessazione."
     }
   ],
-  "keywords": ["naspi", "disoccupazione", "inps", "68 giorni", "13 settimane", "supplenze", "precari", "estiva"],
+  "keywords": ["naspi", "disoccupazione", "inps", "68 giorni", "13 settimane", "supplenze", "precari", "estiva", "naspi-com"],
   "effective": true
 }

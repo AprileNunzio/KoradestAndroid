@@ -6,9 +6,22 @@
   "aranReference": "ARAN CFL / Chiarimento 18 ore ATA",
   "year": 2024,
   "lastVerifiedYear": 2026,
-  "summary": "Consente fino a 2 anni di congedo retribuito nell'arco della vita lavorativa per assistere un familiare con disabilità grave (Art. 3, c. 3 L. 104/1992) secondo un ordine di priorità (coniuge convivente, genitori, figli conviventi, fratelli/sorelle conviventi, parenti entro il 3° grado). L'indennità è coperta da contribuzione figurativa ma non matura ferie, tredicesima né TFR/TFS.",
+  "summary": "Consente fino a 2 anni di congedo retribuito nell'arco della vita lavorativa per assistere un familiare con disabilità grave (Art. 3, c. 3 L. 104/1992) secondo l'ordine di priorità di legge (coniuge convivente, genitori, figli conviventi, fratelli/sorelle conviventi, parenti entro il 3° grado). L'indennità è coperta da contribuzione figurativa ma non matura ferie, tredicesima né TFR/TFS.",
   "appliesTo": ["DOCENTE", "ATA"],
   "contractTypes": ["TI", "TD_30_06", "TD_31_08"],
+  "practicalAdvice": [
+    "Verifica prima di presentare domanda il requisito di convivenza anagrafica con il familiare da assistere (es. residenza coincidente o dimora temporanea).",
+    "Se possibile, valuta il frazionamento a giorni evitando sabati e domeniche non lavorati per non consumare giorni festivi nel conteggio.",
+    "Ricorda per il personale ATA: le 18 ore per visite specialistiche non vengono ridotte dal congedo biennale."
+  ],
+  "procedureSteps": [
+    "1. Ottieni il verbale definitivo di disabilità grave (Art. 3, c. 3 Legge 104/1992).",
+    "2. Verifica di essere l'avente diritto secondo l'ordine di priorità previsto dall'Art. 42 c.5 D.Lgs. 151/2001.",
+    "3. Presenta domanda scritta al Dirigente Scolastico con le date esatte di fruizione (continuativa o frazionata).",
+    "4. Attendi il decreto di concessione della scuola (di norma entro 60 giorni).",
+    "5. Conserva copia del decreto per controlli pensionistici (contribuzione figurativa)."
+  ],
+  "sanctionsOrDeadlines": "Limite massimo complessivo: 2 anni nell'intera vita lavorativa per persona assistita e per lavoratore. Durante il congedo non maturano ferie, 13ª né TFR/TFS.",
   "qa": [
     {
       "question": "Il congedo biennale riduce le 18 ore di permesso per visite ATA?",
@@ -19,6 +32,6 @@
       "answer": "No, durante il congedo biennale straordinario non maturano ferie, tredicesima né TFR/TFS, ma vale come contribuzione figurativa per la pensione."
     }
   ],
-  "keywords": ["congedo biennale", "straordinario", "104", "disabilità", "caregiver", "tfr", "ferie", "18 ore"],
+  "keywords": ["congedo biennale", "straordinario", "104", "disabilità", "caregiver", "tfr", "ferie", "18 ore", "convivenza"],
   "effective": true
 }

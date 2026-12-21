@@ -1,24 +1,42 @@
 {
   "id": "visita_fiscale_fasce_orarie",
-  "title": "Visita fiscale e fasce orarie di reperibilità",
-  "source": "Decreto Funzione Pubblica / Armonizzazione INPS",
-  "article": "Fasce unificate 10-12 e 17-19",
+  "title": "Visita fiscale, reperibilità, esoneri e procedura in caso di assenza",
+  "source": "Decreto Funzione Pubblica / Armonizzazione INPS · CCNL Scuola",
+  "article": "Fasce unificate 10:00–12:00 e 17:00–19:00 · Art. 55-septies D.Lgs. 165/2001",
+  "aranReference": "Circolare INPS / Armonizzazione TAR Lazio",
   "year": 2024,
   "lastVerifiedYear": 2026,
-  "summary": "A seguito dell'armonizzazione delle fasce orarie tra pubblico e privato, il personale scolastico (docente e ATA) in malattia deve essere reperibile 7 giorni su 7 — compresi sabato, domenica, festivi e sospensione delle lezioni — dalle 10:00 alle 12:00 e dalle 17:00 alle 19:00.",
-  "formula": "Reperibilità: 10:00-12:00 e 17:00-19:00 (7/7). Esonero: gravi patologie con terapie salvavita, causa di servizio riconosciuta, stati patologici connessi a invalidità >= 67%.",
+  "summary": "A seguito dell'armonizzazione delle fasce orarie tra pubblico e privato, il personale docente e ATA in malattia deve essere reperibile 7 giorni su 7 — compresi sabato, domenica, festivi e sospensione delle lezioni — dalle 10:00 alle 12:00 e dalle 17:00 alle 19:00. Restano esonerati i casi di gravi patologie con terapie salvavita, causa di servizio riconosciuta e stati patologici connessi a invalidità pari o superiore al 67%.",
+  "formula": "Reperibilità: 10:00–12:00 e 17:00–19:00 (7/7). Esonero: terapie salvavita, causa di servizio, invalidità >= 67% correlata alla patologia.",
   "appliesTo": ["DOCENTE", "ATA"],
   "contractTypes": ["TI", "TD_30_06", "TD_31_08", "SUPPLENZA_BREVE"],
+  "practicalAdvice": [
+    "Comunica tempestivamente l'assenza alla segreteria della scuola di norma entro le 7:45 del mattino (o secondo l'orario previsto dal regolamento d'istituto), così da consentire la sostituzione.",
+    "Verifica che il medico curante inserisca l'indirizzo esatto di reperibilità sul certificato telematico, incluso scala, interno e nome sul citofono.",
+    "Se devi uscire durante le fasce per una visita specialistica urgente, conserva l'attestazione con data, ora e firma del medico/struttura."
+  ],
+  "procedureSteps": [
+    "1. Avvisa la scuola entro l'orario previsto dal regolamento (in genere entro le 7:45) per telefono o tramite il canale indicato dalla segreteria.",
+    "2. Recati dal medico curante per l'invio telematico del certificato all'INPS e trasmetti alla scuola il numero di protocollo (PUC).",
+    "3. Resta reperibile all'indirizzo indicato nelle fasce 10:00–12:00 e 17:00–19:00, tutti i giorni compresi weekend e festivi.",
+    "4. Se il medico fiscale non ti trova a casa: lascia un avviso con convocazione ambulatoriale; presentati obbligatoriamente alla visita ambulatoriale nella data indicata.",
+    "5. Invia giustificazione documentata (es. attestazione visita medica urgente o causa di forza maggiore) entro i termini contestati dalla scuola/INPS."
+  ],
+  "sanctionsOrDeadlines": "L'assenza ingiustificata alla visita di controllo comporta: 1ª assenza perdita del 100% della retribuzione per i primi 10 giorni; 2ª assenza riduzione del 50% per il restante periodo; 3ª assenza perdita totale della retribuzione dell'evento. L'assenza reiterata può comportare anche procedimento disciplinare.",
   "qa": [
     {
       "question": "Quali sono gli orari della visita fiscale per docenti e ATA?",
-      "answer": "Dalle 10:00 alle 12:00 la mattina e dalle 17:00 alle 19:00 il pomeriggio, tutti i giorni compresi weekend e festivi."
+      "answer": "Dalle 10:00 alle 12:00 la mattina e dalle 17:00 alle 19:00 il pomeriggio, 7 giorni su 7 compresi weekend, festivi e giorni di sospensione delle lezioni."
+    },
+    {
+      "question": "Cosa fare se il medico fiscale non mi trova a casa?",
+      "answer": "Conserva l'avviso lasciato nella cassetta postale, presentati obbligatoriamente alla visita ambulatoriale INPS nella data fissata e trasmetti subito la documentazione giustificativa dell'eventuale urgenza."
     },
     {
       "question": "Chi è esonerato dalla visita fiscale?",
-      "answer": "Chi ha patologie gravi che richiedono terapie salvavita, causa di servizio riconosciuta o invalidità >= 67% correlata alla malattia."
+      "answer": "Chi soffre di gravi patologie richiedenti terapie salvavita, chi ha una causa di servizio riconosciuta o un'invalidità >= 67% connessa alla malattia certificata."
     }
   ],
-  "keywords": ["visita fiscale", "reperibilità", "fasce orarie", "10 12", "17 19", "esonero", "inps", "malattia"],
+  "keywords": ["visita fiscale", "reperibilità", "fasce orarie", "10 12", "17 19", "esonero", "inps", "malattia", "certificato", "protocollo"],
   "effective": true
 }
