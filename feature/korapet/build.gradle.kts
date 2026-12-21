@@ -9,4 +9,5 @@ android {
 dependencies {
     implementation(projects.core.games)
     implementation(projects.core.coins)
+    implementation(projects.core.ai.api)
 }

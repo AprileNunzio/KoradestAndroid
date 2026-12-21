@@ -107,4 +107,19 @@
         <item quantity="one">Vinci %d moneta</item>
         <item quantity="other">Vinci %d monete</item>
     </plurals>
+    <string name="kora_ai_open_button">Chiedi a Kora (AI Locale)</string>
+    <string name="kora_ai_title">Kora Assistente</string>
+    <string name="kora_ai_engine_nano">Gemini Nano attivo sul dispositivo</string>
+    <string name="kora_ai_engine_local">Motore locale a regole (AICore non attivo)</string>
+    <string name="kora_ai_close">Chiudi chat</string>
+    <string name="kora_ai_privacy_ephemeral">100% locale: la chat si azzera alla chiusura.</string>
+    <string name="kora_ai_chip_budget">Bilancio</string>
+    <string name="kora_ai_chip_lease">Affitto</string>
+    <string name="kora_ai_chip_noipa">NoiPA</string>
+    <string name="kora_ai_chip_laws">Leggi scuola</string>
+    <string name="kora_ai_confirm">Conferma</string>
+    <string name="kora_ai_cancel">Annulla</string>
+    <string name="kora_ai_input_hint">Scrivi una domanda a Kora…</string>
+    <string name="kora_ai_send">Invia</string>
+    <string name="kora_ai_retry_hint">Riprova con una domanda più breve o specifica.</string>
 </resources>

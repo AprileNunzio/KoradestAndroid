@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.CleaningServices
 import androidx.compose.material.icons.filled.FitnessCenter
 import androidx.compose.material.icons.filled.Hotel
@@ -41,6 +42,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -66,8 +70,11 @@ fun PetRoute(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: PetViewModel = hiltViewModel(),
+    assistantViewModel: KoraAssistantViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val chatState by assistantViewModel.state.collectAsStateWithLifecycle()
+    var showAssistant by remember { mutableStateOf(false) }
     PetScreen(
         state = state,
         onBack = onBack,
@@ -77,8 +84,22 @@ fun PetRoute(
         onCloseQuiz = viewModel::closeQuiz,
         onDismissEvolution = viewModel::dismissEvolution,
         onDismissNotice = viewModel::dismissNotice,
+        onOpenAssistant = { showAssistant = true },
         modifier = modifier,
     )
+    if (showAssistant) {
+        KoraAssistantSheet(
+            state = chatState,
+            onInputChanged = assistantViewModel::onInputChanged,
+            onSend = { query, domain -> assistantViewModel.send(query, domain) },
+            onConfirmAction = assistantViewModel::confirmAction,
+            onCancelAction = assistantViewModel::cancelAction,
+            onDismiss = {
+                assistantViewModel.resetSession()
+                showAssistant = false
+            },
+        )
+    }
 }
 
 @Composable
@@ -92,6 +113,7 @@ fun PetScreen(
     onDismissEvolution: () -> Unit,
     onDismissNotice: () -> Unit,
     modifier: Modifier = Modifier,
+    onOpenAssistant: (() -> Unit)? = null,
 ) {
     val reduced = state.reducedEffects || LocalReduceMotion.current
     ScreenScaffold(
@@ -105,6 +127,19 @@ fun PetScreen(
                 PetHeader(state, reduced)
             }
             val controls: @Composable () -> Unit = {
+                if (onOpenAssistant != null) {
+                    ExpressiveFilledTonalButton(
+                        onClick = onOpenAssistant,
+                        modifier = Modifier.fillMaxWidth().heightIn(min = Dimensions.MinTouchTarget),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.AutoAwesome,
+                            contentDescription = null,
+                            modifier = Modifier.padding(end = Spacing.Xs),
+                        )
+                        Text(text = stringResource(R.string.kora_ai_open_button))
+                    }
+                }
                 StatsCard(state.pet)
                 NoticeBanner(state.notice, onDismissNotice)
                 ActionGrid(state, onAction, onStartQuiz)

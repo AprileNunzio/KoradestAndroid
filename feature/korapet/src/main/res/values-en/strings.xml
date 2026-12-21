@@ -107,4 +107,19 @@
         <item quantity="one">Win %d coin</item>
         <item quantity="other">Win %d coins</item>
     </plurals>
+    <string name="kora_ai_open_button">Ask Kora (Local AI)</string>
+    <string name="kora_ai_title">Kora Assistant</string>
+    <string name="kora_ai_engine_nano">Gemini Nano active on device</string>
+    <string name="kora_ai_engine_local">Local rule engine (AICore inactive)</string>
+    <string name="kora_ai_close">Close chat</string>
+    <string name="kora_ai_privacy_ephemeral">100% local: chat clears when closed.</string>
+    <string name="kora_ai_chip_budget">Budget</string>
+    <string name="kora_ai_chip_lease">Rent</string>
+    <string name="kora_ai_chip_noipa">NoiPA</string>
+    <string name="kora_ai_chip_laws">School laws</string>
+    <string name="kora_ai_confirm">Confirm</string>
+    <string name="kora_ai_cancel">Cancel</string>
+    <string name="kora_ai_input_hint">Ask Kora anything…</string>
+    <string name="kora_ai_send">Send</string>
+    <string name="kora_ai_retry_hint">Try again with a shorter or clearer question.</string>
 </resources>
