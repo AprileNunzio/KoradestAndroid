@@ -40,7 +40,11 @@ import com.nunziotech.koradest.core.designsystem.rich.shortDate
 import com.nunziotech.koradest.core.designsystem.theme.Spacing
 import com.nunziotech.koradest.core.domain.calc.LoanPlan
 import com.nunziotech.koradest.core.domain.calc.PayoffMethod
+import com.nunziotech.koradest.core.domain.calc.LeaseInsights
+import com.nunziotech.koradest.core.domain.calc.LeaseStatus
+import com.nunziotech.koradest.core.domain.calc.LeaseSummary
 import com.nunziotech.koradest.core.model.Lease
+import com.nunziotech.koradest.core.model.LeaseContractType
 import com.nunziotech.koradest.core.model.LoanKind
 import com.nunziotech.koradest.feature.bilancio.BudgetEvent
 import com.nunziotech.koradest.feature.bilancio.BudgetUiState
@@ -120,8 +124,21 @@ private fun LeaseView(lease: Lease, state: BudgetUiState, onEvent: (BudgetEvent)
         Column(modifier = Modifier.padding(Spacing.S), verticalArrangement = Arrangement.spacedBy(Spacing.Xxs)) {
             WalletCardHeader(Icons.Filled.Home, lease.name)
             WalletAmount(money(lease.monthlyCents, hidden))
+            val summary = remember(lease, state.ledger, state.today) {
+                LeaseInsights.summarize(lease, state.ledger, state.today)
+            }
+            summary.progressPercent?.let { percent ->
+                ExpressiveLinearProgress(
+                    wavy = false,
+                    progress = { percent / 100f },
+                    color = OnGradient,
+                    trackColor = OnGradient.copy(alpha = 0.25f),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 8.dp),
+                )
+            }
             val active = lease.endsOn?.let { !lease.nextDue.isAfter(it) } != false
             WalletPills {
+                LeaseStatusPill(summary, lease)
                 if (active) {
                     GlassPill(
                         stringResource(
@@ -142,7 +159,24 @@ private fun LeaseView(lease: Lease, state: BudgetUiState, onEvent: (BudgetEvent)
                 GlassPill(stringResource(R.string.budget_lease_yearly, money(lease.monthlyCents * 12, hidden)))
                 lease.endsOn?.let { GlassPill(stringResource(R.string.budget_lease_ends, shortDate(it))) }
                 if (lease.depositCents > 0L) {
-                    GlassPill(stringResource(R.string.budget_lease_deposit, money(lease.depositCents, hidden)))
+                    GlassPill(
+                        stringResource(
+                            if (lease.depositReturned) R.string.budget_lease_deposit_returned else R.string.budget_lease_deposit,
+                            money(lease.depositCents, hidden),
+                        ),
+                    )
+                }
+                if (lease.contractType != LeaseContractType.OTHER) GlassPill(stringResource(lease.contractType.label()))
+                summary.noticeDeadline?.takeIf { summary.status == LeaseStatus.ACTIVE }?.let {
+                    GlassPill(stringResource(R.string.budget_lease_notice_by, shortDate(it)))
+                }
+                summary.nextIncreaseOn?.let { on ->
+                    summary.rentAfterIncreaseCents?.let { cents ->
+                        GlassPill(stringResource(R.string.budget_lease_increase, shortDate(on), money(cents, hidden)))
+                    }
+                }
+                if (summary.paidThisYearCents > 0L) {
+                    GlassPill(stringResource(R.string.budget_lease_paid_year, money(summary.paidThisYearCents, hidden)))
                 }
             }
             if (active) {
@@ -151,6 +185,19 @@ private fun LeaseView(lease: Lease, state: BudgetUiState, onEvent: (BudgetEvent)
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun LeaseStatusPill(summary: LeaseSummary, lease: Lease) {
+    when (summary.status) {
+        LeaseStatus.NOT_STARTED -> lease.startsOn?.let { GlassPill(stringResource(R.string.budget_lease_not_started, shortDate(it))) }
+        LeaseStatus.ENDING_SOON -> summary.daysToEnd?.let {
+            GlassPill(pluralStringResource(R.plurals.budget_lease_ending_in, it.toInt(), it.toInt()))
+        }
+        LeaseStatus.NOTICE_WINDOW -> summary.noticeDeadline?.let { GlassPill(stringResource(R.string.budget_lease_notice_passed, shortDate(it))) }
+        LeaseStatus.ENDED -> GlassPill(stringResource(R.string.budget_lease_ended))
+        LeaseStatus.ACTIVE -> Unit
     }
 }
 

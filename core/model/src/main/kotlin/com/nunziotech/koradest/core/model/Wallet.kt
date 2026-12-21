@@ -136,6 +136,20 @@ data class Loan(
 data class PaymentPart(val sourceId: String, val amountCents: Long)
 
 @Serializable
+enum class LeaseContractType(val firstTermMonths: Int) {
+    OTHER(0),
+    FOUR_PLUS_FOUR(48),
+    THREE_PLUS_TWO(36),
+    TRANSITORY(12),
+    STUDENT(36),
+    ;
+
+    companion object {
+        const val DefaultNoticeMonths = 6
+    }
+}
+
+@Serializable
 data class Lease(
     val id: String,
     val name: String,
@@ -149,6 +163,11 @@ data class Lease(
     val dueDay: Int = nextDue.dayOfMonth,
     val everyMonths: Int = 1,
     val partialPaidCents: Long = 0L,
+    val startsOn: LocalDate? = null,
+    val contractType: LeaseContractType = LeaseContractType.OTHER,
+    val noticeMonths: Int = LeaseContractType.DefaultNoticeMonths,
+    val annualIncreaseBps: Int = 0,
+    val depositReturned: Boolean = false,
 ) {
     val monthlyCents: Long
         get() = rentCents + chargesCents
@@ -163,6 +182,9 @@ data class Lease(
                 AppError.Validation("rentCents")
             lease.endsOn != null && lease.endsOn.isBefore(lease.nextDue) -> AppError.Validation("endsOn")
             lease.everyMonths !in 1..24 -> AppError.Validation("everyMonths")
+            lease.noticeMonths !in 0..24 || lease.annualIncreaseBps !in 0..2_500 -> AppError.Validation("contract")
+            lease.startsOn != null && lease.endsOn != null && lease.endsOn.isBefore(lease.startsOn) ->
+                AppError.Validation("endsOn")
             else -> null
         }
     }

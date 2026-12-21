@@ -547,4 +547,25 @@
     <string name="budget_month_dues">Due this month</string>
     <string name="budget_status_to_pay">To pay</string>
     <string name="budget_status_to_receive">To receive</string>
+    <string name="budget_contract_student">Student</string>
+    <string name="budget_lease_increase">From %1$s: %2$s</string>
+    <string name="budget_field_contract_type">Contract type</string>
+    <string name="budget_field_starts">Contract start (optional)</string>
+    <string name="budget_contract_other">Other</string>
+    <string name="budget_lease_deposit_returned">Deposit returned: %1$s</string>
+    <string name="budget_lease_ended">Contract ended</string>
+    <string name="budget_lease_notice_by">Give notice by %1$s</string>
+    <string name="budget_lease_paid_year">Paid this year: %1$s</string>
+    <string name="budget_lease_notice_passed">Notice deadline passed on %1$s</string>
+    <plurals name="budget_lease_ending_in">
+        <item quantity="one">Ends in %1$d day</item>
+        <item quantity="other">Ends in %1$d days</item>
+    </plurals>
+    <string name="budget_field_notice_months">Notice period (months)</string>
+    <string name="budget_contract_transitory">Short-term</string>
+    <string name="budget_field_annual_increase">Yearly rent update, e.g. ISTAT (optional)</string>
+    <string name="budget_field_deposit_returned">Deposit already returned</string>
+    <string name="budget_contract_4_4">4+4</string>
+    <string name="budget_contract_3_2">3+2 agreed rent</string>
+    <string name="budget_lease_not_started">Starts on %1$s</string>
 </resources>

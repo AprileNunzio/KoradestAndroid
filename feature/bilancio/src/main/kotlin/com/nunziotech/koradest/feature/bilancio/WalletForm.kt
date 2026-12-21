@@ -6,7 +6,9 @@ import com.nunziotech.koradest.core.model.AccountKind
 import com.nunziotech.koradest.core.model.Card
 import com.nunziotech.koradest.core.model.CardKind
 import com.nunziotech.koradest.core.model.FamilyPlan
+import com.nunziotech.koradest.core.domain.calc.LeaseInsights
 import com.nunziotech.koradest.core.model.Lease
+import com.nunziotech.koradest.core.model.LeaseContractType
 import com.nunziotech.koradest.core.model.Loan
 import com.nunziotech.koradest.core.model.LoanKind
 import com.nunziotech.koradest.core.model.Transfer
@@ -17,7 +19,7 @@ import java.time.format.DateTimeParseException
 
 enum class FormKind { ACCOUNT, CARD, TRANSFER, LOAN, LEASE }
 
-enum class FieldType { TEXT, MONEY, RATE, DAY, INTERVAL, DIGITS, DATE, OPTIONAL_DATE, ACCOUNT, ACCOUNT_KIND, CARD_KIND, LOAN_KIND, TOGGLE }
+enum class FieldType { TEXT, MONEY, RATE, DAY, INTERVAL, DIGITS, DATE, OPTIONAL_DATE, ACCOUNT, ACCOUNT_KIND, CARD_KIND, LOAN_KIND, CONTRACT_KIND, TOGGLE }
 
 enum class Field(val type: FieldType) {
     NAME(FieldType.TEXT),
@@ -51,6 +53,11 @@ enum class Field(val type: FieldType) {
     DEPOSIT(FieldType.MONEY),
     ENDS_ON(FieldType.OPTIONAL_DATE),
     EVERY_MONTHS(FieldType.INTERVAL),
+    START_ON(FieldType.OPTIONAL_DATE),
+    CONTRACT_TYPE(FieldType.CONTRACT_KIND),
+    NOTICE_MONTHS(FieldType.INTERVAL),
+    ANNUAL_INCREASE(FieldType.RATE),
+    DEPOSIT_RETURNED(FieldType.TOGGLE),
 }
 
 data class WalletForm(
@@ -63,11 +70,21 @@ data class WalletForm(
 
     fun with(field: Field, value: String): WalletForm {
         val updated = values + (field to value)
+        if (kind == FormKind.LEASE && (field == Field.CONTRACT_TYPE || field == Field.START_ON)) {
+            return copy(values = updated + suggestedEnd(updated))
+        }
         return if (kind == FormKind.ACCOUNT && isNew && field == Field.ACCOUNT_TYPE) {
             copy(values = updated + (Field.INCLUDE_IN_BUDGET to (value != AccountKind.SAVINGS.name).toString()))
         } else {
             copy(values = updated)
         }
+    }
+
+    private fun suggestedEnd(updated: Map<Field, String>): Map<Field, String> {
+        val start = date(updated[Field.START_ON].orEmpty()) ?: return emptyMap()
+        val type = updated[Field.CONTRACT_TYPE]?.let { name -> LeaseContractType.entries.firstOrNull { it.name == name } }
+        val end = type?.let { LeaseInsights.suggestedEnd(start, it.firstTermMonths) } ?: return emptyMap()
+        return mapOf(Field.ENDS_ON to end.toString())
     }
 
     val fields: List<Field>
@@ -91,9 +108,10 @@ data class WalletForm(
                 Field.RATE, Field.NEXT_DUE,
             ) + if (this[Field.LOAN_TYPE] == LoanKind.SALARY_BACKED.name) emptyList() else listOf(Field.ACCOUNT)
             FormKind.LEASE -> listOf(
-                Field.NAME, Field.LANDLORD, Field.RENT, Field.CHARGES, Field.DEPOSIT, Field.NEXT_DUE, Field.EVERY_MONTHS,
-                Field.ENDS_ON, Field.ACCOUNT,
-            )
+                Field.NAME, Field.LANDLORD, Field.CONTRACT_TYPE, Field.START_ON, Field.ENDS_ON, Field.NOTICE_MONTHS,
+                Field.RENT, Field.CHARGES, Field.ANNUAL_INCREASE, Field.DEPOSIT,
+            ) + (if (cents(this[Field.DEPOSIT].trim()).let { it != null && it > 0L }) listOf(Field.DEPOSIT_RETURNED) else emptyList()) +
+                listOf(Field.NEXT_DUE, Field.EVERY_MONTHS, Field.ACCOUNT)
         }
 
     val invalid: Set<Field>
@@ -194,6 +212,12 @@ data class WalletForm(
                         dueDay = previous?.takeIf { it.nextDue == next }?.dueDay ?: next.dayOfMonth,
                         everyMonths = text(Field.EVERY_MONTHS).toIntOrNull() ?: 1,
                         partialPaidCents = previous?.takeIf { it.nextDue == next }?.partialPaidCents ?: 0L,
+                        startsOn = date(text(Field.START_ON)),
+                        contractType = LeaseContractType.entries.firstOrNull { it.name == text(Field.CONTRACT_TYPE) }
+                            ?: LeaseContractType.OTHER,
+                        noticeMonths = text(Field.NOTICE_MONTHS).toIntOrNull() ?: LeaseContractType.DefaultNoticeMonths,
+                        annualIncreaseBps = rate(text(Field.ANNUAL_INCREASE)) ?: 0,
+                        depositReturned = text(Field.DEPOSIT_RETURNED).toBoolean(),
                     ),
                 )
             }
@@ -243,6 +267,8 @@ data class WalletForm(
                 Field.NEXT_DUE to today.toString(),
                 Field.ACCOUNT to if (kind == FormKind.LEASE) "" else first,
                 Field.EVERY_MONTHS to "1",
+                Field.CONTRACT_TYPE to LeaseContractType.OTHER.name,
+                Field.NOTICE_MONTHS to LeaseContractType.DefaultNoticeMonths.toString(),
                 Field.FROM to first,
                 Field.TO to plan.accounts.getOrNull(1)?.id.orEmpty(),
                 Field.CLOSING_DAY to DefaultClosing.toString(),
@@ -295,6 +321,10 @@ data class WalletForm(
                     Field.DEPOSIT to amount(it.depositCents), Field.NEXT_DUE to it.nextDue.toString(),
                     Field.ENDS_ON to it.endsOn?.toString().orEmpty(), Field.ACCOUNT to it.accountId,
                     Field.EVERY_MONTHS to it.everyMonths.toString(),
+                    Field.START_ON to it.startsOn?.toString().orEmpty(), Field.CONTRACT_TYPE to it.contractType.name,
+                    Field.NOTICE_MONTHS to it.noticeMonths.coerceAtLeast(1).toString(),
+                    Field.ANNUAL_INCREASE to percent(it.annualIncreaseBps),
+                    Field.DEPOSIT_RETURNED to it.depositReturned.toString(),
                 )
             }
         }

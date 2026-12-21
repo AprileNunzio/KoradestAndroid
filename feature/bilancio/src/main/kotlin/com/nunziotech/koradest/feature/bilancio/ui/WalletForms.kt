@@ -45,6 +45,7 @@ import com.nunziotech.koradest.core.designsystem.theme.Spacing
 import com.nunziotech.koradest.core.model.Account
 import com.nunziotech.koradest.core.model.AccountKind
 import com.nunziotech.koradest.core.model.CardKind
+import com.nunziotech.koradest.core.model.LeaseContractType
 import com.nunziotech.koradest.core.model.LoanKind
 import com.nunziotech.koradest.feature.bilancio.BudgetEvent
 import com.nunziotech.koradest.feature.bilancio.Field
@@ -176,6 +177,9 @@ private fun FieldInput(
         FieldType.LOAN_KIND -> Choices(label) {
             ChoiceChips(LoanKind.entries.map { it.name }, value, { stringResource(LoanKind.valueOf(it).label()) }, change)
         }
+        FieldType.CONTRACT_KIND -> Choices(label) {
+            ChoiceChips(LeaseContractType.entries.map { it.name }, value, { stringResource(LeaseContractType.valueOf(it).label()) }, change)
+        }
         FieldType.TOGGLE -> Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -266,4 +270,17 @@ private fun Field.label(kind: FormKind): Int = when (this) {
     Field.DEPOSIT -> R.string.budget_field_deposit
     Field.ENDS_ON -> R.string.budget_field_ends
     Field.EVERY_MONTHS -> R.string.budget_field_every_months
+    Field.START_ON -> R.string.budget_field_starts
+    Field.CONTRACT_TYPE -> R.string.budget_field_contract_type
+    Field.NOTICE_MONTHS -> R.string.budget_field_notice_months
+    Field.ANNUAL_INCREASE -> R.string.budget_field_annual_increase
+    Field.DEPOSIT_RETURNED -> R.string.budget_field_deposit_returned
+}
+
+internal fun LeaseContractType.label(): Int = when (this) {
+    LeaseContractType.OTHER -> R.string.budget_contract_other
+    LeaseContractType.FOUR_PLUS_FOUR -> R.string.budget_contract_4_4
+    LeaseContractType.THREE_PLUS_TWO -> R.string.budget_contract_3_2
+    LeaseContractType.TRANSITORY -> R.string.budget_contract_transitory
+    LeaseContractType.STUDENT -> R.string.budget_contract_student
 }

@@ -547,4 +547,25 @@
     <string name="budget_month_dues">Scadenze del mese</string>
     <string name="budget_status_to_pay">Da pagare</string>
     <string name="budget_status_to_receive">Da incassare</string>
+    <string name="budget_contract_student">Studenti</string>
+    <string name="budget_lease_increase">Dal %1$s: %2$s</string>
+    <string name="budget_field_contract_type">Tipo di contratto</string>
+    <string name="budget_field_starts">Inizio contratto (opzionale)</string>
+    <string name="budget_contract_other">Altro</string>
+    <string name="budget_lease_deposit_returned">Deposito restituito: %1$s</string>
+    <string name="budget_lease_ended">Contratto concluso</string>
+    <string name="budget_lease_notice_by">Disdetta entro il %1$s</string>
+    <string name="budget_lease_paid_year">Pagato quest\'anno: %1$s</string>
+    <string name="budget_lease_notice_passed">Termine di disdetta passato il %1$s</string>
+    <plurals name="budget_lease_ending_in">
+        <item quantity="one">Scade tra %1$d giorno</item>
+        <item quantity="other">Scade tra %1$d giorni</item>
+    </plurals>
+    <string name="budget_field_notice_months">Preavviso di disdetta (mesi)</string>
+    <string name="budget_contract_transitory">Transitorio</string>
+    <string name="budget_field_annual_increase">Aggiornamento annuo ISTAT (opzionale)</string>
+    <string name="budget_field_deposit_returned">Deposito già restituito</string>
+    <string name="budget_contract_4_4">4+4</string>
+    <string name="budget_contract_3_2">3+2 concordato</string>
+    <string name="budget_lease_not_started">Inizia il %1$s</string>
 </resources>
