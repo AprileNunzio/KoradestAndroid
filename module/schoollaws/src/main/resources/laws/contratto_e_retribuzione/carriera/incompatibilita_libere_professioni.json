@@ -1,0 +1,19 @@
+{
+  "id": "incompatibilita_libere_professioni",
+  "title": "Incompatibilità, secondo lavoro e libere professioni a scuola",
+  "source": "D.Lgs. 297/1994 · D.Lgs. 165/2001",
+  "article": "Art. 508 D.Lgs. 297/1994 · Art. 53 D.Lgs. 165/2001",
+  "year": 2024,
+  "lastVerifiedYear": 2026,
+  "summary": "Il personale full-time non può esercitare commercio, industria, impieghi alle dipendenze di privati o altre cariche incompatibili. Ai docenti è consentito l'esercizio di libere professioni solo previa autorizzazione scritta del Dirigente Scolastico e purché non pregiudichi l'orario di servizio. Per le attività occasionali/part-time <= 50% valgono regole più flessibili (sempre senza conflitto d'interessi).",
+  "appliesTo": ["DOCENTE", "ATA"],
+  "contractTypes": ["TI", "TD_30_06", "TD_31_08"],
+  "practicalAdvice": [
+    "Chiedi sempre l'autorizzazione scritta preventiva al Dirigente Scolastico prima di iniziare qualsiasi incarico esterno o prestazione occasionale.",
+    "Per i docenti è vietato dare lezioni private ad alunni del proprio istituto senza comunicazione/limiti previsti dall'Art. 508.",
+    "Se hai necessità di un secondo lavoro stabile, valuta il passaggio a part-time <= 50%."
+  ],
+  "sanctionsOrDeadlines": "Svolgere attività incompatibile senza autorizzazione può comportare diffida, recupero dei compensi percepiti e procedimento disciplinare fino alla decadenza dall'impiego.",
+  "keywords": ["incompatibilità", "secondo lavoro", "partita iva", "libera professione", "autorizzazione ds", "art 508", "lezioni private"],
+  "effective": true
+}

@@ -1,0 +1,24 @@
+{
+  "id": "graduatorie_interne_istituto_sovrannumerari",
+  "title": "Graduatorie interne d'istituto e individuazione perdenti posto",
+  "source": "CCNI Mobilità",
+  "article": "Titolo I CCNI Mobilità · Tabella titoli",
+  "year": 2024,
+  "lastVerifiedYear": 2026,
+  "summary": "Ogni anno la scuola aggiorna le graduatorie interne per classe di concorso/profilo al fine di individuare eventuale personale soprannumerario (perdente posto) in caso di riduzione di organico. Sono esclusi dalla graduatoria (salvo contrazione totale) i beneficiari delle precedenze ex Legge 104/1992 (disabilità personale o assistenza a familiare nel comune di titolarità), nonché specifiche cariche sindacali/amministrative.",
+  "appliesTo": ["DOCENTE", "ATA"],
+  "contractTypes": ["TI"],
+  "practicalAdvice": [
+    "Controlla sempre il punteggio pubblicato provvisoriamente dalla scuola: verifica gli anni di continuità e i titoli culturali.",
+    "In caso di errore nel punteggio, hai 10 giorni dalla pubblicazione per presentare reclamo motivato per iscritto al Dirigente Scolastico.",
+    "Ricorda che i neo-trasferiti a domanda volontaria entrano in coda rispetto a chi aveva già titolarità nella scuola."
+  ],
+  "procedureSteps": [
+    "1. Compila la scheda di aggiornamento titoli/servizi richiesta dalla circolare interna.",
+    "2. Verifica la graduatoria provvisoria entro 5 giorni dalla pubblicazione.",
+    "3. Presenta eventuale reclamo scritto entro 10 giorni se riscontri errori di punteggio o precedenza."
+  ],
+  "sanctionsOrDeadlines": "Termine tipico per reclamo avverso la graduatoria interna provvisoria: 10 giorni dalla pubblicazione.",
+  "keywords": ["graduatoria interna", "soprannumerario", "perdente posto", "reclamo", "continuità", "104", "punteggio"],
+  "effective": true
+}

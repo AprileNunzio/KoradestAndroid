@@ -1,0 +1,23 @@
+{
+  "id": "donazione_sangue_midollo",
+  "title": "Permessi retribuiti per donazione di sangue e midollo osseo",
+  "source": "Legge 219/2005 · Legge 52/2001 · CCNL Scuola",
+  "article": "Art. 8 L. 219/2005 · Art. 5 L. 52/2001",
+  "year": 2005,
+  "lastVerifiedYear": 2026,
+  "summary": "I lavoratori dipendenti (docenti e ATA, TI e TD) che donano almeno 250 g di sangue intero o emocomponenti hanno diritto a una giornata intera di riposo retribuita al 100% (pari a 24 ore dalla donazione) con copertura contributiva figurativa. Per la donazione di midollo osseo spettano i permessi per gli esami preliminari e le giornate di degenza/convalescenza.",
+  "appliesTo": ["DOCENTE", "ATA"],
+  "contractTypes": ["TI", "TD_30_06", "TD_31_08", "SUPPLENZA_BREVE"],
+  "practicalAdvice": [
+    "Avvisa la scuola con almeno qualche giorno di anticipo quando puoi, in modo da agevolare la sostituzione della classe o del turno.",
+    "Richiedi sempre al centro trasfusionale (AVIS/ospedale) il certificato medico con data, ora e quantità donata (min. 250 g).",
+    "Il permesso per donazione sangue non scala i 3 giorni di motivi personali né le 18 ore ATA."
+  ],
+  "procedureSteps": [
+    "1. Effettua la donazione presso un centro autorizzato (AVIS/struttura pubblica).",
+    "2. Ritira il certificato di avvenuta donazione con data e orario.",
+    "3. Consegna il certificato alla segreteria della scuola per la registrazione come permesso retribuito al 100%."
+  ],
+  "keywords": ["donazione sangue", "midollo", "avis", "permesso retribuito", "24 ore", "legge 219"],
+  "effective": true
+}

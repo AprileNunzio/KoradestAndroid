@@ -1,0 +1,19 @@
+{
+  "id": "congedo_lutto_matrimonio",
+  "title": "Permessi retribuiti per lutto e congedo matrimoniale",
+  "source": "CCNL Istruzione e Ricerca 2019-2021 / CCNL 2007",
+  "article": "Art. 15 CCNL 2007 · Art. 35 CCNL 2019-2021",
+  "aranReference": "ARAN SCU_038",
+  "year": 2024,
+  "lastVerifiedYear": 2026,
+  "summary": "Spettano 3 giorni consecutivi di permesso retribuito al 100% per ogni evento di lutto (coniuge, parenti entro il 2° grado, soggetto convivente o affini di 1° grado). Per il matrimonio (o unione civile) spettano 15 giorni consecutivi di permesso retribuito al 100%, inclusi i giorni non lavorativi, fruibili anche entro i 45 giorni successivi alla cerimonia.",
+  "appliesTo": ["DOCENTE", "ATA"],
+  "contractTypes": ["TI", "TD_30_06", "TD_31_08", "SUPPLENZA_BREVE"],
+  "practicalAdvice": [
+    "I 3 giorni di lutto possono essere fruiti entro 7 giorni dal decesso e devono essere consecutivi (anche includendo eventuali domeniche se cade nel periodo).",
+    "Per il matrimonio ricorda di consegnare l'autocertificazione o il certificato di matrimonio al rientro in servizio.",
+    "Entrambi i permessi spettano integralmente anche al personale precario (30/06, 31/08 e supplenze brevi) durante il contratto."
+  ],
+  "keywords": ["lutto", "matrimonio", "unione civile", "15 giorni", "3 giorni", "permessi retribuiti", "supplenti"],
+  "effective": true
+}

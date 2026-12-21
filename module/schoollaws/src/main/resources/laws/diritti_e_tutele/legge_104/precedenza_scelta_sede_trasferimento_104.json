@@ -1,0 +1,18 @@
+{
+  "id": "precedenza_scelta_sede_trasferimento_104",
+  "title": "Precedenza Legge 104 per scelta sede (mobilità e GPS)",
+  "source": "Legge 104/1992 · CCNI Mobilità · O.M. 88/2024",
+  "article": "Art. 21 e Art. 33 c.5 e c.6 L. 104/1992",
+  "year": 2024,
+  "lastVerifiedYear": 2026,
+  "summary": "Il personale con disabilità (Art. 21 o Art. 33 c.6) e chi assiste familiari con disabilità grave (Art. 33 c.3) gode di precedenza nella scelta della sede durante le operazioni di mobilità, assegnazione provvisoria e conferimento delle supplenze da GPS/GaE, nel rispetto dei requisiti territoriali previsti dal CCNI.",
+  "appliesTo": ["DOCENTE", "ATA"],
+  "contractTypes": ["TI", "TD_30_06", "TD_31_08"],
+  "practicalAdvice": [
+    "Per usufruire della precedenza sulla mobilità/GPS devi indicare come PRIMA preferenza il comune di residenza del familiare da assistere (o l'intero comune in caso di più scuole).",
+    "Verifica che il verbale INPS riporti esplicitamente 'Art. 3, comma 3' (gravità) e non sia scaduto (o sia in attesa di revisione secondo legge).",
+    "Allega sempre il modello di autodichiarazione dei requisiti di assistenza e parentela aggiornato all'anno scolastico."
+  ],
+  "keywords": ["104", "precedenza", "scelta sede", "trasferimento", "mobilità", "gps", "art 21", "art 33", "art 3 comma 3"],
+  "effective": true
+}

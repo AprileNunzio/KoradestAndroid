@@ -1,0 +1,18 @@
+{
+  "id": "assegnazione_sede_30_06_31_08_differenze",
+  "title": "Differenze tra contratto al 31 agosto, 30 giugno e supplenza breve",
+  "source": "O.M. 88/2024 · CCNL Scuola 2019-2021",
+  "article": "Tipologie di supplenza scuola",
+  "year": 2024,
+  "lastVerifiedYear": 2026,
+  "summary": "Le supplenze al 31/08 coprono posti vacanti e disponibili per 12 mesi (inclusi luglio e agosto). Le supplenze al 30/06 coprono posti non vacanti ma disponibili fino al termine delle attività didattiche (con accesso alla NASpI estiva). Le supplenze brevi e saltuarie sostituiscono personale temporaneamente assente e seguono regole diverse per malattia (30 gg al 50%), ferie e permessi.",
+  "appliesTo": ["DOCENTE", "ATA"],
+  "contractTypes": ["TD_30_06", "TD_31_08", "SUPPLENZA_BREVE"],
+  "rulesByContract": {
+    "TD_31_08": "12 mesi retribuiti, 30/32 gg ferie + 4 festività, malattia 9 mesi nel triennio, 3 gg permessi retribuiti (docenti) o 18 h (ATA). Non serve NASpI estiva.",
+    "TD_30_06": "10 mesi retribuiti, ferie proporzionali (~25 gg) + eventuale monetizzazione residui, malattia 9 mesi nel triennio, 3 gg permessi retribuiti (docenti) o ~15 h (ATA). Accesso alla NASpI estiva.",
+    "SUPPLENZA_BREVE": "Pagamento per i giorni effettivi (pagamento su NoiPA dopo autorizzazione scuola/MEF), malattia max 30 gg al 50%, permessi motivi personali non retribuiti (max 6 gg). Accesso alla NASpI se >=13 settimane."
+  },
+  "keywords": ["31 agosto", "30 giugno", "supplenza breve", "differenze", "naspi", "ferie", "malattia", "punteggio"],
+  "effective": true
+}

@@ -1,0 +1,18 @@
+{
+  "id": "esami_di_stato_compensi_docenti",
+  "title": "Esami di Stato (Maturità): nomina commissari e compensi",
+  "source": "D.Lgs. 62/2017 · D.M. compensi Esami di Stato",
+  "article": "O.M. annuale Esami di Stato",
+  "year": 2024,
+  "lastVerifiedYear": 2026,
+  "summary": "La partecipazione alle commissioni degli Esami di Stato (presidente, commissario interno o esterno) è obbligatoria per il personale di ruolo/incaricato designato. I compensi comprendono una quota fissa di funzione (diversificata per presidente/commissario) più una quota variabile legata alla distanza della sede d'esame rispetto al comune di servizio/residenza.",
+  "appliesTo": ["DOCENTE"],
+  "contractTypes": ["TI", "TD_30_06", "TD_31_08"],
+  "practicalAdvice": [
+    "Controlla la tabella dei tempi di percorrenza: la quota di trasferta viene calcolata sulla distanza tra sede d'esame e sede di servizio (o residenza se più favorevole secondo le regole vigenti).",
+    "Se hai motivi documentati di salute o gravi motivi personali, puoi chiedere l'esonero presentando certificazione tempestiva all'UST.",
+    "I compensi maturità sono liquidati su NoiPA con cedolino dedicato, generalmente entro fine estate/autunno."
+  ],
+  "keywords": ["esami di stato", "maturità", "commissario", "presidente", "compensi", "trasferta", "noipa", "esonero"],
+  "effective": true
+}

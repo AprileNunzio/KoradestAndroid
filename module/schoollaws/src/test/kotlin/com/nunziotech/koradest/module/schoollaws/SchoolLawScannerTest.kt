@@ -11,7 +11,7 @@ class SchoolLawScannerTest {
     @Test
     fun loadsAllIndependentLawFilesAndBuildsTernaryTree() {
         val docs = SchoolLawScanner.loadBuiltInCatalog()
-        assertEquals(36, docs.size)
+        assertEquals(44, docs.size)
         val tree = SchoolLawScanner.buildTernaryTree(docs)
         assertEquals(3, tree.size)
         val malattia = SchoolLawScanner.classify(docs.first { it.id.contains("malattia") && !it.id.contains("bambino") })
@@ -62,5 +62,9 @@ class SchoolLawScannerTest {
         assertEquals("orario_ata_straordinario_36_35_ore", engine.search("35 ore turnazione ata").matches.first().law.document.id)
         assertEquals("assemblea_sindacale_10_ore", engine.search("assemblea sindacale 10 ore").matches.first().law.document.id)
         assertEquals("privacy_scuola_gdpr_fotografie", engine.search("gdpr foto social alunni").matches.first().law.document.id)
+        assertEquals("donazione_sangue_midollo", engine.search("donazione sangue avis").matches.first().law.document.id)
+        assertEquals("incompatibilita_libere_professioni", engine.search("incompatibilità seconda lavoro partita iva").matches.first().law.document.id)
+        assertEquals("interdizione_gravidanza_a_rischio", engine.search("gravidanza a rischio interdizione anticipata").matches.first().law.document.id)
+        assertEquals("precedenza_scelta_sede_trasferimento_104", engine.search("precedenza 104 scelta sede gps").matches.first().law.document.id)
     }
 }

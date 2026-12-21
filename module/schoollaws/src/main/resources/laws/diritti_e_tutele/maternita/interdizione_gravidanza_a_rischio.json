@@ -1,0 +1,23 @@
+{
+  "id": "interdizione_gravidanza_a_rischio",
+  "title": "Gravidanza a rischio e interdizione anticipata dal lavoro",
+  "source": "D.Lgs. 151/2001",
+  "article": "Art. 17 D.Lgs. 151/2001",
+  "year": 2001,
+  "lastVerifiedYear": 2026,
+  "summary": "In caso di gravi complicanze della gravidanza o di condizioni di lavoro pregiudizievoli per la salute della madre e del nascituro, si dispone l'interdizione anticipata dal lavoro. Per il personale scolastico in servizio è retribuita al 100%, è valida ai fini dell'anzianità, della tredicesima, delle ferie e del punteggio di servizio.",
+  "appliesTo": ["DOCENTE", "ATA"],
+  "contractTypes": ["TI", "TD_30_06", "TD_31_08", "SUPPLENZA_BREVE"],
+  "practicalAdvice": [
+    "Per gravi complicanze sanitarie la competenza è dell'ASL; per condizioni di lavoro a rischio (es. laboratorio, nido/infanzia) la competenza è dell'Ispettorato Territoriale del Lavoro (ITL).",
+    "Richiedi sempre il certificato al ginecologo pubblico (o fai convalidare quello privato dall'ASL) con la data precisa di decorrenza.",
+    "Anche le supplenti brevi mantengono il diritto al punteggio per l'intera durata del contratto e alla tutela economica INPS al termine."
+  ],
+  "procedureSteps": [
+    "1. Ottieni certificazione medica dello stato di gravidanza a rischio.",
+    "2. Presenta richiesta di interdizione anticipata all'ASL competente (o all'ITL se rischio lavorativo).",
+    "3. Trasmetti la ricevuta di protocollo e poi il provvedimento definitivo alla segreteria della scuola."
+  ],
+  "keywords": ["gravidanza a rischio", "interdizione anticipata", "art 17", "asl", "itl", "maternità", "100%"],
+  "effective": true
+}
