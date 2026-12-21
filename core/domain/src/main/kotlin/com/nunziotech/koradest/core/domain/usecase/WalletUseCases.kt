@@ -193,6 +193,39 @@ class SettleDueUseCase @Inject constructor(
         }
     }
 
+    /** Deleting a movement created by a scheduled due reopens that due, so the plan follows the movements. */
+    suspend fun reopen(entryId: String): Outcome<Unit> {
+        val parts = entryId.split(':')
+        if (parts.size < ReopenMinParts) return Outcome.Success(Unit)
+        val date = runCatching { LocalDate.parse(parts[2]) }.getOrNull() ?: return Outcome.Success(Unit)
+        return when (parts[0]) {
+            PlannedEntryPrefix -> plans.update { plan ->
+                plan.copy(
+                    items = plan.items.map { item ->
+                        if (item.id == parts[1] && item.settled > 0 && item.occurrence(item.settled - 1) == date) {
+                            item.copy(settled = item.settled - 1)
+                        } else {
+                            item
+                        }
+                    },
+                )
+            }
+            LeasePrefix -> plans.update { plan ->
+                plan.copy(
+                    leases = plan.leases.map { lease ->
+                        if (lease.id == parts[1] && date.isBefore(lease.nextDue)) {
+                            lease.copy(nextDue = date, partialPaidCents = 0L)
+                        } else if (lease.id == parts[1] && date == lease.nextDue) {
+                            lease.copy(partialPaidCents = 0L)
+                        } else {
+                            lease
+                        }
+                    },
+                )
+            }
+            else -> Outcome.Success(Unit)
+        }
+    }
     suspend fun skip(dueId: String): Outcome<Unit> {
         val plan = plans.observe().first()
         val prefix = dueId.substringBefore(':', "")
@@ -254,6 +287,8 @@ class SettleDueUseCase @Inject constructor(
     companion object {
         const val LoanPrefix = "loan"
         const val LeasePrefix = "lease"
+        private const val PlannedEntryPrefix = "plan"
+        private const val ReopenMinParts = 3
         const val CardPrefix = "card"
     }
 }

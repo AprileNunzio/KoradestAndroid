@@ -461,6 +461,7 @@ class BudgetViewModel @Inject constructor(
                     deleted
                 } else {
                     setSource(draft.id, "")
+                    settleDue.reopen(draft.id)
                     householdCoordinator.setEntryAttribution.markDeleted(draft.id)
                 }
             }
