@@ -212,6 +212,16 @@ class BudgetViewModel @Inject constructor(
             BudgetEvent.FormSaved -> saveForm()
             BudgetEvent.FormDismissed -> mutableState.update { it.copy(form = null, deletePrompt = false) }
             is BudgetEvent.LoanOpened -> mutableState.update { it.copy(openLoanId = event.id) }
+            is BudgetEvent.LeaseOpened -> mutableState.update { it.copy(openLeaseId = event.id) }
+            is BudgetEvent.LeasePostponed -> perform(BudgetNotice.SAVED) {
+                settleDue.postponeLease(event.leaseId, event.newDate)
+            }
+            is BudgetEvent.LeaseIstatApplied -> perform(BudgetNotice.SAVED) {
+                settleDue.applyLeaseIstat(event.leaseId, event.newRentCents)
+            }
+            is BudgetEvent.LeaseDepositStatusChanged -> perform(BudgetNotice.SAVED) {
+                settleDue.setLeaseDepositStatus(event.leaseId, event.status)
+            }
             is BudgetEvent.PayoffChanged -> mutableState.update { current ->
                 val wallet = current.wallet
                 current.copy(

@@ -119,7 +119,7 @@ private fun LeaseView(lease: Lease, state: BudgetUiState, onEvent: (BudgetEvent)
     GradientCard(
         colors = Gradients.Ocean,
         watermark = Icons.Filled.Home,
-        onClick = { onEvent(BudgetEvent.EditItem(lease.id)) },
+        onClick = { onEvent(BudgetEvent.LeaseOpened(lease.id)) },
     ) {
         Column(modifier = Modifier.padding(Spacing.S), verticalArrangement = Arrangement.spacedBy(Spacing.Xxs)) {
             WalletCardHeader(Icons.Filled.Home, lease.name)

@@ -52,6 +52,7 @@ import com.nunziotech.koradest.feature.bilancio.ui.WalletFormScreen
 import com.nunziotech.koradest.feature.bilancio.ui.accountsPage
 import com.nunziotech.koradest.feature.bilancio.ui.analysisPage
 import com.nunziotech.koradest.feature.bilancio.ui.debtsPage
+import com.nunziotech.koradest.feature.bilancio.ui.leaseDetail
 import com.nunziotech.koradest.feature.bilancio.ui.loanDetail
 import com.nunziotech.koradest.feature.bilancio.ui.movementsPage
 import com.nunziotech.koradest.feature.bilancio.ui.planPage
@@ -73,10 +74,31 @@ fun BudgetScreen(state: BudgetUiState, onEvent: (BudgetEvent) -> Unit, modifier:
     val draft = state.draft
     val form = state.form
     val loan = state.loans.firstOrNull { it.loan.id == state.openLoanId }
+    val lease = state.plan.leases.firstOrNull { it.id == state.openLeaseId }
     if (form != null) {
         WalletFormScreen(form, state.plan.accounts, snackbar, onEvent, modifier)
     } else if (draft != null) {
         QuickEntryScreen(draft, state.today, state.plan, snackbar, onEvent, modifier)
+    } else if (lease != null) {
+        BackHandler { onEvent(BudgetEvent.LeaseOpened(null)) }
+        ScreenScaffold(
+            title = lease.name,
+            modifier = modifier,
+            onBack = { onEvent(BudgetEvent.LeaseOpened(null)) },
+            snackbarHostState = snackbar,
+            actions = {
+                AmountsToggleAction(
+                    hidden = state.amountsHidden,
+                    onToggle = { onEvent(BudgetEvent.AmountsToggled) },
+                )
+            },
+        ) { padding ->
+            LazyColumn(
+                modifier = Modifier.padding(padding).fillMaxSize(),
+                contentPadding = PaddingValues(Spacing.S),
+                verticalArrangement = Arrangement.spacedBy(Spacing.S),
+            ) { leaseDetail(lease, state, onEvent) }
+        }
     } else if (loan != null) {
         BackHandler { onEvent(BudgetEvent.LoanOpened(null)) }
         ScreenScaffold(

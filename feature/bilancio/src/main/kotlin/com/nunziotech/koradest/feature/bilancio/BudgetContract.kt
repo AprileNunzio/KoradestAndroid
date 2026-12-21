@@ -126,6 +126,7 @@ data class BudgetUiState(
     val payoffChoice: PayoffChoice = PayoffChoice(),
     val payoff: PayoffStrategy? = null,
     val openLoanId: String? = null,
+    val openLeaseId: String? = null,
     val form: WalletForm? = null,
     val deletePrompt: Boolean = false,
     val amountsHidden: Boolean = false,
@@ -185,6 +186,13 @@ sealed interface BudgetEvent {
     data object FormSaved : BudgetEvent
     data object FormDismissed : BudgetEvent
     data class LoanOpened(val id: String?) : BudgetEvent
+    data class LeaseOpened(val id: String?) : BudgetEvent
+    data class LeasePostponed(val leaseId: String, val newDate: LocalDate) : BudgetEvent
+    data class LeaseIstatApplied(val leaseId: String, val newRentCents: Long) : BudgetEvent
+    data class LeaseDepositStatusChanged(
+        val leaseId: String,
+        val status: com.nunziotech.koradest.core.model.LeaseDepositStatus,
+    ) : BudgetEvent
     data class PayoffChanged(val choice: PayoffChoice) : BudgetEvent
     data class LimitRequested(val category: BudgetCategory) : BudgetEvent
     data class LimitSaved(val monthlyCents: Long) : BudgetEvent

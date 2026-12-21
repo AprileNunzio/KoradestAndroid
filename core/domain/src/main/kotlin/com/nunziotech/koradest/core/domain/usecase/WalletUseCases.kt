@@ -14,6 +14,8 @@ import com.nunziotech.koradest.core.model.Card
 import com.nunziotech.koradest.core.model.CardPayment
 import com.nunziotech.koradest.core.model.FamilyPlan
 import com.nunziotech.koradest.core.model.Lease
+import com.nunziotech.koradest.core.model.LeaseDepositStatus
+import com.nunziotech.koradest.core.model.LeaseRole
 import com.nunziotech.koradest.core.model.PaymentPart
 import com.nunziotech.koradest.core.model.Loan
 import com.nunziotech.koradest.core.model.LoanKind
@@ -169,8 +171,13 @@ class SettleDueUseCase @Inject constructor(
         val base = "$LeasePrefix:${lease.id}:${lease.nextDue}"
         val simple = chosen.size == 1 && lease.partialPaidCents == 0L && total == remaining
         val keys = chosen.mapIndexed { index, _ -> if (simple) base else "$base:${lease.partialPaidCents}:$index" }
+        val category = if (lease.role == LeaseRole.LANDLORD) {
+            BudgetCategory.RENT_INCOME
+        } else {
+            BudgetCategory.RENT_MORTGAGE
+        }
         chosen.forEachIndexed { index, part ->
-            val saved = record(keys[index], paidOn, lease.name, part.amountCents, BudgetCategory.RENT_MORTGAGE)
+            val saved = record(keys[index], paidOn, lease.name, part.amountCents, category)
             if (saved is Outcome.Failure) return saved
         }
         val complete = total == remaining
@@ -244,11 +251,46 @@ class SettleDueUseCase @Inject constructor(
                     if (it.id != lease.id) it else it.copy(
                         nextDue = Debts.following(it.nextDue, it.dueDay, it.everyMonths),
                         partialPaidCents = 0L,
+                        skippedDueDates = (it.skippedDueDates + it.nextDue).distinct().sorted(),
                     )
                 },
             )
         }
     }
+
+    suspend fun postponeLease(leaseId: String, newDate: LocalDate): Outcome<Unit> {
+        val plan = plans.observe().first()
+        val lease = plan.leases.firstOrNull { it.id == leaseId } ?: return missing()
+        if (lease.endsOn != null && newDate.isAfter(lease.endsOn)) {
+            return Outcome.Failure(AppError.Validation("endsOn"))
+        }
+        return plans.update { current ->
+            current.copy(
+                leases = current.leases.map { if (it.id != leaseId) it else it.copy(nextDue = newDate) },
+            )
+        }
+    }
+
+    suspend fun applyLeaseIstat(leaseId: String, newRentCents: Long): Outcome<Unit> {
+        if (newRentCents <= 0L) return Outcome.Failure(AppError.Validation("rentCents"))
+        return plans.update { current ->
+            current.copy(
+                leases = current.leases.map { if (it.id != leaseId) it else it.copy(rentCents = newRentCents) },
+            )
+        }
+    }
+
+    suspend fun setLeaseDepositStatus(leaseId: String, status: LeaseDepositStatus): Outcome<Unit> =
+        plans.update { current ->
+            current.copy(
+                leases = current.leases.map {
+                    if (it.id != leaseId) it else it.copy(
+                        depositStatus = status,
+                        depositReturned = status == LeaseDepositStatus.RETURNED,
+                    )
+                },
+            )
+        }
 
     private suspend fun payCard(plan: FamilyPlan, id: String, paidOn: LocalDate): Outcome<Unit> {
         val entries = budget.observeEntries().first().map { LedgerEntry(it, LedgerOrigin.MANUAL, it.date.isAfter(paidOn)) }

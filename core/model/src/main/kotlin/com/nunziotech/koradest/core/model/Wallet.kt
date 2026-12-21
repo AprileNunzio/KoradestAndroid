@@ -150,6 +150,15 @@ enum class LeaseContractType(val firstTermMonths: Int) {
 }
 
 @Serializable
+enum class LeaseRole { TENANT, LANDLORD }
+
+@Serializable
+enum class LeasePaymentMethod { BANK_TRANSFER, DIRECT_DEBIT, CASH, CARD }
+
+@Serializable
+enum class LeaseDepositStatus { HELD, DUE_BACK, RETURNED }
+
+@Serializable
 data class Lease(
     val id: String,
     val name: String,
@@ -168,7 +177,22 @@ data class Lease(
     val noticeMonths: Int = LeaseContractType.DefaultNoticeMonths,
     val annualIncreaseBps: Int = 0,
     val depositReturned: Boolean = false,
+    val address: String = "",
+    val role: LeaseRole = LeaseRole.TENANT,
+    val paymentMethod: LeasePaymentMethod = LeasePaymentMethod.BANK_TRANSFER,
+    val deductible730: Boolean = false,
+    val expectedAdjustmentCents: Long = 0L,
+    val depositStatus: LeaseDepositStatus = LeaseDepositStatus.HELD,
+    val depositDueOn: LocalDate? = null,
+    val remindersEnabled: Boolean = true,
+    val reminderDaysBefore: Int = 5,
+    val sharedWithMembers: Boolean = false,
+    val flatTaxBps: Int = 0,
+    val skippedDueDates: List<LocalDate> = emptyList(),
 ) {
+    val effectiveDepositStatus: LeaseDepositStatus
+        get() = if (depositReturned) LeaseDepositStatus.RETURNED else depositStatus
+
     val monthlyCents: Long
         get() = rentCents + chargesCents
 
@@ -176,6 +200,10 @@ data class Lease(
         get() = (monthlyCents - partialPaidCents).coerceAtLeast(0L)
 
     companion object {
+        const val DefaultReminderDays = 5
+        const val FlatTaxOrdinaryBps = 2_100
+        const val FlatTaxAgreedBps = 1_000
+
         fun validate(lease: Lease): AppError.Validation? = when {
             lease.name.isBlank() -> AppError.Validation("name")
             lease.rentCents <= 0L || lease.chargesCents < 0L || lease.depositCents < 0L ->
@@ -183,6 +211,7 @@ data class Lease(
             lease.endsOn != null && lease.endsOn.isBefore(lease.nextDue) -> AppError.Validation("endsOn")
             lease.everyMonths !in 1..24 -> AppError.Validation("everyMonths")
             lease.noticeMonths !in 0..24 || lease.annualIncreaseBps !in 0..2_500 -> AppError.Validation("contract")
+            lease.reminderDaysBefore !in 0..60 || lease.flatTaxBps !in 0..5_000 -> AppError.Validation("contract")
             lease.startsOn != null && lease.endsOn != null && lease.endsOn.isBefore(lease.startsOn) ->
                 AppError.Validation("endsOn")
             else -> null

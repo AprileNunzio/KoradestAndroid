@@ -1,13 +1,18 @@
 package com.nunziotech.koradest.core.domain
 
 import com.nunziotech.koradest.core.domain.calc.LeaseInsights
+import com.nunziotech.koradest.core.domain.calc.LeasePaymentState
 import com.nunziotech.koradest.core.domain.calc.LeaseStatus
 import com.nunziotech.koradest.core.domain.calc.LedgerEntry
 import com.nunziotech.koradest.core.domain.calc.LedgerOrigin
 import com.nunziotech.koradest.core.model.BudgetCategory
 import com.nunziotech.koradest.core.model.BudgetEntry
+import com.nunziotech.koradest.core.model.FamilyPlan
+import com.nunziotech.koradest.core.model.Frequency
 import com.nunziotech.koradest.core.model.Lease
 import com.nunziotech.koradest.core.model.LeaseContractType
+import com.nunziotech.koradest.core.model.LeaseRole
+import com.nunziotech.koradest.core.model.PlannedItem
 import java.time.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -73,5 +78,51 @@ class LeaseInsightsTest {
     fun progressIsPercentOfTheContractElapsed() {
         val summary = LeaseInsights.summarize(lease, emptyList(), LocalDate.of(2028, 12, 1))
         assertEquals(50, summary.progressPercent)
+    }
+
+    @Test
+    fun simulates75PercentIstatAdjustment() {
+        // 500€ rent, 2.00% ISTAT index * 75% = 1.50% -> 507.50€
+        assertEquals(50_750L, LeaseInsights.simulateIstat(50_000L, 200))
+        assertEquals(50_000L, LeaseInsights.simulateIstat(50_000L, 0))
+    }
+
+    @Test
+    fun computes12MonthChartHistoryAndUtilities() {
+        val enriched = lease.copy(
+            expectedAdjustmentCents = 12_000L,
+            skippedDueDates = listOf(LocalDate.of(2026, 10, 1)),
+            nextDue = LocalDate.of(2026, 12, 1),
+        )
+        val ledger = listOf(
+            paid("lease:l1:2026-11-01", LocalDate.of(2026, 11, 1), 55_000L),
+        )
+        val plan = FamilyPlan(
+            items = listOf(
+                PlannedItem("u1", "Luce", 6_000L, BudgetCategory.HOUSING_UTILITIES, Frequency.MONTHLY, LocalDate.of(2026, 1, 1)),
+            ),
+        )
+        val summary = LeaseInsights.summarize(enriched, ledger, LocalDate.of(2026, 12, 21), plan)
+        assertEquals(12, summary.last12Months.size)
+        assertEquals(1_000L, summary.monthlyAdjustmentReserveCents)
+        assertEquals(6_000L, summary.utilitiesMonthlyCents)
+        assertEquals(61_000L, summary.totalHousingMonthlyCents)
+        assertEquals(LeasePaymentState.PAID, summary.last12Months[10].state)
+        assertEquals(LeasePaymentState.SKIPPED, summary.last12Months[9].state)
+        assertEquals(LeasePaymentState.LATE, summary.last12Months[11].state)
+        assertEquals(3, summary.history.size)
+    }
+
+    @Test
+    fun computesLandlordFlatAndRegistrationTaxes() {
+        val landlordFlat = lease.copy(role = LeaseRole.LANDLORD, flatTaxBps = 2_100)
+        val flatSummary = LeaseInsights.summarize(landlordFlat, emptyList(), LocalDate.of(2026, 12, 21))
+        assertEquals(126_000L, flatSummary.annualFlatTaxCents)
+        assertNull(flatSummary.registrationTaxCents)
+
+        val landlordReg = lease.copy(role = LeaseRole.LANDLORD, flatTaxBps = 0)
+        val regSummary = LeaseInsights.summarize(landlordReg, emptyList(), LocalDate.of(2026, 12, 21))
+        assertNull(regSummary.annualFlatTaxCents)
+        assertEquals(12_000L, regSummary.registrationTaxCents)
     }
 }
