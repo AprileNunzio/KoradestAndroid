@@ -545,8 +545,6 @@
     </plurals>
     <string name="budget_due_skip">Salta</string>
     <string name="budget_month_dues">Scadenze del mese</string>
-    <string name="budget_status_to_pay">Da pagare</string>
-    <string name="budget_status_to_receive">Da incassare</string>
     <string name="budget_contract_student">Studenti</string>
     <string name="budget_lease_increase">Dal %1$s: %2$s</string>
     <string name="budget_field_contract_type">Tipo di contratto</string>

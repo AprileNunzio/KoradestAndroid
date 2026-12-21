@@ -545,8 +545,6 @@
     </plurals>
     <string name="budget_due_skip">Skip</string>
     <string name="budget_month_dues">Due this month</string>
-    <string name="budget_status_to_pay">To pay</string>
-    <string name="budget_status_to_receive">To receive</string>
     <string name="budget_contract_student">Student</string>
     <string name="budget_lease_increase">From %1$s: %2$s</string>
     <string name="budget_field_contract_type">Contract type</string>
