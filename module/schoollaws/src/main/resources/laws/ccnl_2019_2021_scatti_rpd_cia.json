@@ -1,0 +1,17 @@
+{
+  "id": "ccnl_2019_2021_scatti_rpd_cia",
+  "title": "Fasce stipendiali, RPD docenti e CIA ATA",
+  "source": "CCNL Istruzione e Ricerca 2019-2021",
+  "article": "Tabelle stipendiali allegate CCNL 2019-2021",
+  "year": 2024,
+  "lastVerifiedYear": 2026,
+  "summary": "La progressione economica della scuola è articolata in 6 fasce di anzianità (0-8, 9-14, 15-20, 21-27, 28-34, 35+). La Retribuzione Professionale Docenti (RPD) e il Compenso Individuale Accessorio (CIA) per il personale ATA spettano per 12 mensilità anche ai contratti TD al 30/06, 31/08 e brevi (secondo Cassazione).",
+  "appliesTo": ["DOCENTE", "ATA"],
+  "contractTypes": ["TI", "TD_30_06", "TD_31_08", "SUPPLENZA_BREVE"],
+  "rulesByRole": {
+    "DOCENTE": "RPD dovuta in base alla fascia stipendiale di appartenenza; spetta anche su supplenze brevi e saltuarie per i giorni lavorati (principio di non discriminazione UE).",
+    "ATA": "CIA dovuto per 12 mensilità proporzionato ai giorni di servizio e all'orario contrattuale."
+  },
+  "keywords": ["rpd", "cia", "stipendio", "fasce stipendiali", "scatti", "arretrati", "supplenza breve"],
+  "effective": true
+}

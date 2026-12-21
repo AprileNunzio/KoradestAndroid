@@ -1,0 +1,20 @@
+{
+  "id": "ccnl_malattia_bambino",
+  "title": "Congedo per malattia del figlio",
+  "source": "D.Lgs. 151/2001 · CCNL 2007",
+  "article": "Art. 47 D.Lgs. 151/2001 · Art. 12 CCNL 2007",
+  "aranReference": "ARAN SCU_021",
+  "year": 2007,
+  "lastVerifiedYear": 2026,
+  "summary": "Per figli fino a 3 anni entrambi i genitori hanno diritto alternativamente ad astenersi per l'intera malattia del bambino; nella scuola i primi 30 giorni all'anno (per ciascun anno fino ai 3 anni) sono retribuiti al 100%. Dai 3 agli 8 anni spettano 5 giorni lavorativi all'anno non retribuiti per ciascun genitore.",
+  "appliesTo": ["DOCENTE", "ATA"],
+  "contractTypes": ["TI", "TD_30_06", "TD_31_08", "SUPPLENZA_BREVE"],
+  "rulesByContract": {
+    "TI": "0-3 anni: primi 30 gg/anno al 100% + restanti non retribuiti. 3-8 anni: 5 gg/anno non retribuiti.",
+    "TD_30_06": "Come TI nei limiti della durata del contratto.",
+    "TD_31_08": "Come TI.",
+    "SUPPLENZA_BREVE": "Applicabile in costanza di nomina (non soggetto a visita fiscale)."
+  },
+  "keywords": ["malattia figlio", "bambino", "30 giorni", "3 anni", "8 anni", "art 47"],
+  "effective": true
+}

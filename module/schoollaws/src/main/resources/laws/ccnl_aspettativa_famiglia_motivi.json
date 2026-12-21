@@ -1,0 +1,18 @@
+{
+  "id": "ccnl_aspettativa_famiglia_motivi",
+  "title": "Aspettativa per motivi di famiglia, personali e di studio",
+  "source": "CCNL 2007 · D.Lgs. 165/2001",
+  "article": "Art. 18 CCNL 2007",
+  "year": 2007,
+  "lastVerifiedYear": 2026,
+  "summary": "L'aspettativa senza assegni per motivi familiari/personali può essere concessa fino a 12 mesi continuativi (non superiore a 2 anni e mezzo nel quinquennio). Interrompe l'anzianità di servizio, la maturazione ferie e il versamento contributivo.",
+  "appliesTo": ["DOCENTE", "ATA"],
+  "contractTypes": ["TI", "TD_30_06", "TD_31_08"],
+  "rulesByContract": {
+    "TI": "Fino a 12 mesi continuativi (max 2,5 anni nel quinquennio). Prevede inoltre aspettativa per altro incarico pubblico/supplenza (Art. 36/47 CCNL 2019-2021).",
+    "TD_30_06": "Concedibile solo in misura limitata secondo durata del contratto; non interrompe la scadenza naturale al 30 giugno.",
+    "TD_31_08": "Come 30/06."
+  },
+  "keywords": ["aspettativa", "senza assegni", "motivi personali", "famiglia", "art 18", "art 47"],
+  "effective": true
+}

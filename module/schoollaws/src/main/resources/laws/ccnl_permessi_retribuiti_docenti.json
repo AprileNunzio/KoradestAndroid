@@ -1,0 +1,28 @@
+{
+  "id": "ccnl_permessi_retribuiti_docenti",
+  "title": "Permessi retribuiti docenti (motivi personali, lutto, esami, matrimonio)",
+  "source": "CCNL Istruzione e Ricerca 2019-2021 / CCNL 2007",
+  "article": "Art. 15 CCNL 2007 · Art. 35 CCNL 2019-2021",
+  "aranReference": "ARAN SCU_041 / SCU_118",
+  "year": 2024,
+  "lastVerifiedYear": 2026,
+  "summary": "I docenti di ruolo (e dal CCNL 2019-2021 anche i docenti a TD 30/06 e 31/08) hanno diritto a 3 giorni di permesso retribuito per motivi personali/familiari ad anno scolastico, documentati anche con autocertificazione. Spettano inoltre 3 gg per lutto, 8 gg per concorsi/esami e 15 gg consecutivi per matrimonio.",
+  "appliesTo": ["DOCENTE"],
+  "contractTypes": ["TI", "TD_30_06", "TD_31_08", "SUPPLENZA_BREVE"],
+  "rulesByContract": {
+    "TI": "3 gg motivi personali (retribuiti 100%) + 3 gg lutto per evento + 8 gg concorsi/esami + 15 gg matrimonio + possibilità di convertire 6 gg di ferie per motivi personali.",
+    "TD_30_06": "Dal CCNL 2019-2021: 3 gg motivi personali retribuiti 100% + 3 gg lutto + 15 gg matrimonio. Per concorsi/esami fino a 8 gg non retribuiti.",
+    "TD_31_08": "Dal CCNL 2019-2021: 3 gg motivi personali retribuiti 100% + 3 gg lutto + 15 gg matrimonio. Per concorsi/esami fino a 8 gg non retribuiti.",
+    "SUPPLENZA_BREVE": "Fino a 6 gg di permesso non retribuito per motivi personali/familiari, 3 gg retribuiti per lutto, 15 gg retribuiti per matrimonio."
+  },
+  "clarifyingQuestion": "I permessi retribuiti cambiano con il CCNL 2019-2021 tra ruolo, TD annuale/30 giugno e supplenza breve: che contratto hai?",
+  "qa": [
+    {
+      "question": "I docenti TD al 30 giugno hanno i 3 giorni retribuiti per motivi personali?",
+      "answer": "Sì, l'Art. 35 comma 12 del CCNL 2019-2021 ha esteso i 3 giorni retribuiti per motivi personali o familiari anche ai docenti con contratto al 30/06 o 31/08.",
+      "appliesToContract": "TD_30_06"
+    }
+  ],
+  "keywords": ["permessi", "motivi personali", "lutto", "matrimonio", "concorsi", "esami", "docenti", "art 35"],
+  "effective": true
+}

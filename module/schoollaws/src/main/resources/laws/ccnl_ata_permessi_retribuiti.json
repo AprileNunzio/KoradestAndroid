@@ -1,0 +1,27 @@
+{
+  "id": "ccnl_ata_permessi_retribuiti",
+  "title": "Permessi orari ATA (18 ore motivi personali e 18 ore visite)",
+  "source": "CCNL Istruzione e Ricerca 2019-2021",
+  "article": "Art. 67 e Art. 69 CCNL 2019-2021",
+  "aranReference": "ARAN SCU_102",
+  "year": 2024,
+  "lastVerifiedYear": 2026,
+  "summary": "Il personale ATA ha diritto a 18 ore/anno di permesso retribuito per motivi personali/familiari e a ulteriori 18 ore/anno per visite, terapie, prestazioni specialistiche ed esami diagnostici (fruibili sia a ore sia a giorni interi).",
+  "formula": "Proporzionamento TD = (mesi di contratto ÷ 12) × 18 ore. Se fruito a giornata intera, si scala convenzionalmente 6 ore.",
+  "appliesTo": ["ATA"],
+  "contractTypes": ["TI", "TD_30_06", "TD_31_08", "SUPPLENZA_BREVE"],
+  "rulesByContract": {
+    "TI": "18 ore/anno motivi personali + 18 ore/anno visite specialistiche/terapie retribuite al 100%.",
+    "TD_30_06": "Proporzionate alla durata del contratto (~15 ore su 10 mesi).",
+    "TD_31_08": "18 ore piene motivi personali + 18 ore visite.",
+    "SUPPLENZA_BREVE": "Permessi non retribuiti fino a 6 giorni, salvo lutto (3 gg retribuiti) e matrimonio (15 gg)."
+  },
+  "qa": [
+    {
+      "question": "Come si scalano le 18 ore ATA se si chiede una giornata intera?",
+      "answer": "La fruizione per l'intera giornata comporta convenzionalmente la riduzione di 6 ore del monte ore annuo (anche se il turno è diverso)."
+    }
+  ],
+  "keywords": ["ata", "18 ore", "visite specialistiche", "permessi orari", "motivi personali", "art 67", "art 69"],
+  "effective": true
+}

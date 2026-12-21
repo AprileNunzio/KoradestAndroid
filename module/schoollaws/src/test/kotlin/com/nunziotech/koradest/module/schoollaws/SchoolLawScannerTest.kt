@@ -1,0 +1,49 @@
+package com.nunziotech.koradest.module.schoollaws
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class SchoolLawScannerTest {
+
+    @Test
+    fun loadsAllIndependentLawFilesAndBuildsTernaryTree() {
+        val docs = SchoolLawScanner.loadBuiltInCatalog()
+        assertEquals(16, docs.size)
+        val tree = SchoolLawScanner.buildTernaryTree(docs)
+        assertEquals(3, tree.size)
+        val malattia = SchoolLawScanner.classify(docs.first { it.id.contains("malattia") && !it.id.contains("bambino") })
+        assertEquals(LawMacroArea.ASSENZE_E_CONGEDI, malattia.path.macro)
+        assertEquals(LawCategory.MALATTIA, malattia.path.category)
+        val l104 = SchoolLawScanner.classify(docs.first { it.id.contains("104") })
+        assertEquals(LawMacroArea.DIRITTI_E_TUTELE, l104.path.macro)
+        assertEquals(LawCategory.LEGGE_104, l104.path.category)
+    }
+
+    @Test
+    fun bm25SearchRanksRelevantLawAndDetectsContractAmbiguity() {
+        val classified = SchoolLawScanner.loadBuiltInCatalog().map(SchoolLawScanner::classify)
+        val engine = SchoolLawSearchEngine(classified)
+
+        val ambiguous = engine.search("quanti giorni di malattia comporto ho")
+        assertTrue(ambiguous.matches.isNotEmpty())
+        assertEquals("ccnl_2019_2021_malattia", ambiguous.matches.first().law.document.id)
+        assertTrue(ambiguous.needsClarification)
+        assertNotNull(ambiguous.clarifyingQuestion)
+
+        val specific = engine.search("malattia comporto", contractType = "SUPPLENZA_BREVE")
+        assertFalse(specific.needsClarification)
+        assertEquals("ccnl_2019_2021_malattia", specific.matches.first().law.document.id)
+    }
+
+    @Test
+    fun filtersByRoleAtaProperly() {
+        val classified = SchoolLawScanner.loadBuiltInCatalog().map(SchoolLawScanner::classify)
+        val engine = SchoolLawSearchEngine(classified)
+        val result = engine.search("18 ore visite permessi", role = "ATA", contractType = "TI")
+        assertTrue(result.matches.isNotEmpty())
+        assertEquals("ccnl_ata_permessi_retribuiti", result.matches.first().law.document.id)
+    }
+}

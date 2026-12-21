@@ -110,6 +110,7 @@ dependencies {
     implementation(projects.core.ai.fallback)
     implementation(projects.core.ai.nano)
     implementation(projects.core.ai.orchestrator)
+    implementation(projects.module.schoollaws)
     testImplementation(libs.mockk)
     testImplementation(libs.turbine)
     testImplementation(libs.robolectric)

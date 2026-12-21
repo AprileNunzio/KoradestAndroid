@@ -6,10 +6,16 @@ import com.nunziotech.koradest.core.ai.api.AiPromptGuard
 import com.nunziotech.koradest.core.ai.api.AiTool
 import com.nunziotech.koradest.core.ai.api.AiToolRegistry
 import com.nunziotech.koradest.core.ai.api.KoraOrchestrator
+import com.nunziotech.koradest.core.ai.orchestrator.providers.BudgetAiContextProvider
+import com.nunziotech.koradest.core.ai.orchestrator.providers.LeaseAiContextProvider
+import com.nunziotech.koradest.core.ai.orchestrator.providers.NoipaAiContextProvider
+import com.nunziotech.koradest.core.ai.orchestrator.tools.AddExpenseAiTool
+import com.nunziotech.koradest.core.ai.orchestrator.tools.PostponeLeaseAiTool
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
+import dagger.multibindings.IntoSet
 import dagger.multibindings.Multibinds
 import javax.inject.Singleton
 
@@ -38,4 +44,24 @@ abstract class KoraOrchestratorModule {
 
     @Multibinds
     abstract fun tools(): Set<@JvmSuppressWildcards AiTool>
+
+    @Binds
+    @IntoSet
+    abstract fun bindBudgetProvider(impl: BudgetAiContextProvider): AiContextProvider
+
+    @Binds
+    @IntoSet
+    abstract fun bindLeaseProvider(impl: LeaseAiContextProvider): AiContextProvider
+
+    @Binds
+    @IntoSet
+    abstract fun bindNoipaProvider(impl: NoipaAiContextProvider): AiContextProvider
+
+    @Binds
+    @IntoSet
+    abstract fun bindAddExpenseTool(impl: AddExpenseAiTool): AiTool
+
+    @Binds
+    @IntoSet
+    abstract fun bindPostponeLeaseTool(impl: PostponeLeaseAiTool): AiTool
 }

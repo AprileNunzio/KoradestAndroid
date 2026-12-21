@@ -1,0 +1,17 @@
+{
+  "id": "d_lgs_297_1994_ricostruzione_carriera",
+  "title": "Ricostruzione di carriera (personale di ruolo)",
+  "source": "D.Lgs. 297/1994 · Legge 107/2015",
+  "article": "Art. 485 D.Lgs. 297/1994 · Art. 1 c. 209 L. 107/2015",
+  "year": 2015,
+  "lastVerifiedYear": 2026,
+  "summary": "Dopo il superamento dell'anno di prova, il personale di ruolo può chiedere il riconoscimento dei servizi pre-ruolo (almeno 180 giorni per anno scolastico o servizio ininterrotto dal 1° febbraio agli scrutini). Domanda su Istanze OnLine tra il 1° settembre e il 31 dicembre.",
+  "formula": "Servizio pre-ruolo riconosciuto: primi 4 anni al 100% + 2/3 della parte eccedente per la carriera economica (1/3 ai soli fini giuridici).",
+  "appliesTo": ["DOCENTE", "ATA"],
+  "contractTypes": ["TI"],
+  "rulesByContract": {
+    "TI": "Primi 4 anni per intero ai fini giuridici ed economici; l'eccedenza valutata per 2/3 economici e 1/3 solo giuridici. Prescrizione economica: 5 anni."
+  },
+  "keywords": ["ricostruzione carriera", "pre-ruolo", "180 giorni", "anno di prova", "fasce", "istanze online"],
+  "effective": true
+}

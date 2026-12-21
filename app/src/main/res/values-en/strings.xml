@@ -4,7 +4,6 @@
     <string name="nav_career">Career</string>
     <string name="nav_budget">Budget</string>
     <string name="nav_noipa">NoiPA</string>
-    <string name="nav_privacy">Settings</string>
     <string name="lock_prompt_title">Unlock Koradest</string>
     <string name="lock_prompt_subtitle">Confirm your identity to open the app</string>
     <string name="lock_screen_title">Koradest is locked</string>
@@ -122,4 +121,15 @@
     <string name="notif_estimate_text">Real amount %1$s, %2$s %3$s than estimated.</string>
     <string name="notif_estimate_more">more</string>
     <string name="notif_estimate_less">less</string>
+    <string name="nav_more">More</string>
+    <string name="more_title">More</string>
+    <string name="more_chat_title">Kora Chat (Local AI)</string>
+    <string name="more_chat_subtitle">Talk to Kora using on-device Gemini Nano</string>
+    <string name="more_school_laws_title">School Laws</string>
+    <string name="more_school_laws_subtitle">Regulations organized in a ternary tree</string>
+    <string name="more_settings_title">Settings</string>
+    <string name="more_settings_subtitle">Privacy, security, backup and games</string>
+    <string name="more_chat_unavailable_note">Kora Chat with Gemini Nano appears automatically on AICore-supported devices.</string>
+    <string name="school_laws_title">School Laws</string>
+    <string name="school_laws_intro">Independent modular archive: each law has its own file and is automatically classified by the scanner into the ternary tree.</string>
 </resources>

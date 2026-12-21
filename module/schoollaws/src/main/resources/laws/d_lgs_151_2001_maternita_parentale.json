@@ -1,0 +1,27 @@
+{
+  "id": "d_lgs_151_2001_maternita_parentale",
+  "title": "Maternità obbligatoria e congedo parentale",
+  "source": "D.Lgs. 151/2001 · CCNL 2019-2021 · Leggi di Bilancio",
+  "article": "Art. 16, 32, 34 D.Lgs. 151/2001",
+  "aranReference": "ARAN SCU_055 / SCU_122",
+  "year": 2025,
+  "lastVerifiedYear": 2026,
+  "summary": "Il congedo di maternità obbligatorio dura 5 mesi (es. 2+3, 1+4 o 0+5) ed è retribuito al 100% nella scuola per TI e TD in servizio (80% indennità fuori nomina). Il congedo parentale prevede nella scuola i primi 30 giorni complessivi retribuiti al 100%, più ulteriori mensilità indennizzate secondo la normativa vigente (80%/30%).",
+  "formula": "Congedo parentale scuola: primi 30 gg al 100% (fino a 12 anni del figlio). Ulteriori mesi indennizzati all'80% (nei limiti della Legge di Bilancio vigente entro il 6° anno) e poi al 30%.",
+  "appliesTo": ["DOCENTE", "ATA"],
+  "contractTypes": ["TI", "TD_30_06", "TD_31_08", "SUPPLENZA_BREVE"],
+  "rulesByContract": {
+    "TI": "Maternità obbligatoria al 100%; congedo parentale primi 30 gg al 100% con piena maturazione ferie e anzianità.",
+    "TD_30_06": "Maternità obbligatoria al 100% in costanza di contratto (80% fuori nomina se iniziata entro 60 gg); congedo parentale primi 30 gg al 100%.",
+    "TD_31_08": "Come TI durante l'intera durata della nomina.",
+    "SUPPLENZA_BREVE": "In costanza di contratto spetta il 100% per l'obbligatoria; al termine del contratto l'indennità INPS è all'80% se sussistono i requisiti dei 60 gg."
+  },
+  "qa": [
+    {
+      "question": "Quanti giorni di congedo parentale sono pagati al 100% nella scuola?",
+      "answer": "I primi 30 giorni complessivi tra madre e padre (entro i 12 anni del figlio) sono retribuiti al 100% grazie al CCNL Scuola."
+    }
+  ],
+  "keywords": ["maternità", "paternità", "congedo parentale", "100%", "80%", "30%", "gravidanza", "astensione"],
+  "effective": true
+}

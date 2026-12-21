@@ -1,0 +1,13 @@
+{
+  "id": "ccnl_infortunio_sul_lavoro",
+  "title": "Infortunio sul lavoro e malattia professionale",
+  "source": "CCNL 2007 · D.P.R. 1124/1965",
+  "article": "Art. 20 CCNL 2007",
+  "year": 2007,
+  "lastVerifiedYear": 2026,
+  "summary": "In caso di infortunio sul lavoro riconosciuto dall'INAIL, il dipendente ha diritto alla conservazione del posto fino alla completa guarigione clinica (18 mesi prorogabili di ulteriori 18 mesi) e all'intera retribuzione fissa senza alcuna trattenuta Brunetta. Non si cumula con il comporto di malattia ordinaria.",
+  "appliesTo": ["DOCENTE", "ATA"],
+  "contractTypes": ["TI", "TD_30_06", "TD_31_08", "SUPPLENZA_BREVE"],
+  "keywords": ["infortunio", "inail", "malattia professionale", "itinere", "conservazione posto", "100%"],
+  "effective": true
+}

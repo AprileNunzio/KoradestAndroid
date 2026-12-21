@@ -65,7 +65,9 @@ import com.nunziotech.koradest.feature.giochi.GiochiSettingsContent
 import com.nunziotech.koradest.navigation.HomeRoute
 import com.nunziotech.koradest.navigation.NoipaRoute
 import com.nunziotech.koradest.navigation.PendingPaymentsRoute
+import com.nunziotech.koradest.navigation.MoreRoute
 import com.nunziotech.koradest.navigation.PrivacyRoute
+import com.nunziotech.koradest.navigation.SchoolLawsRoute
 import com.nunziotech.koradest.navigation.ProfileRoute
 import com.nunziotech.koradest.navigation.SearchRoute
 import com.nunziotech.koradest.navigation.InboxRoute
@@ -266,6 +268,16 @@ fun KoradestApp(
                             PendingPaymentsScreenRoute(onBack = navigateBack)
                         }
                         composable<ProfileRoute> { ProfileScreenRoute(onBack = navigateBack) }
+                        composable<MoreRoute> {
+                            com.nunziotech.koradest.ui.MoreScreen(
+                                onOpenChat = { navController.navigate(PetRoute) { launchSingleTop = true } },
+                                onOpenSchoolLaws = { navController.navigate(SchoolLawsRoute) { launchSingleTop = true } },
+                                onOpenSettings = { navController.navigate(PrivacyRoute) { launchSingleTop = true } },
+                            )
+                        }
+                        composable<SchoolLawsRoute> {
+                            com.nunziotech.koradest.ui.SchoolLawsScreen(onBack = navigateBack)
+                        }
                         composable<PrivacyRoute> {
                             PrivacyScreenRoute(
                                 biometricAvailable = biometricAvailable,

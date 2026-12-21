@@ -1,0 +1,34 @@
+{
+  "id": "d_lgs_297_1994_ferie",
+  "title": "Ferie e festività soppresse (Docenti)",
+  "source": "CCNL Scuola / D.Lgs. 297/1994",
+  "article": "Art. 13 e Art. 19 CCNL 2007 · L. 228/2012",
+  "aranReference": "ARAN SCU_012 / SCU_101",
+  "year": 2012,
+  "lastVerifiedYear": 2026,
+  "summary": "I docenti maturano 30 giorni lavorativi di ferie (fino a 3 anni di servizio) oppure 32 giorni lavorativi (oltre 3 anni), più 4 giornate di festività soppresse. Per i contratti a tempo determinato le ferie si calcolano in proporzione ai giorni lavorati nell'anno scolastico.",
+  "formula": "Ferie maturate = (giorni di contratto / 360) × 30 (o 32 se >3 anni servizio). Festività soppresse = 4 gg/anno se presenti nei periodi di riferimento (1 gg ogni 3 mesi).",
+  "appliesTo": ["DOCENTE"],
+  "contractTypes": ["TI", "TD_30_06", "TD_31_08", "SUPPLENZA_BREVE"],
+  "rulesByContract": {
+    "TI": "32 gg lavorativi (>3 anni servizio) o 30 gg (<=3 anni) + 4 festività soppresse. Fruibili nei periodi di sospensione delle lezioni; max 6 gg durante le attività didattiche se sostituibile senza oneri.",
+    "TD_30_06": "Proporzionali ai giorni lavorati (~25 gg su 10 mesi). Vanno fruite nei giorni di sospensione delle lezioni; le ferie non godute e non fruibili vengono monetizzate a fine contratto.",
+    "TD_31_08": "30 o 32 gg pieni su 12 mesi + 4 festività soppresse. Di regola godute tra luglio e agosto.",
+    "SUPPLENZA_BREVE": "Proporzionali ai giorni di servizio: (giorni contratto × 30) / 360. Monetizzate se non godute nei periodi di sospensione delle lezioni."
+  },
+  "clarifyingQuestion": "Per calcolare esattamente i giorni di ferie maturati, qual è il tuo contratto (TI, TD 30/06, TD 31/08 o supplenza breve)?",
+  "qa": [
+    {
+      "question": "Come si calcolano le ferie di una supplenza breve?",
+      "answer": "Si usa la formula proporzionale: (giorni totali di contratto × 30) / 360 (oppure × 32 se hai oltre 3 anni di servizio pre-ruolo).",
+      "appliesToContract": "SUPPLENZA_BREVE"
+    },
+    {
+      "question": "Le ferie non godute al 30 giugno vengono pagate?",
+      "answer": "Sì, la quota di ferie maturate eccedente i giorni di sospensione delle attività didattiche compresi nel contratto va liquidata (monetizzata) secondo la normativa vigente e la giurisprudenza della Cassazione.",
+      "appliesToContract": "TD_30_06"
+    }
+  ],
+  "keywords": ["ferie", "festività soppresse", "monetizzazione", "docenti", "30 giugno", "calcolo ferie"],
+  "effective": true
+}

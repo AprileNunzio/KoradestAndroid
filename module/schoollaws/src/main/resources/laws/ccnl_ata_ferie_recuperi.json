@@ -1,0 +1,33 @@
+{
+  "id": "ccnl_ata_ferie_recuperi",
+  "title": "Ferie, festività soppresse e recuperi del personale ATA",
+  "source": "CCNL Istruzione e Ricerca 2019-2021",
+  "article": "Art. 13 CCNL 2007 · Art. 63 CCNL 2019-2021",
+  "aranReference": "ARAN SCU_064",
+  "year": 2024,
+  "lastVerifiedYear": 2026,
+  "summary": "Il personale ATA matura 32 giorni lavorativi di ferie (su 6 gg/sett) oltre 3 anni di servizio, oppure 30 giorni fino a 3 anni (su 5 gg/sett: 28 o 26 giorni). Sono dovute inoltre 4 giornate di festività soppresse. Le ore eccedenti possono essere convertite in riposi compensativi.",
+  "formula": "Su 6 gg/sett: 32 gg (>3 anni) / 30 gg (<=3 anni). Su 5 gg/sett: 28 gg (>3 anni) / 26 gg (<=3 anni). Riproporzionato per TD: (giorni contratto / 360) × spettanza annua.",
+  "appliesTo": ["ATA"],
+  "contractTypes": ["TI", "TD_30_06", "TD_31_08", "SUPPLENZA_BREVE"],
+  "rulesByContract": {
+    "TI": "Almeno 15 giorni continuativi tra 1° luglio e 31 agosto. Eventuali residui per esigenze di servizio vanno fruiti entro il 30 aprile dell'anno successivo.",
+    "TD_30_06": "Proporzionali ai giorni di servizio. Fruibili compatibilmente con le esigenze dell'istituto; la parte non goduta per esigenze di servizio viene liquidata.",
+    "TD_31_08": "Spettanza annua completa proporzionale ai 12 mesi (30/32 gg su 6 giorni o 26/28 gg su 5 giorni).",
+    "SUPPLENZA_BREVE": "Proporzionale ai giorni lavorati nel contratto; monetizzazione dell'eventuale residuo non goduto."
+  },
+  "clarifyingQuestion": "Lavori su 5 o 6 giorni settimanali, e hai contratto TI, TD 30/06, TD 31/08 o supplenza breve?",
+  "qa": [
+    {
+      "question": "Quante ferie ha il personale ATA su 5 giorni settimanali?",
+      "answer": "26 giorni lavorativi fino a 3 anni di servizio, 28 giorni lavorativi oltre i 3 anni di servizio, più 4 festività soppresse."
+    },
+    {
+      "question": "Entro quando vanno godute le ferie residue ATA?",
+      "answer": "Di regola entro il 30 aprile dell'anno scolastico successivo se non godute per motivate esigenze di servizio o malattia.",
+      "appliesToContract": "TI"
+    }
+  ],
+  "keywords": ["ata", "ferie ata", "5 giorni", "6 giorni", "riposi compensativi", "festività soppresse"],
+  "effective": true
+}

@@ -1,0 +1,32 @@
+{
+  "id": "legge_104_1992_permessi",
+  "title": "Permessi retribuiti per assistenza disabilità (Legge 104)",
+  "source": "Legge 5 febbraio 1992, n. 104 · D.Lgs. 105/2022",
+  "article": "Art. 33, comma 3",
+  "aranReference": "ARAN CFL_198 / SCU_093",
+  "year": 2022,
+  "lastVerifiedYear": 2026,
+  "summary": "I lavoratori che assistono familiari con disabilità grave (Art. 3, comma 3) hanno diritto a 3 giorni di permesso mensile retribuito, coperti da contribuzione figurativa. Dal 2022 è abolito il referente unico: più familiari possono fruire alternativamente dei 3 giorni complessivi mensili per lo stesso assistito.",
+  "formula": "Full-time: 3 giorni/mese retribuiti al 100%. Part-time verticale: riproporzionato = (gg lavorati/sett ÷ 5 o 6) × 3 (arrotondato).",
+  "appliesTo": ["DOCENTE", "ATA"],
+  "contractTypes": ["TI", "TD_30_06", "TD_31_08", "SUPPLENZA_BREVE"],
+  "rulesByContract": {
+    "TI": "3 giorni al mese retribuiti al 100%, validi ai fini ferie, tredicesima e anzianità di servizio.",
+    "TD_30_06": "3 giorni al mese retribuiti al 100% per tutta la durata del contratto.",
+    "TD_31_08": "3 giorni al mese retribuiti al 100% per tutta la durata del contratto.",
+    "SUPPLENZA_BREVE": "Spettano anche sulle supplenze brevi, in proporzione ai giorni del mese effettivamente coperti da contratto (in caso di frazionamento del mese)."
+  },
+  "qa": [
+    {
+      "question": "I permessi Legge 104 riducono ferie o tredicesima?",
+      "answer": "No, i permessi ex Art. 33 comma 3 sono interamente retribuiti e non incidono su ferie, tredicesima né anzianità."
+    },
+    {
+      "question": "I supplenti brevi hanno diritto alla 104?",
+      "answer": "Sì, ne hanno diritto con proporzionamento se il contratto copre solo una parte del mese.",
+      "appliesToContract": "SUPPLENZA_BREVE"
+    }
+  ],
+  "keywords": ["104", "disabilità", "permessi mensili", "caregiver", "referente unico", "part-time"],
+  "effective": true
+}

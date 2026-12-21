@@ -4,13 +4,13 @@ import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountBalanceWallet
 import androidx.compose.material.icons.filled.WorkspacePremium
+import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Work
 import androidx.compose.material.icons.outlined.AccountBalanceWallet
 import androidx.compose.material.icons.outlined.WorkspacePremium
+import androidx.compose.material.icons.outlined.GridView
 import androidx.compose.material.icons.outlined.Home
-import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Work
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.nunziotech.koradest.R
@@ -43,6 +43,12 @@ data object ProfileRoute
 
 @Serializable
 data object PrivacyRoute
+
+@Serializable
+data object MoreRoute
+
+@Serializable
+data object SchoolLawsRoute
 
 @Serializable
 data object FamilyHubRoute
@@ -87,5 +93,5 @@ enum class TopLevelDestination(
     NOIPA(NoipaRoute, R.string.nav_noipa, Icons.Outlined.Work, Icons.Filled.Work),
     BUDGET(BudgetRoute, R.string.nav_budget, Icons.Outlined.AccountBalanceWallet, Icons.Filled.AccountBalanceWallet),
     CAREER(CareerRoute, R.string.nav_career, Icons.Outlined.WorkspacePremium, Icons.Filled.WorkspacePremium),
-    PRIVACY(PrivacyRoute, R.string.nav_privacy, Icons.Outlined.Settings, Icons.Filled.Settings),
+    PRIVACY(MoreRoute, R.string.nav_more, Icons.Outlined.GridView, Icons.Filled.GridView),
 }

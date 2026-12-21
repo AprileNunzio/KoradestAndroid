@@ -1,0 +1,38 @@
+{
+  "id": "ccnl_2019_2021_malattia",
+  "title": "Assenza per malattia, comporto e fasce retributive",
+  "source": "CCNL Istruzione e Ricerca 2019-2021 / CCNL 2007",
+  "article": "Art. 17 CCNL 2007 · Art. 71 D.L. 112/2008",
+  "aranReference": "ARAN SCU_027 / SCU_089",
+  "year": 2024,
+  "lastVerifiedYear": 2026,
+  "summary": "La malattia tutela la conservazione del posto (comporto) e prevede fasce retributive decrescenti nel triennio. Nei primi 10 giorni di ogni evento di malattia si applica la trattenuta Brunetta sugli elementi accessori (RPD/CIA), salvo ricovero ospedaliero, day hospital o gravi patologie.",
+  "formula": "TI: 9 mesi 100% + 3 mesi 90% + 6 mesi 50% (+18 mesi non retribuiti). TD 30/06 o 31/08: 1 mese 100% + 2 mesi 50% + 6 mesi 0% (totale 9 mesi nel triennio). Supplenza breve: max 30 gg/anno scolastico al 50%.",
+  "appliesTo": ["DOCENTE", "ATA"],
+  "contractTypes": ["TI", "TD_30_06", "TD_31_08", "SUPPLENZA_BREVE"],
+  "rulesByContract": {
+    "TI": "Conservazione del posto 18 mesi nel triennio mobile (primi 9 al 100%, successivi 3 al 90%, ultimi 6 al 50%). Ulteriori 18 mesi senza retribuzione per casi gravi.",
+    "TD_30_06": "Conservazione del posto fino a 9 mesi nel triennio: 1° mese al 100%, 2° e 3° mese al 50%, dal 4° al 9° mese senza retribuzione ma valido per la conservazione.",
+    "TD_31_08": "Conservazione del posto fino a 9 mesi nel triennio: 1° mese al 100%, 2° e 3° mese al 50%, dal 4° al 9° mese senza retribuzione.",
+    "SUPPLENZA_BREVE": "Limite di 30 giorni ad anno scolastico retribuiti al 50%. Oltre i 30 giorni si perde il diritto alla conservazione del posto sul singolo contratto."
+  },
+  "clarifyingQuestion": "Per calcolare correttamente comporto e retribuzione della malattia, che contratto hai? (Tempo indeterminato, TD 30/06, TD 31/08 o Supplenza breve)",
+  "qa": [
+    {
+      "question": "Quanti giorni di malattia ho con supplenza breve?",
+      "answer": "Con supplenza breve o saltuaria hai fino a 30 giorni per anno scolastico, retribuiti al 50% (con trattenuta sugli accessori nei primi 10 giorni salvo eccezioni).",
+      "appliesToContract": "SUPPLENZA_BREVE"
+    },
+    {
+      "question": "Come si calcola il comporto di malattia per il ruolo?",
+      "answer": "Si sommano tutte le assenze per malattia effettuate nei 3 anni precedenti al nuovo evento (triennio mobile). Limite: 18 mesi (9 al 100%, 3 al 90%, 6 al 50%).",
+      "appliesToContract": "TI"
+    },
+    {
+      "question": "La decurtazione Brunetta si applica sempre nei primi 10 giorni?",
+      "answer": "Sì, su RPD/CIA per i primi 10 giorni di ogni singolo evento, tranne in caso di ricovero ospedaliero, day hospital, infortunio sul lavoro o gravi patologie con terapie salvavita."
+    }
+  ],
+  "keywords": ["malattia", "comporto", "visita fiscale", "brunetta", "decurtazione", "gravi patologie", "triennio mobile"],
+  "effective": true
+}

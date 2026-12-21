@@ -1,0 +1,19 @@
+{
+  "id": "ccnl_permessi_brevi_recupero",
+  "title": "Permessi brevi e recupero orario",
+  "source": "CCNL Istruzione e Ricerca 2007/2021",
+  "article": "Art. 16 CCNL 2007",
+  "aranReference": "ARAN SCU_033",
+  "year": 2007,
+  "lastVerifiedYear": 2026,
+  "summary": "Il personale può richiedere permessi brevi per esigenze personali fino a metà dell'orario giornaliero di servizio (max 2 ore per i docenti). Non possono superare in totale l'orario settimanale del docente (18/24/25 ore) o le 36 ore annue per il personale ATA.",
+  "formula": "Limite giornaliero: max 50% orario del giorno (docenti: max 2 ore). Recupero: entro 2 mesi lavorativi in base alle esigenze della scuola.",
+  "appliesTo": ["DOCENTE", "ATA"],
+  "contractTypes": ["TI", "TD_30_06", "TD_31_08", "SUPPLENZA_BREVE"],
+  "rulesByRole": {
+    "DOCENTE": "Max 2 ore/giorno, limite annuo pari all'orario settimanale di insegnamento (es. 18 ore alle secondarie). Recupero in supplenze brevi entro 2 mesi.",
+    "ATA": "Max metà orario giornaliero, limite 36 ore annue. Recupero concordato con il DSGA entro 2 mesi."
+  },
+  "keywords": ["permessi brevi", "recupero", "2 ore", "36 ore", "art 16"],
+  "effective": true
+}

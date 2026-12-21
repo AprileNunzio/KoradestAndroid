@@ -1,0 +1,13 @@
+{
+  "id": "d_lgs_81_2008_sicurezza_scuola",
+  "title": "Sicurezza sul lavoro, formazione e sorveglianza sanitaria",
+  "source": "D.Lgs. 81/2008 · Accordo Stato-Regioni",
+  "article": "Art. 18, 37, 41 D.Lgs. 81/2008",
+  "year": 2008,
+  "lastVerifiedYear": 2026,
+  "summary": "La scuola rientra nel rischio medio: la formazione obbligatoria è di 4 ore (generale) + 8 ore (specifica) per un totale di 12 ore, con aggiornamento quinquennale di 6 ore. Prevede medico competente, sorveglianza sanitaria, RLS e figure preposte/emergenza.",
+  "appliesTo": ["DOCENTE", "ATA"],
+  "contractTypes": ["TI", "TD_30_06", "TD_31_08", "SUPPLENZA_BREVE"],
+  "keywords": ["sicurezza", "d.lgs 81", "formazione", "12 ore", "sorveglianza sanitaria", "rls", "preposto"],
+  "effective": true
+}

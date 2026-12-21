@@ -1,6 +1,7 @@
 plugins {
     alias(libs.plugins.koradest.android.library)
     alias(libs.plugins.koradest.android.hilt)
+    alias(libs.plugins.kotlin.serialization)
 }
 
 android {

@@ -1,0 +1,20 @@
+{
+  "id": "ccnl_dsu_permessi_studio_150_ore",
+  "title": "Permessi diritto allo studio (150 ore)",
+  "source": "D.P.R. 395/1988 · CIR regionali",
+  "article": "Art. 3 D.P.R. 395/1988",
+  "aranReference": "ARAN SCU_078",
+  "year": 2024,
+  "lastVerifiedYear": 2026,
+  "summary": "Consentono fino a 150 ore annue di permesso retribuito per la frequenza di corsi universitari, abilitazioni, TFA sostegno, master o corsi statali. La domanda va presentata all'USR/Ambito Territoriale entro il 15 novembre dell'anno precedente. Contingente pari al 3% della dotazione organica provinciale.",
+  "formula": "Full-time: 150 ore/anno solare. Part-time o TD con orario ridotto: (ore settimanali ÷ orario pieno) × 150.",
+  "appliesTo": ["DOCENTE", "ATA"],
+  "contractTypes": ["TI", "TD_30_06", "TD_31_08"],
+  "rulesByContract": {
+    "TI": "150 ore intere su base annua (riproporzionate se part-time).",
+    "TD_30_06": "Ammessi secondo molti CIR regionali, riproporzionate alla durata e all'orario del contratto.",
+    "TD_31_08": "Ammessi con proporzionamento se part-time."
+  },
+  "keywords": ["150 ore", "diritto allo studio", "permessi studio", "15 novembre", "tfa", "master"],
+  "effective": true
+}
