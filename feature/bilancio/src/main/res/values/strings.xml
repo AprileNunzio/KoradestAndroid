@@ -543,4 +543,8 @@
         <item quantity="one">Ogni %1$d mese</item>
         <item quantity="other">Ogni %1$d mesi</item>
     </plurals>
+    <string name="budget_due_skip">Salta</string>
+    <string name="budget_month_dues">Scadenze del mese</string>
+    <string name="budget_status_to_pay">Da pagare</string>
+    <string name="budget_status_to_receive">Da incassare</string>
 </resources>

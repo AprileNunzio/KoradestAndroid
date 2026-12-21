@@ -134,7 +134,7 @@ class BudgetViewModelTest {
     }
 
     @Test
-    fun repeatingExpenseIsRecordedOnceAndPlannedFromTheNextDate() = runTest {
+    fun repeatingExpenseIsNeverAutoPaidAndStartsFromTheChosenDate() = runTest {
         val planned = slot<PlannedItem>()
         coEvery { saveEntry(any()) } returns Outcome.Success(Unit)
         coEvery { savePlanned(capture(planned)) } returns Outcome.Success(Unit)
@@ -143,8 +143,9 @@ class BudgetViewModelTest {
         model.type("500")
         model.choose(BudgetCategory.RENT_MORTGAGE, Frequency.MONTHLY)
         model.onEvent(BudgetEvent.SaveDraft)
-        coVerify(exactly = 1) { saveEntry(any()) }
-        assertEquals(LocalDate.of(2026, 12, 20), planned.captured.nextDue)
+        coVerify(exactly = 0) { saveEntry(any()) }
+        assertEquals(LocalDate.of(2026, 11, 20), planned.captured.nextDue)
+        assertEquals(0, planned.captured.settled)
     }
 
     @Test

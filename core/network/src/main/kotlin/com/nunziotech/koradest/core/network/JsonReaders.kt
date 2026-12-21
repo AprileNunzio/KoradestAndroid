@@ -3,8 +3,6 @@ package com.nunziotech.koradest.core.network
 import java.math.BigDecimal
 import java.math.RoundingMode
 import java.time.LocalDate
-import java.time.format.DateTimeFormatter
-import java.time.format.DateTimeParseException
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
@@ -34,21 +32,22 @@ internal fun JsonObject.obj(vararg keys: String): JsonObject? =
 
 internal val JsonElement.asObject: JsonObject? get() = this as? JsonObject
 
-private val ItalianDate: DateTimeFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy")
+private val IsoDatePattern = Regex("^(\\d{4})-(\\d{1,2})-(\\d{1,2})(?:[T ].*)?$")
+private val ItalianDatePattern = Regex("^(\\d{1,2})[/.\\-](\\d{1,2})[/.\\-](\\d{4})(?:[T ,].*)?$")
+private val CompactDatePattern = Regex("^(\\d{4})(\\d{2})(\\d{2})$")
 
 internal fun parseDate(raw: String?): LocalDate? {
     if (raw.isNullOrBlank()) return null
     val value = raw.trim()
+    val (year, month, day) = (
+        IsoDatePattern.matchEntire(value)?.destructured?.let { (y, m, d) -> Triple(y, m, d) }
+            ?: ItalianDatePattern.matchEntire(value)?.destructured?.let { (d, m, y) -> Triple(y, m, d) }
+            ?: CompactDatePattern.matchEntire(value)?.destructured?.let { (y, m, d) -> Triple(y, m, d) }
+        ) ?: return null
     return try {
-        when {
-            value.length >= 10 && value[4] == '-' -> LocalDate.parse(value.substring(0, 10))
-            value.length >= 10 && value[2] == '/' -> LocalDate.parse(value.substring(0, 10), ItalianDate)
-            value.all { it.isDigit() } && value.length == 8 -> LocalDate.parse(value, DateTimeFormatter.BASIC_ISO_DATE)
-            else -> null
-        }
-    } catch (_: DateTimeParseException) {
+        LocalDate.of(year.toInt(), month.toInt(), day.toInt())
+    } catch (_: java.time.DateTimeException) {
         null
     }
 }
-
 internal fun BigDecimal.toCents(): Long = setScale(2, RoundingMode.HALF_EVEN).movePointRight(2).longValueExact()

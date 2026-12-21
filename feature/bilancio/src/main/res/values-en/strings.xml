@@ -543,4 +543,8 @@
         <item quantity="one">Every %1$d month</item>
         <item quantity="other">Every %1$d months</item>
     </plurals>
+    <string name="budget_due_skip">Skip</string>
+    <string name="budget_month_dues">Due this month</string>
+    <string name="budget_status_to_pay">To pay</string>
+    <string name="budget_status_to_receive">To receive</string>
 </resources>

@@ -195,6 +195,15 @@ class SettleDueUseCase @Inject constructor(
 
     suspend fun skip(dueId: String): Outcome<Unit> {
         val plan = plans.observe().first()
+        val prefix = dueId.substringBefore(':', "")
+        if (prefix != LeasePrefix) {
+            if (prefix == LoanPrefix || prefix == CardPrefix) return missing()
+            val item = plan.items.firstOrNull { it.id == dueId } ?: return missing()
+            if (item.nextDue == null) return missing()
+            return plans.update { current ->
+                current.copy(items = current.items.map { if (it.id == item.id) it.copy(settled = it.settled + 1) else it })
+            }
+        }
         val lease = plan.leases.firstOrNull { it.id == dueId.substringAfter(':') } ?: return missing()
         return plans.update { current ->
             current.copy(

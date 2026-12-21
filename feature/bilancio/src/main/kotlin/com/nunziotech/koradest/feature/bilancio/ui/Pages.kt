@@ -312,8 +312,16 @@ internal fun DueRow(due: DueItem, today: LocalDate, hidden: Boolean, onEvent: (B
     ) {
         val id = due.plannedId
         if (id != null && due.settleable) {
-            ExpressiveFilledTonalButton(onClick = { onEvent(BudgetEvent.Settle(id)) }) {
-                Text(stringResource(if (income) R.string.budget_mark_received else R.string.budget_mark_paid))
+            Column(horizontalAlignment = Alignment.End) {
+                ExpressiveFilledTonalButton(onClick = { onEvent(BudgetEvent.Settle(id)) }) {
+                    Text(stringResource(if (income) R.string.budget_mark_received else R.string.budget_mark_paid))
+                }
+                val skippable = !id.startsWith("loan:") && !id.startsWith("card:")
+                if (skippable) {
+                    com.nunziotech.koradest.core.designsystem.component.ExpressiveTextButton(
+                        onClick = { onEvent(BudgetEvent.SkipDue(id)) },
+                    ) { Text(stringResource(R.string.budget_due_skip)) }
+                }
             }
         } else if (id == null) {
             Pill(stringResource(R.string.budget_expected), Accent.PRIMARY)
@@ -392,8 +400,17 @@ internal fun LazyListScope.movementsPage(
             )
         }
     }
+    val monthDues = state.monthDues.filter { state.filter == null || it.category.type == state.filter }
+    if (monthDues.isNotEmpty()) {
+        item(key = "month-dues-title") {
+            GroupTitle(stringResource(R.string.budget_month_dues), Modifier.semantics { heading() })
+        }
+        items(monthDues.size, key = { "month-due-$it-${monthDues[it].plannedId}-${monthDues[it].date}" }) { index ->
+            DueRow(monthDues[index], state.today, state.amountsHidden, onEvent)
+        }
+    }
     val entries = state.monthEntries
-    if (entries.isEmpty()) {
+    if (entries.isEmpty() && monthDues.isEmpty()) {
         item(key = "empty") { Explanation(stringResource(R.string.budget_no_movements)) }
     }
     entries.groupBy { it.entry.date }.forEach { (date, ofDay) ->

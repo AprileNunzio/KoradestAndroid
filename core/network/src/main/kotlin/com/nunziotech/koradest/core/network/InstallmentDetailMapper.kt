@@ -138,7 +138,7 @@ internal object InstallmentDetailMapper {
             val rowContract = refs.getOrNull(0)
             val rowRata = refs.getOrNull(1)
             (contractId.isBlank() || rowContract == contractId) && (rowRata == null || rowRata == periodKey)
-        } ?: rows.first()
+        } ?: rows.singleOrNull() ?: return null
         return TableRowSummary(
             contractCode = SchoolPayrollParser.clean(matched.cell(0)),
             periodStart = parseDate(SchoolPayrollParser.clean(matched.cell(1))),

@@ -168,6 +168,10 @@ class BudgetViewModel @Inject constructor(
             history = history,
             advice = FamilyBudget.advice(thisMonth, history, latest.plan, today),
             upcoming = (FamilyBudget.dueItems(latest.plan, limit) + cardDues + expected).sortedBy { it.date },
+            monthDues = FamilyBudget.dueItems(latest.plan, current.month.atEndOfMonth()).filter { due ->
+                val dueMonth = YearMonth.from(due.date)
+                dueMonth == current.month || (current.month == currentMonth && dueMonth < currentMonth)
+            },
             noipaToRecord = noipaToRecord,
             ignoredNoipaCredits = ignoredNoipaCredits,
             tax730 = tax730,
@@ -409,11 +413,7 @@ class BudgetViewModel @Inject constructor(
             when {
                 draft.target == DraftTarget.PLANNED -> savePlanned(planned(draft, category, description, 0))
                 draft.frequency == Frequency.ONCE -> record(draft, entry(draft, category, description, false))
-                draft.date.isAfter(today) -> savePlanned(planned(draft, category, description, 0))
-                else -> {
-                    val recorded = record(draft, entry(draft, category, description, true))
-                    if (recorded is Outcome.Failure) recorded else savePlanned(planned(draft, category, description, 1))
-                }
+                else -> savePlanned(planned(draft, category, description, 0))
             }
         }
     }

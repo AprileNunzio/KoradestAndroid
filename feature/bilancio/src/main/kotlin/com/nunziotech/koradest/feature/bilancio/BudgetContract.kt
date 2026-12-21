@@ -106,6 +106,7 @@ data class BudgetUiState(
     val history: List<MonthFlow> = emptyList(),
     val advice: List<BudgetAdvice> = emptyList(),
     val upcoming: List<DueItem> = emptyList(),
+    val monthDues: List<DueItem> = emptyList(),
     val noipaToRecord: List<com.nunziotech.koradest.core.domain.calc.NoipaCreditProposal> = emptyList(),
     val ignoredNoipaCredits: List<com.nunziotech.koradest.core.domain.calc.NoipaCreditProposal> = emptyList(),
     val tax730: com.nunziotech.koradest.core.domain.calc.Tax730Summary? = null,
