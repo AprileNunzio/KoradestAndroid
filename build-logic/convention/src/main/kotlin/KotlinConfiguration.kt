@@ -14,6 +14,7 @@ internal fun Project.configureKotlinCompiler() {
             allWarningsAsErrors.set(true)
             freeCompilerArgs.addAll(
                 "-Xjsr305=strict",
+                "-Xreturn-value-checker=disable",
             )
         }
     }
