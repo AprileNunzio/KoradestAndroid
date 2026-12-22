@@ -581,8 +581,10 @@ private fun PendingPaymentsList(
 
 private fun pendingInstallmentKey(period: YearMonth): String = "inst:$period"
 
-private fun pendingPaymentKey(payment: SchoolPayment): String =
-    "pay:${payment.paidIn}|${payment.competence}|${payment.amountCents}|${payment.reference?.orderNumber.orEmpty()}"
+private fun pendingPaymentKey(payment: SchoolPayment): String {
+    val ref = payment.reference?.let { "${it.enrolment}-${it.installment}-${it.emission}" }.orEmpty()
+    return "pay:${payment.paidIn}|${payment.competence}|${payment.amountCents}|$ref"
+}
 
 private fun pendingAnnouncedKey(announced: UpcomingPayment): String =
     "ann:${announced.installment}|${announced.orderNumber}|${announced.netCents}"
