@@ -11,7 +11,7 @@ class SchoolLawScannerTest {
     @Test
     fun loadsAllIndependentLawFilesAndBuildsTernaryTree() {
         val docs = SchoolLawScanner.loadBuiltInCatalog()
-        assertEquals(44, docs.size)
+        assertEquals(50, docs.size)
         val tree = SchoolLawScanner.buildTernaryTree(docs)
         assertEquals(3, tree.size)
         val malattia = SchoolLawScanner.classify(docs.first { it.id.contains("malattia") && !it.id.contains("bambino") })
