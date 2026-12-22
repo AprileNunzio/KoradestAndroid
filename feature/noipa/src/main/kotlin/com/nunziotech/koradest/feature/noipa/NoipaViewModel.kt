@@ -53,6 +53,7 @@ class NoipaViewModel @Inject constructor(
     observeConsents: ObserveConsentsUseCase,
     observeSettings: ObserveSettingsUseCase,
     observeLeave: com.nunziotech.koradest.core.domain.usecase.ObserveLeaveAndNaspiUseCase,
+    observeSchoolProfile: com.nunziotech.koradest.core.domain.usecase.ObserveSchoolProfileUseCase,
     scoring: ScoringApi,
     private val updateSettings: UpdateSettingsUseCase,
     private val captureSession: CaptureNoipaSessionUseCase,
@@ -77,8 +78,8 @@ class NoipaViewModel @Inject constructor(
     init {
         val today = LocalDate.now(clock)
         viewModelScope.launch {
-            combine(observeNoipa(), observeArchive(), scoring.observe()) { snapshot, archive, career ->
-                val derived = NoipaDerivedData.compute(snapshot, archive, today)
+            combine(observeNoipa(), observeArchive(), scoring.observe(), observeSchoolProfile()) { snapshot, archive, career, profile ->
+                val derived = NoipaDerivedData.compute(snapshot, archive, today, profile)
                 val permanent = isPermanentStaff(career, archive, derived.contracts)
                 Triple(snapshot, archive, derived to permanent)
             }.flowOn(computation).collect { (snapshot, archive, computed) ->

@@ -84,6 +84,9 @@ import com.nunziotech.koradest.core.designsystem.theme.Dimensions
 import com.nunziotech.koradest.core.designsystem.theme.FittedSingleLineText
 import com.nunziotech.koradest.core.designsystem.theme.Spacing
 import com.nunziotech.koradest.core.designsystem.theme.isLargeFontScale
+import com.nunziotech.koradest.core.domain.calc.ContractEstimateConfidence
+import com.nunziotech.koradest.core.domain.calc.ContractEstimateSource
+import com.nunziotech.koradest.core.domain.calc.ContractPaymentEstimate
 import com.nunziotech.koradest.core.domain.calc.PayslipAnalyzer
 import com.nunziotech.koradest.core.domain.calc.SchoolPayment
 import com.nunziotech.koradest.core.model.PaymentDetail
@@ -260,12 +263,17 @@ private fun PendingPaymentsList(
     val pendingInstallments = remember(derived.pendingInstallments, ignored) {
         derived.pendingInstallments.filterNot { pendingInstallmentKey(it.period) in ignored }
     }
+    val contractEstimates = remember(derived.contractPaymentEstimates, ignored) {
+        derived.contractPaymentEstimates.filterNot { it.key in ignored }
+    }
     val hasStandalonePayments = uncreditedPayments.isNotEmpty() ||
         uncreditedAnnounced.isNotEmpty() ||
         uncreditedPayslips.isNotEmpty()
-    val hasVisibleItems = hasStandalonePayments || pendingInstallments.isNotEmpty()
+    val hasOfficialItems = hasStandalonePayments || pendingInstallments.isNotEmpty()
+    val hasVisibleItems = hasOfficialItems || contractEstimates.isNotEmpty()
     var pendingIgnore by remember { mutableStateOf<Pair<String, String>?>(null) }
     var confirmStep by remember { mutableIntStateOf(0) }
+    var selectedEstimate by remember { mutableStateOf<ContractPaymentEstimate?>(null) }
 
     ScreenScaffold(
         title = stringResource(R.string.noipa_pending_payments_title),
@@ -322,14 +330,16 @@ private fun PendingPaymentsList(
                             }
                         }
                     } else {
-                        item(key = "pending-summary") {
-                            PendingSummaryCard(
-                                state = state,
-                                hidden = hidden,
-                            )
-                        }
-                        item(key = "pending-hint") {
-                            Explanation(stringResource(R.string.noipa_pending_payments_hint))
+                        if (hasOfficialItems) {
+                            item(key = "pending-summary") {
+                                PendingSummaryCard(
+                                    state = state,
+                                    hidden = hidden,
+                                )
+                            }
+                            item(key = "pending-hint") {
+                                Explanation(stringResource(R.string.noipa_pending_payments_hint))
+                            }
                         }
                         item(key = "pending-swipe-hint") {
                             Text(
@@ -513,6 +523,47 @@ private fun PendingPaymentsList(
                                 }
                             }
                         }
+
+                        if (!hasOfficialItems && contractEstimates.isNotEmpty()) {
+                            item(key = "only-estimates-banner") {
+                                Explanation(stringResource(R.string.noipa_pending_only_estimates_banner))
+                            }
+                        }
+
+                        if (contractEstimates.isNotEmpty()) {
+                            item(key = "group-contract-estimates") {
+                                HelpGroupTitle(
+                                    text = stringResource(R.string.noipa_pending_group_contract_estimates),
+                                    help = HelpText(
+                                        title = stringResource(R.string.noipa_pending_group_contract_estimates),
+                                        body = stringResource(R.string.noipa_pending_group_contract_estimates_help_body),
+                                        why = stringResource(R.string.noipa_pending_group_contract_estimates_help_why),
+                                    ),
+                                    trailing = contractEstimates.sumOf { it.estimatedNetCents }
+                                        .takeIf { it > 0L }
+                                        ?.let { "~ ${formatAmount(it, hidden)}" },
+                                )
+                            }
+                            items(
+                                items = contractEstimates,
+                                key = { it.key },
+                                contentType = { "contract_estimate_row" },
+                            ) { estimate ->
+                                val label = "${monthTitle(estimate.period)} (${estimate.contractLabel})"
+                                SwipeToIgnoreRow(
+                                    onSwipeIgnore = {
+                                        pendingIgnore = estimate.key to label
+                                        confirmStep = 1
+                                    },
+                                ) {
+                                    ContractEstimateRow(
+                                        estimate = estimate,
+                                        hidden = hidden,
+                                        onClick = { selectedEstimate = estimate },
+                                    )
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -578,6 +629,159 @@ private fun PendingPaymentsList(
             },
         )
     }
+
+    selectedEstimate?.let { estimate ->
+        ContractEstimateDetailDialog(
+            estimate = estimate,
+            hidden = hidden,
+            onDismiss = { selectedEstimate = null },
+        )
+    }
+}
+
+@Composable
+private fun ContractEstimateRow(
+    estimate: ContractPaymentEstimate,
+    hidden: Boolean,
+    onClick: () -> Unit,
+) {
+    val sourceLabel = contractEstimateSourceLabel(estimate.source)
+    val confidenceLabel = contractEstimateConfidenceLabel(estimate.confidence)
+    val payDateText = shortDate(estimate.expectedPayDate)
+    val paySentence = if (estimate.isShortSubstitution) {
+        stringResource(R.string.noipa_contract_est_pay_date_short, payDateText)
+    } else {
+        stringResource(R.string.noipa_contract_est_pay_date, payDateText)
+    }
+    val periodRange = stringResource(
+        R.string.noipa_contract_est_period_days,
+        shortDate(estimate.periodStart),
+        shortDate(estimate.periodEnd),
+        estimate.workedDays,
+        estimate.monthDays,
+    )
+    val accent = when (estimate.confidence) {
+        ContractEstimateConfidence.HIGH -> Accent.PRIMARY
+        ContractEstimateConfidence.MEDIUM -> Accent.SECONDARY
+        ContractEstimateConfidence.LOW -> Accent.TERTIARY
+    }
+    ListRow(
+        icon = Icons.Filled.Schedule,
+        accent = accent,
+        title = monthTitle(estimate.period),
+        subtitle = "${estimate.contractLabel}\n$periodRange\n$paySentence",
+        highlight = "$sourceLabel · $confidenceLabel",
+        onClick = onClick,
+        stackTrailingOnLargeFont = true,
+        trailing = {
+            Column(horizontalAlignment = Alignment.End) {
+                Text(
+                    text = "~ ${formatAmount(estimate.estimatedNetCents, hidden)}",
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+            }
+            Icon(
+                imageVector = Icons.Filled.ChevronRight,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        },
+    )
+}
+
+@Composable
+private fun ContractEstimateDetailDialog(
+    estimate: ContractPaymentEstimate,
+    hidden: Boolean,
+    onDismiss: () -> Unit,
+) {
+    val deductions = (estimate.estimatedGrossCents - estimate.estimatedNetCents).coerceAtLeast(0L)
+    val hoursText = estimate.actualHours?.let {
+        val actual = if (it % 1.0 == 0.0) {
+            it.toInt().toString()
+        } else {
+            String.format(java.util.Locale.getDefault(), "%.1f", it)
+        }
+        val full = if (estimate.fullHours % 1.0 == 0.0) {
+            estimate.fullHours.toInt().toString()
+        } else {
+            String.format(java.util.Locale.getDefault(), "%.1f", estimate.fullHours)
+        }
+        "${actual}h / ${full}h"
+    } ?: "—"
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.noipa_contract_est_detail_title)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(Spacing.Xs)) {
+                Text(
+                    text = "${monthTitle(estimate.period)} · ${estimate.contractLabel}",
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                )
+                DetailStatLine(stringResource(R.string.noipa_contract_est_detail_gross), formatAmount(estimate.estimatedGrossCents, hidden))
+                DetailStatLine(stringResource(R.string.noipa_contract_est_detail_deductions), "− ${formatAmount(deductions, hidden)}")
+                DetailStatLine(stringResource(R.string.noipa_contract_est_detail_net), "~ ${formatAmount(estimate.estimatedNetCents, hidden)}", emphasized = true)
+                DetailStatLine(stringResource(R.string.noipa_contract_est_detail_days), "${estimate.workedDays} / ${estimate.monthDays}")
+                DetailStatLine(stringResource(R.string.noipa_contract_est_detail_hours), hoursText)
+                DetailStatLine(
+                    stringResource(R.string.noipa_contract_est_detail_source),
+                    "${contractEstimateSourceLabel(estimate.source)} (${contractEstimateConfidenceLabel(estimate.confidence)})",
+                )
+                Text(
+                    text = stringResource(R.string.noipa_contract_est_detail_disclaimer),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = Spacing.Xs),
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.noipa_contract_est_close))
+            }
+        },
+    )
+}
+
+@Composable
+private fun DetailStatLine(
+    label: String,
+    value: String,
+    emphasized: Boolean = false,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Text(
+            text = value,
+            style = if (emphasized) MaterialTheme.typography.titleSmall else MaterialTheme.typography.bodyMedium,
+            fontWeight = if (emphasized) FontWeight.Bold else FontWeight.Medium,
+        )
+    }
+}
+
+@Composable
+private fun contractEstimateSourceLabel(source: ContractEstimateSource): String = when (source) {
+    ContractEstimateSource.CONTRACT_INSTALLMENT_GROSS -> stringResource(R.string.noipa_contract_est_source_gross)
+    ContractEstimateSource.PAYSLIP_MEDIAN_PRORATED -> stringResource(R.string.noipa_contract_est_source_payslips)
+    ContractEstimateSource.CCNL_TABLE_ESTIMATE -> stringResource(R.string.noipa_contract_est_source_ccnl)
+}
+
+@Composable
+private fun contractEstimateConfidenceLabel(confidence: ContractEstimateConfidence): String = when (confidence) {
+    ContractEstimateConfidence.HIGH -> stringResource(R.string.noipa_contract_est_confidence_high)
+    ContractEstimateConfidence.MEDIUM -> stringResource(R.string.noipa_contract_est_confidence_medium)
+    ContractEstimateConfidence.LOW -> stringResource(R.string.noipa_contract_est_confidence_low)
 }
 
 private fun pendingInstallmentKey(period: YearMonth): String = "inst:$period"

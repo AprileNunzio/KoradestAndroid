@@ -150,6 +150,11 @@ class MainActivity : FragmentActivity() {
         viewModel.onForegrounded()
     }
 
+    override fun onResume() {
+        super.onResume()
+        appUpdates.resumeIfNeeded(this)
+    }
+
     override fun onStop() {
         if (!isChangingConfigurations) viewModel.onBackgrounded()
         super.onStop()

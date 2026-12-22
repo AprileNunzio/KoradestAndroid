@@ -647,4 +647,26 @@
     <string name="noipa_pending_ignore_continue">Continue</string>
     <string name="noipa_pending_ignore_confirm">Ignore installment</string>
     <string name="noipa_pending_ignore_cancel">Cancel</string>
+    <string name="noipa_pending_group_contract_estimates">Contract estimates</string>
+    <string name="noipa_pending_group_contract_estimates_help_body">Months covered by your active or upcoming school contracts for which NoiPA has not yet issued an installment, payment, or payslip.</string>
+    <string name="noipa_pending_group_contract_estimates_help_why">This forecast is kept separate from official NoiPA totals to help plan upcoming months without double counting.</string>
+    <string name="noipa_pending_only_estimates_banner">No official installments pending on NoiPA. Below are estimates based on your active contracts.</string>
+    <string name="noipa_contract_est_source_gross">From contract gross</string>
+    <string name="noipa_contract_est_source_payslips">From payslip history</string>
+    <string name="noipa_contract_est_source_ccnl">From CCNL table</string>
+    <string name="noipa_contract_est_confidence_high">High confidence</string>
+    <string name="noipa_contract_est_confidence_medium">Medium confidence</string>
+    <string name="noipa_contract_est_confidence_low">Indicative estimate</string>
+    <string name="noipa_contract_est_period_days">%1$s → %2$s · %3$d/%4$d days</string>
+    <string name="noipa_contract_est_pay_date">Estimated credit: %1$s</string>
+    <string name="noipa_contract_est_pay_date_short">Estimated special issue: %1$s</string>
+    <string name="noipa_contract_est_detail_title">Contract estimate details</string>
+    <string name="noipa_contract_est_detail_gross">Estimated gross</string>
+    <string name="noipa_contract_est_detail_net">Estimated net</string>
+    <string name="noipa_contract_est_detail_deductions">Estimated deductions</string>
+    <string name="noipa_contract_est_detail_hours">Hours considered</string>
+    <string name="noipa_contract_est_detail_days">Covered days</string>
+    <string name="noipa_contract_est_detail_source">Calculation source</string>
+    <string name="noipa_contract_est_detail_disclaimer">Locally estimated amount based on your contract; it is not an official NoiPA record.</string>
+    <string name="noipa_contract_est_close">Close</string>
 </resources>

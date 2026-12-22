@@ -1,6 +1,8 @@
 package com.nunziotech.koradest.feature.noipa
 
 import androidx.compose.runtime.Immutable
+import com.nunziotech.koradest.core.domain.calc.ContractPaymentEstimate
+import com.nunziotech.koradest.core.domain.calc.ContractPaymentForecaster
 import com.nunziotech.koradest.core.domain.calc.InstallmentStatusReport
 import com.nunziotech.koradest.core.domain.calc.SchoolContract
 import com.nunziotech.koradest.core.domain.calc.SchoolInstallment
@@ -14,6 +16,7 @@ import com.nunziotech.koradest.core.model.NoipaSnapshot
 import com.nunziotech.koradest.core.model.PaymentDetail
 import com.nunziotech.koradest.core.model.PaymentReference
 import com.nunziotech.koradest.core.model.Payslip
+import com.nunziotech.koradest.core.model.SchoolProfile
 import com.nunziotech.koradest.core.model.SeveranceDetail
 import com.nunziotech.koradest.core.model.UpcomingPayment
 import java.time.LocalDate
@@ -41,6 +44,7 @@ data class NoipaDerivedData(
     val contractDetailsById: ImmutableMap<String, ContractDetail> = persistentMapOf(),
     val severanceDetailsById: ImmutableMap<String, SeveranceDetail> = persistentMapOf(),
     val creditDates: ImmutableMap<Pair<YearMonth, Long>, LocalDate> = persistentMapOf(),
+    val contractPaymentEstimates: ImmutableList<ContractPaymentEstimate> = persistentListOf(),
     val activeContract: SchoolContract? = null,
     val nextUpcomingPayment: SchoolPayment? = null,
 ) {
@@ -62,11 +66,18 @@ data class NoipaDerivedData(
             uncreditedAnnouncedPayments.sumOf { it.netCents } +
             uncreditedPayslips.sumOf { it.netCents }
 
+    val hasContractEstimates: Boolean
+        get() = contractPaymentEstimates.isNotEmpty()
+
+    val contractEstimatesTotalCents: Long
+        get() = contractPaymentEstimates.sumOf { it.estimatedNetCents }
+
     companion object {
         fun compute(
             snapshot: NoipaSnapshot,
             archive: NoipaArchive,
             today: LocalDate,
+            schoolProfile: SchoolProfile? = null,
         ): NoipaDerivedData {
             val payments = SchoolRecords.payments(archive.school)
             val installments = SchoolRecords.installments(archive.school)
@@ -183,6 +194,16 @@ data class NoipaDerivedData(
             val nextUpcomingPayment = payments
                 .filter { it.isUpcoming(today, paymentDetailsByRef[it.reference]) }
                 .minByOrNull { it.paidIn }
+            val contractEstimates = ContractPaymentForecaster.forecast(
+                contracts = contracts,
+                contractDetailsById = contractDetailsById,
+                installmentReports = reports,
+                payments = payments,
+                upcomingPayments = snapshot.upcomingPayments,
+                payslips = snapshot.payslips,
+                today = today,
+                schoolProfile = schoolProfile,
+            )
             return NoipaDerivedData(
                 payments = payments.toImmutableList(),
                 installments = installments.toImmutableList(),
@@ -198,6 +219,7 @@ data class NoipaDerivedData(
                 contractDetailsById = contractDetailsById.toImmutableMap(),
                 severanceDetailsById = severanceDetailsById.toImmutableMap(),
                 creditDates = creditDates.toImmutableMap(),
+                contractPaymentEstimates = contractEstimates.toImmutableList(),
                 activeContract = activeContract,
                 nextUpcomingPayment = nextUpcomingPayment,
             )

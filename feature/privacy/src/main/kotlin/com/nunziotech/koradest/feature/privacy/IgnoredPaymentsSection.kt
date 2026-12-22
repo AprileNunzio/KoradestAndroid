@@ -112,6 +112,10 @@ internal fun IgnoredPaymentsSection(
 private fun formatIgnoredKeyLabel(key: String): String = when {
     key.startsWith("inst:") -> "Rata ${key.removePrefix("inst:")}"
     key.startsWith("slip:") -> "Cedolino ${key.removePrefix("slip:")}"
+    key.startsWith("contract-est:") -> {
+        val period = key.substringAfterLast(':')
+        "Stima contratto $period"
+    }
     key.startsWith("ann:") -> {
         val parts = key.removePrefix("ann:").split('|')
         "Pagamento previsto ${parts.getOrNull(0).orEmpty()}"
@@ -126,6 +130,7 @@ private fun formatIgnoredKeyLabel(key: String): String = when {
 private fun formatIgnoredKeySubtitle(key: String): String = when {
     key.startsWith("inst:") -> "Rata non ancora accreditata"
     key.startsWith("slip:") -> "Cedolino in attesa di accredito"
+    key.startsWith("contract-est:") -> "Previsione da contratto scuola"
     key.startsWith("ann:") -> "Pagamento annunciato NoiPA"
     key.startsWith("pay:") -> "Pagamento singolo NoiPA"
     else -> "Voce ignorata"

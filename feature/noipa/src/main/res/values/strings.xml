@@ -647,4 +647,26 @@
     <string name="noipa_pending_ignore_continue">Continua</string>
     <string name="noipa_pending_ignore_confirm">Ignora rata</string>
     <string name="noipa_pending_ignore_cancel">Annulla</string>
+    <string name="noipa_pending_group_contract_estimates">Stime da contratto</string>
+    <string name="noipa_pending_group_contract_estimates_help_body">Mensilità coperte dai tuoi contratti scuola attivi o futuri per cui NoiPA non ha ancora emesso rata, pagamento o cedolino.</string>
+    <string name="noipa_pending_group_contract_estimates_help_why">È una previsione separata dai totali ufficiali NoiPA, utile per pianificare i mesi successivi senza doppi conteggi.</string>
+    <string name="noipa_pending_only_estimates_banner">Nessuna rata ufficiale in attesa su NoiPA. Qui sotto trovi le stime basate sui tuoi contratti attivi.</string>
+    <string name="noipa_contract_est_source_gross">Da lordo contratto</string>
+    <string name="noipa_contract_est_source_payslips">Da storico cedolini</string>
+    <string name="noipa_contract_est_source_ccnl">Da tabella CCNL</string>
+    <string name="noipa_contract_est_confidence_high">Affidabilità alta</string>
+    <string name="noipa_contract_est_confidence_medium">Affidabilità media</string>
+    <string name="noipa_contract_est_confidence_low">Stima indicativa</string>
+    <string name="noipa_contract_est_period_days">%1$s → %2$s · %3$d/%4$d gg</string>
+    <string name="noipa_contract_est_pay_date">Accredito stimato: %1$s</string>
+    <string name="noipa_contract_est_pay_date_short">Emissione speciale stimata: %1$s</string>
+    <string name="noipa_contract_est_detail_title">Dettaglio stima da contratto</string>
+    <string name="noipa_contract_est_detail_gross">Lordo stimato</string>
+    <string name="noipa_contract_est_detail_net">Netto stimato</string>
+    <string name="noipa_contract_est_detail_deductions">Trattenute stimate</string>
+    <string name="noipa_contract_est_detail_hours">Orario considerato</string>
+    <string name="noipa_contract_est_detail_days">Giorni coperti</string>
+    <string name="noipa_contract_est_detail_source">Fonte calcolo</string>
+    <string name="noipa_contract_est_detail_disclaimer">Importo calcolato come stima locale in base al contratto e non costituisce dato ufficiale NoiPA.</string>
+    <string name="noipa_contract_est_close">Chiudi</string>
 </resources>
