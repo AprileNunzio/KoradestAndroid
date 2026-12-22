@@ -25,6 +25,7 @@ import androidx.navigation.compose.composable
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.toRoute
 import com.nunziotech.koradest.core.designsystem.component.KoradestNavigationSuite
 import com.nunziotech.koradest.core.games.GameIds
 import com.nunziotech.koradest.core.designsystem.component.NavDestination
@@ -268,13 +269,17 @@ fun KoradestApp(
                             PendingPaymentsScreenRoute(onBack = navigateBack)
                         }
                         composable<ProfileRoute> { ProfileScreenRoute(onBack = navigateBack) }
-                        composable<com.nunziotech.koradest.navigation.KoraChatRoute> {
-                            com.nunziotech.koradest.feature.korapet.KoraChatRoute(onBack = navigateBack)
+                        composable<com.nunziotech.koradest.navigation.KoraChatRoute> { backStack ->
+                            val route = backStack.toRoute<com.nunziotech.koradest.navigation.KoraChatRoute>()
+                            com.nunziotech.koradest.feature.korapet.KoraChatRoute(
+                                onBack = navigateBack,
+                                initialPrompt = route.initialPrompt,
+                            )
                         }
                         composable<MoreRoute> {
                             com.nunziotech.koradest.ui.MoreScreen(
                                 onOpenChat = {
-                                    navController.navigate(com.nunziotech.koradest.navigation.KoraChatRoute) {
+                                    navController.navigate(com.nunziotech.koradest.navigation.KoraChatRoute()) {
                                         launchSingleTop = true
                                     }
                                 },
@@ -284,7 +289,14 @@ fun KoradestApp(
                             )
                         }
                         composable<SchoolLawsRoute> {
-                            com.nunziotech.koradest.ui.SchoolLawsScreen(onBack = navigateBack)
+                            com.nunziotech.koradest.ui.SchoolLawsScreen(
+                                onBack = navigateBack,
+                                onAskKora = { prompt ->
+                                    navController.navigate(
+                                        com.nunziotech.koradest.navigation.KoraChatRoute(initialPrompt = prompt),
+                                    ) { launchSingleTop = true }
+                                },
+                            )
                         }
                         composable<PrivacyRoute> {
                             PrivacyScreenRoute(

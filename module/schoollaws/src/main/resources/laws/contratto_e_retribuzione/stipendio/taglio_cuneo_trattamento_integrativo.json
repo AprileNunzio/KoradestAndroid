@@ -1,0 +1,45 @@
+{
+  "id": "taglio_cuneo_trattamento_integrativo",
+  "title": "Taglio del cuneo fiscale, trattamento integrativo e accessorio al 15%",
+  "source": "Legge di Bilancio · D.L. 3/2020 · Circolari RGS/NoiPA",
+  "article": "Soglie fiscali e recuperi annuali",
+  "year": 2026,
+  "lastVerifiedYear": 2026,
+  "summary": "Il taglio del cuneo fiscale e il trattamento integrativo (ex Bonus Renzi) dipendono dal reddito complessivo annuo. Se a fine anno il reddito supera le soglie previste (ad esempio per arretrati contrattuali, ore eccedenti o un secondo lavoro), la parte non spettante viene recuperata nel conguaglio NoiPA o in dichiarazione dei redditi.",
+  "formula": "Trattamento integrativo: non spetta oltre 28.000 € annui; tra 15.000 € e 28.000 € spetta solo se la somma delle detrazioni supera l'imposta lorda. Imposta accessorio 15%: fino a 800 € di accessorio e reddito da lavoro dipendente fino a 50.000 €.",
+  "appliesTo": ["DOCENTE", "ATA"],
+  "contractTypes": ["TI", "TD_30_06", "TD_31_08", "SUPPLENZA_BREVE"],
+  "rulesByContract": {
+    "TI": "Verifica la soglia dei 28.000 € soprattutto se ricevi compensi FIS, ore eccedenti, funzioni strumentali o incarichi specifici.",
+    "TD_31_08": "Controlla i redditi complessivi se nell'anno hai avuto anche altre supplenze o contratti.",
+    "TD_30_06": "I mesi estivi senza contratto possono ridurre il reddito annuo; un eventuale recupero o riconoscimento avviene a febbraio o col 730.",
+    "SUPPLENZA_BREVE": "Con più rapporti di lavoro nell'anno le detrazioni possono risultare eccessive: verifica sempre la CU prima del 730."
+  },
+  "practicalAdvice": [
+    "Se hai altri redditi non noti a NoiPA (affitti, secondo lavoro), puoi rinunciare preventivamente al taglio del cuneo fiscale direttamente dall'area riservata NoiPA.",
+    "Se il cuneo fiscale non spettante da restituire supera i 60 euro, NoiPA lo recupera fino a 10 rate mensili.",
+    "La quota di arretrati riferita ad anni precedenti va di norma a tassazione separata e non fa superare le soglie dell'anno corrente.",
+    "Per rinunciare alla tassazione agevolata al 15% sull'accessorio serve comunicazione scritta."
+  ],
+  "procedureSteps": [
+    "Accedi all'area riservata NoiPA → Self Service → Gestione detrazioni/bonus.",
+    "Controlla il reddito presunto dell'anno includendo FIS, esami di stato, arretrati dell'anno e altri redditi.",
+    "Se prevedi di superare le soglie, valuta la rinuncia preventiva per evitare la trattenuta a febbraio.",
+    "Confronta comunque l'importo finale in sede di 730 precompilato."
+  ],
+  "sanctionsOrDeadlines": "Il recupero del cuneo fiscale oltre 60 € avviene fino a 10 rate dalla prima busta paga utile post-conguaglio.",
+  "qa": [
+    {
+      "question": "Perché devo restituire il trattamento integrativo se l'ho preso tutto l'anno?",
+      "answer": "Perché viene stimato mensilmente in base al reddito presunto. Se a fine anno il reddito complessivo supera 28.000 € (o tra 15.000 e 28.000 € le detrazioni non superano l'IRPEF lorda), il bonus va restituito.",
+      "appliesToContract": ""
+    },
+    {
+      "question": "Gli arretrati contrattuali mi fanno perdere il bonus?",
+      "answer": "La quota di arretrati riferita ad anni precedenti è soggetta a tassazione separata. La quota riferita all'anno in corso si somma invece al reddito ordinario e può incidere sulle soglie.",
+      "appliesToContract": ""
+    }
+  ],
+  "keywords": ["cuneo fiscale", "trattamento integrativo", "bonus renzi", "28000", "15000", "15%", "accessorio", "rate", "rinuncia", "noipa"],
+  "effective": true
+}

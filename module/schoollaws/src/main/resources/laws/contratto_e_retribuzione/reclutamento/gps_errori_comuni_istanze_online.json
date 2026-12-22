@@ -1,0 +1,45 @@
+{
+  "id": "gps_errori_comuni_istanze_online",
+  "title": "GPS e Istanze Online: guida anti-errori (20 scuole, 150 preferenze, flag)",
+  "source": "O.M. GPS MIM · Piattaforma POLIS Istanze OnLine",
+  "article": "Compilazione domanda GPS e graduatorie di istituto",
+  "year": 2026,
+  "lastVerifiedYear": 2026,
+  "summary": "Durante la compilazione della domanda GPS su Istanze Online (POLIS) pochi errori formali possono azzerare il punteggio o escludere dalla graduatoria: lasciare l'istanza in 'bozza', confondere le 20 scuole con le 150 preferenze estive, dimenticare i flag sui contratti in corso o sull'abilitazione ITP.",
+  "appliesTo": ["DOCENTE"],
+  "contractTypes": ["TD_30_06", "TD_31_08", "SUPPLENZA_BREVE"],
+  "rulesByContract": {
+    "TD_30_06": "Verifica sempre la corretta dichiarazione dei giorni di servizio continuativo (es. dal 1° febbraio fino agli scrutini) e la scadenza contrattuale.",
+    "TD_31_08": "Per il servizio annuale pieno controlla di aver raggiunto i 166+ giorni (12 punti su classe specifica / 6 aspecifici).",
+    "SUPPLENZA_BREVE": "Somma con attenzione i giorni esatti di ogni contratto e controlla i flag specifici se il contratto è ancora in corso alla chiusura delle istanze."
+  },
+  "practicalAdvice": [
+    "Bozza ≠ Inviata: in alto a destra deve risultare esplicitamente 'Inoltrata/Inviata'. Se resta in bozza dopo la scadenza, la domanda è nulla!",
+    "Non confondere le 20 scuole (graduatorie di istituto per supplenze brevi e temporanee) con le 150 preferenze estive (algoritmo GPS per 30/06 e 31/08).",
+    "ITP: verifica la presenza dell'eventuale flag/sezione dedicata al conseguimento dell'abilitazione per non perdere punti preziosi.",
+    "Sostegno 2ª fascia 'triennalisti': le 3 annualità devono essere già maturate negli anni precedenti; l'anno in corso non può essere forzato per raggiungere il requisito.",
+    "Studia sempre le tabelle titoli allegate all'Ordinanza Ministeriale relativa alla tua fascia e grado."
+  ],
+  "procedureSteps": [
+    "Accedi a Istanze Online (POLIS) con SPID o CIE e seleziona l'istanza GPS.",
+    "Verifica fascia, provincia scelta, titolo di accesso e voto.",
+    "Compila con cura titoli culturali, servizi pregressi e flag sui contratti in corso.",
+    "Seleziona fino a 20 scuole per le graduatorie d'istituto.",
+    "Esegui l'inoltro definitivo e scarica subito la ricevuta PDF con numero di protocollo."
+  ],
+  "sanctionsOrDeadlines": "Una domanda lasciata in bozza allo scadere del termine (es. ore 23:59) non viene acquisita e comporta l'esclusione dal biennio.",
+  "qa": [
+    {
+      "question": "Che differenza c'è tra le 20 scuole e le 150 preferenze?",
+      "answer": "Le 20 scuole si indicano nella domanda GPS per entrare nelle graduatorie di istituto (supplenze brevi e temporanee). Le 150 preferenze si inviano in una domanda separata estiva per l'algoritmo delle supplenze annuali (30/06 e 31/08).",
+      "appliesToContract": ""
+    },
+    {
+      "question": "Ho salvato tutto ma non ho premuto Inoltra: sono inserito?",
+      "answer": "No! Il salvataggio mantiene la domanda in stato 'Bozza'. Solo l'inoltro definitivo con emissione del PDF protocollato conferma l'iscrizione.",
+      "appliesToContract": ""
+    }
+  ],
+  "keywords": ["gps", "istanze online", "polis", "20 scuole", "150 preferenze", "bozza", "inoltrata", "itp", "triennalisti", "sostegno", "errori"],
+  "effective": true
+}

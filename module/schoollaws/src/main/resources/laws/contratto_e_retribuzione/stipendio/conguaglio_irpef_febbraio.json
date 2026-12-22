@@ -1,0 +1,45 @@
+{
+  "id": "conguaglio_irpef_febbraio",
+  "title": "Conguaglio IRPEF di febbraio, addizionali e rateizzazione",
+  "source": "TUIR (D.P.R. 917/1986) · Procedure NoiPA MEF",
+  "article": "Art. 23 D.P.R. 600/1973",
+  "year": 2026,
+  "lastVerifiedYear": 2026,
+  "summary": "Ogni anno nel cedolino NoiPA di febbraio (termine 28 febbraio) viene eseguito il conguaglio fiscale sui redditi dell'anno precedente. Si confrontano le imposte trattenute mese per mese con l'IRPEF effettivamente dovuta sull'intero anno, generando un rimborso (credito) oppure una trattenuta (debito). La tredicesima di dicembre non va confusa con il conguaglio.",
+  "formula": "Saldo conguaglio = IRPEF netta annua dovuta − IRPEF già trattenuta nei 12 mesi (+ addizionali regionali e comunali). Cassa allargata: gli stipendi pagati entro il 12 gennaio rientrano nell'anno precedente.",
+  "appliesTo": ["DOCENTE", "ATA"],
+  "contractTypes": ["TI", "TD_30_06", "TD_31_08", "SUPPLENZA_BREVE"],
+  "rulesByContract": {
+    "TI": "Il conguaglio avviene direttamente nel cedolino NoiPA di febbraio insieme alle addizionali regionali e comunali.",
+    "TD_31_08": "Conguaglio automatico su NoiPA di febbraio se il contratto è attivo.",
+    "TD_30_06": "Se in servizio a febbraio, NoiPA esegue il conguaglio ordinario; in caso di cessazione anticipata, avviene a fine rapporto.",
+    "SUPPLENZA_BREVE": "Se a febbraio non risulti pagato da NoiPA, il conguaglio non viene effettuato e la CU riporterà l'obbligo di dichiarazione dei redditi (730)."
+  },
+  "practicalAdvice": [
+    "Il conguaglio a credito viene riconosciuto per intero a febbraio (possibile netto più alto anche se poi si restituisce un bonus a rate).",
+    "Se hai avuto un altro datore di lavoro nell'anno, puoi consegnare la sua CU alla scuola/RTS entro il 12 gennaio per unificare il conguaglio.",
+    "Il recupero di un debito IRPEF ordinario avviene a febbraio nei limiti del netto; l'eventuale parte residua dilazionata prevede interessi dello 0,50% mensile.",
+    "Per il recupero del taglio del cuneo fiscale non spettante oltre 60 euro, la trattenuta avviene fino a 10 rate senza gli interessi dello 0,50%."
+  ],
+  "procedureSteps": [
+    "A fine gennaio/inizio febbraio controlla l'emissione ordinaria NoiPA e scarica il cedolino PDF.",
+    "Verifica le voci fiscali: conguaglio fiscale a credito/debito, addizionale regionale e addizionale comunale.",
+    "Se a debito e lo stipendio non basta a coprire la somma, autorizza la trattenuta sui mesi successivi o chiedi indicazioni alla RTS.",
+    "A marzo controlla la Certificazione Unica (CU) e verifica se compaiono note su conguagli non effettuati."
+  ],
+  "sanctionsOrDeadlines": "12 gennaio: termine per la cassa allargata e consegna CU altro datore. 28 febbraio: termine conguaglio NoiPA.",
+  "qa": [
+    {
+      "question": "Perché a febbraio lo stipendio può essere più basso del solito?",
+      "answer": "Può succedere per conguaglio IRPEF a debito dovuto a superamento soglie (es. 28.000 euro), arretrati tassati nell'anno, restituzione parziale di cuneo fiscale o trattamento integrativo, oppure addebito delle addizionali regionali e comunali.",
+      "appliesToContract": ""
+    },
+    {
+      "question": "Che differenza c'è tra la tredicesima di dicembre e il conguaglio di febbraio?",
+      "answer": "Sulla tredicesima non si applicano le detrazioni per lavoro dipendente (già spalmate sulle 12 mensilità), quindi il netto di dicembre appare più leggero. Il ricalcolo reale dell'imposta dell'intero anno avviene solo a febbraio.",
+      "appliesToContract": ""
+    }
+  ],
+  "keywords": ["conguaglio", "irpef", "febbraio", "debito", "credito", "addizionali", "rateizzazione", "0,50", "12 gennaio", "cassa allargata", "noipa"],
+  "effective": true
+}

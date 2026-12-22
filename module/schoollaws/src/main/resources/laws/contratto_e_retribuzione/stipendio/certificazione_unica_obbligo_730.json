@@ -1,0 +1,44 @@
+{
+  "id": "certificazione_unica_obbligo_730",
+  "title": "Certificazione Unica (CU) e obbligo di 730 per più contratti",
+  "source": "Agenzia delle Entrate · D.P.R. 322/1998",
+  "article": "Obbligo dichiarazione redditi e CU multiple",
+  "year": 2026,
+  "lastVerifiedYear": 2026,
+  "summary": "A marzo NoiPA rende disponibile la Certificazione Unica (CU) relativa ai redditi dell'anno precedente. Chi ha avuto più datori di lavoro o più supplenze nell'anno deve controllare con attenzione la sezione annotazioni: se compare la dicitura 'Conguagli non effettuati. Obbligo di dichiarazione dei redditi', è necessario presentare il modello 730 o il modello Redditi.",
+  "appliesTo": ["DOCENTE", "ATA"],
+  "contractTypes": ["TI", "TD_30_06", "TD_31_08", "SUPPLENZA_BREVE"],
+  "rulesByContract": {
+    "TI": "Con un solo reddito da lavoro dipendente e conguaglio eseguito da NoiPA, il 730 non è obbligatorio ma conviene per recuperare spese detraibili (mediche, mutuo, affitto, istruzione).",
+    "TD_31_08": "Verifica se hai avuto un altro datore di lavoro nel corso dell'anno solare: in tal caso serve il 730.",
+    "TD_30_06": "Spesso sono presenti due CU (NoiPA + INPS per NASpI estiva): la dichiarazione dei redditi (730) è quasi sempre obbligatoria!",
+    "SUPPLENZA_BREVE": "Chi ha avuto supplenze frazionate o NASpI deve verificare tutte le CU (NoiPA + INPS + eventuali privati) e fare il 730."
+  },
+  "practicalAdvice": [
+    "Chi riceve la NASpI in estate ha sia la CU di NoiPA sia la CU dell'INPS: due CU significano quasi sempre obbligo di 730.",
+    "Nella CU controlla il campo giorni di lavoro dipendente (non devono superare 365 e non devono esserci sovrapposizioni doppie).",
+    "La CU NoiPA si scarica dall'area riservata con SPID/CIE e confluisce automaticamente anche nella precompilata dell'Agenzia delle Entrate.",
+    "Se presenti il 730 scegliendo 'sostituto d'imposta NoiPA' ma a luglio non hai contratto attivo, riceverai eventuali rimborsi direttamente dall'Agenzia delle Entrate (modello 730 senza sostituto)."
+  ],
+  "procedureSteps": [
+    "A metà marzo scarica la CU da NoiPA (Self Service → Certificazione Unica) e, se hai percepito NASpI, scarica anche la CU da INPS.",
+    "Leggi le annotazioni in fondo alla CU per verificare la presenza della dicitura 'Conguagli non effettuati'.",
+    "Da fine aprile controlla il 730 precompilato sul sito dell'Agenzia delle Entrate o rivolgiti a un CAF.",
+    "Inserisci correttamente eventuali spese detraibili e verifica che i giorni di lavoro dipendente siano sommati correttamente senza duplicati."
+  ],
+  "sanctionsOrDeadlines": "12 gennaio: consegna CU altro datore per conguaglio. 16 marzo: messa a disposizione CU. 30 settembre: scadenza ordinaria 730.",
+  "qa": [
+    {
+      "question": "Ho avuto sia stipendio scuola (30/06) che NASpI: devo fare il 730?",
+      "answer": "Sì, nella quasi totalità dei casi: avendo percepito redditi da due sostituti d'imposta (NoiPA e INPS) le detrazioni sono state applicate separatamente e vanno ricalcolate col 730.",
+      "appliesToContract": "TD_30_06"
+    },
+    {
+      "question": "Posso scegliere il 730 senza sostituto anche se lavoro a scuola?",
+      "answer": "Sì, è particolarmente utile per i supplenti al 30/06 che in estate (luglio/agosto) non hanno un cedolino attivo su cui ricevere il rimborso o pagare il saldo.",
+      "appliesToContract": ""
+    }
+  ],
+  "keywords": ["cu", "certificazione unica", "730", "obbligo", "naspi", "inps", "più cu", "conguagli non effettuati", "precompilata", "noipa"],
+  "effective": true
+}

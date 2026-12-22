@@ -162,4 +162,7 @@
     <string name="school_laws_section_advice">Practical advice</string>
     <string name="school_laws_section_deadlines">Deadlines &amp; sanctions</string>
     <string name="school_laws_section_faq">Frequently asked questions</string>
+    <string name="school_laws_ask_kora">Ask Kora about my case</string>
+    <string name="school_laws_deadlines_button">Deadlines calendar</string>
+    <string name="school_laws_deadlines_title">School Deadlines</string>
 </resources>

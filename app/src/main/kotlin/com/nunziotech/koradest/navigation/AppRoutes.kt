@@ -78,7 +78,7 @@ data object GemmeRoute
 data object PetRoute
 
 @Serializable
-data object KoraChatRoute
+data class KoraChatRoute(val initialPrompt: String? = null)
 
 @Serializable
 data object GiochiRoute

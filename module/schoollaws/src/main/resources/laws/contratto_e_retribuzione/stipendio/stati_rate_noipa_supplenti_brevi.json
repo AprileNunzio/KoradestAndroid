@@ -1,0 +1,42 @@
+{
+  "id": "stati_rate_noipa_supplenti_brevi",
+  "title": "Stati delle rate NoiPA per supplenti brevi e temporanei",
+  "source": "NoiPA MEF · Gestione Stipendi Brevi MIM",
+  "article": "Flusso autorizzativo SIDI → NoiPA",
+  "year": 2026,
+  "lastVerifiedYear": 2026,
+  "summary": "Per le supplenze brevi e temporanee lo stipendio segue un flusso in più fasi tra scuola (SIDI), Ministero (risorse capitolo di spesa) e NoiPA (liquidazione). Conoscere il significato esatto di ogni stato aiuta a capire se il ritardo dipende dalla segreteria scolastica o dalla disponibilità di fondi.",
+  "appliesTo": ["DOCENTE", "ATA"],
+  "contractTypes": ["SUPPLENZA_BREVE"],
+  "rulesByContract": {
+    "SUPPLENZA_BREVE": "La rata deve passare da 'In lavorazione' → 'Autorizzato scuola' → 'Risorse in corso di assegnazione' → 'Liquidato / Esigibile'."
+  },
+  "practicalAdvice": [
+    "In lavorazione: la scuola ha trasmesso il contratto ma la rata non è ancora stata validata definitivamente dal DSGA/DS.",
+    "Autorizzato scuola / Autorizzato pagamento: la segreteria ha fatto la sua parte; si attende il controllo fondi e l'emissione NoiPA.",
+    "Risorse in corso di assegnazione: non dipende dalla scuola; occorre attendere lo stanziamento del MIM sul capitolo stipendi brevi.",
+    "Liquidato / Esigibile: la data di valuta è confermata e l'accredito arriverà sul conto nella giornata indicata su NoiPA.",
+    "Se vedi un importo di 1 euro o anomalo durante la finestra di lavorazione, attendi il completamento dell'emissione definitiva prima di allarmarti."
+  ],
+  "procedureSteps": [
+    "Verifica su NoiPA (Consultazione pagamenti → Contratti scuola) lo stato esatto della singola rata mensile.",
+    "Se resta 'In lavorazione' oltre la metà del mese successivo, invia una email/PEC cortese alla segreteria scolastica chiedendo la validazione SIDI.",
+    "Se è 'Autorizzato scuola' con dicitura mancanza fondi, monitora le emissioni speciali mensili NoiPA (di norma a metà e fine mese).",
+    "Se la rata risulta 'Respinta' o con errore IBAN/dati anagrafici, contatta subito sia la scuola che la Ragioneria Territoriale dello Stato (RTS)."
+  ],
+  "sanctionsOrDeadlines": "Le emissioni speciali per supplenze brevi avvengono di norma in due finestre mensili (emissione urgente e emissione speciale).",
+  "qa": [
+    {
+      "question": "A chi devo scrivere se la mia rata supplenza è bloccata?",
+      "answer": "Se è 'In lavorazione' o 'Da autorizzare' devi rivolgerti alla segreteria della scuola. Se è 'Autorizzato pagamento' in attesa di risorse, il sblocco dipende dalle assegnazioni ministeriali MIM/NoiPA.",
+      "appliesToContract": "SUPPLENZA_BREVE"
+    },
+    {
+      "question": "Perché su NoiPA alcuni vedono importi pari a 1 euro?",
+      "answer": "Durante i ricalcoli o l'apertura delle finestre di lavorazione/emissione speciale, possono comparire importi provvisori o fittizi prima della pubblicazione definitiva del cedolino PDF.",
+      "appliesToContract": "SUPPLENZA_BREVE"
+    }
+  ],
+  "keywords": ["supplente breve", "rata", "stato", "autorizzato scuola", "in lavorazione", "risorse", "liquidato", "esigibile", "sidi", "noipa", "1 euro", "ritardo"],
+  "effective": true
+}

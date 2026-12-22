@@ -26,8 +26,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.HelpOutline
 import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.AccountBalance
+import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Balance
 import androidx.compose.material.icons.filled.Calculate
+import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Close
@@ -39,6 +41,8 @@ import androidx.compose.material.icons.filled.FormatListNumbered
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -98,6 +102,7 @@ private fun LawMacroArea.visual(): MacroVisual = when (this) {
 fun SchoolLawsScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    onAskKora: (String) -> Unit = {},
 ) {
     val allClassified = remember {
         SchoolLawScanner.loadBuiltInCatalog().map(SchoolLawScanner::classify)
@@ -108,6 +113,7 @@ fun SchoolLawsScreen(
     var selectedRole by remember { mutableStateOf<String?>(null) }
     var selectedContract by remember { mutableStateOf<String?>(null) }
     var selectedLaw by remember { mutableStateOf<ClassifiedLaw?>(null) }
+    var showDeadlines by remember { mutableStateOf(false) }
 
     val filteredTree = remember(allClassified, query, selectedRole, selectedContract) {
         if (query.isNotBlank() || selectedRole != null || selectedContract != null) {
@@ -116,7 +122,7 @@ fun SchoolLawsScreen(
                     query = query,
                     role = selectedRole,
                     contractType = selectedContract,
-                    topK = 40,
+                    topK = 50,
                 ).matches.map { it.law }
             } else {
                 allClassified.filter { law ->
@@ -171,6 +177,31 @@ fun SchoolLawsScreen(
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = OnGradient.copy(alpha = 0.92f),
                             )
+                            Spacer(Modifier.height(Spacing.Xxs))
+                            Surface(
+                                onClick = { showDeadlines = true },
+                                shape = CircleShape,
+                                color = OnGradient.copy(alpha = 0.2f),
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(horizontal = Spacing.S, vertical = Spacing.Xxs),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(Spacing.Xs),
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Filled.CalendarMonth,
+                                        contentDescription = null,
+                                        tint = OnGradient,
+                                        modifier = Modifier.size(18.dp),
+                                    )
+                                    Text(
+                                        text = stringResource(R.string.school_laws_deadlines_button),
+                                        style = MaterialTheme.typography.labelLarge,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = OnGradient,
+                                    )
+                                }
+                            }
                         }
                     }
                 }
@@ -343,7 +374,21 @@ fun SchoolLawsScreen(
                 entry = entry,
                 selectedContract = selectedContract,
                 onClose = { selectedLaw = null },
+                onAskKora = {
+                    val prompt = "Spiegami in modo semplice come funziona nel mio caso: ${entry.document.title}"
+                    selectedLaw = null
+                    onAskKora(prompt)
+                },
             )
+        }
+    }
+
+    if (showDeadlines) {
+        ModalBottomSheet(
+            onDismissRequest = { showDeadlines = false },
+            containerColor = MaterialTheme.colorScheme.surface,
+        ) {
+            SchoolDeadlinesSheetContent(onClose = { showDeadlines = false })
         }
     }
 }
@@ -429,6 +474,7 @@ private fun LawDetailSheetContent(
     entry: ClassifiedLaw,
     selectedContract: String?,
     onClose: () -> Unit,
+    onAskKora: () -> Unit,
 ) {
     val doc = entry.document
     val visual = entry.path.macro.visual()
@@ -730,7 +776,157 @@ private fun LawDetailSheetContent(
             }
         }
 
+        Button(
+            onClick = onAskKora,
+            modifier = Modifier.fillMaxWidth(),
+            shape = MaterialTheme.shapes.large,
+            colors = ButtonDefaults.buttonColors(
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary,
+            ),
+        ) {
+            Icon(
+                imageVector = Icons.Filled.AutoAwesome,
+                contentDescription = null,
+                modifier = Modifier.size(18.dp),
+            )
+            Spacer(Modifier.width(Spacing.Xs))
+            Text(
+                text = stringResource(R.string.school_laws_ask_kora),
+                fontWeight = FontWeight.SemiBold,
+            )
+        }
+
         Spacer(Modifier.height(Spacing.S))
+    }
+}
+
+private data class SchoolDeadline(
+    val period: String,
+    val title: String,
+    val description: String,
+    val gradient: List<Color>,
+)
+
+@Composable
+private fun SchoolDeadlinesSheetContent(
+    onClose: () -> Unit,
+) {
+    val deadlines = remember {
+        listOf(
+            SchoolDeadline(
+                period = "12 Gennaio",
+                title = "Cassa allargata & CU altro datore",
+                description = "Termine per consegnare la CU di un altro datore alla scuola/RTS così da unificare il conguaglio NoiPA.",
+                gradient = Gradients.Ocean,
+            ),
+            SchoolDeadline(
+                period = "Febbraio (entro 28/02)",
+                title = "Conguaglio IRPEF e addizionali",
+                description = "Verifica nel cedolino NoiPA eventuale credito/debito fiscale e recupero cuneo o trattamento integrativo.",
+                gradient = Gradients.Sunset,
+            ),
+            SchoolDeadline(
+                period = "Marzo (metà mese)",
+                title = "Certificazione Unica (CU) & GPS",
+                description = "Rilascio della CU NoiPA (e INPS se NASpI). Negli anni di aggiornamento, apertura domanda GPS su Istanze Online.",
+                gradient = Gradients.Violet,
+            ),
+            SchoolDeadline(
+                period = "Giugno – Luglio",
+                title = "NASpI, ferie e 150 preferenze",
+                description = "Precari al 30/06: domanda NASpI entro 68 giorni dalla scadenza. Invio domanda estiva 150 preferenze GPS.",
+                gradient = Gradients.Emerald,
+            ),
+            SchoolDeadline(
+                period = "Agosto – Settembre",
+                title = "Presa di servizio e rinnovi",
+                description = "Immissioni in ruolo, nomine da algoritmo GPS, presa di servizio del 1° settembre e adeguamenti stipendiali.",
+                gradient = Gradients.Ocean,
+            ),
+            SchoolDeadline(
+                period = "Dicembre (15–18)",
+                title = "Tredicesima mensilità",
+                description = "Pagamento della tredicesima su NoiPA e controllo del cedolino speciale di fine anno.",
+                gradient = Gradients.Berry,
+            ),
+        )
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = Spacing.M)
+            .padding(bottom = Spacing.Xl),
+        verticalArrangement = Arrangement.spacedBy(Spacing.S),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(Spacing.Xs),
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.CalendarMonth,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                )
+                Text(
+                    text = stringResource(R.string.school_laws_deadlines_title),
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                )
+            }
+            IconButton(onClick = onClose) {
+                Icon(
+                    imageVector = Icons.Filled.Close,
+                    contentDescription = stringResource(R.string.school_laws_close),
+                )
+            }
+        }
+        deadlines.forEach { item ->
+            Surface(
+                shape = MaterialTheme.shapes.large,
+                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Row(
+                    modifier = Modifier.padding(Spacing.S),
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.S),
+                    verticalAlignment = Alignment.Top,
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .width(6.dp)
+                            .height(52.dp)
+                            .background(Brush.verticalGradient(item.gradient), RoundedCornerShape(4.dp)),
+                    )
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp), modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = item.period,
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                        Text(
+                            text = item.title,
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                        Text(
+                            text = item.description,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+            }
+        }
     }
 }
 

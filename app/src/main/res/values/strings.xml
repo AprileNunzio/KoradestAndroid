@@ -163,4 +163,7 @@
     <string name="school_laws_section_advice">Consigli pratici</string>
     <string name="school_laws_section_deadlines">Scadenze e sanzioni</string>
     <string name="school_laws_section_faq">Domande frequenti</string>
+    <string name="school_laws_ask_kora">Chiedi a Kora per il mio caso</string>
+    <string name="school_laws_deadlines_button">Calendario scadenze</string>
+    <string name="school_laws_deadlines_title">Scadenze Scuola</string>
 </resources>

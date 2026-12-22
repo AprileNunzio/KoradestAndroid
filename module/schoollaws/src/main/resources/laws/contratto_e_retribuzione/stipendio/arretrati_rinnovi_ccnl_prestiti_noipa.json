@@ -1,0 +1,43 @@
+{
+  "id": "arretrati_rinnovi_ccnl_prestiti_noipa",
+  "title": "Arretrati, rinnovi CCNL (2026/2027) e impatto su quinto cedibile",
+  "source": "CCNL Istruzione e Ricerca · Convenzioni Credito NoiPA",
+  "article": "Aumenti tabellari, una tantum e cessione del quinto",
+  "year": 2026,
+  "lastVerifiedYear": 2026,
+  "summary": "Gli adeguamenti contrattuali e gli arretrati del rinnovo CCNL comportano sia tranche mensili sul tabellare sia eventuali somme una tantum (in particolare per il personale ATA e aggiornamenti RPD). La quota degli anni precedenti è soggetta a tassazione separata, mentre l'aumento tabellare incide su tredicesima, TFR/TFS e quinto cedibile.",
+  "formula": "Quinto cedibile massimo = Stipendio netto mensile fisso e continuativo ÷ 5 (escluse voci accessorie occasionali e arretrati una tantum).",
+  "appliesTo": ["DOCENTE", "ATA"],
+  "contractTypes": ["TI", "TD_30_06", "TD_31_08"],
+  "rulesByContract": {
+    "TI": "Le tranche di rinnovo tabellare e la RPD/CIA incrementano la base pensionabile, la tredicesima e la quota massima di cessione del quinto.",
+    "TD_31_08": "Gli aumenti tabellari e gli eventuali arretrati maturati nel periodo di contratto spettano in misura proporzionale ai mesi lavorati.",
+    "TD_30_06": "Gli arretrati maturati sui periodi di servizio effettivo vengono liquidati proporzionalmente tramite emissione speciale NoiPA."
+  },
+  "practicalAdvice": [
+    "Controlla nel cedolino PDF le voci 'Arretrati anni precedenti' (tassazione separata) e 'Arretrati anno corrente' (tassazione ordinaria).",
+    "Gli importi una tantum non aumentano in modo permanente il quinto cedibile: solo le voci fisse e continuative dello stipendio valgono per il calcolo.",
+    "Per finanziamenti o cessione del quinto, confronta sempre il TAEG e verifica le condizioni della convenzione NoiPA/Piccolo Prestito INPS.",
+    "Una variazione sul tabellare si riflette anche sui futuri scatti di anzianità e sulla liquidazione TFR/TFS."
+  ],
+  "procedureSteps": [
+    "Monitora le emissioni speciali NoiPA dopo la pubblicazione in Gazzetta Ufficiale delle firme definitive CCNL.",
+    "Apri il cedolino PDF dell'emissione speciale per distinguere lordo, aliquota applicata e netto.",
+    "Verifica sul cedolino ordinario successivo l'adeguamento effettivo delle voci tabellari (stipendio base + RPD o CIA)."
+  ],
+  "sanctionsOrDeadlines": "Gli arretrati pagati dopo il 12 gennaio dell'anno successivo vengono inclusi nella CU dell'anno di pagamento effettivo.",
+  "qa": [
+    {
+      "question": "Come sono tassati gli arretrati del nuovo contratto?",
+      "answer": "La parte riferita agli anni precedenti beneficia della tassazione separata (aliquota media del biennio precedente). La parte riferita all'anno in corso si somma al reddito ordinario.",
+      "appliesToContract": ""
+    },
+    {
+      "question": "Una tantum e arretrati aumentano il mio quinto cedibile?",
+      "answer": "No, il quinto cedibile si calcola solo sullo stipendio netto fisso e continuativo mensile. Aumentano il quinto solo le nuove tranche permanenti di tabellare.",
+      "appliesToContract": ""
+    }
+  ],
+  "keywords": ["arretrati", "rinnovo", "ccnl", "aumento", "2027", "una tantum", "quinto cedibile", "prestito", "noipa", "tassazione separata", "rpd", "cia"],
+  "effective": true
+}

@@ -60,9 +60,15 @@ import com.nunziotech.koradest.core.designsystem.theme.Spacing
 fun KoraChatRoute(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    initialPrompt: String? = null,
     viewModel: KoraAssistantViewModel = hiltViewModel(),
 ) {
     val state = viewModel.state.collectAsStateWithLifecycle().value
+    androidx.compose.runtime.LaunchedEffect(initialPrompt) {
+        if (!initialPrompt.isNullOrBlank()) {
+            viewModel.send(initialPrompt, AiDomain.SCHOOL_LAWS)
+        }
+    }
     Scaffold(
         modifier = modifier.fillMaxSize(),
         containerColor = MaterialTheme.colorScheme.surface,
