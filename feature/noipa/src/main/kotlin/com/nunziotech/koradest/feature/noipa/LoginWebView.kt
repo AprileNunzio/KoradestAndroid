@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Button
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SnackbarHostState
@@ -155,45 +156,35 @@ internal fun LoginScreen(
     DisposableEffect(Unit) {
         onDispose { holder.destroy() }
     }
-    ScreenScaffold(
-        title = stringResource(R.string.noipa_login_title),
+    androidx.compose.material3.Scaffold(
         modifier = modifier,
-        onBack = onCancelled,
-        snackbarHostState = snackbar,
+        snackbarHost = { androidx.compose.material3.SnackbarHost(snackbar) },
+        topBar = {
+            @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+            androidx.compose.material3.TopAppBar(
+                title = {
+                    Text(
+                        text = stringResource(R.string.noipa_login_title),
+                        style = androidx.compose.material3.MaterialTheme.typography.titleMedium,
+                        maxLines = 1,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                    )
+                },
+                navigationIcon = {
+                    androidx.compose.material3.IconButton(onClick = onCancelled) {
+                        androidx.compose.material3.Icon(
+                            imageVector = androidx.compose.material.icons.Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = stringResource(R.string.noipa_cancel),
+                        )
+                    }
+                },
+            )
+        },
     ) { padding ->
         Column(modifier = Modifier.padding(padding).fillMaxSize()) {
             AndroidView(
                 modifier = Modifier.weight(1f).fillMaxWidth(),
                 factory = { context -> holder.create(context) },
-            )
-            ResponsiveRowOrColumn(
-                modifier = Modifier.padding(Spacing.M),
-                horizontalSpacing = Spacing.S,
-                first = { itemModifier ->
-                    ExpressiveOutlinedButton(
-                        onClick = onCancelled,
-                        modifier = itemModifier.heightIn(min = Dimensions.MinTouchTarget),
-                    ) {
-                        Text(
-                            text = stringResource(R.string.noipa_cancel),
-                            maxLines = 1,
-                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                        )
-                    }
-                },
-                second = { itemModifier ->
-                    ExpressiveButton(
-                        onClick = onCompleted,
-                        enabled = !busy,
-                        modifier = itemModifier.heightIn(min = Dimensions.MinTouchTarget),
-                    ) {
-                        Text(
-                            text = stringResource(R.string.noipa_login_done),
-                            maxLines = 1,
-                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                        )
-                    }
-                },
             )
         }
     }
