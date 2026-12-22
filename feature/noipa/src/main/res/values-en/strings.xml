@@ -657,7 +657,7 @@
     <string name="noipa_contract_est_confidence_high">High confidence</string>
     <string name="noipa_contract_est_confidence_medium">Medium confidence</string>
     <string name="noipa_contract_est_confidence_low">Indicative estimate</string>
-    <string name="noipa_contract_est_period_days">%1$s → %2$s · %3$d/%4$d days</string>
+    <string name="noipa_contract_est_period_days">%1$s → %2$s · days %3$d/%4$d</string>
     <string name="noipa_contract_est_pay_date">Estimated credit: %1$s</string>
     <string name="noipa_contract_est_pay_date_short">Estimated special issue: %1$s</string>
     <string name="noipa_contract_est_detail_title">Contract estimate details</string>
