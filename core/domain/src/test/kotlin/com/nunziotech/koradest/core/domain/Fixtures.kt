@@ -167,8 +167,9 @@ class FakeNoipaRepository(var syncResult: Outcome<Unit> = Outcome.Success(Unit))
     var syncCalls = 0
     var captureCalls = 0
     val snapshot = MutableStateFlow(NoipaSnapshot(null, emptyList(), emptyList(), emptyList()))
+    val archive = MutableStateFlow(NoipaArchive())
     override fun observeSnapshot(): Flow<NoipaSnapshot> = snapshot
-    override fun observeArchive(): Flow<NoipaArchive> = MutableStateFlow(NoipaArchive())
+    override fun observeArchive(): Flow<NoipaArchive> = archive
     override suspend fun paymentDetail(reference: PaymentReference): Outcome<Unit> = Outcome.Success(Unit)
     override fun observeSession(): Flow<SessionState> = MutableStateFlow(SessionState.SignedOut)
     override suspend fun captureSession(): Outcome<Unit> {
