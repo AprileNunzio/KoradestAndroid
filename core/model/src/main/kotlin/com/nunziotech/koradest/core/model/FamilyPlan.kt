@@ -69,7 +69,7 @@ data class SpendingLimit(
 data class FamilyPlan(
     val items: List<PlannedItem> = emptyList(),
     val limits: List<SpendingLimit> = emptyList(),
-    val noipaIncome: Boolean = true,
+    val noipaIncome: Boolean = false,
     val accounts: List<Account> = emptyList(),
     val cards: List<Card> = emptyList(),
     val transfers: List<Transfer> = emptyList(),

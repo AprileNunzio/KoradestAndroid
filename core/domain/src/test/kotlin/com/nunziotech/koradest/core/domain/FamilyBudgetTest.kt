@@ -35,7 +35,7 @@ class FamilyBudgetTest {
     fun noipaSalariesBecomeIncomeUnlessAlreadyRecordedByHand() {
         val manual = listOf(entry("manuale", 100_000, BudgetCategory.SALARY, today, source = "p1"))
         val ledger = FamilyBudget.ledger(
-            manual, snapshot(payslip("p1", 10, 100_000), payslip("p2", 11, 120_000)), NoipaArchive(), FamilyPlan(), today,
+            manual, snapshot(payslip("p1", 10, 100_000), payslip("p2", 11, 120_000)), NoipaArchive(), FamilyPlan(noipaIncome = true), today,
         )
         val automatic = ledger.filter { it.origin == LedgerOrigin.NOIPA }
         assertEquals(listOf("noipa:p2"), automatic.map { it.entry.id })

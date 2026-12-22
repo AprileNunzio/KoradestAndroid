@@ -1,17 +1,22 @@
 package com.nunziotech.koradest.feature.korapet
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Close
@@ -22,14 +27,19 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nunziotech.koradest.core.ai.api.AiDomain
 import com.nunziotech.koradest.core.ai.api.AiMessage
 import com.nunziotech.koradest.core.ai.api.AiRole
@@ -41,7 +51,90 @@ import com.nunziotech.koradest.core.designsystem.component.ExpressiveFilledTonal
 import com.nunziotech.koradest.core.designsystem.component.ExpressiveIconButton
 import com.nunziotech.koradest.core.designsystem.component.ExpressiveLinearProgress
 import com.nunziotech.koradest.core.designsystem.component.ExpressiveTextButton
+import com.nunziotech.koradest.core.designsystem.rich.Gradients
+import com.nunziotech.koradest.core.designsystem.rich.OnGradient
 import com.nunziotech.koradest.core.designsystem.theme.Spacing
+
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@Composable
+fun KoraChatRoute(
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel: KoraAssistantViewModel = hiltViewModel(),
+) {
+    val state = viewModel.state.collectAsStateWithLifecycle().value
+    Scaffold(
+        modifier = modifier.fillMaxSize(),
+        containerColor = MaterialTheme.colorScheme.surface,
+        topBar = {
+            TopAppBar(
+                title = {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.Xs),
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(38.dp)
+                                .background(Brush.linearGradient(Gradients.Violet), MaterialTheme.shapes.medium),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(
+                                imageVector = Icons.Filled.AutoAwesome,
+                                contentDescription = null,
+                                tint = OnGradient,
+                            )
+                        }
+                        Column {
+                            Text(
+                                text = stringResource(R.string.kora_ai_title),
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold,
+                            )
+                            Text(
+                                text = if (state.capability.status == AiSupportStatus.AVAILABLE) {
+                                    stringResource(R.string.kora_ai_engine_nano)
+                                } else {
+                                    stringResource(R.string.kora_ai_engine_local)
+                                },
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
+                },
+                navigationIcon = {
+                    ExpressiveIconButton(onClick = {
+                        viewModel.resetSession()
+                        onBack()
+                    }) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = stringResource(R.string.kora_ai_close),
+                        )
+                    }
+                },
+            )
+        },
+    ) { padding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .padding(horizontal = Spacing.M, vertical = Spacing.S),
+            verticalArrangement = Arrangement.spacedBy(Spacing.S),
+        ) {
+            KoraChatBody(
+                state = state,
+                onInputChanged = viewModel::onInputChanged,
+                onSend = viewModel::send,
+                onConfirmAction = viewModel::confirmAction,
+                onCancelAction = viewModel::cancelAction,
+                listModifier = Modifier.weight(1f).fillMaxWidth(),
+            )
+        }
+    }
+}
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -99,6 +192,28 @@ internal fun KoraAssistantSheet(
                     Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.kora_ai_close))
                 }
             }
+            KoraChatBody(
+                state = state,
+                onInputChanged = onInputChanged,
+                onSend = onSend,
+                onConfirmAction = onConfirmAction,
+                onCancelAction = onCancelAction,
+                listModifier = Modifier.fillMaxWidth().heightIn(min = 120.dp, max = 320.dp),
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun KoraChatBody(
+    state: KoraChatUiState,
+    onInputChanged: (String) -> Unit,
+    onSend: (String, AiDomain?) -> Unit,
+    onConfirmAction: (PendingAction) -> Unit,
+    onCancelAction: (String) -> Unit,
+    listModifier: Modifier,
+) {
 
             // Ephemeral privacy badge
             Surface(
@@ -151,7 +266,7 @@ internal fun KoraAssistantSheet(
 
             // Conversation list
             LazyColumn(
-                modifier = Modifier.fillMaxWidth().heightIn(min = 120.dp, max = 320.dp),
+                modifier = listModifier,
                 verticalArrangement = Arrangement.spacedBy(Spacing.Xs),
             ) {
                 items(state.messages, key = { it.id }) { msg ->
@@ -258,8 +373,6 @@ internal fun KoraAssistantSheet(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-        }
-    }
 }
 
 @Composable

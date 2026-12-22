@@ -1,37 +1,100 @@
 package com.nunziotech.koradest.ui
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AccountBalance
+import androidx.compose.material.icons.filled.Balance
+import androidx.compose.material.icons.filled.Calculate
+import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Description
+import androidx.compose.material.icons.filled.EventBusy
+import androidx.compose.material.icons.filled.Gavel
+import androidx.compose.material.icons.filled.HelpOutline
+import androidx.compose.material.icons.filled.Lightbulb
+import androidx.compose.material.icons.filled.MenuBook
+import androidx.compose.material.icons.filled.FormatListNumbered
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Shield
+import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import com.nunziotech.koradest.R
 import com.nunziotech.koradest.core.designsystem.component.ScreenScaffold
-import com.nunziotech.koradest.core.designsystem.rich.GroupTitle
+import com.nunziotech.koradest.core.designsystem.rich.GlassBadge
+import com.nunziotech.koradest.core.designsystem.rich.GradientCard
+import com.nunziotech.koradest.core.designsystem.rich.Gradients
+import com.nunziotech.koradest.core.designsystem.rich.OnGradient
 import com.nunziotech.koradest.core.designsystem.rich.SurfaceCard
+import com.nunziotech.koradest.core.designsystem.rich.appear
+import com.nunziotech.koradest.core.designsystem.theme.Dimensions
 import com.nunziotech.koradest.core.designsystem.theme.Spacing
 import com.nunziotech.koradest.module.schoollaws.ClassifiedLaw
+import com.nunziotech.koradest.module.schoollaws.LawMacroArea
 import com.nunziotech.koradest.module.schoollaws.SchoolLawScanner
 import com.nunziotech.koradest.module.schoollaws.SchoolLawSearchEngine
 
-@OptIn(ExperimentalLayoutApi::class)
+private data class MacroVisual(
+    val gradient: List<Color>,
+    val icon: ImageVector,
+)
+
+private fun LawMacroArea.visual(): MacroVisual = when (this) {
+    LawMacroArea.ASSENZE_E_CONGEDI -> MacroVisual(Gradients.Ocean, Icons.Filled.EventBusy)
+    LawMacroArea.CONTRATTO_E_RETRIBUZIONE -> MacroVisual(Gradients.Emerald, Icons.Filled.AccountBalance)
+    LawMacroArea.DIRITTI_E_TUTELE -> MacroVisual(Gradients.Violet, Icons.Filled.Shield)
+}
+
+@OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
 @Composable
 fun SchoolLawsScreen(
     onBack: () -> Unit,
@@ -45,6 +108,7 @@ fun SchoolLawsScreen(
     var query by remember { mutableStateOf("") }
     var selectedRole by remember { mutableStateOf<String?>(null) }
     var selectedContract by remember { mutableStateOf<String?>(null) }
+    var selectedLaw by remember { mutableStateOf<ClassifiedLaw?>(null) }
 
     val filteredTree = remember(allClassified, query, selectedRole, selectedContract) {
         if (query.isNotBlank() || selectedRole != null || selectedContract != null) {
@@ -53,7 +117,7 @@ fun SchoolLawsScreen(
                     query = query,
                     role = selectedRole,
                     contractType = selectedContract,
-                    topK = 20,
+                    topK = 40,
                 ).matches.map { it.law }
             } else {
                 allClassified.filter { law ->
@@ -77,186 +141,646 @@ fun SchoolLawsScreen(
         onBack = onBack,
         modifier = modifier,
     ) { padding ->
-        LazyColumn(
-            modifier = Modifier
-                .padding(padding)
-                .fillMaxSize()
-                .padding(horizontal = Spacing.M, vertical = Spacing.S),
-            verticalArrangement = Arrangement.spacedBy(Spacing.S),
+        Box(
+            modifier = Modifier.padding(padding).fillMaxSize(),
+            contentAlignment = Alignment.TopCenter,
         ) {
-            item(key = "laws-intro") {
-                Text(
-                    text = pluralStringResource(R.plurals.school_laws_count, totalShown, totalShown),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            item(key = "laws-search") {
-                OutlinedTextField(
-                    value = query,
-                    onValueChange = { query = it },
-                    placeholder = { Text(stringResource(R.string.school_laws_search_hint)) },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
-            item(key = "laws-filters") {
-                Column(verticalArrangement = Arrangement.spacedBy(Spacing.Xxs)) {
-                    FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(Spacing.Xs),
-                        verticalArrangement = Arrangement.spacedBy(Spacing.Xxs),
+            LazyColumn(
+                modifier = Modifier.widthIn(max = Dimensions.ContentMaxWidth),
+                contentPadding = PaddingValues(Spacing.M),
+                verticalArrangement = Arrangement.spacedBy(Spacing.S),
+            ) {
+                item(key = "laws-hero") {
+                    GradientCard(
+                        colors = Gradients.Ocean,
+                        modifier = Modifier.appear(0),
+                        watermark = Icons.Filled.Gavel,
                     ) {
-                        listOf(
-                            null to R.string.school_laws_filter_all,
-                            "DOCENTE" to R.string.school_laws_role_teacher,
-                            "ATA" to R.string.school_laws_role_ata,
-                        ).forEach { (roleKey, labelRes) ->
-                            FilterChip(
-                                selected = selectedRole == roleKey,
-                                onClick = { selectedRole = roleKey },
-                                label = { Text(stringResource(labelRes)) },
-                            )
-                        }
-                    }
-                    FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(Spacing.Xs),
-                        verticalArrangement = Arrangement.spacedBy(Spacing.Xxs),
-                    ) {
-                        listOf(
-                            null to R.string.school_laws_filter_all,
-                            "TI" to R.string.school_laws_contract_ti,
-                            "TD_30_06" to R.string.school_laws_contract_30_06,
-                            "TD_31_08" to R.string.school_laws_contract_31_08,
-                            "SUPPLENZA_BREVE" to R.string.school_laws_contract_short,
-                        ).forEach { (contractKey, labelRes) ->
-                            FilterChip(
-                                selected = selectedContract == contractKey,
-                                onClick = { selectedContract = contractKey },
-                                label = { Text(stringResource(labelRes)) },
-                            )
-                        }
-                    }
-                }
-            }
-            if (filteredTree.isEmpty()) {
-                item(key = "laws-empty") {
-                    SurfaceCard {
-                        Text(
-                            text = stringResource(R.string.school_laws_empty),
-                            style = MaterialTheme.typography.bodyMedium,
+                        Column(
                             modifier = Modifier.padding(Spacing.S),
+                            verticalArrangement = Arrangement.spacedBy(Spacing.Xxs),
+                        ) {
+                            GlassBadge(Icons.Filled.MenuBook)
+                            Text(
+                                text = stringResource(R.string.school_laws_title),
+                                style = MaterialTheme.typography.headlineSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = OnGradient,
+                            )
+                            Text(
+                                text = pluralStringResource(R.plurals.school_laws_count, totalShown, totalShown),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = OnGradient.copy(alpha = 0.92f),
+                            )
+                        }
+                    }
+                }
+
+                item(key = "laws-search") {
+                    OutlinedTextField(
+                        value = query,
+                        onValueChange = { query = it },
+                        placeholder = { Text(stringResource(R.string.school_laws_search_hint)) },
+                        leadingIcon = {
+                            Icon(
+                                imageVector = Icons.Filled.Search,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                            )
+                        },
+                        trailingIcon = {
+                            if (query.isNotEmpty()) {
+                                IconButton(onClick = { query = "" }) {
+                                    Icon(
+                                        imageVector = Icons.Filled.Clear,
+                                        contentDescription = null,
+                                    )
+                                }
+                            }
+                        },
+                        singleLine = true,
+                        shape = RoundedCornerShape(28.dp),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                            unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                            focusedBorderColor = MaterialTheme.colorScheme.primary,
+                            unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
+                        ),
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+
+                item(key = "laws-filters") {
+                    Column(verticalArrangement = Arrangement.spacedBy(Spacing.Xxs)) {
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(Spacing.Xs),
+                            verticalArrangement = Arrangement.spacedBy(Spacing.Xxs),
+                        ) {
+                            listOf(
+                                null to R.string.school_laws_filter_all,
+                                "DOCENTE" to R.string.school_laws_role_teacher,
+                                "ATA" to R.string.school_laws_role_ata,
+                            ).forEach { (roleKey, labelRes) ->
+                                val selected = selectedRole == roleKey
+                                FilterChip(
+                                    selected = selected,
+                                    onClick = { selectedRole = roleKey },
+                                    label = { Text(stringResource(labelRes)) },
+                                    colors = FilterChipDefaults.filterChipColors(
+                                        selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                                        selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    ),
+                                )
+                            }
+                        }
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(Spacing.Xs),
+                            verticalArrangement = Arrangement.spacedBy(Spacing.Xxs),
+                        ) {
+                            listOf(
+                                null to R.string.school_laws_filter_all,
+                                "TI" to R.string.school_laws_contract_ti,
+                                "TD_30_06" to R.string.school_laws_contract_30_06,
+                                "TD_31_08" to R.string.school_laws_contract_31_08,
+                                "SUPPLENZA_BREVE" to R.string.school_laws_contract_short,
+                            ).forEach { (contractKey, labelRes) ->
+                                val selected = selectedContract == contractKey
+                                FilterChip(
+                                    selected = selected,
+                                    onClick = { selectedContract = contractKey },
+                                    label = { Text(stringResource(labelRes)) },
+                                    colors = FilterChipDefaults.filterChipColors(
+                                        selectedContainerColor = MaterialTheme.colorScheme.tertiaryContainer,
+                                        selectedLabelColor = MaterialTheme.colorScheme.onTertiaryContainer,
+                                    ),
+                                )
+                            }
+                        }
+                    }
+                }
+
+                if (filteredTree.isEmpty()) {
+                    item(key = "laws-empty") {
+                        SurfaceCard {
+                            Column(
+                                modifier = Modifier.fillMaxWidth().padding(Spacing.M),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(Spacing.Xs),
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Filled.Search,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.size(32.dp),
+                                )
+                                Text(
+                                    text = stringResource(R.string.school_laws_empty),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                        }
+                    }
+                }
+
+                filteredTree.forEach { node ->
+                    val visual = node.macro.visual()
+                    item(key = "macro-${node.macro.name}") {
+                        MacroAreaHeader(
+                            title = node.macro.label,
+                            visual = visual,
                         )
+                    }
+                    node.categories.forEach { (category, laws) ->
+                        item(key = "cat-header-${category.name}") {
+                            Row(
+                                modifier = Modifier.padding(top = Spacing.Xxs, start = Spacing.Xxs),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(Spacing.Xs),
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(10.dp)
+                                        .background(Brush.linearGradient(visual.gradient), CircleShape),
+                                )
+                                Text(
+                                    text = category.label,
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                )
+                                Surface(
+                                    shape = CircleShape,
+                                    color = MaterialTheme.colorScheme.secondaryContainer,
+                                ) {
+                                    Text(
+                                        text = laws.size.toString(),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSecondaryContainer,
+                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+                                    )
+                                }
+                            }
+                        }
+                        items(laws, key = { "law-${it.document.id}" }) { entry ->
+                            LawTitleRow(
+                                title = entry.document.title,
+                                gradient = visual.gradient,
+                                onClick = { selectedLaw = entry },
+                            )
+                        }
                     }
                 }
             }
-            filteredTree.forEach { node ->
-                item(key = "macro-${node.macro.name}") {
-                    GroupTitle(node.macro.label)
-                }
-                node.categories.forEach { (category, laws) ->
-                    item(key = "cat-header-${category.name}") {
-                        Text(
-                            text = category.label,
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.SemiBold,
-                            modifier = Modifier.padding(top = Spacing.Xxs),
-                        )
-                    }
-                    items(laws, key = { "law-${it.document.id}" }) { entry ->
-                        LawDetailCard(entry, selectedContract)
-                    }
-                }
-            }
+        }
+    }
+
+    selectedLaw?.let { entry ->
+        val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+        ModalBottomSheet(
+            onDismissRequest = { selectedLaw = null },
+            sheetState = sheetState,
+            containerColor = MaterialTheme.colorScheme.surface,
+        ) {
+            LawDetailSheetContent(
+                entry = entry,
+                selectedContract = selectedContract,
+                onClose = { selectedLaw = null },
+            )
         }
     }
 }
 
 @Composable
-private fun LawDetailCard(
+private fun MacroAreaHeader(
+    title: String,
+    visual: MacroVisual,
+) {
+    Surface(
+        shape = MaterialTheme.shapes.large,
+        color = Color.Transparent,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = Spacing.Xs)
+            .background(Brush.linearGradient(visual.gradient), MaterialTheme.shapes.large),
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = Spacing.S, vertical = Spacing.Xs),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Spacing.Xs),
+        ) {
+            Icon(
+                imageVector = visual.icon,
+                contentDescription = null,
+                tint = OnGradient,
+                modifier = Modifier.size(22.dp),
+            )
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                color = OnGradient,
+            )
+        }
+    }
+}
+
+@Composable
+private fun LawTitleRow(
+    title: String,
+    gradient: List<Color>,
+    onClick: () -> Unit,
+) {
+    Card(
+        onClick = onClick,
+        shape = MaterialTheme.shapes.large,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = Spacing.S, vertical = Spacing.S),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Spacing.S),
+        ) {
+            Box(
+                modifier = Modifier
+                    .width(6.dp)
+                    .height(28.dp)
+                    .background(Brush.verticalGradient(gradient), RoundedCornerShape(4.dp)),
+            )
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.weight(1f),
+            )
+            Icon(
+                imageVector = Icons.Filled.ChevronRight,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun LawDetailSheetContent(
     entry: ClassifiedLaw,
     selectedContract: String?,
+    onClose: () -> Unit,
 ) {
     val doc = entry.document
-    var expanded by remember(doc.id) { mutableStateOf(false) }
-    SurfaceCard(onClick = { expanded = !expanded }) {
-        Column(
-            modifier = Modifier.fillMaxWidth().padding(Spacing.S),
-            verticalArrangement = Arrangement.spacedBy(Spacing.Xxs),
+    val visual = entry.path.macro.visual()
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = Spacing.M)
+            .padding(bottom = Spacing.Xl),
+        verticalArrangement = Arrangement.spacedBy(Spacing.S),
+    ) {
+        // Vibrant header banner
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(Brush.linearGradient(visual.gradient), MaterialTheme.shapes.extraLarge)
+                .padding(Spacing.M),
         ) {
-            Text(
-                text = doc.title,
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.Bold,
-            )
-            Text(
-                text = listOf(doc.source, doc.article).filter { it.isNotBlank() }.joinToString(" · "),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.primary,
-            )
-            Text(
-                text = doc.summary,
-                style = MaterialTheme.typography.bodySmall,
-            )
-            if (selectedContract != null) {
-                doc.rulesByContract[selectedContract]?.let { specific ->
-                    Text(
-                        text = specific,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.tertiary,
-                        fontWeight = FontWeight.Medium,
-                    )
-                }
-            }
-            if (expanded) {
-                if (doc.formula.isNotBlank()) {
-                    Text(
-                        text = "Calcolo: ${doc.formula}",
-                        style = MaterialTheme.typography.bodySmall,
-                        fontWeight = FontWeight.Medium,
-                    )
-                }
-                if (doc.practicalAdvice.isNotEmpty()) {
-                    Text(
-                        text = "Consigli pratici:\n" + doc.practicalAdvice.joinToString("\n") { "• $it" },
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.secondary,
-                    )
-                }
-                if (doc.procedureSteps.isNotEmpty()) {
-                    Text(
-                        text = "Procedura:\n" + doc.procedureSteps.joinToString("\n"),
-                        style = MaterialTheme.typography.bodySmall,
-                    )
-                }
-                if (doc.sanctionsOrDeadlines.isNotBlank()) {
-                    Text(
-                        text = "Scadenze/sanzioni: ${doc.sanctionsOrDeadlines}",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.error,
-                    )
-                }
-                if (doc.qa.isNotEmpty()) {
-                    Column(verticalArrangement = Arrangement.spacedBy(Spacing.Xxs)) {
+            Column(verticalArrangement = Arrangement.spacedBy(Spacing.Xs)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Surface(
+                        shape = CircleShape,
+                        color = OnGradient.copy(alpha = 0.2f),
+                    ) {
                         Text(
-                            text = "Domande frequenti:",
+                            text = entry.path.category.label,
                             style = MaterialTheme.typography.labelMedium,
+                            color = OnGradient,
                             fontWeight = FontWeight.SemiBold,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
                         )
-                        doc.qa.forEach { qa ->
+                    }
+                    IconButton(onClick = onClose, modifier = Modifier.size(32.dp)) {
+                        Icon(
+                            imageVector = Icons.Filled.Close,
+                            contentDescription = stringResource(R.string.school_laws_close),
+                            tint = OnGradient,
+                        )
+                    }
+                }
+                Text(
+                    text = doc.title,
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = OnGradient,
+                )
+                val refLine = listOf(doc.source, doc.article, doc.aranReference)
+                    .filter { it.isNotBlank() }
+                    .joinToString(" · ")
+                if (refLine.isNotBlank()) {
+                    Text(
+                        text = refLine,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = OnGradient.copy(alpha = 0.92f),
+                    )
+                }
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.Xs),
+                    verticalArrangement = Arrangement.spacedBy(Spacing.Xxs),
+                ) {
+                    val yearPill = stringResource(R.string.school_laws_year_badge, doc.year, doc.lastVerifiedYear)
+                    Surface(shape = CircleShape, color = OnGradient.copy(alpha = 0.16f)) {
+                        Text(
+                            text = yearPill,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = OnGradient,
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                        )
+                    }
+                    doc.appliesTo.forEach { role ->
+                        Surface(shape = CircleShape, color = OnGradient.copy(alpha = 0.16f)) {
                             Text(
-                                text = "D: ${qa.question}\nR: ${qa.answer}",
-                                style = MaterialTheme.typography.bodySmall,
+                                text = role,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = OnGradient,
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
                             )
                         }
                     }
                 }
-            } else {
+            }
+        }
+
+        // Sintesi
+        DetailSectionCard(
+            icon = Icons.Filled.Description,
+            title = stringResource(R.string.school_laws_section_summary),
+            containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f),
+            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+        ) {
+            Text(
+                text = doc.summary,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+        }
+
+        // Regole per contratto
+        if (doc.rulesByContract.isNotEmpty()) {
+            DetailSectionCard(
+                icon = Icons.Filled.Balance,
+                title = stringResource(R.string.school_laws_section_contracts),
+                containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.65f),
+                contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(Spacing.Xs)) {
+                    doc.rulesByContract.forEach { (contractKey, rule) ->
+                        val isHighlighted = selectedContract == contractKey
+                        Surface(
+                            shape = MaterialTheme.shapes.medium,
+                            color = if (isHighlighted) {
+                                MaterialTheme.colorScheme.tertiaryContainer
+                            } else {
+                                MaterialTheme.colorScheme.surfaceContainerLowest
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(Spacing.Xs),
+                                verticalArrangement = Arrangement.spacedBy(2.dp),
+                            ) {
+                                Text(
+                                    text = contractDisplayName(contractKey),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = if (isHighlighted) {
+                                        MaterialTheme.colorScheme.onTertiaryContainer
+                                    } else {
+                                        MaterialTheme.colorScheme.primary
+                                    },
+                                )
+                                Text(
+                                    text = rule,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = if (isHighlighted) {
+                                        MaterialTheme.colorScheme.onTertiaryContainer
+                                    } else {
+                                        MaterialTheme.colorScheme.onSurface
+                                    },
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // Formula / Calcolo
+        if (doc.formula.isNotBlank()) {
+            DetailSectionCard(
+                icon = Icons.Filled.Calculate,
+                title = stringResource(R.string.school_laws_section_formula),
+                containerColor = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.7f),
+                contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+            ) {
+                Surface(
+                    shape = MaterialTheme.shapes.medium,
+                    color = MaterialTheme.colorScheme.surfaceContainerLowest,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text(
+                        text = doc.formula,
+                        style = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace),
+                        fontWeight = FontWeight.Medium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.padding(Spacing.S),
+                    )
+                }
+            }
+        }
+
+        // Procedura passo passo
+        if (doc.procedureSteps.isNotEmpty()) {
+            DetailSectionCard(
+                icon = Icons.Filled.FormatListNumbered,
+                title = stringResource(R.string.school_laws_section_procedure),
+                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                contentColor = MaterialTheme.colorScheme.primary,
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(Spacing.Xs)) {
+                    doc.procedureSteps.forEachIndexed { idx, step ->
+                        Row(
+                            verticalAlignment = Alignment.Top,
+                            horizontalArrangement = Arrangement.spacedBy(Spacing.Xs),
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(24.dp)
+                                    .background(MaterialTheme.colorScheme.primary, CircleShape),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Text(
+                                    text = "${idx + 1}",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onPrimary,
+                                )
+                            }
+                            Text(
+                                text = step,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                modifier = Modifier.weight(1f),
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        // Consigli pratici
+        if (doc.practicalAdvice.isNotEmpty()) {
+            DetailSectionCard(
+                icon = Icons.Filled.Lightbulb,
+                title = stringResource(R.string.school_laws_section_advice),
+                containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.55f),
+                contentColor = MaterialTheme.colorScheme.secondary,
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(Spacing.Xxs)) {
+                    doc.practicalAdvice.forEach { advice ->
+                        Row(
+                            verticalAlignment = Alignment.Top,
+                            horizontalArrangement = Arrangement.spacedBy(Spacing.Xs),
+                        ) {
+                            Text(
+                                text = "•",
+                                style = MaterialTheme.typography.titleSmall,
+                                color = MaterialTheme.colorScheme.primary,
+                                fontWeight = FontWeight.Bold,
+                            )
+                            Text(
+                                text = advice,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                modifier = Modifier.weight(1f),
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        // Scadenze / Sanzioni
+        if (doc.sanctionsOrDeadlines.isNotBlank()) {
+            DetailSectionCard(
+                icon = Icons.Filled.Warning,
+                title = stringResource(R.string.school_laws_section_deadlines),
+                containerColor = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.75f),
+                contentColor = MaterialTheme.colorScheme.onErrorContainer,
+            ) {
                 Text(
-                    text = stringResource(R.string.school_laws_tap_expand),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    text = doc.sanctionsOrDeadlines,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onErrorContainer,
+                    fontWeight = FontWeight.Medium,
                 )
             }
         }
+
+        // Domande frequenti (Q&A)
+        if (doc.qa.isNotEmpty()) {
+            DetailSectionCard(
+                icon = Icons.Filled.HelpOutline,
+                title = stringResource(R.string.school_laws_section_faq),
+                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                contentColor = MaterialTheme.colorScheme.tertiary,
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(Spacing.Xs)) {
+                    doc.qa.forEach { qa ->
+                        Surface(
+                            shape = MaterialTheme.shapes.medium,
+                            color = MaterialTheme.colorScheme.surfaceContainerLowest,
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(Spacing.S),
+                                verticalArrangement = Arrangement.spacedBy(4.dp),
+                            ) {
+                                Text(
+                                    text = qa.question,
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.primary,
+                                )
+                                Text(
+                                    text = qa.answer,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        Spacer(Modifier.height(Spacing.S))
     }
+}
+
+@Composable
+private fun DetailSectionCard(
+    icon: ImageVector,
+    title: String,
+    containerColor: Color,
+    contentColor: Color,
+    content: @Composable () -> Unit,
+) {
+    Surface(
+        shape = MaterialTheme.shapes.large,
+        color = containerColor,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(
+            modifier = Modifier.padding(Spacing.S),
+            verticalArrangement = Arrangement.spacedBy(Spacing.Xs),
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(Spacing.Xs),
+            ) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = contentColor,
+                    modifier = Modifier.size(20.dp),
+                )
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = contentColor,
+                )
+            }
+            content()
+        }
+    }
+}
+
+@Composable
+private fun contractDisplayName(key: String): String = when (key) {
+    "TI" -> stringResource(R.string.school_laws_contract_ti)
+    "TD_30_06" -> stringResource(R.string.school_laws_contract_30_06)
+    "TD_31_08" -> stringResource(R.string.school_laws_contract_31_08)
+    "SUPPLENZA_BREVE" -> stringResource(R.string.school_laws_contract_short)
+    else -> key
 }

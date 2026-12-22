@@ -78,6 +78,9 @@ data object GemmeRoute
 data object PetRoute
 
 @Serializable
+data object KoraChatRoute
+
+@Serializable
 data object GiochiRoute
 
 @Serializable

@@ -202,7 +202,9 @@ object FamilyBudget {
                 )
             }
         }
-        return result.sortedByDescending { it.date }
+        val sorted = result.sortedByDescending { it.date }
+        val latestMonth = sorted.firstOrNull()?.let { YearMonth.from(it.date) } ?: return emptyList()
+        return sorted.filter { YearMonth.from(it.date) == latestMonth }
     }
 
     fun noipaIncome(
@@ -217,7 +219,7 @@ object FamilyBudget {
         val payments = SchoolRecords.payments(archive.school)
         val credits = SchoolRecords.creditDates(payments, archive.payments)
         val paid = snapshot.payslips.filter { it.netCents > 0L }
-        val fromPayslips = paid.filterNot { it.id in excluded }.map { payslip ->
+        val allFromPayslips = paid.filterNot { it.id in excluded }.map { payslip ->
             val date = payslip.payableOn
                 ?: credits[payslip.referenceMonth to payslip.netCents]
                 ?: payslip.referenceMonth.atDay(DefaultCreditDay)
@@ -229,6 +231,12 @@ object FamilyBudget {
                 extra = payslip.issueType.contains("vari", ignoreCase = true),
                 today = today,
             )
+        }
+        val latestCreditedMonth = allFromPayslips
+            .filterNot { it.expected }
+            .maxOfOrNull { YearMonth.from(it.entry.date) }
+        val fromPayslips = allFromPayslips.filter { item ->
+            item.expected || latestCreditedMonth == null || YearMonth.from(item.entry.date) == latestCreditedMonth
         }
         val covered = paid.map { it.referenceMonth to it.netCents }.toSet()
         val details = archive.payments.associateBy { it.reference }

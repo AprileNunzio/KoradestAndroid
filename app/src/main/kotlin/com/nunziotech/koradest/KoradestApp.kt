@@ -268,10 +268,18 @@ fun KoradestApp(
                             PendingPaymentsScreenRoute(onBack = navigateBack)
                         }
                         composable<ProfileRoute> { ProfileScreenRoute(onBack = navigateBack) }
+                        composable<com.nunziotech.koradest.navigation.KoraChatRoute> {
+                            com.nunziotech.koradest.feature.korapet.KoraChatRoute(onBack = navigateBack)
+                        }
                         composable<MoreRoute> {
                             com.nunziotech.koradest.ui.MoreScreen(
-                                onOpenChat = { navController.navigate(PetRoute) { launchSingleTop = true } },
+                                onOpenChat = {
+                                    navController.navigate(com.nunziotech.koradest.navigation.KoraChatRoute) {
+                                        launchSingleTop = true
+                                    }
+                                },
                                 onOpenSchoolLaws = { navController.navigate(SchoolLawsRoute) { launchSingleTop = true } },
+                                onOpenGames = { navController.navigate(GiochiRoute) { launchSingleTop = true } },
                                 onOpenSettings = { navController.navigate(PrivacyRoute) { launchSingleTop = true } },
                             )
                         }
@@ -289,6 +297,7 @@ fun KoradestApp(
                     }
 
                     val hideMascot = current?.hasRoute(com.nunziotech.koradest.navigation.KoraGameRoute::class) == true ||
+                        current?.hasRoute(com.nunziotech.koradest.navigation.KoraChatRoute::class) == true ||
                         current?.hasRoute(GiochiRoute::class) == true ||
                         current?.hasRoute(BlocchiRoute::class) == true ||
                         current?.hasRoute(GemmeRoute::class) == true ||

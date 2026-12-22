@@ -65,11 +65,14 @@ class MainViewModelTest {
         every { observeSyncProgress() } returns MutableStateFlow(com.nunziotech.koradest.core.model.NoipaSyncProgress())
         val profileApi = mockk<com.nunziotech.koradest.module.profile.ProfileApi>()
         every { profileApi.observe() } returns MutableStateFlow(com.nunziotech.koradest.module.profile.PersonalProfile())
+        val noipaRepo = mockk<com.nunziotech.koradest.core.domain.repository.NoipaRepository>()
+        every { noipaRepo.observeArchive() } returns MutableStateFlow(com.nunziotech.koradest.core.model.NoipaArchive())
         return MainViewModel(
             observeSettings,
             observeOnboarding,
             observeSyncProgress,
             profileApi,
+            noipaRepo,
             retention,
             AuthAvailability { available },
             guard,

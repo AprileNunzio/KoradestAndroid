@@ -52,6 +52,7 @@ class MainViewModel @Inject constructor(
     observeOnboarding: ObserveOnboardingUseCase,
     observeNoipaSyncProgress: com.nunziotech.koradest.core.domain.usecase.ObserveNoipaSyncProgressUseCase,
     profileApi: ProfileApi,
+    noipaRepository: com.nunziotech.koradest.core.domain.repository.NoipaRepository,
     private val applyRetention: ApplyRetentionUseCase,
     private val authAvailability: AuthAvailability,
     private val externalSignIn: ExternalSignInGuard,
@@ -84,9 +85,18 @@ class MainViewModel @Inject constructor(
                 ?.let { name -> HomeShortcut.entries.firstOrNull { it.name == name } },
         )
 
-    private val profileSex = profileApi.observe()
-        .map { it.identity.sex }
+    private val noipaSex = noipaRepository.observeArchive()
+        .map { archive -> extractSexFromNoipa(archive, java.time.LocalDate.now(clock).year) }
         .catch { emit(null) }
+        .distinctUntilChanged()
+
+    private val profileSex = combine(
+        profileApi.observe()
+            .map { it.identity.sex }
+            .catch { emit(null) }
+            .distinctUntilChanged(),
+        noipaSex,
+    ) { saved, imported -> saved ?: imported }
         .distinctUntilChanged()
 
     val themePreferences: StateFlow<ThemePreferences> = combine(settings, profileSex) { current, sex ->
@@ -191,6 +201,32 @@ class MainViewModel @Inject constructor(
     private companion object {
         const val KeyPendingShortcut = "koradest_pending_shortcut"
     }
+}
+
+internal fun extractSexFromNoipa(
+    archive: com.nunziotech.koradest.core.model.NoipaArchive,
+    currentYear: Int,
+): Sex? {
+    val identityRecords = archive.records.filter {
+        it.kind == com.nunziotech.koradest.core.model.NoipaRecordKind.IDENTITY
+    }
+    val rawSex = identityRecords
+        .firstNotNullOfOrNull { rec ->
+            rec.fields.firstOrNull {
+                it.key == com.nunziotech.koradest.core.model.NoipaFieldKey.SEX
+            }?.value?.trim()?.takeIf { it.isNotEmpty() }
+        }
+    when (rawSex?.uppercase(java.util.Locale.ITALIAN)) {
+        "M", "MASCHIO", "MALE" -> return Sex.MALE
+        "F", "FEMMINA", "FEMALE" -> return Sex.FEMALE
+    }
+    val rawCf = identityRecords
+        .firstNotNullOfOrNull { rec ->
+            rec.fields.firstOrNull {
+                it.key == com.nunziotech.koradest.core.model.NoipaFieldKey.FISCAL_CODE
+            }?.value?.trim()?.uppercase(java.util.Locale.ITALIAN)?.takeIf { it.isNotEmpty() }
+        }
+    return rawCf?.let { com.nunziotech.koradest.module.profile.FiscalCode.birthDateAndSex(it, currentYear)?.second }
 }
 
 internal fun resolveAccent(palette: ThemePalette, sex: Sex?): ThemeAccent = when (palette) {
