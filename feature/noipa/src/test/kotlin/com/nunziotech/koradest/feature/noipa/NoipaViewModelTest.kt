@@ -105,9 +105,11 @@ class NoipaViewModelTest {
         val verifyPending = mockk<com.nunziotech.koradest.core.domain.usecase.VerifyPendingInstallmentsUseCase>(relaxed = true)
         val observeLeave = mockk<com.nunziotech.koradest.core.domain.usecase.ObserveLeaveAndNaspiUseCase>()
         every { observeLeave() } returns kotlinx.coroutines.flow.emptyFlow()
+        val observeSchoolProfile = mockk<com.nunziotech.koradest.core.domain.usecase.ObserveSchoolProfileUseCase>()
+        every { observeSchoolProfile() } returns flowOf(null)
         return NoipaViewModel(
             observeNoipa, observeArchive, observeSyncProgress, observeSession, observeConsents, observeSettings,
-            observeLeave, scoring, updateSettings, capture, sync, signOut, setConsent, applySalary, paymentDetail, installmentDetail,
+            observeLeave, observeSchoolProfile, scoring, updateSettings, capture, sync, signOut, setConsent, applySalary, paymentDetail, installmentDetail,
             contractDetail, severanceDetail, payslipsForYear,
             verifyPending, ExternalSignInGuard(clock), clock, UnconfinedTestDispatcher(),
         )
@@ -289,9 +291,11 @@ class NoipaViewModelTest {
         val verifyPending = mockk<com.nunziotech.koradest.core.domain.usecase.VerifyPendingInstallmentsUseCase>(relaxed = true)
         val observeLeave = mockk<com.nunziotech.koradest.core.domain.usecase.ObserveLeaveAndNaspiUseCase>()
         every { observeLeave() } returns kotlinx.coroutines.flow.emptyFlow()
+        val observeSchoolProfile = mockk<com.nunziotech.koradest.core.domain.usecase.ObserveSchoolProfileUseCase>()
+        every { observeSchoolProfile() } returns flowOf(null)
         val model = NoipaViewModel(
             observeNoipa, observeArchive, observeSyncProgress, observeSession, observeConsents, observeSettings,
-            observeLeave, scoring, updateSettings, capture, sync, signOut, setConsent, applySalary, paymentDetail, installmentDetail,
+            observeLeave, observeSchoolProfile, scoring, updateSettings, capture, sync, signOut, setConsent, applySalary, paymentDetail, installmentDetail,
             contractDetail, severanceDetail, payslipsForYear,
             verifyPending, ExternalSignInGuard(clock), clock, UnconfinedTestDispatcher(),
         )
