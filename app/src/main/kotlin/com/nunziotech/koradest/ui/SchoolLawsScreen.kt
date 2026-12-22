@@ -23,6 +23,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.HelpOutline
+import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.AccountBalance
 import androidx.compose.material.icons.filled.Balance
 import androidx.compose.material.icons.filled.Calculate
@@ -32,9 +34,7 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.EventBusy
 import androidx.compose.material.icons.filled.Gavel
-import androidx.compose.material.icons.filled.HelpOutline
 import androidx.compose.material.icons.filled.Lightbulb
-import androidx.compose.material.icons.filled.MenuBook
 import androidx.compose.material.icons.filled.FormatListNumbered
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Shield
@@ -52,7 +52,6 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -160,7 +159,7 @@ fun SchoolLawsScreen(
                             modifier = Modifier.padding(Spacing.S),
                             verticalArrangement = Arrangement.spacedBy(Spacing.Xxs),
                         ) {
-                            GlassBadge(Icons.Filled.MenuBook)
+                            GlassBadge(Icons.AutoMirrored.Filled.MenuBook)
                             Text(
                                 text = stringResource(R.string.school_laws_title),
                                 style = MaterialTheme.typography.headlineSmall,
@@ -336,10 +335,8 @@ fun SchoolLawsScreen(
     }
 
     selectedLaw?.let { entry ->
-        val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
         ModalBottomSheet(
             onDismissRequest = { selectedLaw = null },
-            sheetState = sheetState,
             containerColor = MaterialTheme.colorScheme.surface,
         ) {
             LawDetailSheetContent(
@@ -699,7 +696,7 @@ private fun LawDetailSheetContent(
         // Domande frequenti (Q&A)
         if (doc.qa.isNotEmpty()) {
             DetailSectionCard(
-                icon = Icons.Filled.HelpOutline,
+                icon = Icons.AutoMirrored.Filled.HelpOutline,
                 title = stringResource(R.string.school_laws_section_faq),
                 containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                 contentColor = MaterialTheme.colorScheme.tertiary,
