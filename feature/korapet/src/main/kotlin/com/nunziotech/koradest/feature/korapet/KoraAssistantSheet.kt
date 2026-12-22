@@ -136,7 +136,7 @@ fun KoraChatRoute(
                 onSend = viewModel::send,
                 onConfirmAction = viewModel::confirmAction,
                 onCancelAction = viewModel::cancelAction,
-                listModifier = Modifier.weight(1f).fillMaxWidth(),
+                modifier = Modifier.weight(1f).fillMaxWidth(),
             )
         }
     }
@@ -204,7 +204,7 @@ internal fun KoraAssistantSheet(
                 onSend = onSend,
                 onConfirmAction = onConfirmAction,
                 onCancelAction = onCancelAction,
-                listModifier = Modifier.fillMaxWidth().heightIn(min = 120.dp, max = 320.dp),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 120.dp, max = 320.dp),
             )
         }
     }
@@ -218,7 +218,7 @@ private fun KoraChatBody(
     onSend: (String, AiDomain?) -> Unit,
     onConfirmAction: (PendingAction) -> Unit,
     onCancelAction: (String) -> Unit,
-    listModifier: Modifier,
+    modifier: Modifier,
 ) {
 
             // Ephemeral privacy badge
@@ -272,7 +272,7 @@ private fun KoraChatBody(
 
             // Conversation list
             LazyColumn(
-                modifier = listModifier,
+                modifier = modifier,
                 verticalArrangement = Arrangement.spacedBy(Spacing.Xs),
             ) {
                 items(state.messages, key = { it.id }) { msg ->
