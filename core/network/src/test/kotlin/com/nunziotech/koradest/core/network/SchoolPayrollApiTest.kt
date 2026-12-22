@@ -250,6 +250,7 @@ class SchoolPayrollApiTest {
         assertEquals(LocalDate.of(2026, 4, 10), detail.schoolAuthDate)
         assertEquals(LocalDate.of(2026, 4, 12), detail.expenseAuthDate)
         assertEquals("1000/1", detail.spendingCode)
+        assertEquals("", detail.budgetChapter)
         assertEquals(150_000L, detail.grossCents)
         assertEquals(15_000L, detail.employeeSocialCents)
         assertEquals(40_000L, detail.employerSocialCents)

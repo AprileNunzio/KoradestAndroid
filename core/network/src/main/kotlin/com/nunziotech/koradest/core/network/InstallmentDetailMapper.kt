@@ -59,8 +59,9 @@ internal object InstallmentDetailMapper {
             ?: detailObj?.firstText("dataAutorizzazioneSpesa")?.let(::parseDate)
         val spendingCode = headerObj?.firstText("codiceSpesa")
             ?: detailObj?.firstText("codiceSpesa").orEmpty()
-        val chapter = detailObj?.firstText("capitoloBilancio", "capitolo", "capBilancio", "capStip")
-            ?: spendingCode
+        val chapter = headerObj?.firstText("capitoloBilancio", "capitolo", "capBilancio", "capStip")
+            ?: detailObj?.firstText("capitoloBilancio", "capitolo", "capBilancio", "capStip")
+            .orEmpty()
         val gross = tableSummary?.grossCents
             ?: detailObj?.firstCents("importoLordo", "impLordo", "lordo")
         val prevLav = tableSummary?.employeeSocialCents

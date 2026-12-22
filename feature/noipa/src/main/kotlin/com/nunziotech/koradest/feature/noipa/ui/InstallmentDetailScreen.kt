@@ -154,6 +154,11 @@ internal fun InstallmentDetailScreen(
                 )
             }
             if (installmentDetail != null) {
+                val effectivePayableOn = primaryDetail?.payableOn ?: report.payableOn ?: installmentDetail.payableOn
+                val hasPositiveGross = (installmentDetail.grossCents ?: 0L) > 0L
+                val nonZeroAmount: (Long?) -> String = { cents ->
+                    cents?.takeIf { it != 0L }?.let { formatAmount(it, hidden) }.orEmpty()
+                }
                 item(key = "rata-header-data") {
                     DetailCard(
                         title = stringResource(R.string.noipa_rata_data_title, periodKey),
@@ -162,18 +167,22 @@ internal fun InstallmentDetailScreen(
                             R.string.noipa_rata_period_from to installmentDetail.periodStart?.let(::shortDate).orEmpty(),
                             R.string.noipa_rata_period_to to installmentDetail.periodEnd?.let(::shortDate).orEmpty(),
                             R.string.noipa_rata_processing_status to installmentDetail.processingStatus,
-                            R.string.noipa_rata_payable_on to installmentDetail.payableOn?.let(::shortDate).orEmpty(),
+                            R.string.noipa_rata_payable_on to effectivePayableOn?.let(::shortDate).orEmpty(),
                             R.string.noipa_rata_school_auth_date to installmentDetail.schoolAuthDate?.let(::shortDate).orEmpty(),
                             R.string.noipa_rata_expense_auth_date to installmentDetail.expenseAuthDate?.let(::shortDate).orEmpty(),
                             R.string.noipa_rata_spending_code to installmentDetail.spendingCode,
                             R.string.noipa_rata_budget_chapter to installmentDetail.budgetChapter,
-                            R.string.noipa_rata_gross to installmentDetail.grossCents?.let { formatAmount(it, hidden) }.orEmpty(),
-                            R.string.noipa_rata_prev_employee to installmentDetail.employeeSocialCents?.let { formatAmount(it, hidden) }.orEmpty(),
-                            R.string.noipa_rata_prev_employer to installmentDetail.employerSocialCents?.let { formatAmount(it, hidden) }.orEmpty(),
-                            R.string.noipa_rata_irap to installmentDetail.irapCents?.let { formatAmount(it, hidden) }.orEmpty(),
-                            R.string.noipa_rata_fiscal to installmentDetail.taxWithholdingCents?.let { formatAmount(it, hidden) }.orEmpty(),
-                            R.string.noipa_rata_adjustment to installmentDetail.adjustmentCents?.let { formatAmount(it, hidden) }.orEmpty(),
-                            R.string.noipa_rata_estimated_net to installmentDetail.estimatedNetCents?.let { formatAmount(it, hidden) }.orEmpty(),
+                            R.string.noipa_rata_gross to nonZeroAmount(installmentDetail.grossCents),
+                            R.string.noipa_rata_prev_employee to nonZeroAmount(installmentDetail.employeeSocialCents),
+                            R.string.noipa_rata_prev_employer to nonZeroAmount(installmentDetail.employerSocialCents),
+                            R.string.noipa_rata_irap to nonZeroAmount(installmentDetail.irapCents),
+                            R.string.noipa_rata_fiscal to nonZeroAmount(installmentDetail.taxWithholdingCents),
+                            R.string.noipa_rata_adjustment to nonZeroAmount(installmentDetail.adjustmentCents),
+                            R.string.noipa_rata_estimated_net to if (hasPositiveGross) {
+                                installmentDetail.estimatedNetCents?.let { formatAmount(it, hidden) }.orEmpty()
+                            } else {
+                                ""
+                            },
                         ),
                     )
                 }
@@ -222,7 +231,7 @@ internal fun InstallmentDetailScreen(
                     }
                 }
             }
-            if (linked.isEmpty()) {
+            if (linked.isEmpty() && primaryDetail == null) {
                 item(key = "no-order") {
                     ExplainCard(
                         icon = Icons.Filled.Info,
@@ -231,6 +240,56 @@ internal fun InstallmentDetailScreen(
                         message = stringResource(R.string.noipa_installment_no_order_message),
                         more = stringResource(R.string.noipa_installment_no_order_more),
                     )
+                }
+            } else if (linked.isEmpty() && primaryDetail != null) {
+                item(key = "amounts") {
+                    DetailCard(
+                        title = stringResource(R.string.noipa_amounts),
+                        hint = stringResource(R.string.noipa_amounts_hint),
+                        rows = listOf(
+                            R.string.noipa_net to formatAmount(primaryDetail.netCents, hidden),
+                            R.string.noipa_irpef to primaryDetail.irpefCents?.let { formatAmount(it, hidden) }.orEmpty(),
+                        ),
+                    )
+                }
+                item(key = "order") {
+                    DetailCard(
+                        title = stringResource(R.string.noipa_payment_data),
+                        rows = listOf(
+                            R.string.noipa_competence to monthTitle(period),
+                            R.string.noipa_emission_month to primaryDetail.emissionMonth,
+                            R.string.noipa_emission_number to primaryDetail.reference.emission,
+                            R.string.noipa_enrolment to primaryDetail.reference.enrolment,
+                        ),
+                    )
+                }
+                item(key = "bank") { PaymentBankCard(primaryDetail) }
+                item(key = "accounting") { PaymentAccountingCard(primaryDetail) }
+                if (primaryDetail.contracts.isNotEmpty()) {
+                    item(key = "order-contracts") {
+                        TableCard(
+                            title = stringResource(R.string.noipa_related_contracts),
+                            rows = primaryDetail.contracts.map { it.joinToString(" \u00b7 ") },
+                        )
+                    }
+                }
+                if (primaryDetail.reductions.isNotEmpty()) {
+                    item(key = "order-reductions") {
+                        TableCard(
+                            title = stringResource(R.string.noipa_reductions),
+                            rows = primaryDetail.reductions.map { it.joinToString(" \u00b7 ") },
+                        )
+                    }
+                }
+                item(key = "open-order") {
+                    ListRow(
+                        icon = Icons.Filled.Payments,
+                        accent = Accent.SECONDARY,
+                        title = stringResource(R.string.noipa_installment_open_order),
+                        subtitle = listOf(monthTitle(period), primaryDetail.orderNumber)
+                            .filter { it.isNotBlank() }.joinToString(" \u00b7 "),
+                        onClick = { onEvent(NoipaEvent.PaymentSelected(primaryDetail.reference)) },
+                    ) { Icon(Icons.Filled.ChevronRight, contentDescription = null) }
                 }
             } else if (linked.size == 1 && primary != null) {
                 item(key = "amounts") {
@@ -357,7 +416,8 @@ internal fun InstallmentDetailScreen(
                     }
                 }
             }
-            val missingDetail = linked.isEmpty() || linked.any { it.reference != null && details[it.reference] == null }
+            val missingDetail = (linked.isEmpty() && primaryDetail == null) ||
+                linked.any { it.reference != null && details[it.reference] == null }
             if (missingDetail && !state.detailLoading) {
                 item(key = "missing") { Explanation(stringResource(R.string.noipa_detail_missing)) }
                 item(key = "update") {

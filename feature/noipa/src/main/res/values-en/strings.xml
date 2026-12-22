@@ -213,6 +213,7 @@
     <string name="noipa_mandate">Mandate number</string>
     <string name="noipa_reversal_code">Reversal code</string>
     <string name="noipa_reversal_date">Reversal date</string>
+    <string name="noipa_collected_date">Collection date</string>
     <string name="noipa_reversed_title">Payment cancelled or reversed</string>
     <string name="noipa_reversed_message">NoiPA reports a change. Check the accounting codes.</string>
     <string name="noipa_installments_of">Instalments for %1$s</string>

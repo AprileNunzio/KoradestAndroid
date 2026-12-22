@@ -284,6 +284,8 @@ internal fun PaymentAccountingCard(detail: PaymentDetail) {
         title = stringResource(R.string.noipa_accounting),
         hint = stringResource(R.string.noipa_accounting_hint),
         rows = listOf(
+            R.string.noipa_rata_payable_on to detail.payableOn?.let(::shortDate).orEmpty(),
+            R.string.noipa_collected_date to detail.collectedOn?.let(::shortDate).orEmpty(),
             R.string.noipa_order_number to detail.orderNumber,
             R.string.noipa_receipt to detail.receipt,
             R.string.noipa_office_code to detail.officeCode,

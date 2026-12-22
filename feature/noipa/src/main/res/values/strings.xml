@@ -213,6 +213,7 @@
     <string name="noipa_mandate">Numero mandato</string>
     <string name="noipa_reversal_code">Codice storno</string>
     <string name="noipa_reversal_date">Data storno</string>
+    <string name="noipa_collected_date">Data riscossione</string>
     <string name="noipa_reversed_title">Pagamento annullato o stornato</string>
     <string name="noipa_reversed_message">NoiPA segnala una variazione. Controlla i codici contabili.</string>
     <string name="noipa_installments_of">Rate di competenza %1$s</string>
