@@ -43,6 +43,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -264,7 +265,7 @@ private fun PendingPaymentsList(
         uncreditedPayslips.isNotEmpty()
     val hasVisibleItems = hasStandalonePayments || pendingInstallments.isNotEmpty()
     var pendingIgnore by remember { mutableStateOf<Pair<String, String>?>(null) }
-    var confirmStep by remember { mutableStateOf(0) }
+    var confirmStep by remember { mutableIntStateOf(0) }
 
     ScreenScaffold(
         title = stringResource(R.string.noipa_pending_payments_title),

@@ -21,7 +21,6 @@
     <string name="noipa_budget_description">Salary %1$s</string>
     <string name="noipa_pdf_page">Payslip, page %1$d of %2$d</string>
     <string name="noipa_login_title">NoiPA sign-in</string>
-    <string name="noipa_login_done">Done</string>
     <string name="noipa_cancel">Cancel</string>
     <string name="noipa_consent_title">Consent to NoiPA sync</string>
     <string name="noipa_consent_message">To download your payroll data the app uses your NoiPA session and keeps data encrypted on this device only. You can withdraw consent at any time from Settings.</string>
