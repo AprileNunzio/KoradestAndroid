@@ -158,6 +158,7 @@ class BilancioLifecycleSimulationTest {
                 Transfer("t2", LocalDate.of(2026, 3, 10), "chk", "cash", 10_000L),
             ),
             ignoredNoipaSourceIds = setOf("p_2026_11"),
+            noipaIncome = true,
         )
 
         // 1. Settle 11 mortgage installments (Jan..Nov 2026) and 1 cessione del quinto

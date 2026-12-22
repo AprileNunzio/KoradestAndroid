@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Gavel
 import androidx.compose.material.icons.filled.GridView
@@ -65,6 +66,7 @@ class MoreViewModel @Inject constructor(
 fun MoreScreen(
     onOpenChat: () -> Unit,
     onOpenSchoolLaws: () -> Unit,
+    onOpenCalendar: () -> Unit,
     onOpenGames: () -> Unit,
     onOpenSettings: () -> Unit,
     modifier: Modifier = Modifier,
@@ -137,6 +139,16 @@ fun MoreScreen(
                         modifier = Modifier.appear(1),
                     )
                 }
+                item(key = "more-calendar") {
+                    MoreRow(
+                        icon = Icons.Filled.CalendarMonth,
+                        colors = Gradients.Berry,
+                        title = stringResource(R.string.more_calendar_title),
+                        subtitle = stringResource(R.string.more_calendar_subtitle),
+                        onClick = onOpenCalendar,
+                        modifier = Modifier.appear(2),
+                    )
+                }
                 item(key = "more-laws") {
                     MoreRow(
                         icon = Icons.Filled.Gavel,
@@ -144,7 +156,7 @@ fun MoreScreen(
                         title = stringResource(R.string.more_school_laws_title),
                         subtitle = stringResource(R.string.more_school_laws_subtitle),
                         onClick = onOpenSchoolLaws,
-                        modifier = Modifier.appear(2),
+                        modifier = Modifier.appear(3),
                     )
                 }
 

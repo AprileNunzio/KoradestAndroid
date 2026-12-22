@@ -109,7 +109,7 @@ class FamilyBudgetTest {
             openingCents = 500_000L,
             openingDate = LocalDate.of(2026, 12, 1),
         )
-        val plan = FamilyPlan(accounts = listOf(checking, deposit))
+        val plan = FamilyPlan(noipaIncome = true, accounts = listOf(checking, deposit))
         val decPayslip = payslip("dec", 12, 200_000L) // payable on Dec 23
 
         val ledgerDec3 = FamilyBudget.ledger(emptyList(), snapshot(decPayslip), NoipaArchive(), plan, dec3)

@@ -284,9 +284,17 @@ fun KoradestApp(
                                     }
                                 },
                                 onOpenSchoolLaws = { navController.navigate(SchoolLawsRoute) { launchSingleTop = true } },
+                                onOpenCalendar = {
+                                    navController.navigate(com.nunziotech.koradest.navigation.SchoolCalendarRoute) {
+                                        launchSingleTop = true
+                                    }
+                                },
                                 onOpenGames = { navController.navigate(GiochiRoute) { launchSingleTop = true } },
                                 onOpenSettings = { navController.navigate(PrivacyRoute) { launchSingleTop = true } },
                             )
+                        }
+                        composable<com.nunziotech.koradest.navigation.SchoolCalendarRoute> {
+                            com.nunziotech.koradest.ui.calendar.SchoolCalendarScreen(onBack = navigateBack)
                         }
                         composable<SchoolLawsRoute> {
                             com.nunziotech.koradest.ui.SchoolLawsScreen(
