@@ -13,6 +13,7 @@ import com.nunziotech.koradest.core.domain.calc.SickLeaveStats
 import com.nunziotech.koradest.core.domain.calc.SpendingStatisticsCalculator
 import com.nunziotech.koradest.core.domain.repository.AbsenceRepository
 import com.nunziotech.koradest.core.domain.repository.CurrentServiceSource
+import com.nunziotech.koradest.core.domain.repository.SettingsRepository
 import com.nunziotech.koradest.core.model.FamilyPlan
 import com.nunziotech.koradest.core.model.CurrentService
 import java.time.Clock
@@ -44,13 +45,15 @@ class ObserveDashboardUseCase @Inject constructor(
     private val currentService: CurrentServiceSource,
     private val absences: AbsenceRepository,
     private val familyBudget: ObserveFamilyBudgetUseCase,
+    private val settings: SettingsRepository,
     private val clock: Clock,
 ) {
     operator fun invoke(): Flow<Dashboard> = combine(
         currentService.observe(),
         absences.observeAll(),
         familyBudget(),
-    ) { current, absenceList, data ->
+        settings.observe(),
+    ) { current, absenceList, data, preferences ->
         val now = LocalDateTime.now(clock)
         val today = now.toLocalDate()
         val currentMonth = YearMonth.from(today)
@@ -106,7 +109,7 @@ class ObserveDashboardUseCase @Inject constructor(
             userName = data.noipa.profile?.displayName.orEmpty(),
             service = current,
             sickLeave = absenceStats,
-            credits = CreditSchedule.of(data.noipa, data.archive, today),
+            credits = CreditSchedule.of(data.noipa, data.archive, today, preferences.ignoredPendingKeys),
             month = picture.copy(probableIncomeCents = probableIncome),
             budgetStarted = ledger.isNotEmpty() || data.plan != FamilyPlan(noipaIncome = data.plan.noipaIncome),
             dueSoon = FamilyBudget.dueItems(data.plan, today.plusDays(DueWindowDays))

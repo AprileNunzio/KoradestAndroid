@@ -88,6 +88,7 @@ import com.nunziotech.koradest.core.domain.calc.ContractEstimateConfidence
 import com.nunziotech.koradest.core.domain.calc.ContractEstimateSource
 import com.nunziotech.koradest.core.domain.calc.ContractPaymentEstimate
 import com.nunziotech.koradest.core.domain.calc.PayslipAnalyzer
+import com.nunziotech.koradest.core.domain.calc.PendingPaymentKeys
 import com.nunziotech.koradest.core.domain.calc.SchoolPayment
 import com.nunziotech.koradest.core.model.PaymentDetail
 import com.nunziotech.koradest.core.model.Payslip
@@ -252,16 +253,16 @@ private fun PendingPaymentsList(
     val details = derived.paymentDetailsByRef
     val ignored = state.ignoredPendingKeys
     val uncreditedPayments = remember(derived.uncreditedPayments, ignored) {
-        derived.uncreditedPayments.filterNot { pendingPaymentKey(it) in ignored }
+        derived.uncreditedPayments.filterNot { PendingPaymentKeys.payment(it) in ignored }
     }
     val uncreditedAnnounced = remember(derived.uncreditedAnnouncedPayments, ignored) {
-        derived.uncreditedAnnouncedPayments.filterNot { pendingAnnouncedKey(it) in ignored }
+        derived.uncreditedAnnouncedPayments.filterNot { PendingPaymentKeys.announced(it) in ignored }
     }
     val uncreditedPayslips = remember(derived.uncreditedPayslips, ignored) {
-        derived.uncreditedPayslips.filterNot { pendingPayslipKey(it) in ignored }
+        derived.uncreditedPayslips.filterNot { PendingPaymentKeys.payslip(it) in ignored }
     }
     val pendingInstallments = remember(derived.pendingInstallments, ignored) {
-        derived.pendingInstallments.filterNot { pendingInstallmentKey(it.period) in ignored }
+        derived.pendingInstallments.filterNot { PendingPaymentKeys.installment(it.period) in ignored }
     }
     val contractEstimates = remember(derived.contractPaymentEstimates, ignored) {
         derived.contractPaymentEstimates.filterNot { it.key in ignored }
@@ -401,7 +402,7 @@ private fun PendingPaymentsList(
                             ) { index ->
                                 val item = uncreditedPayments[index]
                                 val detail = details[item.reference]
-                                val key = pendingPaymentKey(item)
+                                val key = PendingPaymentKeys.payment(item)
                                 val label = "${sentence(item.description).ifBlank { "Pagamento" }} (${item.paidIn})"
                                 SwipeToIgnoreRow(
                                     onSwipeIgnore = {
@@ -448,7 +449,7 @@ private fun PendingPaymentsList(
                                 },
                             ) { index ->
                                 val announced = uncreditedAnnounced[index]
-                                val key = pendingAnnouncedKey(announced)
+                                val key = PendingPaymentKeys.announced(announced)
                                 val label = "Pagamento ${announced.installment}"
                                 SwipeToIgnoreRow(
                                     onSwipeIgnore = {
@@ -468,7 +469,7 @@ private fun PendingPaymentsList(
                                 items = uncreditedPayslips,
                                 key = { "uncredited-payslip-${it.id}" },
                             ) { slip ->
-                                val key = pendingPayslipKey(slip)
+                                val key = PendingPaymentKeys.payslip(slip)
                                 val label = "Cedolino ${slip.referenceMonth}"
                                 SwipeToIgnoreRow(
                                     onSwipeIgnore = {
@@ -506,7 +507,7 @@ private fun PendingPaymentsList(
                                 key = { "pending-inst-${it.period}" },
                                 contentType = { "installment_row" },
                             ) { report ->
-                                val key = pendingInstallmentKey(report.period)
+                                val key = PendingPaymentKeys.installment(report.period)
                                 val label = "Rata ${monthTitle(report.period)}"
                                 SwipeToIgnoreRow(
                                     onSwipeIgnore = {
@@ -783,18 +784,6 @@ private fun contractEstimateConfidenceLabel(confidence: ContractEstimateConfiden
     ContractEstimateConfidence.MEDIUM -> stringResource(R.string.noipa_contract_est_confidence_medium)
     ContractEstimateConfidence.LOW -> stringResource(R.string.noipa_contract_est_confidence_low)
 }
-
-private fun pendingInstallmentKey(period: YearMonth): String = "inst:$period"
-
-private fun pendingPaymentKey(payment: SchoolPayment): String {
-    val ref = payment.reference?.let { "${it.enrolment}-${it.installment}-${it.emission}" }.orEmpty()
-    return "pay:${payment.paidIn}|${payment.competence}|${payment.amountCents}|$ref"
-}
-
-private fun pendingAnnouncedKey(announced: UpcomingPayment): String =
-    "ann:${announced.installment}|${announced.orderNumber}|${announced.netCents}"
-
-private fun pendingPayslipKey(payslip: Payslip): String = "slip:${payslip.id}"
 
 @Composable
 private fun SwipeToIgnoreRow(

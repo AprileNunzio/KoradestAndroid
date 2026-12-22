@@ -76,4 +76,47 @@ class CreditScheduleTest {
         assertEquals(YearMonth.of(2026, 10), result.oldestPending?.period)
         assertEquals(com.nunziotech.koradest.core.domain.calc.InstallmentStage.WAITING_FUNDS, result.oldestPending?.stage)
     }
+
+    @Test
+    fun ignoredPendingInstallmentIsExcludedFromSchedule() {
+        val december = LocalDate.of(2026, 12, 10)
+        val archive = NoipaArchive(
+            school = listOf(
+                com.nunziotech.koradest.core.model.SchoolPayrollRow(
+                    com.nunziotech.koradest.core.model.SchoolPayrollSection.INSTALLMENTS,
+                    listOf("ROSSI ANNA", "05 - 2017", "IN ATTESA DI FONDI", "1.200,00"),
+                    emptyList(),
+                    2017,
+                ),
+            ),
+        )
+        val result = CreditSchedule.of(
+            snapshot = NoipaSnapshot(null, emptyList(), emptyList(), emptyList()),
+            archive = archive,
+            today = december,
+            ignoredPendingKeys = setOf(
+                com.nunziotech.koradest.core.domain.calc.PendingPaymentKeys.installment(YearMonth.of(2017, 5)),
+            ),
+        )
+        assertNull(result.next)
+        assertEquals(0, result.pendingCount)
+        assertEquals(0, result.arrearsCount)
+        assertEquals(0L, result.pendingTotalCents)
+    }
+
+    @Test
+    fun ignoredUpcomingPaymentIsExcludedWithoutAffectingLastCredit() {
+        val upcoming = UpcomingPayment("202612", YearMonth.of(2026, 12), 150_000L, 0, LocalDate.of(2026, 12, 15), "ORD-1", "", "")
+        val past = UpcomingPayment("202611", YearMonth.of(2026, 11), 140_000L, 0, LocalDate.of(2026, 11, 23), "ORD-0", "", "")
+        val result = CreditSchedule.of(
+            snapshot = NoipaSnapshot(null, emptyList(), emptyList(), listOf(upcoming, past)),
+            archive = NoipaArchive(),
+            today = today,
+            ignoredPendingKeys = setOf(
+                com.nunziotech.koradest.core.domain.calc.PendingPaymentKeys.announced(upcoming),
+            ),
+        )
+        assertNull(result.next)
+        assertEquals(140_000L, result.last?.amountCents)
+    }
 }

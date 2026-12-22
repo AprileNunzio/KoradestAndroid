@@ -53,7 +53,7 @@ class ObserveRemindersUseCase @Inject constructor(
             }
             Reminders.plan(
                 dues = FamilyBudget.dueItems(data.plan, today.plusDays(Reminders.HorizonDays)),
-                credit = CreditSchedule.of(data.noipa, data.archive, today).next,
+                credit = CreditSchedule.of(data.noipa, data.archive, today, preferences.ignoredPendingKeys).next,
                 now = now,
                 extraDeadlines = extra,
                 creditTime = LocalTime.ofSecondOfDay(preferences.paymentReminderMinuteOfDay.coerceIn(0, 1439) * 60L),

@@ -189,12 +189,47 @@ class UseCasesTest {
             ),
         )
         val familyBudget = ObserveFamilyBudgetUseCase(budget, FakeFamilyPlanRepository(), noipa)
-        ObserveDashboardUseCase(school, absences, familyBudget, clock)().test {
+        val settings = FakeSettingsRepository()
+        ObserveDashboardUseCase(school, absences, familyBudget, settings, clock)().test {
             val dashboard = awaitItem()
             assertEquals(29, dashboard.service?.daysThisYear)
             assertEquals(LocalDate.of(2027, 3, 23), dashboard.credits.next?.date)
             assertEquals(LocalDate.of(2027, 2, 23), dashboard.credits.last?.date)
             assertEquals(true, dashboard.budgetStarted)
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun dashboardExcludesIgnoredPendingInstallmentFromCredits() = runTest {
+        val school = FakeCurrentService(permanent)
+        val absences = FakeAbsenceRepository()
+        val budget = FakeBudgetRepository()
+        val noipa = FakeNoipaRepository()
+        noipa.archive.value = com.nunziotech.koradest.core.model.NoipaArchive(
+            school = listOf(
+                com.nunziotech.koradest.core.model.SchoolPayrollRow(
+                    com.nunziotech.koradest.core.model.SchoolPayrollSection.INSTALLMENTS,
+                    listOf("ROSSI ANNA", "05 - 2017", "IN ATTESA DI FONDI", "1.100,00"),
+                    emptyList(),
+                    2017,
+                ),
+            ),
+        )
+        val familyBudget = ObserveFamilyBudgetUseCase(budget, FakeFamilyPlanRepository(), noipa)
+        val settings = FakeSettingsRepository()
+        ObserveDashboardUseCase(school, absences, familyBudget, settings, clock)().test {
+            val before = awaitItem()
+            assertEquals(1, before.credits.pendingCount)
+            settings.update {
+                it.copy(
+                    ignoredPendingKeys = setOf(
+                        com.nunziotech.koradest.core.domain.calc.PendingPaymentKeys.installment(YearMonth.of(2017, 5)),
+                    ),
+                )
+            }
+            val after = awaitItem()
+            assertEquals(0, after.credits.pendingCount)
             cancelAndIgnoreRemainingEvents()
         }
     }

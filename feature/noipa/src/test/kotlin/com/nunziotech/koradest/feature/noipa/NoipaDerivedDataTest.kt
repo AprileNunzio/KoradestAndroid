@@ -258,4 +258,30 @@ class NoipaDerivedDataTest {
         assertEquals(3, derived.uncreditedItemCount)
         assertEquals(240_000L, derived.uncreditedTotalCents)
     }
+
+    @Test
+    fun ignoredPendingKeysExcludeStaleInstallmentsAndUpdateTotals() {
+        val today = LocalDate.of(2026, 12, 10)
+        val rows = listOf(
+            SchoolPayrollRow(
+                SchoolPayrollSection.INSTALLMENTS,
+                listOf("ROSSI ANNA", "05 - 2017", "IN ATTESA DI FONDI", "1.200,00"),
+                emptyList(),
+                2017,
+            ),
+        )
+        val derived = NoipaDerivedData.compute(
+            snapshot = NoipaSnapshot(null, emptyList(), emptyList(), emptyList()),
+            archive = NoipaArchive(school = rows),
+            today = today,
+            ignoredPendingKeys = setOf(
+                com.nunziotech.koradest.core.domain.calc.PendingPaymentKeys.installment(YearMonth.of(2017, 5)),
+            ),
+        )
+
+        assertEquals(1, derived.installmentReports.size)
+        assertEquals(0, derived.pendingInstallments.size)
+        assertEquals(0, derived.uncreditedItemCount)
+        assertEquals(0L, derived.uncreditedTotalCents)
+    }
 }

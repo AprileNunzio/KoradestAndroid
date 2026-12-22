@@ -26,7 +26,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-private class FakeSettingsRepository(initial: AppSettings = AppSettings()) : SettingsRepository {
+internal class FakeSettingsRepository(initial: AppSettings = AppSettings()) : SettingsRepository {
     val state = MutableStateFlow(initial)
     override fun observe(): Flow<AppSettings> = state
     override suspend fun update(transform: (AppSettings) -> AppSettings): Outcome<Unit> {

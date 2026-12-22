@@ -37,7 +37,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
@@ -78,8 +80,14 @@ class NoipaViewModel @Inject constructor(
     init {
         val today = LocalDate.now(clock)
         viewModelScope.launch {
-            combine(observeNoipa(), observeArchive(), scoring.observe(), observeSchoolProfile()) { snapshot, archive, career, profile ->
-                val derived = NoipaDerivedData.compute(snapshot, archive, today, profile)
+            combine(
+                observeNoipa(),
+                observeArchive(),
+                scoring.observe(),
+                observeSchoolProfile(),
+                observeSettings().map { it.ignoredPendingKeys }.distinctUntilChanged(),
+            ) { snapshot, archive, career, profile, ignoredKeys ->
+                val derived = NoipaDerivedData.compute(snapshot, archive, today, profile, ignoredKeys)
                 val permanent = isPermanentStaff(career, archive, derived.contracts)
                 Triple(snapshot, archive, derived to permanent)
             }.flowOn(computation).collect { (snapshot, archive, computed) ->

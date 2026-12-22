@@ -39,29 +39,59 @@ data class CreditSchedule(
 
     companion object {
 
-        private data class Item(val month: YearMonth, val date: LocalDate?, val amountCents: Long)
+        private data class Item(
+            val month: YearMonth,
+            val date: LocalDate?,
+            val amountCents: Long,
+            val ignoreKeys: Set<String> = emptySet(),
+        )
 
-        fun of(snapshot: NoipaSnapshot, archive: NoipaArchive, today: LocalDate): CreditSchedule {
+        fun of(
+            snapshot: NoipaSnapshot,
+            archive: NoipaArchive,
+            today: LocalDate,
+            ignoredPendingKeys: Set<String> = emptySet(),
+        ): CreditSchedule {
             val payments = SchoolRecords.payments(archive.school)
             val dates = SchoolRecords.creditDates(payments, archive.payments)
             val details = archive.payments.associateBy { it.reference }
             val payslips = snapshot.payslips.map { payslip ->
                 val date = payslip.payableOn ?: dates[payslip.referenceMonth to payslip.netCents]
-                Item(date?.let(YearMonth::from) ?: payslip.referenceMonth, date, payslip.netCents)
+                Item(
+                    month = date?.let(YearMonth::from) ?: payslip.referenceMonth,
+                    date = date,
+                    amountCents = payslip.netCents,
+                    ignoreKeys = setOf(PendingPaymentKeys.payslip(payslip)),
+                )
             }
             val announced = snapshot.upcomingPayments.mapNotNull { payment ->
                 val date = payment.payableOn ?: return@mapNotNull null
-                Item(YearMonth.from(date), date, payment.netCents)
+                Item(
+                    month = YearMonth.from(date),
+                    date = date,
+                    amountCents = payment.netCents,
+                    ignoreKeys = setOf(PendingPaymentKeys.announced(payment)),
+                )
             }
             val school = payments.map { payment ->
                 val detail = details[payment.reference]
                 val date = detail?.payableOn ?: detail?.collectedOn
-                Item(date?.let(YearMonth::from) ?: payment.paidIn, date, payment.amountCents)
+                Item(
+                    month = date?.let(YearMonth::from) ?: payment.paidIn,
+                    date = date,
+                    amountCents = payment.amountCents,
+                    ignoreKeys = setOf(PendingPaymentKeys.payment(payment)),
+                )
             }
             val known = merge(merge(payslips, announced), school).filter { it.amountCents > 0L }
             val current = YearMonth.from(today)
-            val (coming, past) = known.partition { item ->
+            val (rawComing, past) = known.partition { item ->
                 item.date?.let { !it.isBefore(today) } ?: (item.month > current)
+            }
+            val coming = if (ignoredPendingKeys.isEmpty()) {
+                rawComing
+            } else {
+                rawComing.filterNot { item -> item.ignoreKeys.any { it in ignoredPendingKeys } }
             }
             val next = coming.minByOrNull { it.date ?: it.month.atEndOfMonth() }
             val last = past.filter { it.date != null || it.month < current }
@@ -72,7 +102,7 @@ data class CreditSchedule(
                 payslips = snapshot.payslips,
                 today = today,
                 installmentDetails = archive.installmentDetails,
-            ).filter { it.isPending }
+            ).filter { it.isPending && PendingPaymentKeys.installment(it.period) !in ignoredPendingKeys }
                 .sortedBy { it.period }
                 .map { report ->
                     PendingInstallmentSummary(
@@ -92,8 +122,15 @@ data class CreditSchedule(
         }
 
         private fun merge(first: List<Item>, second: List<Item>): List<Item> {
+            val secondKeysByPair = second
+                .groupBy({ it.month to it.amountCents }, { it.ignoreKeys })
+                .mapValues { (_, sets) -> sets.flatten().toSet() }
             val covered = first.map { it.month to it.amountCents }.toSet()
-            return first + second.filterNot { (it.month to it.amountCents) in covered }
+            val enrichedFirst = first.map { item ->
+                val extra = secondKeysByPair[item.month to item.amountCents].orEmpty()
+                if (extra.isEmpty()) item else item.copy(ignoreKeys = item.ignoreKeys + extra)
+            }
+            return enrichedFirst + second.filterNot { (it.month to it.amountCents) in covered }
         }
 
         private fun total(picked: Item, items: List<Item>): Credit {

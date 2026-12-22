@@ -4,6 +4,7 @@ import androidx.compose.runtime.Immutable
 import com.nunziotech.koradest.core.domain.calc.ContractPaymentEstimate
 import com.nunziotech.koradest.core.domain.calc.ContractPaymentForecaster
 import com.nunziotech.koradest.core.domain.calc.InstallmentStatusReport
+import com.nunziotech.koradest.core.domain.calc.PendingPaymentKeys
 import com.nunziotech.koradest.core.domain.calc.SchoolContract
 import com.nunziotech.koradest.core.domain.calc.SchoolInstallment
 import com.nunziotech.koradest.core.domain.calc.SchoolPayment
@@ -78,6 +79,7 @@ data class NoipaDerivedData(
             archive: NoipaArchive,
             today: LocalDate,
             schoolProfile: SchoolProfile? = null,
+            ignoredPendingKeys: Set<String> = emptySet(),
         ): NoipaDerivedData {
             val payments = SchoolRecords.payments(archive.school)
             val installments = SchoolRecords.installments(archive.school)
@@ -100,12 +102,13 @@ data class NoipaDerivedData(
                     installmentDetail = installmentDetailsByKey[SchoolRecords.periodKey(period)],
                 )
             }.sortedByDescending { it.period }
-            val pending = reports.filter { it.isPending }.sortedBy { it.period }
-            val linkedPendingPayments = pending.flatMap { it.linkedPayments }.toSet()
+            val allPending = reports.filter { it.isPending }.sortedBy { it.period }
+            val pending = allPending.filterNot { PendingPaymentKeys.installment(it.period) in ignoredPendingKeys }
+            val linkedPendingPayments = allPending.flatMap { it.linkedPayments }.toSet()
             val payslipPayableByMonthAndNet = snapshot.payslips
                 .mapNotNull { p -> p.payableOn?.let { (p.referenceMonth to p.netCents) to it } }
                 .toMap()
-            val uncreditedPayments = payments
+            val allUncreditedPayments = payments
                 .filter { payment ->
                     payment !in linkedPendingPayments && payment.isUncredited(
                         today = today,
@@ -122,11 +125,13 @@ data class NoipaDerivedData(
                             ?: payment.paidIn.atEndOfMonth()
                     }.thenBy { it.paidIn }.thenBy { it.competence },
                 )
+            val uncreditedPayments = allUncreditedPayments
+                .filterNot { PendingPaymentKeys.payment(it) in ignoredPendingKeys }
             val currentMonth = YearMonth.from(today)
-            val knownOrderNumbers = (uncreditedPayments + linkedPendingPayments)
+            val knownOrderNumbers = (allUncreditedPayments + linkedPendingPayments)
                 .mapNotNull { paymentDetailsByRef[it.reference]?.orderNumber?.takeIf(String::isNotBlank) }
                 .toSet()
-            val uncreditedAnnounced = snapshot.upcomingPayments
+            val allUncreditedAnnounced = snapshot.upcomingPayments
                 .filter { announced ->
                     val statusLower = announced.status.lowercase()
                     val isUpcomingDate = announced.payableOn?.let { !it.isBefore(today) }
@@ -138,7 +143,7 @@ data class NoipaDerivedData(
                         return@filter false
                     }
                     val targetMonth = announced.period ?: announced.payableOn?.let(YearMonth::from)
-                    val coveredByPayment = uncreditedPayments.any { p ->
+                    val coveredByPayment = allUncreditedPayments.any { p ->
                         val pAmount = paymentDetailsByRef[p.reference]?.netCents ?: p.amountCents
                         val pDate = paymentDetailsByRef[p.reference]?.payableOn
                         pAmount == announced.netCents && (
@@ -146,7 +151,7 @@ data class NoipaDerivedData(
                                 (targetMonth != null && (p.paidIn == targetMonth || p.competence == targetMonth))
                             )
                     }
-                    val coveredByPending = pending.any { report ->
+                    val coveredByPending = allPending.any { report ->
                         (targetMonth != null && report.period == targetMonth && report.totalAmountCents == announced.netCents) ||
                             report.linkedPayments.any { lp ->
                                 val lpAmount = paymentDetailsByRef[lp.reference]?.netCents ?: lp.amountCents
@@ -160,12 +165,14 @@ data class NoipaDerivedData(
                     !coveredByPayment && !coveredByPending
                 }
                 .sortedBy { it.payableOn ?: it.period?.atEndOfMonth() ?: LocalDate.MAX }
+            val uncreditedAnnounced = allUncreditedAnnounced
+                .filterNot { PendingPaymentKeys.announced(it) in ignoredPendingKeys }
             val uncreditedPayslips = snapshot.payslips
                 .filter { payslip ->
                     val due = payslip.payableOn ?: creditDates[payslip.referenceMonth to payslip.netCents]
                     val isUncreditedDate = if (due != null) !due.isBefore(today) else payslip.referenceMonth > currentMonth
                     if (!isUncreditedDate) return@filter false
-                    val coveredByPayment = uncreditedPayments.any { p ->
+                    val coveredByPayment = allUncreditedPayments.any { p ->
                         val pAmount = paymentDetailsByRef[p.reference]?.netCents ?: p.amountCents
                         val pDate = paymentDetailsByRef[p.reference]?.payableOn
                         pAmount == payslip.netCents && (
@@ -174,14 +181,14 @@ data class NoipaDerivedData(
                                 (due != null && pDate == due)
                             )
                     }
-                    val coveredByPending = pending.any { report ->
+                    val coveredByPending = allPending.any { report ->
                         (report.period == payslip.referenceMonth && report.totalAmountCents == payslip.netCents) ||
                             report.linkedPayments.any { lp ->
                                 val lpAmount = paymentDetailsByRef[lp.reference]?.netCents ?: lp.amountCents
                                 lpAmount == payslip.netCents && (lp.paidIn == payslip.referenceMonth || lp.competence == payslip.referenceMonth)
                             }
                     }
-                    val coveredByAnnounced = uncreditedAnnounced.any { announced ->
+                    val coveredByAnnounced = allUncreditedAnnounced.any { announced ->
                         announced.netCents == payslip.netCents && (
                             announced.period == payslip.referenceMonth ||
                                 (due != null && announced.payableOn == due)
@@ -189,10 +196,14 @@ data class NoipaDerivedData(
                     }
                     !coveredByPayment && !coveredByPending && !coveredByAnnounced
                 }
+                .filterNot { PendingPaymentKeys.payslip(it) in ignoredPendingKeys }
                 .sortedBy { it.payableOn ?: it.referenceMonth.atEndOfMonth() }
             val activeContract = contracts.firstOrNull { it.isActive(today) }
             val nextUpcomingPayment = payments
-                .filter { it.isUpcoming(today, paymentDetailsByRef[it.reference]) }
+                .filter {
+                    it.isUpcoming(today, paymentDetailsByRef[it.reference]) &&
+                        PendingPaymentKeys.payment(it) !in ignoredPendingKeys
+                }
                 .minByOrNull { it.paidIn }
             val contractEstimates = ContractPaymentForecaster.forecast(
                 contracts = contracts,
@@ -203,7 +214,7 @@ data class NoipaDerivedData(
                 payslips = snapshot.payslips,
                 today = today,
                 schoolProfile = schoolProfile,
-            )
+            ).filterNot { it.key in ignoredPendingKeys }
             return NoipaDerivedData(
                 payments = payments.toImmutableList(),
                 installments = installments.toImmutableList(),
