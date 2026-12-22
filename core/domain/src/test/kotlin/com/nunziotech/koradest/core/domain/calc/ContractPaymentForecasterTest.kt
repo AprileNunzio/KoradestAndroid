@@ -67,6 +67,9 @@ class ContractPaymentForecasterTest {
         administration = "",
         producedOn = null,
         payableOn = payableOn,
+        earnings = emptyList(),
+        deductions = emptyList(),
+        pdfStored = false,
     )
 
     @Test
@@ -199,12 +202,14 @@ class ContractPaymentForecasterTest {
             ),
             upcomingPayments = listOf(
                 UpcomingPayment(
+                    installment = "01/2027",
                     period = YearMonth.of(2027, 1),
-                    payableOn = LocalDate.of(2027, 1, 22),
                     netCents = 150_000L,
-                    status = "Autorizzato",
-                    description = "Stipendio",
+                    irpefCents = 30_000L,
+                    payableOn = LocalDate.of(2027, 1, 22),
                     orderNumber = "123",
+                    sidiCode = "",
+                    status = "Autorizzato",
                 ),
             ),
             payslips = listOf(payslip(YearMonth.of(2027, 2), 200_000L, 150_000L)),
