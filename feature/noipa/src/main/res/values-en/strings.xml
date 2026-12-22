@@ -639,4 +639,13 @@
     <string name="noipa_fc_reason_gaps">Some months are missing in the history.</string>
     <string name="noipa_fc_reason_extras">Back pay or extra payments were excluded from the calculation.</string>
     <string name="noipa_fc_reason_absences">The absence deduction is included in the calculation.</string>
+    <string name="noipa_pending_swipe_hint">Swipe left on an uncredited installment to ignore it (with double confirmation).</string>
+    <string name="noipa_pending_ignore_action">Ignore</string>
+    <string name="noipa_pending_ignore_step1_title">Ignore this installment?</string>
+    <string name="noipa_pending_ignore_step1_message">You are about to hide "%1$s" from Pending payments. Do you want to continue?</string>
+    <string name="noipa_pending_ignore_step2_title">Final confirmation (2/2)</string>
+    <string name="noipa_pending_ignore_step2_message">"%1$s" will stay hidden from Pending payments until you restore it from Settings → Ignored installments.</string>
+    <string name="noipa_pending_ignore_continue">Continue</string>
+    <string name="noipa_pending_ignore_confirm">Ignore installment</string>
+    <string name="noipa_pending_ignore_cancel">Cancel</string>
 </resources>

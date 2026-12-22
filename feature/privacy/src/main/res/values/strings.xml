@@ -169,4 +169,22 @@
     <string name="privacy_export_help_why">Hai il diritto di avere i tuoi dati: la copia resta sotto il tuo controllo e non viene inviata a nessuno.</string>
     <string name="privacy_erasure_help_body">Cancella i tuoi dati dall\'app e dal telefono.</string>
     <string name="privacy_erasure_help_why">L\'operazione non si può annullare: se vuoi, fai prima una copia dei dati con l\'esportazione.</string>
+    <string name="settings_ignored_payments">Rate ignorate</string>
+    <string name="settings_ignored_payments_hint">Ripristina eventuali rate nascoste da Prossimi pagamenti</string>
+    <string name="ignored_payments_description">Qui trovi le rate e i pagamenti non ancora accreditati che hai scelto di ignorare da Prossimi pagamenti. Puoi ripristinarli in qualsiasi momento.</string>
+    <string name="ignored_payments_empty">Nessuna rata ignorata al momento.</string>
+    <string name="ignored_payments_restore">Ripristina</string>
+    <string name="ignored_payments_restore_all">Ripristina tutte</string>
+    <string name="settings_budget_reset">Azzera Bilancio Familiare</string>
+    <string name="settings_budget_reset_hint">Ripristina il bilancio da zero con doppia verifica</string>
+    <string name="budget_reset_description">Elimina tutti i movimenti manuali, conti, carte, prestiti, affitti, obiettivi, patrimonio, limiti e impostazioni del Bilancio Familiare. I dati NoiPA, la Carriera e il profilo non verranno toccati.</string>
+    <string name="budget_reset_action">Azzera Bilancio Familiare</string>
+    <string name="budget_reset_done">Bilancio Familiare ripristinato da zero.</string>
+    <string name="budget_reset_step1_title">Azzerare il Bilancio Familiare? (1/2)</string>
+    <string name="budget_reset_step1_message">Questa operazione cancellerà in modo definitivo tutti i dati del Bilancio Familiare (movimenti, conti, carte, prestiti, affitti e obiettivi). I dati NoiPA resteranno intatti. Vuoi procedere alla verifica finale?</string>
+    <string name="budget_reset_step1_continue">Procedi (2/2)</string>
+    <string name="budget_reset_step2_title">Doppia verifica di sicurezza (2/2)</string>
+    <string name="budget_reset_step2_message">Per confermare il ripristino da zero del Bilancio Familiare, scrivi la parola %1$s qui sotto.</string>
+    <string name="budget_reset_confirmation_label">Parola di conferma</string>
+    <string name="budget_reset_confirm">Azzera tutto</string>
 </resources>

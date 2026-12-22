@@ -69,6 +69,7 @@ data class AppSettings(
     val easyReading: Boolean = false,
     val assistantMascotEnabled: Boolean = true,
     val paymentReminderMinuteOfDay: Int = DefaultPaymentReminderMinuteOfDay,
+    val ignoredPendingKeys: Set<String> = emptySet(),
 ) {
     companion object {
         const val DefaultPaymentReminderMinuteOfDay = 7 * 60

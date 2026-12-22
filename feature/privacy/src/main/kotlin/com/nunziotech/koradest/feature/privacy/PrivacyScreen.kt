@@ -31,10 +31,12 @@ import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Policy
+import androidx.compose.material.icons.filled.RestartAlt
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.SportsEsports
 import androidx.compose.material.icons.filled.Storage
 import androidx.compose.material.icons.filled.ToggleOn
+import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
@@ -105,6 +107,14 @@ internal enum class SettingsPage(
     EXPORT(R.string.settings_export, R.string.settings_export_hint, Icons.Filled.Download, Gradients.Forest),
     AUDIT(R.string.settings_audit, R.string.settings_audit_hint, Icons.Filled.History, Gradients.Slate),
     ERASURE(R.string.settings_erasure, R.string.settings_erasure_hint, Icons.Filled.DeleteForever, Gradients.Sunset),
+    IGNORED_PAYMENTS(
+        R.string.settings_ignored_payments, R.string.settings_ignored_payments_hint, Icons.Filled.VisibilityOff,
+        Gradients.Slate,
+    ),
+    BUDGET_RESET(
+        R.string.settings_budget_reset, R.string.settings_budget_reset_hint, Icons.Filled.RestartAlt,
+        Gradients.Berry,
+    ),
     PRIVACY(R.string.legal_privacy_title, R.string.legal_privacy_subtitle, Icons.Filled.Policy, Gradients.Ocean, LegalDocument.PRIVACY),
     TERMS(R.string.legal_terms_title, R.string.legal_terms_subtitle, Icons.Filled.Description, Gradients.Slate, LegalDocument.TERMS),
     COOKIES(R.string.legal_cookies_title, R.string.legal_cookies_subtitle, Icons.Filled.Cookie, Gradients.Sunset, LegalDocument.COOKIES),
@@ -119,10 +129,11 @@ internal enum class SettingsPage(
 private val Groups = listOf(
     R.string.settings_group_app to listOf(
         SettingsPage.SECURITY, SettingsPage.PERMISSIONS, SettingsPage.APPEARANCE, SettingsPage.GAMES,
+        SettingsPage.IGNORED_PAYMENTS,
     ),
     R.string.settings_group_privacy to listOf(
         SettingsPage.CONSENTS, SettingsPage.DATA, SettingsPage.RIGHTS, SettingsPage.RETENTION, SettingsPage.EXPORT,
-        SettingsPage.AUDIT, SettingsPage.ERASURE,
+        SettingsPage.AUDIT, SettingsPage.BUDGET_RESET, SettingsPage.ERASURE,
     ),
     R.string.settings_group_legal to listOf(
         SettingsPage.PRIVACY, SettingsPage.TERMS, SettingsPage.COOKIES, SettingsPage.PROTECTION,
@@ -208,6 +219,11 @@ fun PrivacyRoute(
                                             RestoreSection()
                                         }
                                         SettingsPage.GAMES -> gamesSettings()
+                                        SettingsPage.IGNORED_PAYMENTS -> IgnoredPaymentsSection(
+                                            ignoredKeys = state.settings.ignoredPendingKeys,
+                                            onEvent = settingsViewModel::onEvent,
+                                        )
+                                        SettingsPage.BUDGET_RESET -> BudgetResetSection()
                                         SettingsPage.ERASURE -> ErasureSection(onErased = onErased)
                                         SettingsPage.PUSH_DIAGNOSTICS -> PushDiagnosticsSection()
                                         else -> Unit

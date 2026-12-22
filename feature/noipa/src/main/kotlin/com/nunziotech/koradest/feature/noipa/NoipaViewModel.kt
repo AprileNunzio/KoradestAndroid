@@ -103,7 +103,14 @@ class NoipaViewModel @Inject constructor(
         }
         viewModelScope.launch { observeSession().collect { session -> mutableState.update { it.copy(session = session) } } }
         viewModelScope.launch {
-            observeSettings().collect { settings -> mutableState.update { it.copy(amountsHidden = settings.hideAmounts) } }
+            observeSettings().collect { settings ->
+                mutableState.update {
+                    it.copy(
+                        amountsHidden = settings.hideAmounts,
+                        ignoredPendingKeys = settings.ignoredPendingKeys,
+                    )
+                }
+            }
         }
         viewModelScope.launch {
             observeConsents().collect { records ->
@@ -149,8 +156,15 @@ class NoipaViewModel @Inject constructor(
             is NoipaEvent.SeveranceSelected -> selectSeverance(event.tfrId)
             is NoipaEvent.PayslipYearSelected -> loadPayslipYear(event.year)
             is NoipaEvent.SalaryApplied -> useForBudget(event.salary)
+            is NoipaEvent.IgnorePendingItem -> ignorePendingItem(event.key)
             NoipaEvent.AmountsToggled -> toggleAmounts()
             NoipaEvent.FeedbackShown -> mutableState.update { it.copy(failure = null, notice = null) }
+        }
+    }
+
+    private fun ignorePendingItem(key: String) {
+        viewModelScope.launch {
+            updateSettings { it.copy(ignoredPendingKeys = it.ignoredPendingKeys + key) }
         }
     }
 

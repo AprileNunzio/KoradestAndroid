@@ -4,7 +4,13 @@ import androidx.activity.compose.BackHandler
 import com.nunziotech.koradest.core.designsystem.component.ExpressiveLoading
 import com.nunziotech.koradest.core.designsystem.component.ExpressiveButton
 import com.nunziotech.koradest.core.designsystem.component.ExpressiveOutlinedButton
+import androidx.compose.animation.core.Animatable
+import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.draggable
+import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -25,6 +31,8 @@ import androidx.compose.material.icons.filled.Payments
 import androidx.compose.material.icons.filled.PictureAsPdf
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Sync
+import androidx.compose.material.icons.filled.VisibilityOff
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -32,11 +40,19 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalDensity
+import kotlinx.coroutines.launch
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -230,13 +246,25 @@ private fun PendingPaymentsList(
     val hidden = state.amountsHidden
     val derived = state.derived
     val details = derived.paymentDetailsByRef
-    val uncreditedPayments = derived.uncreditedPayments
-    val uncreditedAnnounced = derived.uncreditedAnnouncedPayments
-    val uncreditedPayslips = derived.uncreditedPayslips
-    val pendingInstallments = derived.pendingInstallments
+    val ignored = state.ignoredPendingKeys
+    val uncreditedPayments = remember(derived.uncreditedPayments, ignored) {
+        derived.uncreditedPayments.filterNot { pendingPaymentKey(it) in ignored }
+    }
+    val uncreditedAnnounced = remember(derived.uncreditedAnnouncedPayments, ignored) {
+        derived.uncreditedAnnouncedPayments.filterNot { pendingAnnouncedKey(it) in ignored }
+    }
+    val uncreditedPayslips = remember(derived.uncreditedPayslips, ignored) {
+        derived.uncreditedPayslips.filterNot { pendingPayslipKey(it) in ignored }
+    }
+    val pendingInstallments = remember(derived.pendingInstallments, ignored) {
+        derived.pendingInstallments.filterNot { pendingInstallmentKey(it.period) in ignored }
+    }
     val hasStandalonePayments = uncreditedPayments.isNotEmpty() ||
         uncreditedAnnounced.isNotEmpty() ||
         uncreditedPayslips.isNotEmpty()
+    val hasVisibleItems = hasStandalonePayments || pendingInstallments.isNotEmpty()
+    var pendingIgnore by remember { mutableStateOf<Pair<String, String>?>(null) }
+    var confirmStep by remember { mutableStateOf(0) }
 
     ScreenScaffold(
         title = stringResource(R.string.noipa_pending_payments_title),
@@ -266,7 +294,7 @@ private fun PendingPaymentsList(
                         }
                     }
 
-                    if (!derived.hasUncreditedItems) {
+                    if (!hasVisibleItems) {
                         if (!state.syncProgress.isLoadingPayments) {
                             item(key = "pending-empty") {
                                 EmptyState(
@@ -301,6 +329,14 @@ private fun PendingPaymentsList(
                         }
                         item(key = "pending-hint") {
                             Explanation(stringResource(R.string.noipa_pending_payments_hint))
+                        }
+                        item(key = "pending-swipe-hint") {
+                            Text(
+                                text = stringResource(R.string.noipa_pending_swipe_hint),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(horizontal = Spacing.Xxs),
+                            )
                         }
                         if (pendingInstallments.isNotEmpty()) {
                             item(key = "pending-verify") {
@@ -354,35 +390,44 @@ private fun PendingPaymentsList(
                             ) { index ->
                                 val item = uncreditedPayments[index]
                                 val detail = details[item.reference]
-                                UncreditedPaymentRow(
-                                    payment = item,
-                                    detail = detail,
-                                    today = state.today,
-                                    hidden = hidden,
-                                    onClick = {
-                                        val ref = item.reference
-                                        if (ref != null) {
-                                            onEvent(NoipaEvent.PaymentSelected(ref))
-                                        } else {
-                                            onEvent(
-                                                NoipaEvent.UpcomingPaymentSelected(
-                                                    UpcomingPayment(
-                                                        installment = "%04d%02d".format(item.paidIn.year, item.paidIn.monthValue),
-                                                        period = item.competence,
-                                                        netCents = detail?.netCents ?: item.amountCents,
-                                                        irpefCents = detail?.irpefCents ?: 0L,
-                                                        payableOn = detail?.payableOn,
-                                                        orderNumber = detail?.orderNumber.orEmpty(),
-                                                        sidiCode = "",
-                                                        status = listOf(sentence(item.description), item.status)
-                                                            .filter { it.isNotBlank() }
-                                                            .joinToString(" · "),
-                                                    ),
-                                                ),
-                                            )
-                                        }
+                                val key = pendingPaymentKey(item)
+                                val label = "${sentence(item.description).ifBlank { "Pagamento" }} (${item.paidIn})"
+                                SwipeToIgnoreRow(
+                                    onSwipeIgnore = {
+                                        pendingIgnore = key to label
+                                        confirmStep = 1
                                     },
-                                )
+                                ) {
+                                    UncreditedPaymentRow(
+                                        payment = item,
+                                        detail = detail,
+                                        today = state.today,
+                                        hidden = hidden,
+                                        onClick = {
+                                            val ref = item.reference
+                                            if (ref != null) {
+                                                onEvent(NoipaEvent.PaymentSelected(ref))
+                                            } else {
+                                                onEvent(
+                                                    NoipaEvent.UpcomingPaymentSelected(
+                                                        UpcomingPayment(
+                                                            installment = "%04d%02d".format(item.paidIn.year, item.paidIn.monthValue),
+                                                            period = item.competence,
+                                                            netCents = detail?.netCents ?: item.amountCents,
+                                                            irpefCents = detail?.irpefCents ?: 0L,
+                                                            payableOn = detail?.payableOn,
+                                                            orderNumber = detail?.orderNumber.orEmpty(),
+                                                            sidiCode = "",
+                                                            status = listOf(sentence(item.description), item.status)
+                                                                .filter { it.isNotBlank() }
+                                                                .joinToString(" · "),
+                                                        ),
+                                                    ),
+                                                )
+                                            }
+                                        },
+                                    )
+                                }
                             }
                             items(
                                 count = uncreditedAnnounced.size,
@@ -392,24 +437,42 @@ private fun PendingPaymentsList(
                                 },
                             ) { index ->
                                 val announced = uncreditedAnnounced[index]
-                                UncreditedAnnouncedRow(
-                                    payment = announced,
-                                    today = state.today,
-                                    hidden = hidden,
-                                    onClick = { onEvent(NoipaEvent.UpcomingPaymentSelected(announced)) },
-                                )
+                                val key = pendingAnnouncedKey(announced)
+                                val label = "Pagamento ${announced.installment}"
+                                SwipeToIgnoreRow(
+                                    onSwipeIgnore = {
+                                        pendingIgnore = key to label
+                                        confirmStep = 1
+                                    },
+                                ) {
+                                    UncreditedAnnouncedRow(
+                                        payment = announced,
+                                        today = state.today,
+                                        hidden = hidden,
+                                        onClick = { onEvent(NoipaEvent.UpcomingPaymentSelected(announced)) },
+                                    )
+                                }
                             }
                             items(
                                 items = uncreditedPayslips,
                                 key = { "uncredited-payslip-${it.id}" },
                             ) { slip ->
-                                UncreditedPayslipRow(
-                                    payslip = slip,
-                                    dueDate = slip.payableOn ?: derived.creditDates[slip.referenceMonth to slip.netCents],
-                                    today = state.today,
-                                    hidden = hidden,
-                                    onClick = { onEvent(NoipaEvent.PayslipSelected(slip.id)) },
-                                )
+                                val key = pendingPayslipKey(slip)
+                                val label = "Cedolino ${slip.referenceMonth}"
+                                SwipeToIgnoreRow(
+                                    onSwipeIgnore = {
+                                        pendingIgnore = key to label
+                                        confirmStep = 1
+                                    },
+                                ) {
+                                    UncreditedPayslipRow(
+                                        payslip = slip,
+                                        dueDate = slip.payableOn ?: derived.creditDates[slip.referenceMonth to slip.netCents],
+                                        today = state.today,
+                                        hidden = hidden,
+                                        onClick = { onEvent(NoipaEvent.PayslipSelected(slip.id)) },
+                                    )
+                                }
                             }
                         }
 
@@ -432,17 +495,163 @@ private fun PendingPaymentsList(
                                 key = { "pending-inst-${it.period}" },
                                 contentType = { "installment_row" },
                             ) { report ->
-                                InstallmentReportRow(
-                                    report = report,
-                                    today = state.today,
-                                    hidden = hidden,
-                                    onClick = { onEvent(NoipaEvent.InstallmentSelected(report.period)) },
-                                )
+                                val key = pendingInstallmentKey(report.period)
+                                val label = "Rata ${monthTitle(report.period)}"
+                                SwipeToIgnoreRow(
+                                    onSwipeIgnore = {
+                                        pendingIgnore = key to label
+                                        confirmStep = 1
+                                    },
+                                ) {
+                                    InstallmentReportRow(
+                                        report = report,
+                                        today = state.today,
+                                        hidden = hidden,
+                                        onClick = { onEvent(NoipaEvent.InstallmentSelected(report.period)) },
+                                    )
+                                }
                             }
                         }
                     }
                 }
             }
+        }
+    }
+
+    val target = pendingIgnore
+    if (target != null && confirmStep == 1) {
+        AlertDialog(
+            onDismissRequest = {
+                pendingIgnore = null
+                confirmStep = 0
+            },
+            title = { Text(stringResource(R.string.noipa_pending_ignore_step1_title)) },
+            text = { Text(stringResource(R.string.noipa_pending_ignore_step1_message, target.second)) },
+            confirmButton = {
+                TextButton(onClick = { confirmStep = 2 }) {
+                    Text(stringResource(R.string.noipa_pending_ignore_continue))
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = {
+                        pendingIgnore = null
+                        confirmStep = 0
+                    },
+                ) {
+                    Text(stringResource(R.string.noipa_pending_ignore_cancel))
+                }
+            },
+        )
+    } else if (target != null && confirmStep == 2) {
+        AlertDialog(
+            onDismissRequest = {
+                pendingIgnore = null
+                confirmStep = 0
+            },
+            title = { Text(stringResource(R.string.noipa_pending_ignore_step2_title)) },
+            text = { Text(stringResource(R.string.noipa_pending_ignore_step2_message, target.second)) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        onEvent(NoipaEvent.IgnorePendingItem(target.first))
+                        pendingIgnore = null
+                        confirmStep = 0
+                    },
+                ) {
+                    Text(
+                        text = stringResource(R.string.noipa_pending_ignore_confirm),
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = {
+                        pendingIgnore = null
+                        confirmStep = 0
+                    },
+                ) {
+                    Text(stringResource(R.string.noipa_pending_ignore_cancel))
+                }
+            },
+        )
+    }
+}
+
+private fun pendingInstallmentKey(period: YearMonth): String = "inst:$period"
+
+private fun pendingPaymentKey(payment: SchoolPayment): String =
+    "pay:${payment.paidIn}|${payment.competence}|${payment.amountCents}|${payment.reference?.orderNumber.orEmpty()}"
+
+private fun pendingAnnouncedKey(announced: UpcomingPayment): String =
+    "ann:${announced.installment}|${announced.orderNumber}|${announced.netCents}"
+
+private fun pendingPayslipKey(payslip: Payslip): String = "slip:${payslip.id}"
+
+@Composable
+private fun SwipeToIgnoreRow(
+    onSwipeIgnore: () -> Unit,
+    content: @Composable () -> Unit,
+) {
+    val offsetX = remember { Animatable(0f) }
+    val scope = rememberCoroutineScope()
+    val thresholdPx = with(LocalDensity.current) { 88.dp.toPx() }
+    val maxSwipePx = with(LocalDensity.current) { 128.dp.toPx() }
+
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(MaterialTheme.shapes.large),
+    ) {
+        if (offsetX.value < -4f) {
+            Box(
+                modifier = Modifier
+                    .matchParentSize()
+                    .background(MaterialTheme.colorScheme.errorContainer)
+                    .padding(horizontal = Spacing.M),
+                contentAlignment = Alignment.CenterEnd,
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.Xs),
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.VisibilityOff,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onErrorContainer,
+                    )
+                    Text(
+                        text = stringResource(R.string.noipa_pending_ignore_action),
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onErrorContainer,
+                    )
+                }
+            }
+        }
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .graphicsLayer { translationX = offsetX.value }
+                .draggable(
+                    orientation = Orientation.Horizontal,
+                    state = rememberDraggableState { delta ->
+                        scope.launch {
+                            val next = (offsetX.value + delta).coerceIn(-maxSwipePx, 0f)
+                            offsetX.snapTo(next)
+                        }
+                    },
+                    onDragStopped = {
+                        val trigger = offsetX.value <= -thresholdPx
+                        scope.launch {
+                            offsetX.animateTo(0f)
+                            if (trigger) onSwipeIgnore()
+                        }
+                    },
+                ),
+        ) {
+            content()
         }
     }
 }

@@ -47,6 +47,8 @@ sealed interface PrivacySettingsEvent {
     data class HideAmountsChanged(val enabled: Boolean) : PrivacySettingsEvent
     data class PaymentReminderTimeChanged(val minuteOfDay: Int) : PrivacySettingsEvent
     data class ConsentChanged(val type: ConsentType, val granted: Boolean) : PrivacySettingsEvent
+    data class RestorePendingItem(val key: String) : PrivacySettingsEvent
+    data object RestoreAllPendingItems : PrivacySettingsEvent
     data object RevokeConfirmed : PrivacySettingsEvent
     data object RevokeDismissed : PrivacySettingsEvent
     data object FailureShown : PrivacySettingsEvent
@@ -98,6 +100,12 @@ class PrivacySettingsViewModel @Inject constructor(
                 it.copy(paymentReminderMinuteOfDay = event.minuteOfDay.coerceIn(0, AppSettings.MinutesPerDay - 1))
             }
             is PrivacySettingsEvent.HideAmountsChanged -> change { it.copy(hideAmounts = event.enabled) }
+            is PrivacySettingsEvent.RestorePendingItem -> change {
+                it.copy(ignoredPendingKeys = it.ignoredPendingKeys - event.key)
+            }
+            PrivacySettingsEvent.RestoreAllPendingItems -> change {
+                it.copy(ignoredPendingKeys = emptySet())
+            }
             PrivacySettingsEvent.RevokeConfirmed -> revoke()
             PrivacySettingsEvent.RevokeDismissed -> mutableState.update { it.copy(pendingRevoke = null) }
             PrivacySettingsEvent.FailureShown -> mutableState.update { it.copy(failure = null) }

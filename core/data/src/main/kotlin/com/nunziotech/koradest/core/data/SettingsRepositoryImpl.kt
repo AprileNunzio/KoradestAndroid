@@ -37,6 +37,7 @@ internal class SecureSettingsRepository @Inject constructor(
             preferences.observeBoolean(AssistantMascot, defaults.assistantMascotEnabled),
             preferences.observeLong(PaymentReminderTime),
             preferences.observeString(Palette),
+            preferences.observeString(IgnoredPendingKeys),
         )
         return combine(sources) { values ->
             AppSettings(
@@ -59,6 +60,7 @@ internal class SecureSettingsRepository @Inject constructor(
                     ?: defaults.paymentReminderMinuteOfDay,
                 palette = (values[15] as String?)?.let { name -> ThemePalette.entries.firstOrNull { it.name == name } }
                     ?: defaults.palette,
+                ignoredPendingKeys = decodeKeySet(values[16] as String?),
             )
         }.distinctUntilChanged()
     }
@@ -88,6 +90,7 @@ internal class SecureSettingsRepository @Inject constructor(
                 ?: defaults.paymentReminderMinuteOfDay,
             palette = preferences.getString(Palette)?.let { name -> ThemePalette.entries.firstOrNull { it.name == name } }
                 ?: defaults.palette,
+            ignoredPendingKeys = decodeKeySet(preferences.getString(IgnoredPendingKeys)),
         )
         val next = transform(current)
         if (next == current) return@guardedStorage
@@ -109,9 +112,13 @@ internal class SecureSettingsRepository @Inject constructor(
                 AssistantMascot to next.assistantMascotEnabled.toString(),
                 PaymentReminderTime to next.paymentReminderMinuteOfDay.coerceIn(0, AppSettings.MinutesPerDay - 1).toString(),
                 Palette to next.palette.name,
+                IgnoredPendingKeys to next.ignoredPendingKeys.sorted().joinToString("\n"),
             ),
         )
     }
+
+    private fun decodeKeySet(raw: String?): Set<String> =
+        raw?.split('\n')?.map { it.trim() }?.filter { it.isNotEmpty() }?.toSet() ?: emptySet()
 
     private companion object {
         const val Theme = "settings.theme"
@@ -130,5 +137,6 @@ internal class SecureSettingsRepository @Inject constructor(
         const val AssistantMascot = "settings.assistant_mascot"
         const val PaymentReminderTime = "settings.payment_reminder_minute"
         const val Palette = "settings.palette"
+        const val IgnoredPendingKeys = "settings.ignored_pending_keys"
     }
 }

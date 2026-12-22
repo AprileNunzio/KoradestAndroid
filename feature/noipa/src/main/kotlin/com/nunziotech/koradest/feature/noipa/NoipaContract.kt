@@ -64,6 +64,7 @@ data class NoipaUiState(
     val detailLoading: Boolean = false,
     val verifyingPending: Boolean = false,
     val amountsHidden: Boolean = false,
+    val ignoredPendingKeys: Set<String> = emptySet(),
     val failure: AppError? = null,
     val notice: NoipaNotice? = null,
 ) {
@@ -114,6 +115,7 @@ sealed interface NoipaEvent {
     data class SeveranceSelected(val tfrId: String?) : NoipaEvent
     data class PayslipYearSelected(val year: Int) : NoipaEvent
     data class SalaryApplied(val salary: AnnualSalary) : NoipaEvent
+    data class IgnorePendingItem(val key: String) : NoipaEvent
     data object AmountsToggled : NoipaEvent
     data object FeedbackShown : NoipaEvent
 }

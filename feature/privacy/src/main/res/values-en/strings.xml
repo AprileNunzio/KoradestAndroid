@@ -169,4 +169,22 @@
     <string name="privacy_export_help_why">You have the right to your data: the copy stays under your control and is not sent to anyone.</string>
     <string name="privacy_erasure_help_body">Deletes your data from the app and from the phone.</string>
     <string name="privacy_erasure_help_why">This cannot be undone: if you wish, make a copy of your data first with the export.</string>
+    <string name="settings_ignored_payments">Ignored installments</string>
+    <string name="settings_ignored_payments_hint">Restore installments hidden from Pending payments</string>
+    <string name="ignored_payments_description">Here you can find uncredited installments and payments you chose to ignore from Pending payments. You can restore them anytime.</string>
+    <string name="ignored_payments_empty">No ignored installments right now.</string>
+    <string name="ignored_payments_restore">Restore</string>
+    <string name="ignored_payments_restore_all">Restore all</string>
+    <string name="settings_budget_reset">Reset Family Budget</string>
+    <string name="settings_budget_reset_hint">Start the budget over from scratch with double verification</string>
+    <string name="budget_reset_description">Deletes all manual movements, accounts, cards, loans, leases, goals, assets, limits, and settings of the Family Budget. NoiPA data, Career, and profile will not be touched.</string>
+    <string name="budget_reset_action">Reset Family Budget</string>
+    <string name="budget_reset_done">Family Budget has been reset from scratch.</string>
+    <string name="budget_reset_step1_title">Reset Family Budget? (1/2)</string>
+    <string name="budget_reset_step1_message">This will permanently erase all Family Budget data (movements, accounts, cards, loans, leases, and goals). Your NoiPA data will stay intact. Proceed to final verification?</string>
+    <string name="budget_reset_step1_continue">Proceed (2/2)</string>
+    <string name="budget_reset_step2_title">Double security verification (2/2)</string>
+    <string name="budget_reset_step2_message">To confirm resetting the Family Budget from scratch, type %1$s below.</string>
+    <string name="budget_reset_confirmation_label">Confirmation word</string>
+    <string name="budget_reset_confirm">Reset all</string>
 </resources>
