@@ -236,6 +236,7 @@ class BudgetViewModel @Inject constructor(
             BudgetEvent.DeleteConfirmed -> delete()
             BudgetEvent.DeleteDismissed -> mutableState.update { it.copy(deletePrompt = false) }
             is BudgetEvent.Settle -> perform(BudgetNotice.SETTLED) { settleDue(event.plannedId, today) }
+            is BudgetEvent.SettleWithSource -> settleWithSource(event.dueId, event.sourceId)
             is BudgetEvent.SettleParts -> perform(BudgetNotice.SETTLED) { settleDue(event.dueId, today, event.parts) }
             is BudgetEvent.SkipDue -> perform(BudgetNotice.SAVED) { settleDue.skip(event.dueId) }
             is BudgetEvent.RecordNoipa -> recordNoipa(event.sourceId)
@@ -247,6 +248,43 @@ class BudgetViewModel @Inject constructor(
             BudgetEvent.HomeDetailToggled -> mutableState.update { it.copy(homeDetailed = !it.homeDetailed) }
             BudgetEvent.FeedbackShown -> mutableState.update { it.copy(failure = null, notice = null, csvImported = null) }
             else -> Unit
+        }
+    }
+
+    private fun settleWithSource(dueId: String, sourceId: String) {
+        val plan = mutableState.value.plan
+        val prefix = dueId.substringBefore(':', "")
+        val rawId = dueId.substringAfter(':')
+        perform(BudgetNotice.SETTLED) {
+            when (prefix) {
+                com.nunziotech.koradest.core.domain.usecase.SettleDueUseCase.LeasePrefix -> {
+                    val lease = plan.leases.firstOrNull { it.id == rawId }
+                        ?: return@perform Outcome.Failure(AppError.Validation("lease"))
+                    settleDue(dueId, today, listOf(com.nunziotech.koradest.core.model.PaymentPart(sourceId, lease.remainingCents)))
+                }
+                com.nunziotech.koradest.core.domain.usecase.SettleDueUseCase.LoanPrefix -> {
+                    val loan = plan.loans.firstOrNull { it.id == rawId }
+                    val nextDate = loan?.let { com.nunziotech.koradest.core.domain.calc.Debts.schedule(it).installments.firstOrNull()?.date }
+                    val outcome = settleDue(dueId, today)
+                    if (outcome is Outcome.Success && loan != null && !loan.withheldFromPay && nextDate != null && sourceId.isNotBlank()) {
+                        setSource("loan:${loan.id}:$nextDate", sourceId)
+                    } else {
+                        outcome
+                    }
+                }
+                com.nunziotech.koradest.core.domain.usecase.SettleDueUseCase.CardPrefix -> {
+                    settleDue(dueId, today)
+                }
+                else -> {
+                    val dueDate = plan.items.firstOrNull { it.id == dueId }?.nextDue
+                    val outcome = settleDue(dueId, today)
+                    if (outcome is Outcome.Success && dueDate != null && sourceId.isNotBlank()) {
+                        setSource("plan:$dueId:$dueDate", sourceId)
+                    } else {
+                        outcome
+                    }
+                }
+            }
         }
     }
 

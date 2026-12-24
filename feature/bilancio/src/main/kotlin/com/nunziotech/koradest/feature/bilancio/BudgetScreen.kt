@@ -30,8 +30,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -44,9 +46,14 @@ import com.nunziotech.koradest.core.designsystem.component.ScreenScaffold
 import com.nunziotech.koradest.core.designsystem.component.message
 import com.nunziotech.koradest.core.designsystem.theme.Dimensions
 import com.nunziotech.koradest.core.designsystem.theme.Spacing
+import com.nunziotech.koradest.core.domain.calc.DueItem
+import com.nunziotech.koradest.core.domain.usecase.SettleDueUseCase
+import com.nunziotech.koradest.core.model.Lease
 import com.nunziotech.koradest.core.model.MovementType
 import com.nunziotech.koradest.feature.bilancio.household.familySyncPage
+import com.nunziotech.koradest.feature.bilancio.ui.LeasePaymentDialog
 import com.nunziotech.koradest.feature.bilancio.ui.LimitDialog
+import com.nunziotech.koradest.feature.bilancio.ui.MovementDueDialog
 import com.nunziotech.koradest.feature.bilancio.ui.QuickEntryScreen
 import com.nunziotech.koradest.feature.bilancio.ui.WalletFormScreen
 import com.nunziotech.koradest.feature.bilancio.ui.accountsPage
@@ -194,6 +201,8 @@ private fun BudgetTab.label(): Int = when (this) {
 @Composable
 private fun Pages(state: BudgetUiState, snackbar: SnackbarHostState, onEvent: (BudgetEvent) -> Unit, modifier: Modifier) {
     val saved = rememberSaveableStateHolder()
+    var selectedDue by remember { mutableStateOf<DueItem?>(null) }
+    var splitLease by remember { mutableStateOf<Lease?>(null) }
     val csvPicker = androidx.activity.compose.rememberLauncherForActivityResult(
         androidx.activity.result.contract.ActivityResultContracts.OpenDocument(),
     ) { uri ->
@@ -261,9 +270,12 @@ private fun Pages(state: BudgetUiState, snackbar: SnackbarHostState, onEvent: (B
                                     when (tab) {
                                         BudgetTab.TODAY -> todayPage(state, onEvent)
                                         BudgetTab.MOVEMENTS -> movementsPage(
-                                            state,
-                                            onEvent,
-                                            { csvPicker.launch(arrayOf("text/csv", "text/comma-separated-values", "text/plain", "*/*")) },
+                                            state = state,
+                                            onEvent = onEvent,
+                                            onImportCsv = {
+                                                csvPicker.launch(arrayOf("text/csv", "text/comma-separated-values", "text/plain", "*/*"))
+                                            },
+                                            onOpenDue = { due -> selectedDue = due },
                                         )
                                         BudgetTab.WEALTH -> wealthPage(state, onEvent)
                                         BudgetTab.ACCOUNTS -> accountsPage(state, onEvent)
@@ -287,5 +299,45 @@ private fun Pages(state: BudgetUiState, snackbar: SnackbarHostState, onEvent: (B
                 }
             }
         }
+    }
+    selectedDue?.let { due ->
+        MovementDueDialog(
+            due = due,
+            plan = state.plan,
+            today = state.today,
+            amountsHidden = state.amountsHidden,
+            onSettleWithSource = { dueId, sourceId ->
+                selectedDue = null
+                onEvent(BudgetEvent.SettleWithSource(dueId, sourceId))
+            },
+            onSkip = { dueId ->
+                selectedDue = null
+                onEvent(BudgetEvent.SkipDue(dueId))
+            },
+            onSplitLease = { lease ->
+                selectedDue = null
+                splitLease = lease
+            },
+            onOpenContractEdit = { dueId ->
+                selectedDue = null
+                onEvent(BudgetEvent.EditPlanned(dueId))
+            },
+            onDismiss = { selectedDue = null },
+        )
+    }
+    splitLease?.let { lease ->
+        LeasePaymentDialog(
+            lease = lease,
+            plan = state.plan,
+            onConfirm = { parts ->
+                splitLease = null
+                onEvent(BudgetEvent.SettleParts("${SettleDueUseCase.LeasePrefix}:${lease.id}", parts))
+            },
+            onSkip = {
+                splitLease = null
+                onEvent(BudgetEvent.SkipDue("${SettleDueUseCase.LeasePrefix}:${lease.id}"))
+            },
+            onDismiss = { splitLease = null },
+        )
     }
 }

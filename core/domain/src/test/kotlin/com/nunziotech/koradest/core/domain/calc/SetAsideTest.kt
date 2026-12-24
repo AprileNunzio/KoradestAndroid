@@ -29,4 +29,16 @@ class SetAsideTest {
     fun emptyPlanNeedsNothingSetAside() {
         assertTrue(SetAside.plan(FamilyPlan(), today).items.isEmpty())
     }
+
+    @Test
+    fun ignoresDueDatesBeyondOneMonth() {
+        val farLease = Lease(
+            id = "l2",
+            name = "Box",
+            rentCents = 15_000L,
+            chargesCents = 0L,
+            nextDue = today.plusMonths(2),
+        )
+        assertTrue(SetAside.plan(FamilyPlan(leases = listOf(farLease)), today).items.isEmpty())
+    }
 }

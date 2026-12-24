@@ -106,10 +106,10 @@
     <string name="budget_advice_overdue_more">If already paid, mark them. Otherwise agree a new date to limit penalties.</string>
     <string name="budget_advice_aside_title">To set aside</string>
     <plurals name="budget_advice_aside">
-        <item quantity="one">You have %1$d due date in the next 6 months: set aside %2$s a month.</item>
-        <item quantity="other">You have %1$d due dates in the next 6 months: set aside %2$s a month.</item>
+        <item quantity="one">You have %1$d due date in the next month: set aside %2$s.</item>
+        <item quantity="other">You have %1$d due dates in the next month: set aside %2$s in total.</item>
     </plurals>
-    <string name="budget_advice_aside_more">Each future due amount is divided by the months left, so the money is ready when the day comes.</string>
+    <string name="budget_advice_aside_more">This only counts upcoming expenses due within 1 month from today, giving you a realistic amount to keep ready now.</string>
     <string name="budget_advice_over_title">%1$s over the limit</string>
     <string name="budget_advice_over">You are %1$s over the cap.</string>
     <string name="budget_advice_close_title">%1$s close to the limit</string>
@@ -627,4 +627,53 @@
         <item quantity="one">%1$d month left</item>
         <item quantity="other">%1$d months left</item>
     </plurals>
+    <string name="budget_mov_income_summary">Income</string>
+    <string name="budget_mov_expense_summary">Expenses</string>
+    <string name="budget_mov_net_balance">Monthly net balance</string>
+    <string name="budget_mov_to_receive">To receive: %1$s</string>
+    <string name="budget_mov_to_pay">To pay: %1$s</string>
+    <string name="budget_mov_received_sub">Received: %1$s</string>
+    <string name="budget_mov_paid_sub">Paid: %1$s</string>
+    <plurals name="budget_mov_count">
+        <item quantity="one">%1$d item</item>
+        <item quantity="other">%1$d items</item>
+    </plurals>
+    <string name="budget_mov_section_incomes">Monthly income</string>
+    <string name="budget_mov_section_expenses">Monthly expenses</string>
+    <string name="budget_mov_no_incomes">No income in this month.</string>
+    <string name="budget_mov_no_expenses">No expenses in this month.</string>
+    <string name="budget_mov_status_received">Received</string>
+    <string name="budget_mov_status_paid">Paid</string>
+    <string name="budget_mov_status_to_receive">To receive</string>
+    <string name="budget_mov_status_to_pay">To pay</string>
+    <string name="budget_mov_status_overdue">Overdue</string>
+    <string name="budget_mov_status_partial">Partial</string>
+    <string name="budget_mov_status_expected">Expected</string>
+    <string name="budget_mov_source_missing">Account or card not set</string>
+    <string name="budget_mov_origin_manual">Manual</string>
+    <string name="budget_mov_origin_recurring">Recurring</string>
+    <string name="budget_mov_origin_noipa">NoiPA</string>
+    <string name="budget_mov_origin_lease">Lease</string>
+    <string name="budget_mov_origin_loan">Loan / Mortgage</string>
+    <string name="budget_mov_origin_card">Credit card</string>
+    <string name="budget_mov_tag_730">730</string>
+    <string name="budget_mov_tag_cash">Cash</string>
+    <string name="budget_mov_due_action_manage">Manage payment</string>
+    <string name="budget_mov_due_dialog_title_expense">Manage expense</string>
+    <string name="budget_mov_due_dialog_title_income">Manage income</string>
+    <string name="budget_mov_due_dialog_status_label">Current status</string>
+    <string name="budget_mov_due_dialog_date_label">Due date</string>
+    <string name="budget_mov_due_dialog_amount_label">Amount</string>
+    <string name="budget_mov_due_dialog_source_label">Account or card</string>
+    <string name="budget_mov_due_dialog_split_lease">Split across accounts or pay partially</string>
+    <string name="budget_mov_due_dialog_edit_contract">Edit in Home &amp; Debts</string>
+    <string name="budget_mov_due_dialog_edit_planned">Edit recurring rule</string>
+    <string name="budget_mov_due_dialog_keep_pending">Keep unpaid</string>
+    <string name="budget_mov_due_dialog_keep_pending_income">Keep pending</string>
+    <string name="budget_mov_due_dialog_not_settleable">This is a future due date: you can mark it paid once it becomes the next installment in line.</string>
+    <string name="budget_mov_due_dialog_withheld">Withheld directly from NoiPA payslip.</string>
+    <string name="budget_mov_due_dialog_card_hint">The credit card statement will be marked as paid.</string>
+    <string name="budget_mov_due_card_badge">Card</string>
+    <string name="budget_mov_due_account_badge">Account</string>
+    <string name="budget_mov_open_detail">Open details</string>
 </resources>

@@ -106,10 +106,10 @@
     <string name="budget_advice_overdue_more">Se le hai già pagate, tocca Pagata nel piano. Altrimenti contatta chi deve incassare: concordare una nuova data riduce more e sanzioni.</string>
     <string name="budget_advice_aside_title">Da mettere da parte</string>
     <plurals name="budget_advice_aside">
-        <item quantity="one">Hai %1$d scadenza nei prossimi 6 mesi: metti da parte %2$s al mese.</item>
-        <item quantity="other">Hai %1$d scadenze nei prossimi 6 mesi: metti da parte %2$s al mese.</item>
+        <item quantity="one">Hai %1$d scadenza nel prossimo mese: metti da parte %2$s.</item>
+        <item quantity="other">Hai %1$d scadenze nel prossimo mese: metti da parte %2$s in totale.</item>
     </plurals>
-    <string name="budget_advice_aside_more">Per ogni scadenza futura la somma è divisa per i mesi che mancano. Così, quando arriva il giorno, i soldi ci sono già e il conto del mese resta preciso.</string>
+    <string name="budget_advice_aside_more">Il calcolo considera solo le scadenze in arrivo entro 1 mese da oggi, così hai una cifra concreta e realistica da tenere pronta subito.</string>
     <string name="budget_advice_over_title">%1$s oltre il limite</string>
     <string name="budget_advice_over">Hai superato il tetto di %1$s.</string>
     <string name="budget_advice_close_title">%1$s quasi al limite</string>
@@ -627,4 +627,53 @@
         <item quantity="one">Manca %1$d mese</item>
         <item quantity="other">Mancano %1$d mesi</item>
     </plurals>
+    <string name="budget_mov_income_summary">Entrate</string>
+    <string name="budget_mov_expense_summary">Uscite</string>
+    <string name="budget_mov_net_balance">Saldo netto del mese</string>
+    <string name="budget_mov_to_receive">Da incassare: %1$s</string>
+    <string name="budget_mov_to_pay">Da pagare: %1$s</string>
+    <string name="budget_mov_received_sub">Incassate: %1$s</string>
+    <string name="budget_mov_paid_sub">Pagate: %1$s</string>
+    <plurals name="budget_mov_count">
+        <item quantity="one">%1$d voce</item>
+        <item quantity="other">%1$d voci</item>
+    </plurals>
+    <string name="budget_mov_section_incomes">Entrate del mese</string>
+    <string name="budget_mov_section_expenses">Uscite del mese</string>
+    <string name="budget_mov_no_incomes">Nessuna entrata in questo mese.</string>
+    <string name="budget_mov_no_expenses">Nessuna uscita in questo mese.</string>
+    <string name="budget_mov_status_received">Incassato</string>
+    <string name="budget_mov_status_paid">Pagato</string>
+    <string name="budget_mov_status_to_receive">Da incassare</string>
+    <string name="budget_mov_status_to_pay">Da pagare</string>
+    <string name="budget_mov_status_overdue">Scaduto</string>
+    <string name="budget_mov_status_partial">Parziale</string>
+    <string name="budget_mov_status_expected">Previsto</string>
+    <string name="budget_mov_source_missing">Conto o carta non indicato</string>
+    <string name="budget_mov_origin_manual">Manuale</string>
+    <string name="budget_mov_origin_recurring">Ricorrente</string>
+    <string name="budget_mov_origin_noipa">NoiPA</string>
+    <string name="budget_mov_origin_lease">Affitto</string>
+    <string name="budget_mov_origin_loan">Mutuo / Prestito</string>
+    <string name="budget_mov_origin_card">Carta di credito</string>
+    <string name="budget_mov_tag_730">730</string>
+    <string name="budget_mov_tag_cash">Contanti</string>
+    <string name="budget_mov_due_action_manage">Gestisci pagamento</string>
+    <string name="budget_mov_due_dialog_title_expense">Gestisci uscita</string>
+    <string name="budget_mov_due_dialog_title_income">Gestisci entrata</string>
+    <string name="budget_mov_due_dialog_status_label">Stato attuale</string>
+    <string name="budget_mov_due_dialog_date_label">Scadenza</string>
+    <string name="budget_mov_due_dialog_amount_label">Importo</string>
+    <string name="budget_mov_due_dialog_source_label">Conto o carta</string>
+    <string name="budget_mov_due_dialog_split_lease">Dividi su più conti o paga in parte</string>
+    <string name="budget_mov_due_dialog_edit_contract">Modifica in Casa e Debiti</string>
+    <string name="budget_mov_due_dialog_edit_planned">Modifica ricorrenza</string>
+    <string name="budget_mov_due_dialog_keep_pending">Lascia da pagare</string>
+    <string name="budget_mov_due_dialog_keep_pending_income">Lascia da incassare</string>
+    <string name="budget_mov_due_dialog_not_settleable">Questa è una scadenza futura: potrai segnarla come pagata quando sarà la prossima rata in coda.</string>
+    <string name="budget_mov_due_dialog_withheld">Trattenuto direttamente in busta paga NoiPA.</string>
+    <string name="budget_mov_due_dialog_card_hint">La chiusura della carta verrà registrata come pagata.</string>
+    <string name="budget_mov_due_card_badge">Carta</string>
+    <string name="budget_mov_due_account_badge">Conto</string>
+    <string name="budget_mov_open_detail">Apri dettagli</string>
 </resources>

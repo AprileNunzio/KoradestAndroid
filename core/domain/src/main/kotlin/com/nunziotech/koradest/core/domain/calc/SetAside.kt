@@ -24,7 +24,7 @@ data class SetAsidePlan(
 
 object SetAside {
 
-    const val HorizonMonths = 6L
+    const val HorizonMonths = 1L
 
     fun plan(plan: FamilyPlan, today: LocalDate): SetAsidePlan {
         val horizon = today.plusMonths(HorizonMonths)

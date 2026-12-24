@@ -175,6 +175,7 @@ sealed interface BudgetEvent {
     data object DeleteConfirmed : BudgetEvent
     data object DeleteDismissed : BudgetEvent
     data class Settle(val plannedId: String) : BudgetEvent
+    data class SettleWithSource(val dueId: String, val sourceId: String) : BudgetEvent
     data class SettleParts(val dueId: String, val parts: List<com.nunziotech.koradest.core.model.PaymentPart>) : BudgetEvent
     data class SkipDue(val dueId: String) : BudgetEvent
     data class RecordNoipa(val sourceId: String) : BudgetEvent
