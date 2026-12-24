@@ -64,7 +64,6 @@
     <string name="budget_expected">Expected</string>
     <string name="budget_previous_month">Previous month</string>
     <string name="budget_next_month">Next month</string>
-    <string name="budget_no_movements">No activity this month. Tap Add to record the first.</string>
     <string name="budget_from_noipa">From NoiPA</string>
     <string name="budget_from_noipa_expected">From NoiPA, expected</string>
     <string name="budget_where_title">Where the money goes</string>
