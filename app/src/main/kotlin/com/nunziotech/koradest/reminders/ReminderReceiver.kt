@@ -21,7 +21,9 @@ class ReminderReceiver : BroadcastReceiver() {
         val allowed = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
             context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
         if (!allowed) return
-        val isPaymentChannel = kind == ReminderKind.CREDIT || kind == ReminderKind.PAYMENT_DUE
+        val isPaymentChannel = kind == ReminderKind.CREDIT ||
+            kind == ReminderKind.PAYMENT_DUE ||
+            kind == ReminderKind.MONTHLY_CHECK
         val channelId = if (isPaymentChannel) ChannelPayments else ChannelDeadlines
         val channelName = context.getString(
             if (isPaymentChannel) R.string.reminder_channel else R.string.reminder_channel_deadlines,
@@ -47,6 +49,7 @@ class ReminderReceiver : BroadcastReceiver() {
                 ReminderKind.CONTRACT_END -> R.string.reminder_contract_title to R.string.reminder_contract_text
                 ReminderKind.NASPI_DEADLINE -> R.string.reminder_naspi_title to R.string.reminder_naspi_text
                 ReminderKind.DOCUMENT_EXPIRY -> R.string.reminder_document_title to R.string.reminder_document_text
+                ReminderKind.MONTHLY_CHECK -> R.string.reminder_monthly_check_title to R.string.reminder_monthly_check_text
             }
             val notification = Notification.Builder(context, channelId)
                 .setSmallIcon(R.drawable.ic_launcher_monochrome)

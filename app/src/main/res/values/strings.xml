@@ -24,6 +24,8 @@
     <string name="reminder_due_text">Domani hai un pagamento in programma. Apri Koradest per i dettagli.</string>
     <string name="reminder_credit_title">Giorno di accredito</string>
     <string name="reminder_credit_text">Oggi è previsto un accredito. Apri Koradest per i dettagli.</string>
+    <string name="reminder_monthly_check_title">Controlla il prossimo pagamento</string>
+    <string name="reminder_monthly_check_text">È il 1° del mese: apri Koradest per verificare se la probabilità del prossimo pagamento è già visibile.</string>
     <string name="widget_label">Koradest Riepilogo</string>
     <string name="widget_description">Prossimo accredito NoiPA, bilancio mensile e stato servizio con modalità privacy.</string>
     <string name="widget_credit_placeholder">NoiPA: tocca per aggiornare</string>

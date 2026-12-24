@@ -21,6 +21,8 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Notes
+import androidx.compose.material.icons.automirrored.filled.ReceiptLong
 import androidx.compose.material.icons.filled.AccountBalance
 import androidx.compose.material.icons.filled.ArrowDownward
 import androidx.compose.material.icons.filled.ArrowUpward
@@ -29,10 +31,8 @@ import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.CreditCard
 import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material.icons.filled.EventRepeat
-import androidx.compose.material.icons.filled.Notes
 import androidx.compose.material.icons.filled.Payments
 import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.ReceiptLong
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.UploadFile
 import androidx.compose.material.icons.filled.Warning
@@ -511,7 +511,6 @@ private fun DetailedDueCard(
     val rawId = dueId?.substringAfter(':').orEmpty()
     val lease = if (prefix == SettleDueUseCase.LeasePrefix) plan.leases.firstOrNull { it.id == rawId } else null
     val loan = if (prefix == SettleDueUseCase.LoanPrefix) plan.loans.firstOrNull { it.id == rawId } else null
-    val planned = if (dueId != null && prefix.isEmpty()) plan.items.firstOrNull { it.id == dueId } else null
     val isCard = prefix == SettleDueUseCase.CardPrefix
     val isPartial = lease != null && lease.partialPaidCents > 0L
     val isOverdue = due.date.isBefore(today)
@@ -616,19 +615,17 @@ private fun DetailedDueCard(
                         },
                         text = source?.name ?: stringResource(R.string.budget_mov_source_missing),
                     )
-                    if (isPartial && lease != null) {
+                    if (lease != null && lease.partialPaidCents > 0L) {
                         DetailChip(
                             icon = Icons.Filled.Payments,
                             text = stringResource(R.string.budget_lease_already_paid, money(lease.partialPaidCents, hidden)),
                         )
                     }
                     if (loan?.withheldFromPay == true) {
-                        DetailChip(icon = Icons.Filled.ReceiptLong, text = stringResource(R.string.budget_mov_origin_noipa))
+                        DetailChip(icon = Icons.AutoMirrored.Filled.ReceiptLong, text = stringResource(R.string.budget_mov_origin_noipa))
                     }
-                    if (planned?.sourceId?.isNotBlank() == true || lease?.deductible730 == true) {
-                        if (lease?.deductible730 == true) {
-                            DetailChip(icon = Icons.Filled.ReceiptLong, text = stringResource(R.string.budget_mov_tag_730))
-                        }
+                    if (lease?.deductible730 == true) {
+                        DetailChip(icon = Icons.AutoMirrored.Filled.ReceiptLong, text = stringResource(R.string.budget_mov_tag_730))
                     }
                 }
                 if (dueId != null && due.settleable) {
@@ -781,7 +778,7 @@ private fun DetailedMovementCard(
                         DetailChip(icon = Icons.Filled.Person, text = memberName)
                     }
                     if (is730) {
-                        DetailChip(icon = Icons.Filled.ReceiptLong, text = stringResource(R.string.budget_mov_tag_730))
+                        DetailChip(icon = Icons.AutoMirrored.Filled.ReceiptLong, text = stringResource(R.string.budget_mov_tag_730))
                     }
                     if (isCash && source != null) {
                         DetailChip(icon = Icons.Filled.Payments, text = stringResource(R.string.budget_mov_tag_cash))
@@ -793,7 +790,7 @@ private fun DetailedMovementCard(
                         horizontalArrangement = Arrangement.spacedBy(Spacing.Xxs),
                     ) {
                         Icon(
-                            imageVector = Icons.Filled.Notes,
+                            imageVector = Icons.AutoMirrored.Filled.Notes,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(14.dp),

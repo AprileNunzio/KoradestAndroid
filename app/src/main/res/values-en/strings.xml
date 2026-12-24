@@ -23,6 +23,8 @@
     <string name="reminder_due_text">You have a payment planned tomorrow. Open Koradest for details.</string>
     <string name="reminder_credit_title">Payment day</string>
     <string name="reminder_credit_text">A payment is expected today. Open Koradest for details.</string>
+    <string name="reminder_monthly_check_title">Check next payment</string>
+    <string name="reminder_monthly_check_text">It\'s the 1st of the month: open Koradest to see if your next payment probability is already visible.</string>
     <string name="widget_label">Koradest Summary</string>
     <string name="widget_description">Next NoiPA payment, monthly budget and school service status with privacy mode.</string>
     <string name="widget_credit_placeholder">NoiPA: tap to update</string>

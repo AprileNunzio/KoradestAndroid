@@ -5,7 +5,7 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
 
-enum class ReminderKind { PAYMENT_DUE, CREDIT, CONTRACT_END, NASPI_DEADLINE, DOCUMENT_EXPIRY }
+enum class ReminderKind { PAYMENT_DUE, CREDIT, CONTRACT_END, NASPI_DEADLINE, DOCUMENT_EXPIRY, MONTHLY_CHECK }
 
 data class Reminder(
     val at: LocalDateTime,
@@ -33,11 +33,22 @@ object Reminders {
         val credits = listOfNotNull(credit?.date?.let { date: LocalDate ->
             Reminder(date.atTime(creditTime), ReminderKind.CREDIT)
         })
-        return (payments + credits + extraDeadlines)
+        val monthlyCheck = nextMonthlyCheck(now)
+        return (payments + credits + extraDeadlines + monthlyCheck)
             .filter { it.at.isAfter(now) && !it.at.toLocalDate().isAfter(until) }
             .distinct()
             .sortedBy { it.at }
             .take(Maximum)
+    }
+
+    fun nextMonthlyCheck(now: LocalDateTime): Reminder {
+        val firstThisMonth = now.toLocalDate().withDayOfMonth(1).atTime(Morning)
+        val target = if (firstThisMonth.isAfter(now)) {
+            firstThisMonth
+        } else {
+            now.toLocalDate().plusMonths(1).withDayOfMonth(1).atTime(Morning)
+        }
+        return Reminder(target, ReminderKind.MONTHLY_CHECK)
     }
 
     fun morningOf(date: LocalDate): LocalDateTime = date.atTime(Morning)

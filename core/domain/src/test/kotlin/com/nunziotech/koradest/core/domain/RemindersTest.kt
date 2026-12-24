@@ -31,10 +31,17 @@ class RemindersTest {
             now,
         )
         assertEquals(
-            listOf(LocalDateTime.of(2026, 12, 4, 9, 0), LocalDateTime.of(2026, 12, 15, 7, 0)),
+            listOf(
+                LocalDateTime.of(2026, 12, 1, 9, 0),
+                LocalDateTime.of(2026, 12, 4, 9, 0),
+                LocalDateTime.of(2026, 12, 15, 7, 0),
+            ),
             result.map { it.at },
         )
-        assertEquals(listOf(ReminderKind.PAYMENT_DUE, ReminderKind.CREDIT), result.map { it.kind })
+        assertEquals(
+            listOf(ReminderKind.MONTHLY_CHECK, ReminderKind.PAYMENT_DUE, ReminderKind.CREDIT),
+            result.map { it.kind },
+        )
     }
 
     @Test
@@ -45,6 +52,17 @@ class RemindersTest {
             now,
             creditTime = java.time.LocalTime.of(8, 30),
         )
-        assertEquals(listOf(LocalDateTime.of(2026, 12, 15, 8, 30)), result.map { it.at })
+        assertEquals(
+            listOf(LocalDateTime.of(2026, 12, 1, 9, 0), LocalDateTime.of(2026, 12, 15, 8, 30)),
+            result.map { it.at },
+        )
+    }
+
+    @Test
+    fun monthlyCheckMovesToNextMonthWhenFirstPassed() {
+        val afterNine = LocalDateTime.of(2026, 12, 1, 10, 0)
+        val result = Reminders.nextMonthlyCheck(afterNine)
+        assertEquals(LocalDateTime.of(2027, 1, 1, 9, 0), result.at)
+        assertEquals(ReminderKind.MONTHLY_CHECK, result.kind)
     }
 }
