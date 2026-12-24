@@ -283,6 +283,11 @@ internal fun PaymentAccountingCard(detail: PaymentDetail) {
     DetailCard(
         title = stringResource(R.string.noipa_accounting),
         hint = stringResource(R.string.noipa_accounting_hint),
+        help = com.nunziotech.koradest.core.designsystem.help.HelpText(
+            title = stringResource(R.string.noipa_accounting),
+            body = stringResource(R.string.noipa_accounting_help_body),
+            why = stringResource(R.string.noipa_accounting_help_why),
+        ),
         rows = listOf(
             R.string.noipa_rata_payable_on to detail.payableOn?.let(::shortDate).orEmpty(),
             R.string.noipa_collected_date to detail.collectedOn?.let(::shortDate).orEmpty(),
@@ -364,12 +369,26 @@ internal fun Step(done: Boolean, title: String, value: String) {
 }
 
 @Composable
-internal fun DetailCard(title: String, rows: List<Pair<Int, String>>, hint: String? = null) {
+internal fun DetailCard(
+    title: String,
+    rows: List<Pair<Int, String>>,
+    hint: String? = null,
+    help: com.nunziotech.koradest.core.designsystem.help.HelpText? = null,
+) {
     val shown = rows.filter { it.second.isNotBlank() }
     if (shown.isEmpty()) return
     SurfaceCard {
         Column(modifier = Modifier.padding(Spacing.S), verticalArrangement = Arrangement.spacedBy(Spacing.Xs)) {
-            Text(title, style = MaterialTheme.typography.titleMedium)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                if (help != null) {
+                    com.nunziotech.koradest.core.designsystem.help.InfoHelp(help)
+                }
+            }
             if (hint != null) Explanation(hint)
             shown.forEach { (label, value) -> LabelValue(stringResource(label), value) }
         }

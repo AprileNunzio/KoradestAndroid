@@ -299,7 +299,8 @@ fun <T> ChoiceChips(options: List<T>, selected: T, label: @Composable (T) -> Str
 
 @Composable
 fun LabelValue(label: String, value: String, modifier: Modifier = Modifier) {
-    if (com.nunziotech.koradest.core.designsystem.theme.isExtraLargeFontScale()) {
+    val valueStyle = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum")
+    if (com.nunziotech.koradest.core.designsystem.theme.shouldStackForAccessibility()) {
         Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(
                 text = label,
@@ -308,7 +309,7 @@ fun LabelValue(label: String, value: String, modifier: Modifier = Modifier) {
             )
             Text(
                 text = value,
-                style = MaterialTheme.typography.bodyMedium,
+                style = valueStyle,
                 fontWeight = FontWeight.Bold,
             )
         }
@@ -322,7 +323,7 @@ fun LabelValue(label: String, value: String, modifier: Modifier = Modifier) {
             )
             Text(
                 text = value,
-                style = MaterialTheme.typography.bodyMedium,
+                style = valueStyle,
                 fontWeight = FontWeight.Bold,
                 textAlign = TextAlign.End,
                 modifier = Modifier.weight(1f),

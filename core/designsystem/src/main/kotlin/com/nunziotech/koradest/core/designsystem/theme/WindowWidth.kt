@@ -12,7 +12,7 @@ fun rememberWidthClass(): WidthClass {
     val widthPx = LocalWindowInfo.current.containerSize.width
     val density = LocalDensity.current.density
     return remember(widthPx, density) {
-        val widthDp = widthPx / density
+        val widthDp = widthPx / density.coerceAtLeast(1f)
         when {
             widthDp < Dimensions.CompactWidthLimit.value -> WidthClass.COMPACT
             widthDp < Dimensions.MediumWidthLimit.value -> WidthClass.MEDIUM
@@ -20,3 +20,6 @@ fun rememberWidthClass(): WidthClass {
         }
     }
 }
+
+@Composable
+fun isWideDesktop(): Boolean = rememberWidthClass() == WidthClass.EXPANDED

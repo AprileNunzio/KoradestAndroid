@@ -207,6 +207,8 @@
     <string name="noipa_abi_cab">ABI / CAB</string>
     <string name="noipa_accounting">Codici contabili</string>
     <string name="noipa_accounting_hint">Servono solo se la segreteria o l\'assistenza te li chiede.</string>
+    <string name="noipa_accounting_help_body">La Data esigibilità indica il giorno in cui NoiPA rende disponibile il pagamento; la Data riscossione conferma il bonifico. O.d.P. (Ordine di Pagamento), Capitolo, Codice spesa e CRO identificano in modo univoco il mandato presso Banca d\'Italia.</string>
+    <string name="noipa_accounting_help_why">Se un pagamento ritarda o devi scrivere alla segreteria scolastica o alla Ragioneria Territoriale, fornire questi codici accelera subito la verifica.</string>
     <string name="noipa_chapter">Capitolo di spesa</string>
     <string name="noipa_spending_code">Codice spesa</string>
     <string name="noipa_bank_of_italy">Identificativo Banca d\'Italia</string>

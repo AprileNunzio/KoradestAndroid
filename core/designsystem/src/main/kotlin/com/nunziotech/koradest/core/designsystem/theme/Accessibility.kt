@@ -14,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -24,12 +25,22 @@ import androidx.compose.ui.unit.sp
 
 const val LargeFontScaleThreshold = 1.3f
 const val ExtraLargeFontScaleThreshold = 1.5f
+private const val NarrowDisplayWidthDp = 360f
+
+fun TextStyle.tabular(): TextStyle = copy(fontFeatureSettings = "tnum")
 
 @Composable
 fun isLargeFontScale(): Boolean = LocalDensity.current.fontScale >= LargeFontScaleThreshold
 
 @Composable
 fun isExtraLargeFontScale(): Boolean = LocalDensity.current.fontScale >= ExtraLargeFontScaleThreshold
+
+@Composable
+fun shouldStackForAccessibility(): Boolean {
+    val density = LocalDensity.current
+    val widthDp = LocalWindowInfo.current.containerSize.width / density.density.coerceAtLeast(1f)
+    return density.fontScale >= LargeFontScaleThreshold || widthDp < NarrowDisplayWidthDp
+}
 
 @Composable
 fun FittedSingleLineText(
@@ -48,6 +59,7 @@ fun FittedSingleLineText(
         color = resolvedColor,
         fontWeight = fontWeight ?: style.fontWeight,
         textAlign = if (textAlign != TextAlign.Unspecified) textAlign else style.textAlign,
+        fontFeatureSettings = style.fontFeatureSettings ?: "tnum",
     )
     BasicText(
         text = text,
@@ -67,7 +79,7 @@ fun FittedSingleLineText(
 @Composable
 fun ResponsiveRowOrColumn(
     modifier: Modifier = Modifier,
-    stack: Boolean = isLargeFontScale(),
+    stack: Boolean = shouldStackForAccessibility(),
     horizontalSpacing: Dp = Spacing.S,
     verticalSpacing: Dp = Spacing.Xs,
     verticalAlignment: Alignment.Vertical = Alignment.CenterVertically,

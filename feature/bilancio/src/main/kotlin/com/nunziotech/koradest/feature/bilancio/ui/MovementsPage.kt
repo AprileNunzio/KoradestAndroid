@@ -2,7 +2,6 @@ package com.nunziotech.koradest.feature.bilancio.ui
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -72,6 +71,11 @@ import com.nunziotech.koradest.core.domain.calc.LedgerEntry
 import com.nunziotech.koradest.core.domain.calc.LedgerOrigin
 import com.nunziotech.koradest.core.domain.calc.Tax730Calculator
 import com.nunziotech.koradest.core.domain.usecase.SettleDueUseCase
+import com.nunziotech.koradest.core.designsystem.help.AdaptiveDetailChip
+import com.nunziotech.koradest.core.designsystem.help.SemanticStatusPill
+import com.nunziotech.koradest.core.designsystem.theme.SemanticColors
+import com.nunziotech.koradest.core.designsystem.theme.shouldStackForAccessibility
+import com.nunziotech.koradest.core.designsystem.theme.tabular
 import com.nunziotech.koradest.core.model.FamilyPlan
 import com.nunziotech.koradest.core.model.MovementType
 import com.nunziotech.koradest.feature.bilancio.BudgetEvent
@@ -80,20 +84,20 @@ import com.nunziotech.koradest.feature.bilancio.R
 import java.time.LocalDate
 
 internal object MovementPalette {
-    val IncomeGradient = listOf(Color(0xFF14532D), Color(0xFF16A34A))
-    val ExpenseGradient = listOf(Color(0xFF7F1D1D), Color(0xFFDC2626))
+    val IncomeGradient: List<Color> = SemanticColors.IncomeGradient
+    val ExpenseGradient: List<Color> = SemanticColors.ExpenseGradient
 
     @Composable
-    fun incomeAccent(): Color = if (isSystemInDarkTheme()) Color(0xFF4ADE80) else Color(0xFF15803D)
+    fun incomeAccent(): Color = SemanticColors.income()
 
     @Composable
-    fun incomeContainer(): Color = if (isSystemInDarkTheme()) Color(0xFF052E16) else Color(0xFFDCFCE7)
+    fun incomeContainer(): Color = SemanticColors.incomeContainer()
 
     @Composable
-    fun expenseAccent(): Color = if (isSystemInDarkTheme()) Color(0xFFF87171) else Color(0xFFB91C1C)
+    fun expenseAccent(): Color = SemanticColors.expense()
 
     @Composable
-    fun expenseContainer(): Color = if (isSystemInDarkTheme()) Color(0xFF450A0A) else Color(0xFFFEE2E2)
+    fun expenseContainer(): Color = SemanticColors.expenseContainer()
 }
 
 private data class ResolvedSource(
@@ -558,48 +562,92 @@ private fun DetailedDueCard(
                 modifier = Modifier.weight(1f).padding(Spacing.S),
                 verticalArrangement = Arrangement.spacedBy(Spacing.Xs),
             ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(Spacing.Xs),
-                    verticalAlignment = Alignment.Top,
-                ) {
-                    Box(
-                        modifier = Modifier.size(38.dp).clip(RoundedCornerShape(12.dp)).background(container),
-                        contentAlignment = Alignment.Center,
+                val stack = shouldStackForAccessibility()
+                if (stack) {
+                    Column(verticalArrangement = Arrangement.spacedBy(Spacing.Xxs)) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(Spacing.Xs),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Box(
+                                modifier = Modifier.size(38.dp).clip(RoundedCornerShape(12.dp)).background(container),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Icon(style.icon, contentDescription = null, tint = accent, modifier = Modifier.size(20.dp))
+                            }
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = entryTitle(due.description, due.category.name, style.label),
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Bold,
+                                )
+                                Text(
+                                    text = "${stringResource(style.label)} · $originLabel",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                        }
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                text = signed(due.amountCents, due.category.type, hidden),
+                                style = MaterialTheme.typography.titleMedium.tabular(),
+                                fontWeight = FontWeight.ExtraBold,
+                                color = accent,
+                            )
+                            StatusPill(
+                                text = statusLabel,
+                                icon = if (isOverdue) Icons.Filled.ErrorOutline else Icons.Filled.Schedule,
+                                contentColor = accent,
+                                containerColor = container,
+                            )
+                        }
+                    }
+                } else {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.Xs),
+                        verticalAlignment = Alignment.Top,
                     ) {
-                        Icon(style.icon, contentDescription = null, tint = accent, modifier = Modifier.size(20.dp))
-                    }
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = entryTitle(due.description, due.category.name, style.label),
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                        Text(
-                            text = "${stringResource(style.label)} · $originLabel",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                    Column(horizontalAlignment = Alignment.End) {
-                        Text(
-                            text = signed(due.amountCents, due.category.type, hidden),
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.ExtraBold,
-                            color = accent,
-                        )
-                        StatusPill(
-                            text = statusLabel,
-                            icon = when {
-                                isOverdue -> Icons.Filled.ErrorOutline
-                                isPartial -> Icons.Filled.Schedule
-                                else -> Icons.Filled.Schedule
-                            },
-                            contentColor = accent,
-                            containerColor = container,
-                        )
+                        Box(
+                            modifier = Modifier.size(38.dp).clip(RoundedCornerShape(12.dp)).background(container),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(style.icon, contentDescription = null, tint = accent, modifier = Modifier.size(20.dp))
+                        }
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = entryTitle(due.description, due.category.name, style.label),
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                            Text(
+                                text = "${stringResource(style.label)} · $originLabel",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        Column(horizontalAlignment = Alignment.End) {
+                            Text(
+                                text = signed(due.amountCents, due.category.type, hidden),
+                                style = MaterialTheme.typography.titleMedium.tabular(),
+                                fontWeight = FontWeight.ExtraBold,
+                                color = accent,
+                            )
+                            StatusPill(
+                                text = statusLabel,
+                                icon = if (isOverdue) Icons.Filled.ErrorOutline else Icons.Filled.Schedule,
+                                contentColor = accent,
+                                containerColor = container,
+                            )
+                        }
                     }
                 }
                 FlowRow(
@@ -713,44 +761,92 @@ private fun DetailedMovementCard(
                 modifier = Modifier.weight(1f).padding(Spacing.S),
                 verticalArrangement = Arrangement.spacedBy(Spacing.Xs),
             ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(Spacing.Xs),
-                    verticalAlignment = Alignment.Top,
-                ) {
-                    Box(
-                        modifier = Modifier.size(38.dp).clip(RoundedCornerShape(12.dp)).background(container),
-                        contentAlignment = Alignment.Center,
+                val stack = shouldStackForAccessibility()
+                if (stack) {
+                    Column(verticalArrangement = Arrangement.spacedBy(Spacing.Xxs)) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(Spacing.Xs),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Box(
+                                modifier = Modifier.size(38.dp).clip(RoundedCornerShape(12.dp)).background(container),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Icon(style.icon, contentDescription = null, tint = accent, modifier = Modifier.size(20.dp))
+                            }
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = entryTitle(entry.description, entry.category.name, style.label),
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Bold,
+                                )
+                                Text(
+                                    text = "${stringResource(style.label)} · $originLabel",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                        }
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                text = signed(entry.amountCents, entry.type, hidden),
+                                style = MaterialTheme.typography.titleMedium.tabular(),
+                                fontWeight = FontWeight.ExtraBold,
+                                color = accent,
+                            )
+                            StatusPill(
+                                text = statusLabel,
+                                icon = if (item.expected) Icons.Filled.Schedule else Icons.Filled.CheckCircle,
+                                contentColor = accent,
+                                containerColor = container,
+                            )
+                        }
+                    }
+                } else {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.Xs),
+                        verticalAlignment = Alignment.Top,
                     ) {
-                        Icon(style.icon, contentDescription = null, tint = accent, modifier = Modifier.size(20.dp))
-                    }
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = entryTitle(entry.description, entry.category.name, style.label),
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                        Text(
-                            text = "${stringResource(style.label)} · $originLabel",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                    Column(horizontalAlignment = Alignment.End) {
-                        Text(
-                            text = signed(entry.amountCents, entry.type, hidden),
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.ExtraBold,
-                            color = accent,
-                        )
-                        StatusPill(
-                            text = statusLabel,
-                            icon = if (item.expected) Icons.Filled.Schedule else Icons.Filled.CheckCircle,
-                            contentColor = accent,
-                            containerColor = container,
-                        )
+                        Box(
+                            modifier = Modifier.size(38.dp).clip(RoundedCornerShape(12.dp)).background(container),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(style.icon, contentDescription = null, tint = accent, modifier = Modifier.size(20.dp))
+                        }
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = entryTitle(entry.description, entry.category.name, style.label),
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                            Text(
+                                text = "${stringResource(style.label)} · $originLabel",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        Column(horizontalAlignment = Alignment.End) {
+                            Text(
+                                text = signed(entry.amountCents, entry.type, hidden),
+                                style = MaterialTheme.typography.titleMedium.tabular(),
+                                fontWeight = FontWeight.ExtraBold,
+                                color = accent,
+                            )
+                            StatusPill(
+                                text = statusLabel,
+                                icon = if (item.expected) Icons.Filled.Schedule else Icons.Filled.CheckCircle,
+                                contentColor = accent,
+                                containerColor = container,
+                            )
+                        }
                     }
                 }
                 FlowRow(
@@ -816,24 +912,12 @@ private fun StatusPill(
     contentColor: Color,
     containerColor: Color,
 ) {
-    Surface(
-        color = containerColor,
-        shape = RoundedCornerShape(999.dp),
-    ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
-            Icon(icon, contentDescription = null, tint = contentColor, modifier = Modifier.size(12.dp))
-            Text(
-                text = text,
-                style = MaterialTheme.typography.labelSmall,
-                fontWeight = FontWeight.SemiBold,
-                color = contentColor,
-            )
-        }
-    }
+    SemanticStatusPill(
+        text = text,
+        icon = icon,
+        contentColor = contentColor,
+        containerColor = containerColor,
+    )
 }
 
 @Composable
@@ -843,31 +927,12 @@ private fun DetailChip(
     emphasized: Boolean = false,
     accent: Color = MaterialTheme.colorScheme.onSurfaceVariant,
 ) {
-    Surface(
-        color = if (emphasized) accent.copy(alpha = 0.14f) else MaterialTheme.colorScheme.surfaceContainerHighest,
-        shape = RoundedCornerShape(8.dp),
-    ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = if (emphasized) accent else MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(13.dp),
-            )
-            Text(
-                text = text,
-                style = MaterialTheme.typography.labelSmall,
-                fontWeight = if (emphasized) FontWeight.Bold else FontWeight.Medium,
-                color = if (emphasized) accent else MaterialTheme.colorScheme.onSurface,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
-    }
+    AdaptiveDetailChip(
+        icon = icon,
+        text = text,
+        emphasized = emphasized,
+        accent = accent,
+    )
 }
 
 private fun resolveEntrySource(entryId: String, plan: FamilyPlan): ResolvedSource? {

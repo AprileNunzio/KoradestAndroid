@@ -207,6 +207,8 @@
     <string name="noipa_abi_cab">ABI / CAB</string>
     <string name="noipa_accounting">Accounting codes</string>
     <string name="noipa_accounting_hint">Only needed if the office or support asks for them.</string>
+    <string name="noipa_accounting_help_body">The Payable date is when NoiPA releases the payment; the Collection date confirms the bank transfer. Payment order (O.d.P.), Budget chapter, Spending code, and CRO uniquely identify the transfer at the Bank of Italy.</string>
+    <string name="noipa_accounting_help_why">If a payment is delayed or you need to contact the school office, sharing these codes speeds up the check.</string>
     <string name="noipa_chapter">Budget chapter</string>
     <string name="noipa_spending_code">Spending code</string>
     <string name="noipa_bank_of_italy">Bank of Italy identifier</string>
