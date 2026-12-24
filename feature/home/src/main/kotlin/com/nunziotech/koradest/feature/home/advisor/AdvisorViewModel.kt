@@ -217,8 +217,8 @@ class AdvisorViewModel @Inject constructor(
             .maxByOrNull { it.referenceMonth }
             ?.netCents
             ?: 0L
-        val isFixedTerm = b.person.schoolProfile?.contractType != null &&
-            b.person.schoolProfile.contractType != ContractType.PERMANENT
+        val schoolContract = b.person.schoolProfile?.contractType
+        val isFixedTerm = schoolContract != null && schoolContract != ContractType.PERMANENT
 
         val tfrContracts = buildList {
             if (career.services.isNotEmpty()) {

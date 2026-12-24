@@ -126,9 +126,9 @@ internal fun LazyListScope.pensionAndTfrTabItems(
         item(key = "tfr_summary") {
             TfrSummaryCard(tfrReport)
         }
-        if (tfrReport.permanentProjection != null) {
+        tfrReport.permanentProjection?.let { permProj ->
             item(key = "tfr_perm_proj") {
-                PermanentTfrProjectionCard(tfrReport.permanentProjection)
+                PermanentTfrProjectionCard(permProj)
             }
         }
         if (tfrReport.items.isEmpty()) {
@@ -268,9 +268,9 @@ private fun PensionSettingsCard(
                     Text(" Privato / Cassa")
                 }
             }
-            if (report.multiFundAdvice != null) {
+            report.multiFundAdvice?.let { advice ->
                 Text(
-                    text = report.multiFundAdvice,
+                    text = advice,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.primary,
                 )
@@ -471,7 +471,9 @@ private fun TfrContractRowCard(
                 }
             }
             LabelValue("TFR netto stimato", "${MoneyFormatter.format(item.estimatedNetTfrCents)} (lordo ${MoneyFormatter.format(item.estimatedGrossTfrCents)})")
-            if (item.expectedPayoutFrom != null && item.expectedPayoutTo != null && item.status == TfrLiquidationStatus.IN_ATTESA_INPS) {
+            val payoutFrom = item.expectedPayoutFrom
+            val payoutTo = item.expectedPayoutTo
+            if (payoutFrom != null && payoutTo != null && item.status == TfrLiquidationStatus.IN_ATTESA_INPS) {
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(Spacing.Xs),
                     verticalAlignment = Alignment.CenterVertically,
@@ -483,9 +485,9 @@ private fun TfrContractRowCard(
                     )
                     Text(
                         text = if (item.isOverdue) {
-                            "Oltre 15 mesi (atteso entro ${item.expectedPayoutTo.format(MonthYearFmt)}) — verifica su MyINPS"
+                            "Oltre 15 mesi (atteso entro ${payoutTo.format(MonthYearFmt)}) — verifica su MyINPS"
                         } else {
-                            "Finestra liquidazione INPS: ${item.expectedPayoutFrom.format(MonthYearFmt)} – ${item.expectedPayoutTo.format(MonthYearFmt)}"
+                            "Finestra liquidazione INPS: ${payoutFrom.format(MonthYearFmt)} – ${payoutTo.format(MonthYearFmt)}"
                         },
                         style = MaterialTheme.typography.bodySmall,
                         color = if (item.isOverdue) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
