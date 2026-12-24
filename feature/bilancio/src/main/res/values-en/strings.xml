@@ -64,8 +64,6 @@
     <string name="budget_expected">Expected</string>
     <string name="budget_previous_month">Previous month</string>
     <string name="budget_next_month">Next month</string>
-    <string name="budget_from_noipa">From NoiPA</string>
-    <string name="budget_from_noipa_expected">From NoiPA, expected</string>
     <string name="budget_where_title">Where the money goes</string>
     <string name="budget_where_hint">This month\'s expenses by category.</string>
     <string name="budget_where_spoken">Month expenses: %1$s</string>
@@ -543,7 +541,6 @@
         <item quantity="other">Every %1$d months</item>
     </plurals>
     <string name="budget_due_skip">Skip</string>
-    <string name="budget_month_dues">Due this month</string>
     <string name="budget_contract_student">Student</string>
     <string name="budget_lease_increase">From %1$s: %2$s</string>
     <string name="budget_field_contract_type">Contract type</string>
@@ -674,5 +671,4 @@
     <string name="budget_mov_due_dialog_card_hint">The credit card statement will be marked as paid.</string>
     <string name="budget_mov_due_card_badge">Card</string>
     <string name="budget_mov_due_account_badge">Account</string>
-    <string name="budget_mov_open_detail">Open details</string>
 </resources>

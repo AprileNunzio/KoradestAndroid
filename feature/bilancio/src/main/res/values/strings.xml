@@ -64,8 +64,6 @@
     <string name="budget_expected">In arrivo</string>
     <string name="budget_previous_month">Mese precedente</string>
     <string name="budget_next_month">Mese successivo</string>
-    <string name="budget_from_noipa">Da NoiPA</string>
-    <string name="budget_from_noipa_expected">Da NoiPA, in arrivo</string>
     <string name="budget_where_title">Dove vanno i soldi</string>
     <string name="budget_where_hint">Spese del mese divise per categoria.</string>
     <string name="budget_where_spoken">Spese del mese: %1$s</string>
@@ -543,7 +541,6 @@
         <item quantity="other">Ogni %1$d mesi</item>
     </plurals>
     <string name="budget_due_skip">Salta</string>
-    <string name="budget_month_dues">Scadenze del mese</string>
     <string name="budget_contract_student">Studenti</string>
     <string name="budget_lease_increase">Dal %1$s: %2$s</string>
     <string name="budget_field_contract_type">Tipo di contratto</string>
@@ -674,5 +671,4 @@
     <string name="budget_mov_due_dialog_card_hint">La chiusura della carta verrà registrata come pagata.</string>
     <string name="budget_mov_due_card_badge">Carta</string>
     <string name="budget_mov_due_account_badge">Conto</string>
-    <string name="budget_mov_open_detail">Apri dettagli</string>
 </resources>
