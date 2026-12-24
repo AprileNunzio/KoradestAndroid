@@ -117,12 +117,12 @@ object TfrContractEngine {
                 val netTfr = (revaluedGross * (1.0 - appliedTaxRate)).roundToLong()
 
                 val payoutFrom = if (hasEndedTd && status != TfrLiquidationStatus.IN_ESPERO) {
-                    input.endDate!!.plusMonths(12)
+                    input.endDate.plusMonths(12)
                 } else {
                     null
                 }
                 val payoutTo = if (hasEndedTd && status != TfrLiquidationStatus.IN_ESPERO) {
-                    input.endDate!!.plusMonths(15)
+                    input.endDate.plusMonths(15)
                 } else {
                     null
                 }
