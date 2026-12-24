@@ -105,13 +105,13 @@ fun AdvisorScreen(
     onRemoveExtraCu: (String) -> Unit,
     onSaveFiled730: (Filed730Record) -> Unit,
     onRemoveFiled730: (Int) -> Unit,
+    modifier: Modifier = Modifier,
     onUpdatePensionSettings: (PensionGender?, Boolean?, Int?) -> Unit = { _, _, _ -> },
     onAddContributionPeriods: (List<ContributionPeriod>) -> Unit = {},
     onRemoveContributionPeriod: (String) -> Unit = {},
     onCycleTfrStatus: (String, TfrLiquidationStatus) -> Unit = { _, _ -> },
     onUpdateSideIncome: (SideJobKind?, Long?, Boolean?, Int?, Int?) -> Unit = { _, _, _, _, _ -> },
     onCreateTaxGoal: (Long) -> Unit = {},
-    modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
     val snackbar = remember { SnackbarHostState() }
