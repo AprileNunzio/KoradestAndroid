@@ -73,10 +73,83 @@ data class EsperoProfile(
 )
 
 @Serializable
+enum class ContributionFund(val label: String) {
+    PUBBLICO_INPDAP("Dipendenti Pubblici (ex-INPDAP)"),
+    PRIVATO_FPLD("Privato Dipendente (FPLD)"),
+    GESTIONE_SEPARATA("Gestione Separata INPS"),
+    CASSA_PROFESSIONALE("Cassa Professionale (Avvocati, Ingegneri, ecc.)"),
+    FIGURATIVI_NASPI("Figurativi (NASpI / Maternità)"),
+    RISCATTO_LAUREA("Riscatto Laurea"),
+}
+
+@Serializable
+data class ContributionPeriod(
+    val id: String,
+    val startDate: LocalDate,
+    val endDate: LocalDate,
+    val fund: ContributionFund,
+    val weeks: Int,
+    val annualGrossCents: Long = 0L,
+    val label: String = "",
+    val importedFromInpsPdf: Boolean = false,
+)
+
+@Serializable
+enum class PensionGender {
+    FEMALE,
+    MALE,
+}
+
+@Serializable
+data class PensionProfile(
+    val gender: PensionGender = PensionGender.FEMALE,
+    val startedBefore1996: Boolean = false,
+    val manualAccruedMontanteCents: Long? = null,
+    val extraPeriods: List<ContributionPeriod> = emptyList(),
+    val degreeYearsToRedeem: Int = 0,
+)
+
+@Serializable
+enum class TfrLiquidationStatus(val label: String) {
+    MATURATO("Maturato"),
+    IN_ATTESA_INPS("In attesa INPS"),
+    LIQUIDATO("Liquidato"),
+    IN_ESPERO("Versato in Espero"),
+}
+
+@Serializable
+data class TfrContractTrack(
+    val contractKey: String,
+    val status: TfrLiquidationStatus = TfrLiquidationStatus.IN_ATTESA_INPS,
+    val note: String = "",
+)
+
+@Serializable
+enum class SideJobKind(val label: String) {
+    NONE("Nessun secondo lavoro"),
+    PRIVATE_LESSONS_15("Ripetizioni (Tassa piatta 15%)"),
+    FORFETTARIO_PIVA("Libera professione / P.IVA Forfettaria"),
+    OCCASIONAL_UNDER_5K("Prestazione occasionale (≤ 5.000 €)"),
+    SECOND_EMPLOYMENT_CU("Secondo lavoro / Altra CU"),
+}
+
+@Serializable
+data class SideIncomeProfile(
+    val kind: SideJobKind = SideJobKind.NONE,
+    val expectedAnnualGrossCents: Long = 0L,
+    val profitabilityCoeffPct: Int = 78,
+    val startupFivePercent: Boolean = false,
+    val professionalFundRateBps: Int = 1500,
+)
+
+@Serializable
 data class FiscalDossier(
     val extraCus: List<ExtraCuRecord> = emptyList(),
     val filed730s: List<Filed730Record> = emptyList(),
     val isee: IseeProfile = IseeProfile(),
     val espero: EsperoProfile = EsperoProfile(),
     val rentType: RentContractType = RentContractType.FREE_MARKET,
+    val pension: PensionProfile = PensionProfile(),
+    val tfrTracks: List<TfrContractTrack> = emptyList(),
+    val sideIncome: SideIncomeProfile = SideIncomeProfile(),
 )

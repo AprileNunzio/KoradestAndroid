@@ -13,10 +13,18 @@ import com.nunziotech.koradest.core.domain.calc.FiscalAdvisoryReport
 import com.nunziotech.koradest.core.domain.calc.FiscalDeadline
 import com.nunziotech.koradest.core.domain.calc.FiscalDeadlinesAndIsee
 import com.nunziotech.koradest.core.domain.calc.FiscalPersonContext
+import com.nunziotech.koradest.core.domain.calc.IncomeBoostEngine
+import com.nunziotech.koradest.core.domain.calc.IncomeBoostReport
 import com.nunziotech.koradest.core.domain.calc.IseeChecklistSummary
+import com.nunziotech.koradest.core.domain.calc.PensionServiceInput
+import com.nunziotech.koradest.core.domain.calc.PensionSimulationReport
+import com.nunziotech.koradest.core.domain.calc.PensionSimulatorEngine
 import com.nunziotech.koradest.core.domain.calc.RoleCoverage
 import com.nunziotech.koradest.core.domain.calc.SurtaxRate
 import com.nunziotech.koradest.core.domain.calc.Tax730Calculator
+import com.nunziotech.koradest.core.domain.calc.TfrContractEngine
+import com.nunziotech.koradest.core.domain.calc.TfrDashboardReport
+import com.nunziotech.koradest.core.domain.calc.TfrServiceContractInput
 import com.nunziotech.koradest.core.domain.repository.AbsenceRepository
 import com.nunziotech.koradest.core.domain.repository.BudgetRepository
 import com.nunziotech.koradest.core.domain.repository.CurrentServiceSource
@@ -25,13 +33,21 @@ import com.nunziotech.koradest.core.domain.repository.NoipaRepository
 import com.nunziotech.koradest.core.domain.repository.SchoolRepository
 import com.nunziotech.koradest.core.model.BudgetCategory
 import com.nunziotech.koradest.core.model.BudgetEntry
+import com.nunziotech.koradest.core.model.ContractType
+import com.nunziotech.koradest.core.model.ContributionPeriod
 import com.nunziotech.koradest.core.model.EsperoCompartment
 import com.nunziotech.koradest.core.model.ExtraCuRecord
 import com.nunziotech.koradest.core.model.ExtraCuSource
 import com.nunziotech.koradest.core.model.FamilyPlan
 import com.nunziotech.koradest.core.model.Filed730Record
 import com.nunziotech.koradest.core.model.IseeProfile
+import com.nunziotech.koradest.core.model.PensionGender
 import com.nunziotech.koradest.core.model.RentContractType
+import com.nunziotech.koradest.core.model.SavingsGoal
+import com.nunziotech.koradest.core.model.SavingsGoalCategory
+import com.nunziotech.koradest.core.model.SideJobKind
+import com.nunziotech.koradest.core.model.TfrContractTrack
+import com.nunziotech.koradest.core.model.TfrLiquidationStatus
 import com.nunziotech.koradest.module.profile.ProfileApi
 import com.nunziotech.koradest.module.profile.Relationship
 import com.nunziotech.koradest.module.scoring.ScoringApi
@@ -59,6 +75,9 @@ data class AdvisorUiState(
     val autoDetectedStepYears: Int? = null,
     val deadlines: List<FiscalDeadline> = emptyList(),
     val iseeChecklist: IseeChecklistSummary? = null,
+    val tfrReport: TfrDashboardReport? = null,
+    val pensionReport: PensionSimulationReport? = null,
+    val incomeBoostReport: IncomeBoostReport? = null,
 )
 
 private data class AdvisorSourcesA(
@@ -188,16 +207,140 @@ class AdvisorViewModel @Inject constructor(
             person = b.person,
             certificates = a.certificates,
         )
+        val surtax = SurtaxRate.effective(a.certificates)
+        val selectedYearSnap = report.yearlyHistory.firstOrNull { it.taxYear == report.selectedYear }
+        val baseAnnualGross = selectedYearSnap?.totalIncomeCents?.takeIf { it > 0L }
+            ?: report.esperoSimulation.annualGrossCents.takeIf { it > 0L }
+            ?: 2_400_000L
+        val latestMonthlyNet = a.payslips
+            .filter { it.netCents > 0L }
+            .maxByOrNull { it.referenceMonth }
+            ?.netCents
+            ?: 0L
+        val isFixedTerm = b.person.schoolProfile?.contractType != null &&
+            b.person.schoolProfile.contractType != ContractType.PERMANENT
+
+        val tfrContracts = buildList {
+            if (career.services.isNotEmpty()) {
+                career.services.forEach { svc ->
+                    val type = svc.contract ?: b.person.schoolProfile?.contractType ?: ContractType.SHORT_SUBSTITUTION
+                    val ratio = if (svc.fullHours > 0) svc.weeklyHours.toDouble() / svc.fullHours else 1.0
+                    val label = svc.schoolName.ifBlank {
+                        when (type) {
+                            ContractType.PERMANENT -> "Contratto a Tempo Indeterminato"
+                            ContractType.FIXED_TERM_UNTIL_31_AUGUST -> "Supplenza annuale (31 agosto)"
+                            ContractType.FIXED_TERM_UNTIL_30_JUNE -> "Supplenza fino al 30 giugno"
+                            ContractType.SHORT_SUBSTITUTION -> "Supplenza breve"
+                        }
+                    }
+                    add(
+                        TfrServiceContractInput(
+                            contractKey = "svc_${svc.id}_${svc.start}",
+                            label = label,
+                            contractType = type,
+                            startDate = svc.start,
+                            endDate = if (type == ContractType.PERMANENT) null else svc.end,
+                            weeklyHoursRatio = ratio,
+                            annualGrossCents = baseAnnualGross,
+                        ),
+                    )
+                }
+            } else {
+                b.person.schoolProfile?.let { prof ->
+                    add(
+                        TfrServiceContractInput(
+                            contractKey = "prof_${prof.serviceStart}",
+                            label = prof.schoolName.ifBlank { "Servizio attuale" },
+                            contractType = prof.contractType,
+                            startDate = prof.serviceStart,
+                            endDate = prof.contractEnd,
+                            weeklyHoursRatio = weeklyHoursRatio,
+                            annualGrossCents = baseAnnualGross,
+                        ),
+                    )
+                }
+            }
+        }
+
+        val tfrReport = TfrContractEngine.analyze(
+            contracts = tfrContracts,
+            tracks = a.plan.fiscalDossier.tfrTracks,
+            enrolledInEspero = report.esperoSimulation.enrolled,
+            hiredBefore2001 = a.plan.fiscalDossier.espero.hiredBefore2001,
+            yearsToRetirement = a.plan.fiscalDossier.espero.yearsToRetirement,
+            marginalTaxRatePercent = report.esperoSimulation.tfrExitTaxPercent,
+            today = today,
+        )
+
+        val publicPensionServices = career.services.map { svc ->
+            PensionServiceInput(
+                startDate = svc.start,
+                endDate = svc.end,
+                annualGrossCents = baseAnnualGross,
+                label = svc.schoolName.ifBlank { "Servizio scuola (ex-INPDAP)" },
+            )
+        }.ifEmpty {
+            b.person.serviceIntervals.map { interval ->
+                PensionServiceInput(
+                    startDate = interval.start,
+                    endDate = interval.endInclusive,
+                    annualGrossCents = baseAnnualGross,
+                )
+            }
+        }
+
+        val pensionReport = PensionSimulatorEngine.simulate(
+            birthDate = b.person.birthDate,
+            profile = a.plan.fiscalDossier.pension,
+            publicServices = publicPensionServices,
+            currentAnnualGrossCents = baseAnnualGross,
+            currentMonthlyNetSalaryCents = latestMonthlyNet,
+            isFixedTerm = isFixedTerm,
+            childrenCount = b.person.dependents.count { it.isChild },
+            taxYear = report.selectedYear,
+            today = today,
+        )
+
+        val preRoleYears = career.services
+            .filter { it.contract != ContractType.PERMANENT }
+            .groupBy { it.start.year }
+            .count { (_, list) ->
+                val days = list.sumOf { java.time.temporal.ChronoUnit.DAYS.between(it.start, it.end) + 1L }
+                days >= 180L
+            }
+
+        val multiCuDebt = if (selectedYearSnap?.multiCuRisk == true && selectedYearSnap.estimated730OutcomeCents < 0L) {
+            -selectedYearSnap.estimated730OutcomeCents
+        } else {
+            0L
+        }
+
+        val incomeBoostReport = IncomeBoostEngine.analyze(
+            baseAnnualTaxableCents = baseAnnualGross,
+            staffCategory = b.person.schoolProfile?.staffCategory,
+            contractType = b.person.schoolProfile?.contractType,
+            preRoleYearsCount = preRoleYears,
+            loans = a.plan.loans,
+            tfrReport = tfrReport,
+            sideIncome = a.plan.fiscalDossier.sideIncome,
+            multiCuEstimatedDebtCents = multiCuDebt,
+            taxYear = report.selectedYear,
+            surtaxRate = surtax ?: com.nunziotech.koradest.core.domain.calc.FiscalWhatIfSimulator.DefaultSurtaxRate,
+        )
+
         AdvisorUiState(
             loading = false,
             report = report,
             plan = a.plan,
             entries = a.budgetEntries,
             aranAudit = aranAudit,
-            surtaxRate = SurtaxRate.effective(a.certificates),
+            surtaxRate = surtax,
             autoDetectedStepYears = autoStepYears,
             deadlines = deadlines,
             iseeChecklist = iseeChecklist,
+            tfrReport = tfrReport,
+            pensionReport = pensionReport,
+            incomeBoostReport = incomeBoostReport,
         )
     }
         .flowOn(computation)
@@ -355,6 +498,129 @@ class AdvisorViewModel @Inject constructor(
                         filed730s = plan.fiscalDossier.filed730s.filterNot { it.taxYear == taxYear },
                     ),
                 )
+            }
+        }
+    }
+
+    fun updatePensionSettings(
+        gender: PensionGender? = null,
+        startedBefore1996: Boolean? = null,
+        degreeYearsToRedeem: Int? = null,
+    ) {
+        viewModelScope.launch {
+            familyPlanRepository.update { plan ->
+                val cur = plan.fiscalDossier.pension
+                plan.copy(
+                    fiscalDossier = plan.fiscalDossier.copy(
+                        pension = cur.copy(
+                            gender = gender ?: cur.gender,
+                            startedBefore1996 = startedBefore1996 ?: cur.startedBefore1996,
+                            degreeYearsToRedeem = (degreeYearsToRedeem ?: cur.degreeYearsToRedeem).coerceIn(0, 6),
+                        ),
+                    ),
+                )
+            }
+        }
+    }
+
+    fun addContributionPeriods(periods: List<ContributionPeriod>) {
+        if (periods.isEmpty()) return
+        viewModelScope.launch {
+            familyPlanRepository.update { plan ->
+                val cur = plan.fiscalDossier.pension
+                val merged = (cur.extraPeriods + periods)
+                    .distinctBy { Triple(it.startDate, it.endDate, it.fund) }
+                    .sortedByDescending { it.startDate }
+                plan.copy(
+                    fiscalDossier = plan.fiscalDossier.copy(
+                        pension = cur.copy(extraPeriods = merged),
+                    ),
+                )
+            }
+        }
+    }
+
+    fun removeContributionPeriod(id: String) {
+        viewModelScope.launch {
+            familyPlanRepository.update { plan ->
+                val cur = plan.fiscalDossier.pension
+                plan.copy(
+                    fiscalDossier = plan.fiscalDossier.copy(
+                        pension = cur.copy(extraPeriods = cur.extraPeriods.filterNot { it.id == id }),
+                    ),
+                )
+            }
+        }
+    }
+
+    fun cycleTfrContractStatus(contractKey: String, current: TfrLiquidationStatus) {
+        val next = when (current) {
+            TfrLiquidationStatus.MATURATO -> TfrLiquidationStatus.IN_ATTESA_INPS
+            TfrLiquidationStatus.IN_ATTESA_INPS -> TfrLiquidationStatus.LIQUIDATO
+            TfrLiquidationStatus.LIQUIDATO -> TfrLiquidationStatus.IN_ESPERO
+            TfrLiquidationStatus.IN_ESPERO -> TfrLiquidationStatus.MATURATO
+        }
+        viewModelScope.launch {
+            familyPlanRepository.update { plan ->
+                val others = plan.fiscalDossier.tfrTracks.filterNot { it.contractKey == contractKey }
+                plan.copy(
+                    fiscalDossier = plan.fiscalDossier.copy(
+                        tfrTracks = others + TfrContractTrack(contractKey = contractKey, status = next),
+                    ),
+                )
+            }
+        }
+    }
+
+    fun updateSideIncome(
+        kind: SideJobKind? = null,
+        annualGrossCents: Long? = null,
+        startupFivePercent: Boolean? = null,
+        profitabilityCoeffPct: Int? = null,
+        professionalFundRateBps: Int? = null,
+    ) {
+        viewModelScope.launch {
+            familyPlanRepository.update { plan ->
+                val cur = plan.fiscalDossier.sideIncome
+                plan.copy(
+                    fiscalDossier = plan.fiscalDossier.copy(
+                        sideIncome = cur.copy(
+                            kind = kind ?: cur.kind,
+                            expectedAnnualGrossCents = (annualGrossCents ?: cur.expectedAnnualGrossCents).coerceAtLeast(0L),
+                            startupFivePercent = startupFivePercent ?: cur.startupFivePercent,
+                            profitabilityCoeffPct = (profitabilityCoeffPct ?: cur.profitabilityCoeffPct).coerceIn(40, 86),
+                            professionalFundRateBps = (professionalFundRateBps ?: cur.professionalFundRateBps).coerceIn(0, 3000),
+                        ),
+                    ),
+                )
+            }
+        }
+    }
+
+    fun createTaxSetAsideGoal(monthlyCents: Long) {
+        val annualTarget = (monthlyCents.coerceAtLeast(1_000L)) * 12L
+        viewModelScope.launch {
+            val today = LocalDate.now()
+            val targetDate = LocalDate.of(today.year + 1, 6, 30)
+            familyPlanRepository.update { plan ->
+                val goalId = "kora_tax_shield_goal"
+                val existing = plan.savingsGoals.firstOrNull { it.id == goalId }
+                val updatedGoal = existing?.copy(
+                    targetCents = annualTarget,
+                    targetDate = targetDate,
+                    updatedAtEpochMs = System.currentTimeMillis(),
+                ) ?: SavingsGoal(
+                    id = goalId,
+                    name = "Salvadanaio Tasse Multi-CU / Extra",
+                    category = SavingsGoalCategory.ANNUAL_BILLS,
+                    targetCents = annualTarget,
+                    savedCents = 0L,
+                    targetDate = targetDate,
+                    isSinkingFund = true,
+                    updatedAtEpochMs = System.currentTimeMillis(),
+                )
+                val others = plan.savingsGoals.filterNot { it.id == goalId }
+                plan.copy(savingsGoals = others + updatedGoal)
             }
         }
     }

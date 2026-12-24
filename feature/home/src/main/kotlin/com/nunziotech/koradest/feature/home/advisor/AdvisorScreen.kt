@@ -35,15 +35,22 @@ import com.nunziotech.koradest.core.designsystem.component.ScreenScaffold
 import com.nunziotech.koradest.core.designsystem.rich.ChoiceChips
 import com.nunziotech.koradest.core.designsystem.theme.Spacing
 import com.nunziotech.koradest.core.domain.calc.AranRoleGroup
+import com.nunziotech.koradest.core.domain.calc.FiscalPdfParser
+import com.nunziotech.koradest.core.model.ContributionPeriod
 import com.nunziotech.koradest.core.model.EsperoCompartment
 import com.nunziotech.koradest.core.model.ExtraCuSource
 import com.nunziotech.koradest.core.model.Filed730Record
+import com.nunziotech.koradest.core.model.PensionGender
 import com.nunziotech.koradest.core.model.RentContractType
+import com.nunziotech.koradest.core.model.SideJobKind
+import com.nunziotech.koradest.core.model.TfrLiquidationStatus
 import java.time.LocalDate
 import kotlinx.coroutines.launch
 
 private enum class AdvisorTab(val label: String) {
     OVERVIEW("Panoramica"),
+    INCOME_BOOST("Più Entrate"),
+    PENSION_TFR("Pensione & TFR"),
     RELIEFS("730 & ISEE"),
     SIMULATOR("Simulatore & ARAN"),
     ESPERO("Fondo Espero"),
@@ -72,6 +79,12 @@ fun AdvisorRoute(
         onRemoveExtraCu = viewModel::removeExtraCu,
         onSaveFiled730 = viewModel::saveFiled730,
         onRemoveFiled730 = viewModel::removeFiled730,
+        onUpdatePensionSettings = viewModel::updatePensionSettings,
+        onAddContributionPeriods = viewModel::addContributionPeriods,
+        onRemoveContributionPeriod = viewModel::removeContributionPeriod,
+        onCycleTfrStatus = viewModel::cycleTfrContractStatus,
+        onUpdateSideIncome = viewModel::updateSideIncome,
+        onCreateTaxGoal = viewModel::createTaxSetAsideGoal,
         modifier = modifier,
     )
 }
@@ -92,6 +105,12 @@ fun AdvisorScreen(
     onRemoveExtraCu: (String) -> Unit,
     onSaveFiled730: (Filed730Record) -> Unit,
     onRemoveFiled730: (Int) -> Unit,
+    onUpdatePensionSettings: (PensionGender?, Boolean?, Int?) -> Unit = { _, _, _ -> },
+    onAddContributionPeriods: (List<ContributionPeriod>) -> Unit = {},
+    onRemoveContributionPeriod: (String) -> Unit = {},
+    onCycleTfrStatus: (String, TfrLiquidationStatus) -> Unit = { _, _ -> },
+    onUpdateSideIncome: (SideJobKind?, Long?, Boolean?, Int?, Int?) -> Unit = { _, _, _, _, _ -> },
+    onCreateTaxGoal: (Long) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -102,6 +121,23 @@ fun AdvisorScreen(
     var showExtraCuDialog by rememberSaveable { mutableStateOf(false) }
     var showFiled730Dialog by rememberSaveable { mutableStateOf(false) }
     var showMedicalDialog by rememberSaveable { mutableStateOf(false) }
+    var showContributionDialog by rememberSaveable { mutableStateOf(false) }
+
+    val inpsPdfPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        val bytes = runCatching { context.contentResolver.openInputStream(uri)?.use { it.readBytes() } }.getOrNull()
+        if (bytes == null || bytes.isEmpty()) {
+            scope.launch { snackbar.showSnackbar("Impossibile leggere il PDF INPS selezionato.") }
+            return@rememberLauncherForActivityResult
+        }
+        val parsed = FiscalPdfParser.parseInpsExtract(bytes)
+        if (parsed.periods.isEmpty()) {
+            scope.launch { snackbar.showSnackbar("Nessun periodo contributivo riconosciuto: puoi aggiungerlo manualmente.") }
+        } else {
+            onAddContributionPeriods(parsed.periods)
+            scope.launch { snackbar.showSnackbar("Importati ${parsed.periods.size} periodi contributivi dall'estratto INPS!") }
+        }
+    }
 
     val pdfExporter = rememberLauncherForActivityResult(
         ActivityResultContracts.CreateDocument("application/pdf"),
@@ -190,6 +226,29 @@ fun AdvisorScreen(
                         )
                         deadlinesSectionItems(state.deadlines, maxItems = 2)
                     }
+                    AdvisorTab.INCOME_BOOST -> {
+                        incomeBoostTabItems(
+                            report = state.incomeBoostReport,
+                            sideProfile = state.plan.fiscalDossier.sideIncome,
+                            onUpdateSideIncome = onUpdateSideIncome,
+                            onCreateTaxGoal = { monthly ->
+                                onCreateTaxGoal(monthly)
+                                scope.launch { snackbar.showSnackbar("Salvadanaio Tasse creato/aggiornato nel Bilancio!") }
+                            },
+                        )
+                    }
+                    AdvisorTab.PENSION_TFR -> {
+                        pensionAndTfrTabItems(
+                            pensionReport = state.pensionReport,
+                            pensionProfile = state.plan.fiscalDossier.pension,
+                            tfrReport = state.tfrReport,
+                            onUpdatePensionSettings = onUpdatePensionSettings,
+                            onOpenAddContribution = { showContributionDialog = true },
+                            onImportInpsPdf = { inpsPdfPicker.launch(arrayOf("application/pdf")) },
+                            onRemoveContribution = onRemoveContributionPeriod,
+                            onCycleTfrStatus = onCycleTfrStatus,
+                        )
+                    }
                     AdvisorTab.RELIEFS -> {
                         reliefsTabItems(
                             report = report,
@@ -272,6 +331,15 @@ fun AdvisorScreen(
                 scope.launch { snackbar.showSnackbar("Spesa medica salvata nel Bilancio e nel calcolo 730!") }
             },
             onDismiss = { showMedicalDialog = false },
+        )
+    }
+    if (showContributionDialog) {
+        AddContributionPeriodDialog(
+            onSave = { list ->
+                onAddContributionPeriods(list)
+                scope.launch { snackbar.showSnackbar("Salvati ${list.size} periodi contributivi!") }
+            },
+            onDismiss = { showContributionDialog = false },
         )
     }
 }
