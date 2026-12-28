@@ -93,6 +93,7 @@ private enum class DatePickerTarget {
     NONE,
     DUE_DATE,
     LAST_PERIOD,
+    POSITIVE_TEST,
     BIRTH_DATE,
 }
 
@@ -215,6 +216,11 @@ fun GenitoriScreen(
             onConfirm = viewModel::setLastPeriodDate,
             onDismiss = { datePickerTarget = DatePickerTarget.NONE },
         )
+        DatePickerTarget.POSITIVE_TEST -> GenitoriDatePickerDialog(
+            initialDate = LocalDate.now(),
+            onConfirm = viewModel::setPositiveTestDate,
+            onDismiss = { datePickerTarget = DatePickerTarget.NONE },
+        )
         DatePickerTarget.BIRTH_DATE -> GenitoriDatePickerDialog(
             initialDate = birthDate ?: LocalDate.now(),
             onConfirm = viewModel::setBirthDate,
@@ -311,8 +317,65 @@ private fun TodayBabyTab(
                         Spacer(modifier = Modifier.size(Spacing.Xxs))
                         Text("Imposta DPP")
                     }
+                    OutlinedButton(onClick = { onOpenDatePicker(DatePickerTarget.POSITIVE_TEST) }) {
+                        Text("Da Test Positivo")
+                    }
                     OutlinedButton(onClick = { onOpenDatePicker(DatePickerTarget.LAST_PERIOD) }) {
-                        Text("Calcola da Ultimo Ciclo")
+                        Text("Da Ultimo Ciclo")
+                    }
+                }
+            }
+
+            if (progress != null) {
+                item {
+                    val effectiveDue = LocalDate.parse(state.dueDateIso!!)
+                    val steps = remember(effectiveDue, state.maternityFormula, state.highRiskPregnancy) {
+                        buildProcedureTimeline(effectiveDue, state.maternityFormula, state.highRiskPregnancy)
+                    }
+                    Surface(
+                        shape = MaterialTheme.shapes.large,
+                        color = MaterialTheme.colorScheme.surfaceContainerLow,
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(Spacing.M),
+                            verticalArrangement = Arrangement.spacedBy(Spacing.Xs),
+                        ) {
+                            Text(
+                                text = "Linea Cronologica Automatica (Passo-Passo)",
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.primary,
+                            )
+                            val today = LocalDate.now()
+                            steps.forEach { step ->
+                                val passed = step.date.isBefore(today)
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(Spacing.Xs),
+                                    verticalAlignment = Alignment.Top,
+                                ) {
+                                    Icon(
+                                        imageVector = if (passed) Icons.Filled.CheckCircle else Icons.Filled.CalendarMonth,
+                                        contentDescription = null,
+                                        tint = if (passed) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                        modifier = Modifier.size(18.dp),
+                                    )
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(
+                                            text = "${step.date.format(ItalianDateFormatter)} · ${step.title} (${step.who.label})",
+                                            style = MaterialTheme.typography.labelLarge,
+                                            fontWeight = FontWeight.SemiBold,
+                                        )
+                                        Text(
+                                            text = step.detail,
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -343,7 +406,7 @@ private fun TodayBabyTab(
                                 }
                             }
                         }
-                        Slider(
+                        ValueSlider(
                             value = previewWeek.toFloat(),
                             onValueChange = { onPreviewWeekChange(it.roundToInt().coerceIn(4, 42)) },
                             valueRange = 4f..42f,
@@ -867,35 +930,35 @@ private fun SharedCountersCard(
             LinearProgressIndicator(progress = { total100 / 30f }, modifier = Modifier.fillMaxWidth())
 
             Text("Giorni 100% fruiti dalla Mamma: ${state.usedFullPayParentalDaysMom} gg", style = MaterialTheme.typography.bodySmall)
-            Slider(
+            ValueSlider(
                 value = state.usedFullPayParentalDaysMom.toFloat(),
                 onValueChange = { onUpdateCounters(it.roundToInt(), null, null, null, null) },
                 valueRange = 0f..30f,
             )
 
             Text("Giorni 100% fruiti dal Papà: ${state.usedFullPayParentalDaysDad} gg", style = MaterialTheme.typography.bodySmall)
-            Slider(
+            ValueSlider(
                 value = state.usedFullPayParentalDaysDad.toFloat(),
                 onValueChange = { onUpdateCounters(null, it.roundToInt(), null, null, null) },
                 valueRange = 0f..30f,
             )
 
             Text("Congedo Parentale 80% Bilancio: ${state.used80ParentalDays} / 90 gg", style = MaterialTheme.typography.bodySmall)
-            Slider(
+            ValueSlider(
                 value = state.used80ParentalDays.toFloat(),
                 onValueChange = { onUpdateCounters(null, null, it.roundToInt(), null, null) },
                 valueRange = 0f..90f,
             )
 
             Text("Paternità Obbligatoria Papà (100%): ${state.usedPaternityDays} / 10 gg (20 gemelli)", style = MaterialTheme.typography.bodySmall)
-            Slider(
+            ValueSlider(
                 value = state.usedPaternityDays.toFloat(),
                 onValueChange = { onUpdateCounters(null, null, null, it.roundToInt(), null) },
                 valueRange = 0f..20f,
             )
 
             Text("Malattia Bambino 100% (0–3 anni): ${state.usedChildSickDays100} / 30 gg annui", style = MaterialTheme.typography.bodySmall)
-            Slider(
+            ValueSlider(
                 value = state.usedChildSickDays100.toFloat(),
                 onValueChange = { onUpdateCounters(null, null, null, null, it.roundToInt()) },
                 valueRange = 0f..30f,
@@ -999,7 +1062,7 @@ private fun MoneyAndCalculatorsTab(
                     }
 
                     Text("Numero di figli nel nucleo: $childrenCount", style = MaterialTheme.typography.labelLarge)
-                    Slider(
+                    ValueSlider(
                         value = childrenCount.toFloat(),
                         onValueChange = { childrenCount = it.roundToInt().coerceIn(1, 5) },
                         valueRange = 1f..5f,
@@ -1007,7 +1070,7 @@ private fun MoneyAndCalculatorsTab(
                     )
 
                     Text("Stipendio lordo mensile indicativo: €$monthlyGrossEur", style = MaterialTheme.typography.labelLarge)
-                    Slider(
+                    ValueSlider(
                         value = monthlyGrossEur.toFloat(),
                         onValueChange = { monthlyGrossEur = (it / 50f).roundToInt() * 50 },
                         valueRange = 1100f..3200f,
@@ -1141,7 +1204,7 @@ private fun MoneyAndCalculatorsTab(
                     )
                     ToggleRow("Bambino sotto i 6 anni (80% Bilancio)", underSix) { underSix = it }
                     Text("Giorni da richiedere ora: $parentalDays gg", style = MaterialTheme.typography.labelLarge)
-                    Slider(
+                    ValueSlider(
                         value = parentalDays.toFloat(),
                         onValueChange = { parentalDays = it.roundToInt() },
                         valueRange = 1f..120f,
@@ -1508,4 +1571,20 @@ private fun ChecklistAndJournalTab(
             }
         }
     }
+}
+
+@Suppress("DEPRECATION")
+@Composable
+private fun ValueSlider(
+    value: Float,
+    onValueChange: (Float) -> Unit,
+    valueRange: ClosedFloatingPointRange<Float>,
+    steps: Int = 0,
+) {
+    Slider(
+        value = value.coerceIn(valueRange.start, valueRange.endInclusive),
+        onValueChange = onValueChange,
+        valueRange = valueRange,
+        steps = steps,
+    )
 }

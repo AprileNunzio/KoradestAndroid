@@ -32,6 +32,13 @@ class GenitoriViewModel @Inject constructor(
         )
     }
 
+    fun setPositiveTestDate(testDate: LocalDate) = update {
+        it.copy(
+            journeyMode = JourneyMode.PREGNANCY,
+            dueDateIso = GenitoriCalculators.dueDateFromPositiveTest(testDate).toString(),
+        )
+    }
+
     fun setBirthDate(date: LocalDate) = update {
         it.copy(journeyMode = JourneyMode.POST_BIRTH, birthDateIso = date.toString())
     }

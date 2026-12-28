@@ -37,8 +37,12 @@ data class ParentalLeaveBreakdown(
 object GenitoriCalculators {
 
     private const val TotalPregnancyDays = 280
+    private const val PositiveTestOffsetDays = 28
 
     fun dueDateFromLastPeriod(lastPeriod: LocalDate): LocalDate = lastPeriod.plusDays(TotalPregnancyDays.toLong())
+
+    fun dueDateFromPositiveTest(testDate: LocalDate): LocalDate =
+        testDate.plusDays((TotalPregnancyDays - PositiveTestOffsetDays).toLong())
 
     fun calculatePregnancyProgress(dueDate: LocalDate, today: LocalDate = LocalDate.now()): PregnancyProgress {
         val conceptionStart = dueDate.minusDays(TotalPregnancyDays.toLong())
@@ -238,3 +242,97 @@ data class MoneyEstimateResult(
     val dailyPay30Cents: Long,
     val totalFirstYearBenefitsCents: Long,
 )
+
+data class ProcedureMilestone(
+    val date: LocalDate,
+    val title: String,
+    val who: ParentRole,
+    val detail: String,
+)
+
+fun buildProcedureTimeline(
+    dueDate: LocalDate,
+    formula: MaternityFormula,
+    highRisk: Boolean,
+): List<ProcedureMilestone> {
+    val startOfPregnancy = dueDate.minusDays(280)
+    val timeline = GenitoriCalculators.calculateTimeline(dueDate, formula)
+    return buildList {
+        add(
+            ProcedureMilestone(
+                date = startOfPregnancy.plusWeeks(8),
+                title = "Certificato gravidanza + DVR Mansioni Protette",
+                who = ParentRole.MOTHER,
+                detail = "Richiedi certificato con DPP, esenzione M01-M50 e valutazione mansioni protette/ITL (Art. 7 D.Lgs. 151/01).",
+            ),
+        )
+        if (highRisk) {
+            add(
+                ProcedureMilestone(
+                    date = startOfPregnancy.plusWeeks(9),
+                    title = "Interdizione anticipata ASL / ITL (100%)",
+                    who = ParentRole.MOTHER,
+                    detail = "Attiva subito l'interdizione: retribuzione al 100% senza intaccare i 5 mesi obbligatori.",
+                ),
+            )
+        }
+        add(
+            ProcedureMilestone(
+                date = startOfPregnancy.plusWeeks(20),
+                title = "Ecografia Morfologica (19ª–21ª sett.)",
+                who = ParentRole.BOTH,
+                detail = "Controllo morfologico SSN gratuito in esenzione.",
+            ),
+        )
+        if (formula != MaternityFormula.TWO_PLUS_THREE) {
+            add(
+                ProcedureMilestone(
+                    date = timeline.flexibilityRequestBy,
+                    title = "Scadenza domanda flessibilità (${formula.label})",
+                    who = ParentRole.MOTHER,
+                    detail = "Consegna certificato medico di idoneità prima dell'8° mese.",
+                ),
+            )
+        }
+        add(
+            ProcedureMilestone(
+                date = timeline.auuEligibleFrom,
+                title = "Decorrenza Assegno Unico (7° mese)",
+                who = ParentRole.BOTH,
+                detail = "Matura il diritto all'Assegno Unico (arretrati liquidati alla nascita).",
+            ),
+        )
+        add(
+            ProcedureMilestone(
+                date = timeline.maternityStart,
+                title = "Inizio Maternità Obbligatoria (${formula.label})",
+                who = ParentRole.MOTHER,
+                detail = "5 mesi al 100% in nomina (80% INPS fuori nomina).",
+            ),
+        )
+        add(
+            ProcedureMilestone(
+                date = timeline.paternityWindowStart,
+                title = "Apertura finestra Paternità 10 gg (100%)",
+                who = ParentRole.FATHER,
+                detail = "Fruibile fino al ${timeline.paternityWindowEnd.format(java.time.format.DateTimeFormatter.ofPattern("d MMM yyyy", java.util.Locale.ITALIAN))} (preavviso 5 gg al DS).",
+            ),
+        )
+        add(
+            ProcedureMilestone(
+                date = dueDate.plusDays(3),
+                title = "Dichiarazione nascita, Codice Fiscale & Pediatra",
+                who = ParentRole.BOTH,
+                detail = "In ospedale entro 3 gg (10 gg in Comune) + scelta pediatra ASL + domanda AUU e Bonus Nuovi Nati 1.000€ su INPS.",
+            ),
+        )
+        add(
+            ProcedureMilestone(
+                date = timeline.maternityEnd,
+                title = "Fine Maternità -> Allattamento 2h/gg o Parentale",
+                who = ParentRole.BOTH,
+                detail = "Al rientro: 2h/gg allattamento fino a 1 anno del figlio (e tutela mansioni ridotte CS/AT/Docenti fino al ${dueDate.plusMonths(7).format(java.time.format.DateTimeFormatter.ofPattern("d MMM yyyy", java.util.Locale.ITALIAN))}).",
+            ),
+        )
+    }
+}

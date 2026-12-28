@@ -501,6 +501,7 @@ private fun ScaleSliderBlock(
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+        @Suppress("DEPRECATION")
         androidx.compose.material3.Slider(
             value = value.coerceIn(valueRange.start, valueRange.endInclusive),
             onValueChange = { raw ->
