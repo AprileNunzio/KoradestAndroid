@@ -137,4 +137,44 @@ class GenitoriCalculatorsTest {
         assertTrue(result.extraDiscountsAndRights.any { it.contains("Legge 104") })
         assertTrue(result.extraDiscountsAndRights.any { it.contains("Fuori Regione") })
     }
+
+    @Test
+    fun `computeCoupleLeaves unlocks dad bonus month and detects ARAN weekend gap`() {
+        val entries = listOf(
+            CoupleLeaveEntry(
+                id = "1",
+                parent = ParentRole.MOTHER,
+                kind = CoupleLeaveKind.CONGEDO_PARENTALE,
+                startDateIso = "2026-10-05",
+                endDateIso = "2026-10-09",
+                days = 5,
+            ),
+            CoupleLeaveEntry(
+                id = "2",
+                parent = ParentRole.MOTHER,
+                kind = CoupleLeaveKind.CONGEDO_PARENTALE,
+                startDateIso = "2026-10-12",
+                endDateIso = "2026-10-16",
+                days = 5,
+            ),
+            CoupleLeaveEntry(
+                id = "3",
+                parent = ParentRole.FATHER,
+                kind = CoupleLeaveKind.CONGEDO_PARENTALE,
+                startDateIso = "2026-11-01",
+                endDateIso = "2027-01-29",
+                days = 90,
+            ),
+        )
+        val summary = computeCoupleLeaves(entries)
+        assertEquals(10, summary.momParentalDays)
+        assertEquals(90, summary.dadParentalDays)
+        assertEquals(100, summary.totalParentalDays)
+        assertTrue(summary.dadBonusMonthUnlocked)
+        assertEquals(330, summary.coupleParentalMaxDays)
+        assertEquals(30, summary.used100Days)
+        assertEquals(70, summary.used80Days)
+        assertEquals(20, summary.remaining80Days)
+        assertTrue(summary.aranWeekendWarnings.size == 1)
+    }
 }

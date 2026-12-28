@@ -184,10 +184,12 @@ fun GenitoriScreen(
                     GenitoriTab.RIGHTS -> RightsAndWorkProtectionsTab(
                         state = state,
                         absenceSync = uiState.absenceSync,
+                        coupleSummary = uiState.coupleSummary,
                         onParentRoleChange = viewModel::setParentRole,
                         onStaffRoleChange = viewModel::setStaffRole,
                         onContractChange = viewModel::setContractKind,
-                        onUpdateCounters = viewModel::updateCounters,
+                        onAddCoupleLeave = viewModel::addCoupleLeave,
+                        onRemoveCoupleLeave = viewModel::removeCoupleLeave,
                         onSelectRight = { selectedRight = it },
                         onOpenSchoolLaws = onOpenSchoolLaws,
                     )
@@ -637,16 +639,18 @@ private fun InfoSectionCard(
 private fun RightsAndWorkProtectionsTab(
     state: GenitoriProfileState,
     absenceSync: AbsenceSyncSummary,
+    coupleSummary: CoupleLeaveSummary,
     onParentRoleChange: (ParentRole) -> Unit,
     onStaffRoleChange: (SchoolStaffRole) -> Unit,
     onContractChange: (SchoolContractKind) -> Unit,
-    onUpdateCounters: (Int?, Int?, Int?, Int?, Int?) -> Unit,
+    onAddCoupleLeave: (ParentRole, CoupleLeaveKind, LocalDate, LocalDate, Boolean) -> Unit,
+    onRemoveCoupleLeave: (String) -> Unit,
     onSelectRight: (ParentalRightItem) -> Unit,
     onOpenSchoolLaws: () -> Unit,
 ) {
     var selectedCategory by remember { mutableStateOf<RightCategory?>(null) }
     var showComparison by rememberSaveable { mutableStateOf(false) }
-    var showCounters by rememberSaveable { mutableStateOf(false) }
+    var showCounters by rememberSaveable { mutableStateOf(true) }
 
     val workRule = remember(state.staffRole) { GenitoriWorkProtectionData.forProfile(state.staffRole) }
     val filteredRights = remember(state.parentRole, selectedCategory) {
@@ -753,7 +757,9 @@ private fun RightsAndWorkProtectionsTab(
                 SharedCountersCard(
                     state = state,
                     absenceSync = absenceSync,
-                    onUpdateCounters = onUpdateCounters,
+                    coupleSummary = coupleSummary,
+                    onAddCoupleLeave = onAddCoupleLeave,
+                    onRemoveCoupleLeave = onRemoveCoupleLeave,
                 )
             }
         }
@@ -965,13 +971,23 @@ private fun MomVsDadComparisonCard() {
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun SharedCountersCard(
     state: GenitoriProfileState,
     absenceSync: AbsenceSyncSummary,
-    onUpdateCounters: (Int?, Int?, Int?, Int?, Int?) -> Unit,
+    coupleSummary: CoupleLeaveSummary,
+    onAddCoupleLeave: (ParentRole, CoupleLeaveKind, LocalDate, LocalDate, Boolean) -> Unit,
+    onRemoveCoupleLeave: (String) -> Unit,
 ) {
-    val total100 = (state.usedFullPayParentalDaysMom + state.usedFullPayParentalDaysDad).coerceAtMost(30)
+    var selectedParent by rememberSaveable { mutableStateOf(ParentRole.MOTHER) }
+    var selectedKind by rememberSaveable { mutableStateOf(CoupleLeaveKind.CONGEDO_PARENTALE) }
+    var startDate by remember { mutableStateOf(LocalDate.now()) }
+    var endDate by remember { mutableStateOf(LocalDate.now()) }
+    var syncWithAbsences by rememberSaveable { mutableStateOf(true) }
+    var pickingStart by remember { mutableStateOf(false) }
+    var pickingEnd by remember { mutableStateOf(false) }
+
     Surface(
         shape = MaterialTheme.shapes.large,
         color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.65f),
@@ -982,7 +998,7 @@ private fun SharedCountersCard(
             verticalArrangement = Arrangement.spacedBy(Spacing.S),
         ) {
             Text(
-                text = "Contatori Condivisi di Coppia",
+                text = "Registro & Calcolatore Congedi di Coppia (Mamma + Papà)",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
             )
@@ -991,55 +1007,166 @@ private fun SharedCountersCard(
                 color = MaterialTheme.colorScheme.surface,
                 modifier = Modifier.fillMaxWidth(),
             ) {
-                Text(
-                    text = "Sincronizzato da Assenze: Parentale ${absenceSync.parentalLeaveDays} gg · Malattia bimbo ${absenceSync.childSicknessDays} gg · Maternità ${absenceSync.maternityDays} gg · Visite ${absenceSync.medicalVisitDays} gg",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.primary,
+                Column(
                     modifier = Modifier.padding(Spacing.S),
-                )
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    Text(
+                        text = "Sincronizzato da Assenze: Parentale ${absenceSync.parentalLeaveDays} gg · Malattia bimbo ${absenceSync.childSicknessDays} gg · Maternità ${absenceSync.maternityDays} gg",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                    TimelineRow(
+                        "Parentale Mamma / Papà",
+                        "${coupleSummary.momParentalDays} gg / ${coupleSummary.dadParentalDays} gg",
+                    )
+                    TimelineRow(
+                        "Totale Coppia (max ${coupleSummary.coupleParentalMaxDays} gg)",
+                        "${coupleSummary.totalParentalDays} / ${coupleSummary.coupleParentalMaxDays} gg",
+                    )
+                    LinearProgressIndicator(
+                        progress = {
+                            (coupleSummary.totalParentalDays.toFloat() / coupleSummary.coupleParentalMaxDays.toFloat())
+                                .coerceIn(0f, 1f)
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    TimelineRow("• 100% CCNL Scuola", "${coupleSummary.used100Days}/30 gg (residui ${coupleSummary.remaining100Days})")
+                    TimelineRow("• 80% Bilancio (0–6 anni)", "${coupleSummary.used80Days}/90 gg (residui ${coupleSummary.remaining80Days})")
+                    TimelineRow("• 30% D.Lgs. 151/01", "${coupleSummary.used30Days} gg (residui ${coupleSummary.remaining30Days})")
+                    TimelineRow("Paternità Papà (100%)", "${coupleSummary.usedPaternityDays}/10 gg (residui ${coupleSummary.remainingPaternityDays})")
+                    TimelineRow("Malattia Bambino 0–3 (100%)", "${coupleSummary.usedChildSick0To3Days}/30 gg (residui ${coupleSummary.remainingChildSick0To3Days})")
+                    if (coupleSummary.dadBonusMonthUnlocked) {
+                        Text(
+                            text = "Bonus Papà attivo: avendo preso >= 90 gg, il tetto di coppia sale a 11 mesi (330 gg)!",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.primary,
+                            fontWeight = FontWeight.Bold,
+                        )
+                    }
+                }
             }
+
+            coupleSummary.aranWeekendWarnings.forEach { warning ->
+                Surface(
+                    shape = MaterialTheme.shapes.medium,
+                    color = MaterialTheme.colorScheme.errorContainer,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text(
+                        text = warning,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onErrorContainer,
+                        modifier = Modifier.padding(Spacing.S),
+                    )
+                }
+            }
+
             Text(
-                text = "Congedo Parentale 100% CCNL condiviso: $total100 / 30 gg (Residui: ${30 - total100} gg)",
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.primary,
+                text = "Registra un nuovo congedo (Mamma o Papà)",
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Bold,
             )
-            LinearProgressIndicator(progress = { total100 / 30f }, modifier = Modifier.fillMaxWidth())
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(Spacing.Xs),
+                verticalArrangement = Arrangement.spacedBy(Spacing.Xs),
+            ) {
+                listOf(ParentRole.MOTHER, ParentRole.FATHER).forEach { role ->
+                    FilterChip(
+                        selected = selectedParent == role,
+                        onClick = { selectedParent = role },
+                        label = { Text(role.label) },
+                    )
+                }
+            }
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(Spacing.Xs),
+                verticalArrangement = Arrangement.spacedBy(Spacing.Xs),
+            ) {
+                CoupleLeaveKind.entries.forEach { kind ->
+                    FilterChip(
+                        selected = selectedKind == kind,
+                        onClick = { selectedKind = kind },
+                        label = { Text(kind.label) },
+                    )
+                }
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(Spacing.S),
+            ) {
+                OutlinedButton(
+                    onClick = { pickingStart = true },
+                    modifier = Modifier.weight(1f),
+                ) {
+                    Text("Dal: ${startDate.format(ItalianDateFormatter)}")
+                }
+                OutlinedButton(
+                    onClick = { pickingEnd = true },
+                    modifier = Modifier.weight(1f),
+                ) {
+                    Text("Al: ${endDate.format(ItalianDateFormatter)}")
+                }
+            }
+            ToggleRow("Sincronizza anche in Assenze & Calendario", syncWithAbsences) { syncWithAbsences = it }
+            Button(
+                onClick = { onAddCoupleLeave(selectedParent, selectedKind, startDate, endDate, syncWithAbsences) },
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(modifier = Modifier.size(Spacing.Xxs))
+                Text("Registra congedo di coppia")
+            }
 
-            Text("Giorni 100% fruiti dalla Mamma: ${state.usedFullPayParentalDaysMom} gg", style = MaterialTheme.typography.bodySmall)
-            ValueSlider(
-                value = state.usedFullPayParentalDaysMom.toFloat(),
-                onValueChange = { onUpdateCounters(it.roundToInt(), null, null, null, null) },
-                valueRange = 0f..30f,
-            )
-
-            Text("Giorni 100% fruiti dal Papà: ${state.usedFullPayParentalDaysDad} gg", style = MaterialTheme.typography.bodySmall)
-            ValueSlider(
-                value = state.usedFullPayParentalDaysDad.toFloat(),
-                onValueChange = { onUpdateCounters(null, it.roundToInt(), null, null, null) },
-                valueRange = 0f..30f,
-            )
-
-            Text("Congedo Parentale 80% Bilancio: ${state.used80ParentalDays} / 90 gg", style = MaterialTheme.typography.bodySmall)
-            ValueSlider(
-                value = state.used80ParentalDays.toFloat(),
-                onValueChange = { onUpdateCounters(null, null, it.roundToInt(), null, null) },
-                valueRange = 0f..90f,
-            )
-
-            Text("Paternità Obbligatoria Papà (100%): ${state.usedPaternityDays} / 10 gg (20 gemelli)", style = MaterialTheme.typography.bodySmall)
-            ValueSlider(
-                value = state.usedPaternityDays.toFloat(),
-                onValueChange = { onUpdateCounters(null, null, null, it.roundToInt(), null) },
-                valueRange = 0f..20f,
-            )
-
-            Text("Malattia Bambino 100% (0–3 anni): ${state.usedChildSickDays100} / 30 gg annui", style = MaterialTheme.typography.bodySmall)
-            ValueSlider(
-                value = state.usedChildSickDays100.toFloat(),
-                onValueChange = { onUpdateCounters(null, null, null, null, it.roundToInt()) },
-                valueRange = 0f..30f,
-            )
+            state.coupleLeaves.forEach { entry ->
+                Surface(
+                    shape = MaterialTheme.shapes.medium,
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Row(
+                        modifier = Modifier.padding(Spacing.S),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.Xs),
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = "${entry.parent.label} · ${entry.kind.label}",
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.Bold,
+                            )
+                            Text(
+                                text = "${entry.startDateIso} → ${entry.endDateIso} (${entry.days} gg)" +
+                                    if (entry.syncedAbsenceId != null) " · Sync Assenze" else "",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        IconButton(onClick = { onRemoveCoupleLeave(entry.id) }) {
+                            Icon(Icons.Filled.DeleteOutline, contentDescription = "Elimina congedo")
+                        }
+                    }
+                }
+            }
         }
+    }
+
+    if (pickingStart) {
+        GenitoriDatePickerDialog(
+            initialDate = startDate,
+            onConfirm = { picked ->
+                startDate = picked
+                if (endDate.isBefore(picked)) endDate = picked
+            },
+            onDismiss = { pickingStart = false },
+        )
+    }
+    if (pickingEnd) {
+        GenitoriDatePickerDialog(
+            initialDate = endDate,
+            onConfirm = { picked -> endDate = if (picked.isBefore(startDate)) startDate else picked },
+            onDismiss = { pickingEnd = false },
+        )
     }
 }
 

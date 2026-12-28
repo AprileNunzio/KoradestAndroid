@@ -38,6 +38,7 @@ data class AbsenceSyncSummary(
 data class GenitoriUiState(
     val profile: GenitoriProfileState = GenitoriProfileState(),
     val absenceSync: AbsenceSyncSummary = AbsenceSyncSummary(),
+    val coupleSummary: CoupleLeaveSummary = computeCoupleLeaves(emptyList()),
     val autoDetectedHint: String? = null,
     val feedbackMessage: String? = null,
 )
@@ -126,9 +127,24 @@ class GenitoriViewModel @Inject constructor(
             null
         }
 
+        val linkedIds = effectiveProfile.coupleLeaves.mapNotNull { it.syncedAbsenceId }.toSet()
+        val unlinkedParentalDays = absences
+            .filter { it.category == AbsenceCategory.PARENTAL_LEAVE && it.id !in linkedIds }
+            .sumOf { it.days }
+        val unlinkedChildSickDays = absences
+            .filter { it.category == AbsenceCategory.CHILD_SICKNESS && it.id !in linkedIds }
+            .sumOf { it.days }
+
+        val coupleSummary = computeCoupleLeaves(
+            entries = effectiveProfile.coupleLeaves,
+            extraParentalDaysFromAbsences = unlinkedParentalDays,
+            extraChildSickDaysFromAbsences = unlinkedChildSickDays,
+        )
+
         GenitoriUiState(
             profile = effectiveProfile,
             absenceSync = absenceSummary,
+            coupleSummary = coupleSummary,
             autoDetectedHint = hint,
             feedbackMessage = message,
         )
@@ -205,6 +221,84 @@ class GenitoriViewModel @Inject constructor(
 
     fun removeChild(id: String) = update { current ->
         current.copy(children = current.children.filterNot { it.id == id })
+    }
+
+    fun addCoupleLeave(
+        parent: ParentRole,
+        kind: CoupleLeaveKind,
+        startDate: LocalDate,
+        endDate: LocalDate,
+        alsoSyncToAbsencesAndCalendar: Boolean,
+    ) {
+        viewModelScope.launch {
+            val safeEnd = if (endDate.isBefore(startDate)) startDate else endDate
+            val days = (java.time.temporal.ChronoUnit.DAYS.between(startDate, safeEnd) + 1).toInt().coerceAtLeast(1)
+            val entryId = UUID.randomUUID().toString()
+            var syncedAbsenceId: String? = null
+
+            if (alsoSyncToAbsencesAndCalendar) {
+                val absenceCategory = when (kind) {
+                    CoupleLeaveKind.MATERNITA_OBBLIGATORIA -> AbsenceCategory.MATERNITY
+                    CoupleLeaveKind.PATERNITA_OBBLIGATORIA,
+                    CoupleLeaveKind.CONGEDO_PARENTALE -> AbsenceCategory.PARENTAL_LEAVE
+                    CoupleLeaveKind.MALATTIA_BAMBINO_0_3,
+                    CoupleLeaveKind.MALATTIA_BAMBINO_3_8 -> AbsenceCategory.CHILD_SICKNESS
+                }
+                val absenceId = UUID.randomUUID().toString()
+                val outcome = saveAbsence(
+                    Absence(
+                        id = absenceId,
+                        category = absenceCategory,
+                        startDate = startDate,
+                        endDate = safeEnd,
+                        certificateProtocol = "",
+                        notes = "${kind.label} (${parent.label})",
+                        documented = false,
+                    ),
+                )
+                if (outcome is Outcome.Success) {
+                    syncedAbsenceId = absenceId
+                }
+                calendarRepository.upsert(
+                    SchoolCalendarEvent(
+                        id = "genitori-leave-$entryId",
+                        title = "${kind.label} (${parent.label})",
+                        category = CalendarEventCategory.PERMIT,
+                        startDateIso = startDate.toString(),
+                        endDateIso = safeEnd.toString(),
+                        allDay = true,
+                        notes = "Registrato dal Registro Congedi di Coppia ($days gg)",
+                    ),
+                )
+            }
+
+            repository.update { current ->
+                val entry = CoupleLeaveEntry(
+                    id = entryId,
+                    parent = parent,
+                    kind = kind,
+                    startDateIso = startDate.toString(),
+                    endDateIso = safeEnd.toString(),
+                    days = days,
+                    syncedAbsenceId = syncedAbsenceId,
+                )
+                current.copy(coupleLeaves = listOf(entry) + current.coupleLeaves)
+            }
+            feedback.value = if (alsoSyncToAbsencesAndCalendar) {
+                "Congedo ($days gg) registrato e sincronizzato con Calendario e Assenze."
+            } else {
+                "Congedo ($days gg) aggiunto al registro di coppia."
+            }
+        }
+    }
+
+    fun removeCoupleLeave(id: String) {
+        viewModelScope.launch {
+            repository.update { current ->
+                current.copy(coupleLeaves = current.coupleLeaves.filterNot { it.id == id })
+            }
+            calendarRepository.delete("genitori-leave-$id")
+        }
     }
 
     fun updateCounters(

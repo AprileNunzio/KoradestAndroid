@@ -361,3 +361,103 @@ fun buildProcedureTimeline(
         )
     }
 }
+
+data class CoupleLeaveSummary(
+    val momParentalDays: Int,
+    val dadParentalDays: Int,
+    val totalParentalDays: Int,
+    val coupleParentalMaxDays: Int,
+    val dadBonusMonthUnlocked: Boolean,
+    val used100Days: Int,
+    val remaining100Days: Int,
+    val used80Days: Int,
+    val remaining80Days: Int,
+    val used30Days: Int,
+    val remaining30Days: Int,
+    val usedPaternityDays: Int,
+    val remainingPaternityDays: Int,
+    val usedChildSick0To3Days: Int,
+    val remainingChildSick0To3Days: Int,
+    val aranWeekendWarnings: List<String>,
+)
+
+fun computeCoupleLeaves(
+    entries: List<CoupleLeaveEntry>,
+    extraParentalDaysFromAbsences: Int = 0,
+    extraChildSickDaysFromAbsences: Int = 0,
+    childUnderSix: Boolean = true,
+    isTwins: Boolean = false,
+): CoupleLeaveSummary {
+    val parentalEntries = entries.filter { it.kind == CoupleLeaveKind.CONGEDO_PARENTALE }
+    val momParental = parentalEntries.filter { it.parent == ParentRole.MOTHER }.sumOf { it.days }
+    val dadParental = parentalEntries.filter { it.parent == ParentRole.FATHER }.sumOf { it.days }
+
+    // Eventuali giorni di congedo parentale registrati in Assenze senza collegamento diretto a CoupleLeaveEntry
+    val unlinkedExtraParental = extraParentalDaysFromAbsences.coerceAtLeast(0)
+    val totalParental = momParental + dadParental + unlinkedExtraParental
+
+    val dadBonusUnlocked = dadParental >= 90
+    val coupleMax = if (dadBonusUnlocked) 330 else 300
+
+    val used100 = minOf(totalParental, 30)
+    val remaining100 = (30 - used100).coerceAtLeast(0)
+
+    val after100 = (totalParental - used100).coerceAtLeast(0)
+    val max80 = if (childUnderSix) 90 else 0
+    val used80 = minOf(after100, max80)
+    val remaining80 = (max80 - used80).coerceAtLeast(0)
+
+    val after80 = (after100 - used80).coerceAtLeast(0)
+    val max30Cap = (270 - used100 - used80).coerceAtLeast(0)
+    val used30 = minOf(after80, max30Cap)
+    val remaining30 = (max30Cap - used30).coerceAtLeast(0)
+
+    val paternityCap = if (isTwins) 20 else 10
+    val usedPaternity = entries.filter { it.kind == CoupleLeaveKind.PATERNITA_OBBLIGATORIA }.sumOf { it.days }
+    val remainingPaternity = (paternityCap - usedPaternity).coerceAtLeast(0)
+
+    val usedSick03 = entries.filter { it.kind == CoupleLeaveKind.MALATTIA_BAMBINO_0_3 }.sumOf { it.days } +
+        extraChildSickDaysFromAbsences.coerceAtLeast(0)
+    val remainingSick03 = (30 - usedSick03).coerceAtLeast(0)
+
+    // Rilevamento automatico "Trappola ARAN Weekend": due periodi dello stesso genitore separati da 1-3 giorni (sab/dom)
+    val warnings = buildList {
+        listOf(ParentRole.MOTHER, ParentRole.FATHER).forEach { role ->
+            val sorted = parentalEntries
+                .filter { it.parent == role }
+                .mapNotNull { entry ->
+                    val start = runCatching { LocalDate.parse(entry.startDateIso) }.getOrNull()
+                    val end = runCatching { LocalDate.parse(entry.endDateIso) }.getOrNull()
+                    if (start != null && end != null) start to end else null
+                }
+                .sortedBy { it.first }
+            for (i in 0 until sorted.size - 1) {
+                val prevEnd = sorted[i].second
+                val nextStart = sorted[i + 1].first
+                val gapDays = java.time.temporal.ChronoUnit.DAYS.between(prevEnd, nextStart) - 1
+                if (gapDays in 1..2) {
+                    add("Attenzione ARAN (${role.label}): tra $prevEnd e $nextStart ci sono solo $gapDays giorni (sab/dom). Senza effettiva ripresa di servizio, vengono conteggiati nel congedo parentale!")
+                }
+            }
+        }
+    }
+
+    return CoupleLeaveSummary(
+        momParentalDays = momParental,
+        dadParentalDays = dadParental,
+        totalParentalDays = totalParental,
+        coupleParentalMaxDays = coupleMax,
+        dadBonusMonthUnlocked = dadBonusUnlocked,
+        used100Days = used100,
+        remaining100Days = remaining100,
+        used80Days = used80,
+        remaining80Days = remaining80,
+        used30Days = used30,
+        remaining30Days = remaining30,
+        usedPaternityDays = usedPaternity,
+        remainingPaternityDays = remainingPaternity,
+        usedChildSick0To3Days = usedSick03,
+        remainingChildSick0To3Days = remainingSick03,
+        aranWeekendWarnings = warnings,
+    )
+}

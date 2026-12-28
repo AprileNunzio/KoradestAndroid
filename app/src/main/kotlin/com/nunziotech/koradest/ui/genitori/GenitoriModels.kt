@@ -55,6 +55,27 @@ data class ChildRecord(
 )
 
 @Serializable
+enum class CoupleLeaveKind(val label: String) {
+    MATERNITA_OBBLIGATORIA("Maternità Obbligatoria (5 mesi)"),
+    PATERNITA_OBBLIGATORIA("Paternità Obbligatoria (10 gg 100%)"),
+    CONGEDO_PARENTALE("Congedo Parentale (100%/80%/30%)"),
+    MALATTIA_BAMBINO_0_3("Malattia Bambino 0–3 anni (30 gg 100%)"),
+    MALATTIA_BAMBINO_3_8("Malattia Bambino 3–8 anni (5 gg/anno)"),
+}
+
+@Serializable
+data class CoupleLeaveEntry(
+    val id: String,
+    val parent: ParentRole,
+    val kind: CoupleLeaveKind,
+    val startDateIso: String,
+    val endDateIso: String,
+    val days: Int,
+    val notes: String = "",
+    val syncedAbsenceId: String? = null,
+)
+
+@Serializable
 data class GenitoriProfileState(
     val journeyMode: JourneyMode = JourneyMode.PREGNANCY,
     val dueDateIso: String? = null,
@@ -70,6 +91,7 @@ data class GenitoriProfileState(
     val isOutOfRegion: Boolean = false,
     val regionName: String = "Italia (Generale)",
     val children: List<ChildRecord> = emptyList(),
+    val coupleLeaves: List<CoupleLeaveEntry> = emptyList(),
     val completedChecklistIds: Set<String> = emptySet(),
     val kickCountToday: Int = 0,
     val kickDateIso: String? = null,
