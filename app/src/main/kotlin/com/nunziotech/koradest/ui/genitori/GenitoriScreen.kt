@@ -1,0 +1,1511 @@
+package com.nunziotech.koradest.ui.genitori
+
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import android.content.Intent
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.Calculate
+import androidx.compose.material.icons.filled.CalendarMonth
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Checklist
+import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.filled.ChildCare
+import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.DeleteOutline
+import androidx.compose.material.icons.filled.Euro
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.Gavel
+import androidx.compose.material.icons.filled.MedicalServices
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.PregnantWoman
+import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.Shield
+import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material3.Button
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.PrimaryScrollableTabRow
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Tab
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.nunziotech.koradest.core.designsystem.component.ScreenScaffold
+import com.nunziotech.koradest.core.designsystem.format.MoneyFormatter
+import com.nunziotech.koradest.core.designsystem.theme.Dimensions
+import com.nunziotech.koradest.core.designsystem.theme.Spacing
+import java.time.LocalDate
+import kotlin.math.roundToInt
+import kotlinx.coroutines.launch
+
+private enum class GenitoriTab(val label: String) {
+    TODAY("Oggi & Bimbo"),
+    RIGHTS("Diritti & Mansioni"),
+    MONEY_CALC("Soldi & Calcoli"),
+    REQUESTS("Richieste Pronte"),
+    CHECKLIST("Checklist & Diario"),
+}
+
+private enum class DatePickerTarget {
+    NONE,
+    DUE_DATE,
+    LAST_PERIOD,
+    BIRTH_DATE,
+}
+
+@Composable
+fun GenitoriScreen(
+    onBack: () -> Unit,
+    onAskKora: (String) -> Unit,
+    onOpenSchoolLaws: () -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel: GenitoriViewModel = hiltViewModel(),
+) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    var selectedTab by rememberSaveable { mutableIntStateOf(0) }
+    var datePickerTarget by remember { mutableStateOf(DatePickerTarget.NONE) }
+    var selectedRight by remember { mutableStateOf<ParentalRightItem?>(null) }
+    val snackbarHostState = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+
+    val dueDate = remember(state.dueDateIso) {
+        state.dueDateIso?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+    }
+    val birthDate = remember(state.birthDateIso) {
+        state.birthDateIso?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+    }
+    val progress = remember(dueDate) {
+        dueDate?.let { GenitoriCalculators.calculatePregnancyProgress(it) }
+    }
+    var previewWeek by remember(progress?.week) {
+        mutableIntStateOf(progress?.week ?: 20)
+    }
+
+    ScreenScaffold(
+        title = "Mamme e Papà · Gravidanza & Diritti",
+        onBack = onBack,
+        snackbarHostState = snackbarHostState,
+        modifier = modifier,
+    ) { padding ->
+        Column(
+            modifier = Modifier
+                .padding(padding)
+                .fillMaxSize(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            PrimaryScrollableTabRow(
+                selectedTabIndex = selectedTab,
+                edgePadding = Spacing.M,
+            ) {
+                GenitoriTab.entries.forEachIndexed { index, tab ->
+                    Tab(
+                        selected = selectedTab == index,
+                        onClick = { selectedTab = index },
+                        text = { Text(tab.label, maxLines = 1) },
+                    )
+                }
+            }
+
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .widthIn(max = Dimensions.ContentMaxWidth),
+            ) {
+                when (GenitoriTab.entries[selectedTab]) {
+                    GenitoriTab.TODAY -> TodayBabyTab(
+                        state = state,
+                        progress = progress,
+                        previewWeek = previewWeek,
+                        birthDate = birthDate,
+                        onPreviewWeekChange = { previewWeek = it },
+                        onModeChange = viewModel::setJourneyMode,
+                        onOpenDatePicker = { datePickerTarget = it },
+                        onChildNameChange = viewModel::setChildName,
+                        onAddKick = viewModel::incrementKick,
+                        onResetKicks = viewModel::resetKicks,
+                        onAskKora = onAskKora,
+                    )
+                    GenitoriTab.RIGHTS -> RightsAndWorkProtectionsTab(
+                        state = state,
+                        onParentRoleChange = viewModel::setParentRole,
+                        onStaffRoleChange = viewModel::setStaffRole,
+                        onContractChange = viewModel::setContractKind,
+                        onUpdateCounters = viewModel::updateCounters,
+                        onSelectRight = { selectedRight = it },
+                        onOpenSchoolLaws = onOpenSchoolLaws,
+                    )
+                    GenitoriTab.MONEY_CALC -> MoneyAndCalculatorsTab(
+                        state = state,
+                        dueDate = dueDate,
+                        onOpenDueDatePicker = { datePickerTarget = DatePickerTarget.DUE_DATE },
+                        onFormulaChange = viewModel::setMaternityFormula,
+                        onHighRiskChange = viewModel::setHighRisk,
+                    )
+                    GenitoriTab.REQUESTS -> RequestsTab(
+                        state = state,
+                        onApplicantNameChange = viewModel::setApplicantFullName,
+                        onSchoolNameChange = viewModel::setSchoolName,
+                        onCopied = {
+                            scope.launch { snackbarHostState.showSnackbar("Istanza copiata negli appunti") }
+                        },
+                    )
+                    GenitoriTab.CHECKLIST -> ChecklistAndJournalTab(
+                        state = state,
+                        onToggleChecklist = viewModel::toggleChecklist,
+                        onAddNote = viewModel::addNote,
+                        onDeleteNote = viewModel::deleteNote,
+                    )
+                }
+            }
+        }
+    }
+
+    when (datePickerTarget) {
+        DatePickerTarget.NONE -> Unit
+        DatePickerTarget.DUE_DATE -> GenitoriDatePickerDialog(
+            initialDate = dueDate ?: LocalDate.now().plusMonths(4),
+            onConfirm = viewModel::setDueDate,
+            onDismiss = { datePickerTarget = DatePickerTarget.NONE },
+        )
+        DatePickerTarget.LAST_PERIOD -> GenitoriDatePickerDialog(
+            initialDate = LocalDate.now().minusWeeks(12),
+            onConfirm = viewModel::setLastPeriodDate,
+            onDismiss = { datePickerTarget = DatePickerTarget.NONE },
+        )
+        DatePickerTarget.BIRTH_DATE -> GenitoriDatePickerDialog(
+            initialDate = birthDate ?: LocalDate.now(),
+            onConfirm = viewModel::setBirthDate,
+            onDismiss = { datePickerTarget = DatePickerTarget.NONE },
+        )
+    }
+
+    selectedRight?.let { item ->
+        ParentalRightDetailSheet(
+            right = item,
+            selectedContract = state.contractKind,
+            onDismiss = { selectedRight = null },
+            onAskKora = onAskKora,
+        )
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun TodayBabyTab(
+    state: GenitoriProfileState,
+    progress: PregnancyProgress?,
+    previewWeek: Int,
+    birthDate: LocalDate?,
+    onPreviewWeekChange: (Int) -> Unit,
+    onModeChange: (JourneyMode) -> Unit,
+    onOpenDatePicker: (DatePickerTarget) -> Unit,
+    onChildNameChange: (String) -> Unit,
+    onAddKick: () -> Unit,
+    onResetKicks: () -> Unit,
+    onAskKora: (String) -> Unit,
+) {
+    val weekInfo = remember(previewWeek) { GenitoriPregnancyData.forWeek(previewWeek) }
+    val todayIso = LocalDate.now().toString()
+    val kicksToday = if (state.kickDateIso == todayIso) state.kickCountToday else 0
+
+    LazyColumn(
+        contentPadding = PaddingValues(Spacing.M),
+        verticalArrangement = Arrangement.spacedBy(Spacing.M),
+    ) {
+        item {
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(Spacing.Xs),
+                verticalArrangement = Arrangement.spacedBy(Spacing.Xs),
+            ) {
+                JourneyMode.entries.forEach { mode ->
+                    FilterChip(
+                        selected = state.journeyMode == mode,
+                        onClick = { onModeChange(mode) },
+                        label = { Text(mode.label) },
+                        leadingIcon = {
+                            Icon(
+                                imageVector = if (mode == JourneyMode.PREGNANCY) {
+                                    Icons.Filled.PregnantWoman
+                                } else {
+                                    Icons.Filled.ChildCare
+                                },
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp),
+                            )
+                        },
+                    )
+                }
+            }
+        }
+
+        item {
+            ImmersiveBabyAuraCard(
+                progress = progress,
+                weekInfo = weekInfo,
+                childName = state.childName,
+                journeyMode = state.journeyMode,
+                birthDate = birthDate,
+                onPickDate = {
+                    onOpenDatePicker(
+                        if (state.journeyMode == JourneyMode.PREGNANCY) {
+                            DatePickerTarget.DUE_DATE
+                        } else {
+                            DatePickerTarget.BIRTH_DATE
+                        },
+                    )
+                },
+            )
+        }
+
+        if (state.journeyMode == JourneyMode.PREGNANCY) {
+            item {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.Xs),
+                    verticalArrangement = Arrangement.spacedBy(Spacing.Xs),
+                ) {
+                    OutlinedButton(onClick = { onOpenDatePicker(DatePickerTarget.DUE_DATE) }) {
+                        Icon(Icons.Filled.CalendarMonth, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(modifier = Modifier.size(Spacing.Xxs))
+                        Text("Imposta DPP")
+                    }
+                    OutlinedButton(onClick = { onOpenDatePicker(DatePickerTarget.LAST_PERIOD) }) {
+                        Text("Calcola da Ultimo Ciclo")
+                    }
+                }
+            }
+
+            item {
+                Surface(
+                    shape = MaterialTheme.shapes.large,
+                    color = MaterialTheme.colorScheme.surfaceContainerLow,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Column(
+                        modifier = Modifier.padding(Spacing.M),
+                        verticalArrangement = Arrangement.spacedBy(Spacing.Xs),
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                text = "Esplora settimana: ${weekInfo.week}ª",
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Bold,
+                            )
+                            if (progress != null && previewWeek != progress.week) {
+                                OutlinedButton(onClick = { onPreviewWeekChange(progress.week) }) {
+                                    Text("Torna alla tua (${progress.week}ª)")
+                                }
+                            }
+                        }
+                        Slider(
+                            value = previewWeek.toFloat(),
+                            onValueChange = { onPreviewWeekChange(it.roundToInt().coerceIn(4, 42)) },
+                            valueRange = 4f..42f,
+                            steps = 37,
+                        )
+                    }
+                }
+            }
+
+            item {
+                InfoSectionCard(
+                    icon = Icons.Filled.ChildCare,
+                    title = "Come cresce il bambino (${weekInfo.week}ª settimana)",
+                    body = weekInfo.babyDevelopment,
+                    accentColor = MaterialTheme.colorScheme.primaryContainer,
+                )
+            }
+            item {
+                InfoSectionCard(
+                    icon = Icons.Filled.Favorite,
+                    title = "Per la Mamma",
+                    body = weekInfo.motherChanges,
+                    accentColor = MaterialTheme.colorScheme.tertiaryContainer,
+                )
+            }
+            item {
+                InfoSectionCard(
+                    icon = Icons.Filled.Person,
+                    title = "Consiglio per il Papà",
+                    body = weekInfo.fatherTips,
+                    accentColor = MaterialTheme.colorScheme.secondaryContainer,
+                )
+            }
+            item {
+                InfoSectionCard(
+                    icon = Icons.Filled.MedicalServices,
+                    title = "Esami & Scadenze della settimana",
+                    body = weekInfo.medicalHint,
+                    accentColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                )
+            }
+
+            if (weekInfo.week >= 20) {
+                item {
+                    KickCounterCard(
+                        kickCount = kicksToday,
+                        onAddKick = onAddKick,
+                        onReset = onResetKicks,
+                    )
+                }
+            }
+        } else {
+            item {
+                OutlinedTextField(
+                    value = state.childName,
+                    onValueChange = onChildNameChange,
+                    label = { Text("Nome del bambino (opzionale)") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+            items(GenitoriPregnancyData.postBirthStages, key = { it.id }) { stage ->
+                Surface(
+                    shape = MaterialTheme.shapes.large,
+                    color = MaterialTheme.colorScheme.surfaceContainerLow,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Column(
+                        modifier = Modifier.padding(Spacing.M),
+                        verticalArrangement = Arrangement.spacedBy(Spacing.Xs),
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                text = stage.title,
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold,
+                                modifier = Modifier.weight(1f),
+                            )
+                            Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primaryContainer) {
+                                Text(
+                                    text = stage.ageRange,
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                                )
+                            }
+                        }
+                        Text(text = stage.growthHighlights, style = MaterialTheme.typography.bodyMedium)
+                        Surface(
+                            shape = MaterialTheme.shapes.medium,
+                            color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.65f),
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(Spacing.S),
+                                verticalArrangement = Arrangement.spacedBy(Spacing.Xxs),
+                            ) {
+                                Text(
+                                    text = "Diritti Scuola & Congedi",
+                                    style = MaterialTheme.typography.labelLarge,
+                                    fontWeight = FontWeight.Bold,
+                                )
+                                Text(text = stage.rightsHighlights, style = MaterialTheme.typography.bodySmall)
+                            }
+                        }
+                        Text(
+                            text = "INPS & Pediatria: ${stage.pediatricAndInps}",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+            }
+        }
+
+        item {
+            Button(
+                onClick = {
+                    val prompt = if (state.journeyMode == JourneyMode.PREGNANCY) {
+                        "Sono alla ${weekInfo.week}ª settimana di gravidanza (${state.staffRole.label}, contratto ${state.contractKind.label}). Quali diritti, mansioni protette, certificati e adempimenti devo preparare ora?"
+                    } else {
+                        "Ho un bambino piccolo e lavoro nella scuola come ${state.staffRole.label} (${state.contractKind.label}). Quali diritti su mansioni ridotte, allattamento, malattia bambino e bonus INPS mi spettano?"
+                    }
+                    onAskKora(prompt)
+                },
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Icon(Icons.Filled.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(modifier = Modifier.size(Spacing.Xs))
+                Text("Chiedi a Kora AI per la tua situazione")
+            }
+        }
+    }
+}
+
+@Composable
+private fun InfoSectionCard(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    title: String,
+    body: String,
+    accentColor: androidx.compose.ui.graphics.Color,
+) {
+    Surface(
+        shape = MaterialTheme.shapes.large,
+        color = accentColor,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(
+            modifier = Modifier.padding(Spacing.M),
+            verticalArrangement = Arrangement.spacedBy(Spacing.Xs),
+        ) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(Spacing.Xs),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(imageVector = icon, contentDescription = null, modifier = Modifier.size(20.dp))
+                Text(text = title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+            }
+            Text(text = body, style = MaterialTheme.typography.bodyMedium)
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun RightsAndWorkProtectionsTab(
+    state: GenitoriProfileState,
+    onParentRoleChange: (ParentRole) -> Unit,
+    onStaffRoleChange: (SchoolStaffRole) -> Unit,
+    onContractChange: (SchoolContractKind) -> Unit,
+    onUpdateCounters: (Int?, Int?, Int?, Int?, Int?) -> Unit,
+    onSelectRight: (ParentalRightItem) -> Unit,
+    onOpenSchoolLaws: () -> Unit,
+) {
+    var selectedCategory by remember { mutableStateOf<RightCategory?>(null) }
+    var showComparison by rememberSaveable { mutableStateOf(false) }
+    var showCounters by rememberSaveable { mutableStateOf(false) }
+
+    val workRule = remember(state.staffRole) { GenitoriWorkProtectionData.forProfile(state.staffRole) }
+    val filteredRights = remember(state.parentRole, selectedCategory) {
+        GenitoriNormativeData.rights.filter { right ->
+            val roleMatch = state.parentRole == ParentRole.BOTH ||
+                right.targetParent == ParentRole.BOTH ||
+                right.targetParent == state.parentRole
+            val categoryMatch = selectedCategory == null || right.category == selectedCategory
+            roleMatch && categoryMatch
+        }
+    }
+
+    LazyColumn(
+        contentPadding = PaddingValues(Spacing.M),
+        verticalArrangement = Arrangement.spacedBy(Spacing.S),
+    ) {
+        item {
+            Surface(
+                shape = MaterialTheme.shapes.large,
+                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Column(
+                    modifier = Modifier.padding(Spacing.M),
+                    verticalArrangement = Arrangement.spacedBy(Spacing.S),
+                ) {
+                    Text(
+                        text = "Personalizza per Genitore, Profilo e Contratto",
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                    )
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.Xs),
+                        verticalArrangement = Arrangement.spacedBy(Spacing.Xs),
+                    ) {
+                        ParentRole.entries.forEach { role ->
+                            FilterChip(
+                                selected = state.parentRole == role,
+                                onClick = { onParentRoleChange(role) },
+                                label = { Text(role.label) },
+                            )
+                        }
+                    }
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.Xs),
+                        verticalArrangement = Arrangement.spacedBy(Spacing.Xs),
+                    ) {
+                        SchoolStaffRole.entries.forEach { staff ->
+                            FilterChip(
+                                selected = state.staffRole == staff,
+                                onClick = { onStaffRoleChange(staff) },
+                                label = { Text(staff.shortLabel) },
+                            )
+                        }
+                    }
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.Xs),
+                        verticalArrangement = Arrangement.spacedBy(Spacing.Xs),
+                    ) {
+                        SchoolContractKind.entries.forEach { contract ->
+                            FilterChip(
+                                selected = state.contractKind == contract,
+                                onClick = { onContractChange(contract) },
+                                label = { Text(contract.label) },
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        // Semaforo Mansioni Protette & Ridotte (CS, AA, AT, Docenti)
+        item {
+            WorkProtectionCard(rule = workRule)
+        }
+
+        // Confronto rapido Mamma vs Papà + Contatori condivisi di coppia
+        item {
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(Spacing.Xs),
+                verticalArrangement = Arrangement.spacedBy(Spacing.Xs),
+            ) {
+                FilterChip(
+                    selected = showComparison,
+                    onClick = { showComparison = !showComparison },
+                    label = { Text("Confronto Mamma vs Papà") },
+                )
+                FilterChip(
+                    selected = showCounters,
+                    onClick = { showCounters = !showCounters },
+                    label = { Text("Contatori Coppia (30gg / 80% / 10gg)") },
+                )
+            }
+        }
+
+        if (showComparison) {
+            item {
+                MomVsDadComparisonCard()
+            }
+        }
+
+        if (showCounters) {
+            item {
+                SharedCountersCard(state = state, onUpdateCounters = onUpdateCounters)
+            }
+        }
+
+        item {
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(Spacing.Xs),
+                verticalArrangement = Arrangement.spacedBy(Spacing.Xs),
+            ) {
+                FilterChip(
+                    selected = selectedCategory == null,
+                    onClick = { selectedCategory = null },
+                    label = { Text("Tutte") },
+                )
+                RightCategory.entries.forEach { cat ->
+                    FilterChip(
+                        selected = selectedCategory == cat,
+                        onClick = { selectedCategory = if (selectedCategory == cat) null else cat },
+                        label = { Text(cat.label) },
+                    )
+                }
+            }
+        }
+
+        items(filteredRights, key = { it.id }) { right ->
+            Surface(
+                shape = MaterialTheme.shapes.large,
+                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { onSelectRight(right) },
+            ) {
+                Column(
+                    modifier = Modifier.padding(Spacing.M),
+                    verticalArrangement = Arrangement.spacedBy(Spacing.Xs),
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            text = right.title,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier.weight(1f),
+                        )
+                        Icon(Icons.Filled.ChevronRight, contentDescription = null)
+                    }
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.Xs),
+                        verticalArrangement = Arrangement.spacedBy(Spacing.Xs),
+                    ) {
+                        Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primaryContainer) {
+                            Text(
+                                text = right.payBadge,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                            )
+                        }
+                        Surface(shape = CircleShape, color = MaterialTheme.colorScheme.secondaryContainer) {
+                            Text(
+                                text = right.targetParent.label,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSecondaryContainer,
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                            )
+                        }
+                    }
+                    Text(text = right.contractRules[state.contractKind].orEmpty(), style = MaterialTheme.typography.bodyMedium)
+                    Text(
+                        text = "${right.sourceTag} · Tocca per dettagli e passi pratici",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                }
+            }
+        }
+
+        item {
+            OutlinedButton(onClick = onOpenSchoolLaws, modifier = Modifier.fillMaxWidth()) {
+                Icon(Icons.Filled.Gavel, contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(modifier = Modifier.size(Spacing.Xs))
+                Text("Apri l'archivio completo Normativa Scuola")
+            }
+        }
+    }
+}
+
+@Composable
+private fun WorkProtectionCard(rule: WorkProtectionRule) {
+    Surface(
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.55f),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(
+            modifier = Modifier.padding(Spacing.M),
+            verticalArrangement = Arrangement.spacedBy(Spacing.S),
+        ) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(Spacing.Xs),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(Icons.Filled.Shield, contentDescription = null, tint = MaterialTheme.colorScheme.tertiary)
+                Text(
+                    text = rule.headline,
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                )
+            }
+            Text(
+                text = "Vietato per legge (gravidanza e fino a 7 mesi post-parto):",
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.error,
+                fontWeight = FontWeight.Bold,
+            )
+            rule.forbiddenTasks.forEach { task ->
+                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.Xs)) {
+                    Icon(Icons.Filled.Warning, contentDescription = null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(16.dp))
+                    Text(text = task, style = MaterialTheme.typography.bodySmall)
+                }
+            }
+            Text(
+                text = "Mansioni compatibili / ridotte richiedibili:",
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.primary,
+                fontWeight = FontWeight.Bold,
+            )
+            rule.adaptedTasks.forEach { task ->
+                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.Xs)) {
+                    Icon(Icons.Filled.CheckCircle, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(16.dp))
+                    Text(text = task, style = MaterialTheme.typography.bodySmall)
+                }
+            }
+            Surface(
+                shape = MaterialTheme.shapes.medium,
+                color = MaterialTheme.colorScheme.surface,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Column(
+                    modifier = Modifier.padding(Spacing.S),
+                    verticalArrangement = Arrangement.spacedBy(Spacing.Xxs),
+                ) {
+                    Text(
+                        text = "Diritti attivi al rientro & Interdizione ITL",
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.Bold,
+                    )
+                    rule.activeRights.forEach { right ->
+                        Text(text = "• $right", style = MaterialTheme.typography.bodySmall)
+                    }
+                    Text(
+                        text = rule.postPartumExtensionNote,
+                        style = MaterialTheme.typography.bodySmall,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                    Text(
+                        text = rule.legalReference,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun MomVsDadComparisonCard() {
+    Surface(
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(
+            modifier = Modifier.padding(Spacing.M),
+            verticalArrangement = Arrangement.spacedBy(Spacing.S),
+        ) {
+            Text(
+                text = "Tabella Comparativa: Diritti Mamma vs Papà",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+            )
+            GenitoriWorkProtectionData.momVsDadComparisons.forEach { row ->
+                Surface(
+                    shape = MaterialTheme.shapes.medium,
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Column(
+                        modifier = Modifier.padding(Spacing.S),
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        Text(text = row.topic, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                        Text(text = "Mamma: ${row.motherRule}", style = MaterialTheme.typography.bodySmall)
+                        Text(text = "Papà: ${row.fatherRule}", style = MaterialTheme.typography.bodySmall)
+                        Text(
+                            text = "${row.sharedNote} (${row.legalRef})",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SharedCountersCard(
+    state: GenitoriProfileState,
+    onUpdateCounters: (Int?, Int?, Int?, Int?, Int?) -> Unit,
+) {
+    val total100 = (state.usedFullPayParentalDaysMom + state.usedFullPayParentalDaysDad).coerceAtMost(30)
+    Surface(
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.65f),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(
+            modifier = Modifier.padding(Spacing.M),
+            verticalArrangement = Arrangement.spacedBy(Spacing.S),
+        ) {
+            Text(
+                text = "Contatori Condivisi di Coppia",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+            )
+            Text(
+                text = "Congedo Parentale 100% CCNL condiviso: $total100 / 30 gg (Residui: ${30 - total100} gg)",
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.primary,
+            )
+            LinearProgressIndicator(progress = { total100 / 30f }, modifier = Modifier.fillMaxWidth())
+
+            Text("Giorni 100% fruiti dalla Mamma: ${state.usedFullPayParentalDaysMom} gg", style = MaterialTheme.typography.bodySmall)
+            Slider(
+                value = state.usedFullPayParentalDaysMom.toFloat(),
+                onValueChange = { onUpdateCounters(it.roundToInt(), null, null, null, null) },
+                valueRange = 0f..30f,
+            )
+
+            Text("Giorni 100% fruiti dal Papà: ${state.usedFullPayParentalDaysDad} gg", style = MaterialTheme.typography.bodySmall)
+            Slider(
+                value = state.usedFullPayParentalDaysDad.toFloat(),
+                onValueChange = { onUpdateCounters(null, it.roundToInt(), null, null, null) },
+                valueRange = 0f..30f,
+            )
+
+            Text("Congedo Parentale 80% Bilancio: ${state.used80ParentalDays} / 90 gg", style = MaterialTheme.typography.bodySmall)
+            Slider(
+                value = state.used80ParentalDays.toFloat(),
+                onValueChange = { onUpdateCounters(null, null, it.roundToInt(), null, null) },
+                valueRange = 0f..90f,
+            )
+
+            Text("Paternità Obbligatoria Papà (100%): ${state.usedPaternityDays} / 10 gg (20 gemelli)", style = MaterialTheme.typography.bodySmall)
+            Slider(
+                value = state.usedPaternityDays.toFloat(),
+                onValueChange = { onUpdateCounters(null, null, null, it.roundToInt(), null) },
+                valueRange = 0f..20f,
+            )
+
+            Text("Malattia Bambino 100% (0–3 anni): ${state.usedChildSickDays100} / 30 gg annui", style = MaterialTheme.typography.bodySmall)
+            Slider(
+                value = state.usedChildSickDays100.toFloat(),
+                onValueChange = { onUpdateCounters(null, null, null, null, it.roundToInt()) },
+                valueRange = 0f..30f,
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun MoneyAndCalculatorsTab(
+    state: GenitoriProfileState,
+    dueDate: LocalDate?,
+    onOpenDueDatePicker: () -> Unit,
+    onFormulaChange: (MaternityFormula) -> Unit,
+    onHighRiskChange: (Boolean) -> Unit,
+) {
+    val effectiveDueDate = dueDate ?: LocalDate.now().plusMonths(4)
+    val timeline = remember(effectiveDueDate, state.maternityFormula) {
+        GenitoriCalculators.calculateTimeline(effectiveDueDate, state.maternityFormula)
+    }
+
+    // Simulatore economico INPS & Scuola
+    var iseeBracket by rememberSaveable { mutableStateOf(IseeBracket.FROM_17K_TO_25K) }
+    var childrenCount by rememberSaveable { mutableIntStateOf(1) }
+    var motherUnder21 by rememberSaveable { mutableStateOf(false) }
+    var bothWorking by rememberSaveable { mutableStateOf(true) }
+    var born2025Plus by rememberSaveable { mutableStateOf(true) }
+    var attendsNursery by rememberSaveable { mutableStateOf(true) }
+    var monthlyGrossEur by rememberSaveable { mutableIntStateOf(1800) }
+
+    val moneyResult = remember(
+        iseeBracket, childrenCount, motherUnder21, bothWorking, born2025Plus, attendsNursery, state.contractKind, monthlyGrossEur,
+    ) {
+        GenitoriCalculators.estimateBenefits(
+            MoneyEstimateInput(
+                iseeBracket = iseeBracket,
+                childrenCount = childrenCount,
+                motherUnder21 = motherUnder21,
+                bothParentsWorking = bothWorking,
+                isBorn2025OrLater = born2025Plus,
+                attendsNursery = attendsNursery,
+                contractKind = state.contractKind,
+                monthlyGrossCents = monthlyGrossEur * 100L,
+            ),
+        )
+    }
+
+    // Simulatore congedo parentale
+    var parentalDays by rememberSaveable { mutableIntStateOf(30) }
+    var underSix by rememberSaveable { mutableStateOf(true) }
+    val shared100Used = (state.usedFullPayParentalDaysMom + state.usedFullPayParentalDaysDad).coerceAtMost(30)
+    val breakdown = remember(parentalDays, underSix, shared100Used, state.used80ParentalDays) {
+        GenitoriCalculators.calculateParentalLeavePay(
+            daysRequested = parentalDays,
+            childUnderSix = underSix,
+            alreadyUsedFullPayDays = shared100Used,
+            alreadyUsed80Days = state.used80ParentalDays,
+            alreadyUsedTotalParentalDays = shared100Used + state.used80ParentalDays,
+        )
+    }
+
+    LazyColumn(
+        contentPadding = PaddingValues(Spacing.M),
+        verticalArrangement = Arrangement.spacedBy(Spacing.M),
+    ) {
+        // 1. Simulatore Soldi & Bonus INPS 2025/2026
+        item {
+            Surface(
+                shape = MaterialTheme.shapes.large,
+                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Column(
+                    modifier = Modifier.padding(Spacing.M),
+                    verticalArrangement = Arrangement.spacedBy(Spacing.S),
+                ) {
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.Xs),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Icon(Icons.Filled.Euro, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                        Text(
+                            text = "Simulatore Soldi & Bonus INPS 2025/2026",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                        )
+                    }
+
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.Xs),
+                        verticalArrangement = Arrangement.spacedBy(Spacing.Xs),
+                    ) {
+                        IseeBracket.entries.forEach { bracket ->
+                            FilterChip(
+                                selected = iseeBracket == bracket,
+                                onClick = { iseeBracket = bracket },
+                                label = { Text(bracket.label) },
+                            )
+                        }
+                    }
+
+                    Text("Numero di figli nel nucleo: $childrenCount", style = MaterialTheme.typography.labelLarge)
+                    Slider(
+                        value = childrenCount.toFloat(),
+                        onValueChange = { childrenCount = it.roundToInt().coerceIn(1, 5) },
+                        valueRange = 1f..5f,
+                        steps = 3,
+                    )
+
+                    Text("Stipendio lordo mensile indicativo: €$monthlyGrossEur", style = MaterialTheme.typography.labelLarge)
+                    Slider(
+                        value = monthlyGrossEur.toFloat(),
+                        onValueChange = { monthlyGrossEur = (it / 50f).roundToInt() * 50 },
+                        valueRange = 1100f..3200f,
+                    )
+
+                    ToggleRow("Entrambi i genitori lavoratori", bothWorking) { bothWorking = it }
+                    ToggleRow("Nato/adottato dal 2025 in poi (Bonus 1.000€)", born2025Plus) { born2025Plus = it }
+                    ToggleRow("Frequenta Asilo Nido (Bonus Nido)", attendsNursery) { attendsNursery = it }
+                    ToggleRow("Madre under 21 anni", motherUnder21) { motherUnder21 = it }
+
+                    Surface(
+                        shape = MaterialTheme.shapes.medium,
+                        color = MaterialTheme.colorScheme.primaryContainer,
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(Spacing.M),
+                            verticalArrangement = Arrangement.spacedBy(Spacing.Xxs),
+                        ) {
+                            Text(
+                                text = "Stima Sostegni 1° Anno: ${MoneyFormatter.format(moneyResult.totalFirstYearBenefitsCents)}",
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold,
+                            )
+                            TimelineRow("Assegno Unico mensile (dal 7° mese)", MoneyFormatter.format(moneyResult.auuMonthlyCents))
+                            TimelineRow("Assegno Unico annuo", MoneyFormatter.format(moneyResult.auuAnnualCents))
+                            TimelineRow("Bonus Nuovi Nati (una tantum)", MoneyFormatter.format(moneyResult.bonusNuoviNatiCents))
+                            TimelineRow("Bonus Asilo Nido (fino a / anno)", MoneyFormatter.format(moneyResult.bonusNidoAnnualCents))
+                            Spacer(modifier = Modifier.height(Spacing.Xxs))
+                            Text(
+                                text = "Diaria giornaliera: 100% = ${MoneyFormatter.format(moneyResult.dailyPay100Cents)} · 80% = ${MoneyFormatter.format(moneyResult.dailyPay80Cents)} · 30% = ${MoneyFormatter.format(moneyResult.dailyPay30Cents)}",
+                                style = MaterialTheme.typography.labelMedium,
+                            )
+                            Text(text = moneyResult.bonusMammeNote, style = MaterialTheme.typography.bodySmall)
+                        }
+                    }
+                }
+            }
+        }
+
+        // 2. Calcolatore Finestre Maternità & Paternità
+        item {
+            Surface(
+                shape = MaterialTheme.shapes.large,
+                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Column(
+                    modifier = Modifier.padding(Spacing.M),
+                    verticalArrangement = Arrangement.spacedBy(Spacing.S),
+                ) {
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.Xs),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Icon(Icons.Filled.CalendarMonth, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                        Text(
+                            text = "Calcolatore Finestre Maternità & Paternità",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                        )
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            text = "DPP: ${effectiveDueDate.format(ItalianDateFormatter)}" +
+                                if (dueDate == null) " (esempio)" else "",
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                        OutlinedButton(onClick = onOpenDueDatePicker) { Text("Cambia DPP") }
+                    }
+
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.Xs),
+                        verticalArrangement = Arrangement.spacedBy(Spacing.Xs),
+                    ) {
+                        MaternityFormula.entries.forEach { formula ->
+                            FilterChip(
+                                selected = state.maternityFormula == formula,
+                                onClick = { onFormulaChange(formula) },
+                                label = { Text(formula.label) },
+                            )
+                        }
+                    }
+                    ToggleRow("Gravidanza / mansione a rischio (Art. 17)", state.highRiskPregnancy, onHighRiskChange)
+
+                    TimelineRow("Inizio Maternità Obbligatoria", timeline.maternityStart.format(ItalianDateFormatter))
+                    TimelineRow("Fine Maternità Obbligatoria", timeline.maternityEnd.format(ItalianDateFormatter))
+                    if (state.maternityFormula != MaternityFormula.TWO_PLUS_THREE) {
+                        TimelineRow("Scadenza domanda flessibilità (7° mese)", timeline.flexibilityRequestBy.format(ItalianDateFormatter))
+                    }
+                    TimelineRow(
+                        "Finestra Paternità Papà (10 gg al 100%)",
+                        "${timeline.paternityWindowStart.format(ItalianDateFormatter)} → ${timeline.paternityWindowEnd.format(ItalianDateFormatter)}",
+                    )
+                    TimelineRow("Decorrenza Assegno Unico (7° mese)", timeline.auuEligibleFrom.format(ItalianDateFormatter))
+                }
+            }
+        }
+
+        // 3. Simulatore Congedo Parentale Scuola
+        item {
+            Surface(
+                shape = MaterialTheme.shapes.large,
+                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Column(
+                    modifier = Modifier.padding(Spacing.M),
+                    verticalArrangement = Arrangement.spacedBy(Spacing.S),
+                ) {
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.Xs),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Icon(Icons.Filled.Calculate, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                        Text(
+                            text = "Simulatore Congedo Parentale Scuola",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                        )
+                    }
+                    Text(
+                        text = "Usa i tuoi contatori di coppia salvati: $shared100Used/30 gg al 100% già usati, ${state.used80ParentalDays}/90 gg all'80%.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    ToggleRow("Bambino sotto i 6 anni (80% Bilancio)", underSix) { underSix = it }
+                    Text("Giorni da richiedere ora: $parentalDays gg", style = MaterialTheme.typography.labelLarge)
+                    Slider(
+                        value = parentalDays.toFloat(),
+                        onValueChange = { parentalDays = it.roundToInt() },
+                        valueRange = 1f..120f,
+                    )
+
+                    Surface(
+                        shape = MaterialTheme.shapes.medium,
+                        color = MaterialTheme.colorScheme.secondaryContainer,
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(Spacing.S),
+                            verticalArrangement = Arrangement.spacedBy(Spacing.Xxs),
+                        ) {
+                            Text(
+                                text = "Esito stimato su ${breakdown.totalDays} giorni",
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Bold,
+                            )
+                            Text(text = breakdown.summaryNote, style = MaterialTheme.typography.bodyMedium)
+                            Text(
+                                text = "Nota ARAN: se spezzi i periodi senza riprendere servizio tra venerdì e lunedì, sabato e domenica contano nel congedo.",
+                                style = MaterialTheme.typography.bodySmall,
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun RequestsTab(
+    state: GenitoriProfileState,
+    onApplicantNameChange: (String) -> Unit,
+    onSchoolNameChange: (String) -> Unit,
+    onCopied: () -> Unit,
+) {
+    val context = LocalContext.current
+    var expandedId by rememberSaveable { mutableStateOf<String?>(GenitoriRequestsData.templates.first().id) }
+
+    LazyColumn(
+        contentPadding = PaddingValues(Spacing.M),
+        verticalArrangement = Arrangement.spacedBy(Spacing.S),
+    ) {
+        item {
+            Surface(
+                shape = MaterialTheme.shapes.large,
+                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Column(
+                    modifier = Modifier.padding(Spacing.M),
+                    verticalArrangement = Arrangement.spacedBy(Spacing.Xs),
+                ) {
+                    Text(
+                        text = "Dati per precompilare le istanze",
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                    )
+                    OutlinedTextField(
+                        value = state.applicantFullName,
+                        onValueChange = onApplicantNameChange,
+                        label = { Text("Nome e Cognome") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    OutlinedTextField(
+                        value = state.schoolName,
+                        onValueChange = onSchoolNameChange,
+                        label = { Text("Istituto Scolastico di servizio") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    Text(
+                        text = "Profilo applicato: ${state.staffRole.label} · ${state.contractKind.label}",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                }
+            }
+        }
+
+        items(GenitoriRequestsData.templates, key = { it.id }) { template ->
+            val expanded = expandedId == template.id
+            val renderedBody = remember(template, state) { GenitoriRequestsData.renderBody(template, state) }
+            Surface(
+                shape = MaterialTheme.shapes.large,
+                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { expandedId = if (expanded) null else template.id },
+            ) {
+                Column(
+                    modifier = Modifier.padding(Spacing.M),
+                    verticalArrangement = Arrangement.spacedBy(Spacing.Xs),
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(template.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                            Text(
+                                text = "${template.targetParent.label} · ${template.legalBasis}",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.primary,
+                            )
+                        }
+                        Icon(Icons.Filled.ChevronRight, contentDescription = null)
+                    }
+                    if (expanded) {
+                        Text(
+                            text = "Destinatario: ${template.recipient}",
+                            style = MaterialTheme.typography.bodySmall,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                        Surface(
+                            shape = MaterialTheme.shapes.medium,
+                            color = MaterialTheme.colorScheme.surface,
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Text(
+                                text = renderedBody,
+                                style = MaterialTheme.typography.bodySmall,
+                                modifier = Modifier.padding(Spacing.S),
+                            )
+                        }
+                        Text(
+                            text = "Allegati consigliati: ${template.requiredAttachments.joinToString(", ")}",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(Spacing.S),
+                        ) {
+                            OutlinedButton(
+                                onClick = {
+                                    copyToClipboard(context, template.subject, renderedBody)
+                                    onCopied()
+                                },
+                                modifier = Modifier.weight(1f),
+                            ) {
+                                Icon(Icons.Filled.ContentCopy, contentDescription = null, modifier = Modifier.size(16.dp))
+                                Spacer(modifier = Modifier.size(Spacing.Xxs))
+                                Text("Copia")
+                            }
+                            Button(
+                                onClick = { shareRequest(context, template.subject, renderedBody) },
+                                modifier = Modifier.weight(1f),
+                            ) {
+                                Icon(Icons.Filled.Share, contentDescription = null, modifier = Modifier.size(16.dp))
+                                Spacer(modifier = Modifier.size(Spacing.Xxs))
+                                Text("Condividi")
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+private fun copyToClipboard(context: Context, label: String, text: String) {
+    val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager ?: return
+    clipboard.setPrimaryClip(ClipData.newPlainText(label, text))
+}
+
+private fun shareRequest(context: Context, subject: String, body: String) {
+    val intent = Intent(Intent.ACTION_SEND).apply {
+        type = "text/plain"
+        putExtra(Intent.EXTRA_SUBJECT, subject)
+        putExtra(Intent.EXTRA_TEXT, body)
+    }
+    context.startActivity(Intent.createChooser(intent, "Invia richiesta"))
+}
+
+@Composable
+private fun ToggleRow(label: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(text = label, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+        Switch(checked = checked, onCheckedChange = onCheckedChange)
+    }
+}
+
+@Composable
+private fun TimelineRow(label: String, value: String) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.weight(1f),
+        )
+        Text(text = value, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+    }
+}
+
+@Composable
+private fun ChecklistAndJournalTab(
+    state: GenitoriProfileState,
+    onToggleChecklist: (String) -> Unit,
+    onAddNote: (String, String, String) -> Unit,
+    onDeleteNote: (String) -> Unit,
+) {
+    val total = GenitoriPregnancyData.checklist.size
+    val done = GenitoriPregnancyData.checklist.count { it.id in state.completedChecklistIds }
+    var noteTitle by remember { mutableStateOf("") }
+    var noteBody by remember { mutableStateOf("") }
+
+    LazyColumn(
+        contentPadding = PaddingValues(Spacing.M),
+        verticalArrangement = Arrangement.spacedBy(Spacing.S),
+    ) {
+        item {
+            Surface(
+                shape = MaterialTheme.shapes.large,
+                color = MaterialTheme.colorScheme.primaryContainer,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Column(
+                    modifier = Modifier.padding(Spacing.M),
+                    verticalArrangement = Arrangement.spacedBy(Spacing.Xs),
+                ) {
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.Xs),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Icon(Icons.Filled.Checklist, contentDescription = null)
+                        Text(
+                            text = "Checklist Pratiche & Visite ($done / $total)",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                        )
+                    }
+                    LinearProgressIndicator(
+                        progress = { if (total == 0) 0f else done.toFloat() / total.toFloat() },
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+            }
+        }
+
+        ChecklistPhase.entries.forEach { phase ->
+            val phaseItems = GenitoriPregnancyData.checklist.filter { it.phase == phase }
+            item(key = "phase-${phase.name}") {
+                Text(
+                    text = phase.label,
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.padding(top = Spacing.Xs),
+                )
+            }
+            items(phaseItems, key = { it.id }) { step ->
+                val checked = step.id in state.completedChecklistIds
+                Surface(
+                    shape = MaterialTheme.shapes.medium,
+                    color = MaterialTheme.colorScheme.surfaceContainerLow,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { onToggleChecklist(step.id) },
+                ) {
+                    Row(
+                        modifier = Modifier.padding(Spacing.S),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.Xs),
+                    ) {
+                        Checkbox(checked = checked, onCheckedChange = { onToggleChecklist(step.id) })
+                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(step.title, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+                            Text(step.subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(
+                                text = "${step.who.label} · ${step.deadlineHint}",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.primary,
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        item {
+            Spacer(modifier = Modifier.height(Spacing.S))
+            Surface(
+                shape = MaterialTheme.shapes.large,
+                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Column(
+                    modifier = Modifier.padding(Spacing.M),
+                    verticalArrangement = Arrangement.spacedBy(Spacing.Xs),
+                ) {
+                    Text(
+                        text = "Diario Gravidanza & Appunti Visite",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                    )
+                    OutlinedTextField(
+                        value = noteTitle,
+                        onValueChange = { noteTitle = it },
+                        label = { Text("Titolo (es. Eco morfologica, Domande ginecologo)") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    OutlinedTextField(
+                        value = noteBody,
+                        onValueChange = { noteBody = it },
+                        label = { Text("Appunti, misure, peso o promemoria") },
+                        minLines = 2,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    Button(
+                        onClick = {
+                            onAddNote(noteTitle, noteBody, "")
+                            noteTitle = ""
+                            noteBody = ""
+                        },
+                        enabled = noteTitle.isNotBlank() || noteBody.isNotBlank(),
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(modifier = Modifier.size(Spacing.Xxs))
+                        Text("Salva nel diario")
+                    }
+                }
+            }
+        }
+
+        items(state.notes, key = { it.id }) { note ->
+            Surface(
+                shape = MaterialTheme.shapes.medium,
+                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Row(
+                    modifier = Modifier.padding(Spacing.S),
+                    verticalAlignment = Alignment.Top,
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.Xs),
+                ) {
+                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(note.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                        if (note.body.isNotBlank()) {
+                            Text(note.body, style = MaterialTheme.typography.bodySmall)
+                        }
+                        Text(note.dateIso, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    IconButton(onClick = { onDeleteNote(note.id) }) {
+                        Icon(Icons.Filled.DeleteOutline, contentDescription = "Elimina nota")
+                    }
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,27 @@
+{
+  "id": "paternita_obbligatoria_10_giorni",
+  "title": "Congedo di paternità obbligatorio (10 giorni al 100%) e alternativo",
+  "source": "D.Lgs. 151/2001 Art. 27-bis e 28 · D.Lgs. 105/2022 · CCNL Scuola",
+  "article": "Art. 27-bis e Art. 28 D.Lgs. 151/2001",
+  "aranReference": "ARAN SCU_122",
+  "year": 2025,
+  "lastVerifiedYear": 2026,
+  "summary": "Al padre lavoratore dipendente nella scuola (TI e TD) spettano 10 giorni lavorativi di congedo di paternità obbligatorio retribuiti al 100% (20 giorni in caso di parto plurimo), fruibili dai 2 mesi precedenti la DPP fino ai 5 mesi successivi alla nascita, anche in giorni non continuativi.",
+  "formula": "10 giorni lavorativi (20 gg gemelli) al 100% tra -2 mesi e +5 mesi dalla nascita, con preavviso scritto al DS di almeno 5 giorni.",
+  "appliesTo": ["DOCENTE", "ATA"],
+  "contractTypes": ["TI", "TD_30_06", "TD_31_08", "SUPPLENZA_BREVE"],
+  "rulesByContract": {
+    "TI": "10 giorni lavorativi al 100% con piena maturazione di ferie, tredicesima e anzianità; non intacca i 5 mesi della madre.",
+    "TD_30_06": "Pieno diritto ai 10 giorni al 100% durante la durata del contratto.",
+    "TD_31_08": "Pieno diritto ai 10 giorni al 100% fino al 31/08.",
+    "SUPPLENZA_BREVE": "Spetta al 100% per i giorni che ricadono nella durata della supplenza in atto."
+  },
+  "qa": [
+    {
+      "question": "Il congedo di paternità di 10 giorni spetta anche se la madre non lavora?",
+      "answer": "Sì, è un diritto autonomo ed esclusivo del padre e spetta indipendentemente dallo stato lavorativo della madre."
+    }
+  ],
+  "keywords": ["paternità", "papà", "10 giorni", "20 giorni", "100%", "gemelli", "congedo padre"],
+  "effective": true
+}

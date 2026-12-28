@@ -67,11 +67,18 @@ data class AppSettings(
     val hasChildrenDeclared: Boolean = false,
     val careerSummaryGuideDismissed: Boolean = false,
     val easyReading: Boolean = false,
+    val textScale: Float = DefaultScale,
+    val uiScale: Float = DefaultScale,
     val assistantMascotEnabled: Boolean = true,
     val paymentReminderMinuteOfDay: Int = DefaultPaymentReminderMinuteOfDay,
     val ignoredPendingKeys: Set<String> = emptySet(),
 ) {
     companion object {
+        const val DefaultScale = 1.0f
+        const val MinTextScale = 0.80f
+        const val MaxTextScale = 1.50f
+        const val MinUiScale = 0.80f
+        const val MaxUiScale = 1.25f
         const val DefaultPaymentReminderMinuteOfDay = 7 * 60
         const val MinutesPerDay = 24 * 60
         val AllowedLockTimeouts = listOf(0, 30, 60, 300)

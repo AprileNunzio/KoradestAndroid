@@ -76,6 +76,11 @@ internal fun HomeBigFeatureCard(
             modifier = (if (fillCardHeight) Modifier.fillMaxSize() else Modifier.fillMaxWidth()).padding(Spacing.M),
             verticalArrangement = if (fillCardHeight) Arrangement.SpaceBetween else Arrangement.spacedBy(Spacing.S),
         ) {
+            val titleStyle = if (largeFont) {
+                MaterialTheme.typography.titleSmall
+            } else {
+                MaterialTheme.typography.titleMedium
+            }
             if (badgeText != null && largeFont) {
                 Column(
                     modifier = Modifier.fillMaxWidth(),
@@ -89,9 +94,11 @@ internal fun HomeBigFeatureCard(
                         GlassBadge(icon)
                         Text(
                             text = title,
-                            style = MaterialTheme.typography.titleMedium,
+                            style = titleStyle,
                             fontWeight = FontWeight.Bold,
                             color = OnGradient,
+                            maxLines = 2,
+                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                             modifier = Modifier.weight(1f),
                         )
                         help?.let { HelpOnGradient(it) }
@@ -112,9 +119,12 @@ internal fun HomeBigFeatureCard(
                         GlassBadge(icon)
                         Text(
                             text = title,
-                            style = MaterialTheme.typography.titleMedium,
+                            style = titleStyle,
                             fontWeight = FontWeight.Bold,
                             color = OnGradient,
+                            maxLines = 2,
+                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f, fill = false),
                         )
                         help?.let { HelpOnGradient(it) }
                     }
@@ -135,6 +145,8 @@ internal fun HomeBigFeatureCard(
                     text = detail,
                     style = MaterialTheme.typography.bodyMedium,
                     color = OnGradient.copy(alpha = 0.92f),
+                    maxLines = 3,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                 )
             }
             Row(
@@ -146,6 +158,8 @@ internal fun HomeBigFeatureCard(
                     text = actionLabel,
                     style = MaterialTheme.typography.labelLarge,
                     color = OnGradient.copy(alpha = 0.88f),
+                    maxLines = 1,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f),
                 )
                 Icon(

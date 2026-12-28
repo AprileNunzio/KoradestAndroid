@@ -249,5 +249,7 @@ internal fun AppSettings.toThemePreferences(sex: Sex? = null) = ThemePreferences
     dynamicColor = dynamicColor,
     highContrast = highContrast,
     easyReading = easyReading,
+    textScale = textScale,
+    uiScale = uiScale,
     accent = resolveAccent(palette, sex),
 )

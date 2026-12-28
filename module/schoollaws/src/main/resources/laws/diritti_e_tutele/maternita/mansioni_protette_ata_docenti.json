@@ -1,0 +1,27 @@
+{
+  "id": "mansioni_protette_ata_docenti",
+  "title": "Mansioni protette, ridotte e interdizione ITL (CS, AT, AA, Docenti)",
+  "source": "D.Lgs. 151/2001 Art. 7, 17, 53 · D.Lgs. 81/2008 · Allegati A e B",
+  "article": "Art. 7 e Art. 17 D.Lgs. 151/2001",
+  "aranReference": "DVR Scuola · Ispettorato del Lavoro (ITL)",
+  "year": 2025,
+  "lastVerifiedYear": 2026,
+  "summary": "Dall'inizio della gravidanza e fino a 7 mesi dopo il parto è vietato adibire le lavoratrici a mansioni gravose, sollevamento pesi, scale, sostanze chimiche/biologiche o assistenza igienica ad alunni non autosufficienti. Per Collaboratori Scolastici (CS), Assistenti Tecnici e Docenti a rischio scatta il diritto a mansioni alleggerite al 100% oppure l'interdizione anticipata/post-parto tramite ITL.",
+  "formula": "Tutela Art. 7 fino a 7 mesi post-parto: ricollocazione a mansioni compatibili (es. portineria/ufficio per CS) al 100% oppure Interdizione ITL al 100%.",
+  "appliesTo": ["DOCENTE", "ATA"],
+  "contractTypes": ["TI", "TD_30_06", "TD_31_08", "SUPPLENZA_BREVE"],
+  "rulesByContract": {
+    "TI": "Diritto immediato a mansioni compatibili (es. portineria per CS) o interdizione ITL fino a 7 mesi dopo il parto al 100%.",
+    "TD_30_06": "Stessa tutela fisica e retribuzione al 100% in costanza di nomina, con validità integrale del punteggio.",
+    "TD_31_08": "Stessa tutela fino al termine del contratto.",
+    "SUPPLENZA_BREVE": "Tutela DVR immediata dal primo giorno di servizio; interdizione ITL al 100% durante la supplenza."
+  },
+  "qa": [
+    {
+      "question": "Una neomamma Collaboratore Scolastico (CS) a cosa ha diritto al rientro?",
+      "answer": "Fino a 7 mesi dal parto è vietata l'esposizione a chimici, scale, pesi e igiene alunni (diritto a portineria/mansioni leggere o interdizione ITL al 100%). Fino a 1 anno del figlio spettano 2 ore/giorno di allattamento al 100% (4h lavorative su turno di 6h) ed esonero da turni serali."
+    }
+  ],
+  "keywords": ["collaboratore scolastico", "cs", "mansioni ridotte", "mansioni protette", "interdizione", "itl", "7 mesi", "chimici", "pesi"],
+  "effective": true
+}

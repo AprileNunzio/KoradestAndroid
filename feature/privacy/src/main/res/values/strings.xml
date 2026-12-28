@@ -187,4 +187,13 @@
     <string name="budget_reset_step2_message">Per confermare il ripristino da zero del Bilancio Familiare, scrivi la parola %1$s qui sotto.</string>
     <string name="budget_reset_confirmation_label">Parola di conferma</string>
     <string name="budget_reset_confirm">Azzera tutto</string>
+    <string name="appearance_text_scale_title">Dimensione del testo</string>
+    <string name="appearance_text_scale_description">Regola la grandezza dei caratteri in tutta l\'app (%1$d%%). Utile se i titoli risultano troppo grandi o piccoli sul tuo schermo.</string>
+    <string name="appearance_ui_scale_title">Dimensione interfaccia (tutta l\'app)</string>
+    <string name="appearance_ui_scale_description">Ridimensiona testi, pulsanti, icone e schede dell\'intera applicazione (%1$d%%).</string>
+    <string name="appearance_scale_reset">Ripristina dimensioni predefinite (100%)</string>
+    <string name="appearance_scale_preview_label">Anteprima scheda Home</string>
+    <string name="appearance_scale_preview_title">Pagamento di questo mese</string>
+    <string name="appearance_scale_preview_amount">€ 1.850,00</string>
+    <string name="appearance_scale_preview_detail">Accredito stimato il 23 del mese</string>
 </resources>

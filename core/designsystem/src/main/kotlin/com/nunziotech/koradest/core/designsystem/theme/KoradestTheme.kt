@@ -24,6 +24,8 @@ data class ThemePreferences(
     val dynamicColor: Boolean = true,
     val highContrast: Boolean = false,
     val easyReading: Boolean = false,
+    val textScale: Float = 1.0f,
+    val uiScale: Float = 1.0f,
     val accent: ThemeAccent = ThemeAccent.CLASSIC,
 )
 
@@ -69,10 +71,19 @@ fun KoradestTheme(
     val reduceMotion = rememberReduceMotion() || preferences.easyReading
     val motionScheme = if (reduceMotion) ReducedMotionScheme else MotionScheme.expressive()
     val currentDensity = LocalDensity.current
-    val effectiveDensity = if (preferences.easyReading) {
+    val uiScale = preferences.uiScale.coerceIn(0.80f, 1.25f)
+    val textScale = preferences.textScale.coerceIn(0.80f, 1.50f)
+    val scaledDensity = currentDensity.density * uiScale
+    val baseFontScale = currentDensity.fontScale * textScale
+    val effectiveFontScale = if (preferences.easyReading) {
+        maxOf(baseFontScale, EasyReadingMinFontScale)
+    } else {
+        baseFontScale
+    }
+    val effectiveDensity = if (uiScale != 1.0f || textScale != 1.0f || preferences.easyReading) {
         Density(
-            density = currentDensity.density,
-            fontScale = maxOf(currentDensity.fontScale, EasyReadingMinFontScale),
+            density = scaledDensity,
+            fontScale = effectiveFontScale,
         )
     } else {
         currentDensity

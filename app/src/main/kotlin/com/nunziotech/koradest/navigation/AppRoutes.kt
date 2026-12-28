@@ -54,6 +54,9 @@ data object SchoolLawsRoute
 data object SchoolCalendarRoute
 
 @Serializable
+data object GenitoriRoute
+
+@Serializable
 data object FamilyHubRoute
 
 @Serializable

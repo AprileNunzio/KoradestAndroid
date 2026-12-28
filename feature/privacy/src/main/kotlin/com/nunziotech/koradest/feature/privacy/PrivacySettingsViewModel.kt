@@ -39,6 +39,9 @@ sealed interface PrivacySettingsEvent {
     data class PaletteSelected(val palette: ThemePalette) : PrivacySettingsEvent
     data class HighContrastChanged(val enabled: Boolean) : PrivacySettingsEvent
     data class EasyReadingChanged(val enabled: Boolean) : PrivacySettingsEvent
+    data class TextScaleChanged(val scale: Float) : PrivacySettingsEvent
+    data class UiScaleChanged(val scale: Float) : PrivacySettingsEvent
+    data object ResetDisplayScale : PrivacySettingsEvent
     data class AssistantMascotChanged(val enabled: Boolean) : PrivacySettingsEvent
     data class BiometricLockChanged(val enabled: Boolean) : PrivacySettingsEvent
     data class LockTimeoutSelected(val seconds: Int) : PrivacySettingsEvent
@@ -90,6 +93,15 @@ class PrivacySettingsViewModel @Inject constructor(
             is PrivacySettingsEvent.DynamicColorChanged -> change { it.copy(dynamicColor = event.enabled) }
             is PrivacySettingsEvent.HighContrastChanged -> change { it.copy(highContrast = event.enabled) }
             is PrivacySettingsEvent.EasyReadingChanged -> change { it.copy(easyReading = event.enabled) }
+            is PrivacySettingsEvent.TextScaleChanged -> change {
+                it.copy(textScale = event.scale.coerceIn(AppSettings.MinTextScale, AppSettings.MaxTextScale))
+            }
+            is PrivacySettingsEvent.UiScaleChanged -> change {
+                it.copy(uiScale = event.scale.coerceIn(AppSettings.MinUiScale, AppSettings.MaxUiScale))
+            }
+            PrivacySettingsEvent.ResetDisplayScale -> change {
+                it.copy(textScale = AppSettings.DefaultScale, uiScale = AppSettings.DefaultScale)
+            }
             is PrivacySettingsEvent.AssistantMascotChanged -> change { it.copy(assistantMascotEnabled = event.enabled) }
             is PrivacySettingsEvent.BiometricLockChanged -> changeLock(event.enabled)
             is PrivacySettingsEvent.LockTimeoutSelected -> change { it.copy(lockTimeoutSeconds = event.seconds) }

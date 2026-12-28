@@ -30,7 +30,7 @@ import com.nunziotech.koradest.feature.home.summary.NextPaymentBigCard
 import com.nunziotech.koradest.feature.home.summary.RealAvailabilityBigCard
 
 private val MinBigCardHeight = 168.dp
-private val CompactScreenMinHeight = 560.dp
+private val CompactScreenMinHeight = 740.dp
 
 @Composable
 fun HomeRoute(
@@ -73,7 +73,10 @@ fun HomeScreen(
             val fontScale = androidx.compose.ui.platform.LocalDensity.current.fontScale
             val hasUrgentAlerts = (content?.expiredDocumentsCount ?: 0) > 0 || (content?.unclassifiedContractsCount ?: 0) > 0
             val horizontalPadding = if (maxWidth >= Dimensions.MediumWidthLimit) Spacing.L else Spacing.M
-            val fitToScreen = maxHeight >= CompactScreenMinHeight && fontScale <= 1.15f && !hasUrgentAlerts
+            val fitToScreen = maxHeight >= CompactScreenMinHeight &&
+                maxWidth >= 360.dp &&
+                fontScale <= 1.05f &&
+                !hasUrgentAlerts
             val containerModifier = Modifier
                 .widthIn(max = Dimensions.ContentMaxWidth)
                 .fillMaxSize()
@@ -84,7 +87,11 @@ fun HomeScreen(
                 modifier = containerModifier,
                 verticalArrangement = Arrangement.spacedBy(Spacing.M),
             ) {
-                val cardModifier = if (fitToScreen) Modifier.weight(1f) else Modifier.heightIn(min = MinBigCardHeight)
+                val cardModifier = if (fitToScreen) {
+                    Modifier.weight(1f).heightIn(min = MinBigCardHeight)
+                } else {
+                    Modifier.heightIn(min = MinBigCardHeight)
+                }
                 HomeTopBar(
                     userName = dashboard?.userName.orEmpty(),
                     amountsHidden = amountsHidden,

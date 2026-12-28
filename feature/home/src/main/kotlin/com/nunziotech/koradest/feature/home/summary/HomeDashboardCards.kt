@@ -77,6 +77,8 @@ internal fun HomeTopBar(
             },
             style = MaterialTheme.typography.headlineSmall,
             fontWeight = FontWeight.Bold,
+            maxLines = 2,
+            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f),
         )
         Row(verticalAlignment = Alignment.CenterVertically) {

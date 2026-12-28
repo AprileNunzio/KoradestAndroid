@@ -38,6 +38,8 @@ internal class SecureSettingsRepository @Inject constructor(
             preferences.observeLong(PaymentReminderTime),
             preferences.observeString(Palette),
             preferences.observeString(IgnoredPendingKeys),
+            preferences.observeString(TextScale),
+            preferences.observeString(UiScale),
         )
         return combine(sources) { values ->
             AppSettings(
@@ -61,6 +63,8 @@ internal class SecureSettingsRepository @Inject constructor(
                 palette = (values[15] as String?)?.let { name -> ThemePalette.entries.firstOrNull { it.name == name } }
                     ?: defaults.palette,
                 ignoredPendingKeys = decodeKeySet(values[16] as String?),
+                textScale = decodeScale(values[17] as String?, AppSettings.MinTextScale, AppSettings.MaxTextScale, defaults.textScale),
+                uiScale = decodeScale(values[18] as String?, AppSettings.MinUiScale, AppSettings.MaxUiScale, defaults.uiScale),
             )
         }.distinctUntilChanged()
     }
@@ -91,6 +95,8 @@ internal class SecureSettingsRepository @Inject constructor(
             palette = preferences.getString(Palette)?.let { name -> ThemePalette.entries.firstOrNull { it.name == name } }
                 ?: defaults.palette,
             ignoredPendingKeys = decodeKeySet(preferences.getString(IgnoredPendingKeys)),
+            textScale = decodeScale(preferences.getString(TextScale), AppSettings.MinTextScale, AppSettings.MaxTextScale, defaults.textScale),
+            uiScale = decodeScale(preferences.getString(UiScale), AppSettings.MinUiScale, AppSettings.MaxUiScale, defaults.uiScale),
         )
         val next = transform(current)
         if (next == current) return@guardedStorage
@@ -113,12 +119,17 @@ internal class SecureSettingsRepository @Inject constructor(
                 PaymentReminderTime to next.paymentReminderMinuteOfDay.coerceIn(0, AppSettings.MinutesPerDay - 1).toString(),
                 Palette to next.palette.name,
                 IgnoredPendingKeys to next.ignoredPendingKeys.sorted().joinToString("\n"),
+                TextScale to next.textScale.coerceIn(AppSettings.MinTextScale, AppSettings.MaxTextScale).toString(),
+                UiScale to next.uiScale.coerceIn(AppSettings.MinUiScale, AppSettings.MaxUiScale).toString(),
             ),
         )
     }
 
     private fun decodeKeySet(raw: String?): Set<String> =
         raw?.split('\n')?.map { it.trim() }?.filter { it.isNotEmpty() }?.toSet() ?: emptySet()
+
+    private fun decodeScale(raw: String?, min: Float, max: Float, default: Float): Float =
+        raw?.toFloatOrNull()?.takeIf { it.isFinite() }?.coerceIn(min, max) ?: default
 
     private companion object {
         const val Theme = "settings.theme"
@@ -138,5 +149,7 @@ internal class SecureSettingsRepository @Inject constructor(
         const val PaymentReminderTime = "settings.payment_reminder_minute"
         const val Palette = "settings.palette"
         const val IgnoredPendingKeys = "settings.ignored_pending_keys"
+        const val TextScale = "settings.text_scale"
+        const val UiScale = "settings.ui_scale"
     }
 }

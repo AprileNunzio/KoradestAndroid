@@ -138,6 +138,9 @@
     <string name="more_chat_badge_local">Locale</string>
     <string name="more_school_laws_title">Leggi della Scuola</string>
     <string name="more_school_laws_subtitle">Normativa CCNL/ARAN aggiornata e organizzata per categoria</string>
+    <string name="more_genitori_title">Mamme e Papà · Gravidanza &amp; Diritti</string>
+    <string name="more_genitori_subtitle">Crescita settimana per settimana, diritti scuola, ARAN e bonus INPS per entrambi i genitori</string>
+    <string name="more_genitori_badge">Novità</string>
     <string name="more_games_title">Giochi</string>
     <string name="more_games_subtitle">Parole, Blocchi, Gemme, Scopa e Kora Pet</string>
     <string name="more_settings_title">Impostazioni</string>

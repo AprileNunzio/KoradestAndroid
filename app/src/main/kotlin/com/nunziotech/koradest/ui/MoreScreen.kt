@@ -17,6 +17,7 @@ import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Gavel
 import androidx.compose.material.icons.filled.GridView
+import androidx.compose.material.icons.filled.PregnantWoman
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.SportsEsports
 import androidx.compose.material3.Icon
@@ -67,6 +68,7 @@ fun MoreScreen(
     onOpenChat: () -> Unit,
     onOpenSchoolLaws: () -> Unit,
     onOpenCalendar: () -> Unit,
+    onOpenGenitori: () -> Unit,
     onOpenGames: () -> Unit,
     onOpenSettings: () -> Unit,
     modifier: Modifier = Modifier,
@@ -120,6 +122,17 @@ fun MoreScreen(
                         modifier = Modifier.semantics { heading() },
                     )
                 }
+                item(key = "more-genitori") {
+                    MoreRow(
+                        icon = Icons.Filled.PregnantWoman,
+                        colors = Gradients.Berry,
+                        title = stringResource(R.string.more_genitori_title),
+                        subtitle = stringResource(R.string.more_genitori_subtitle),
+                        highlight = stringResource(R.string.more_genitori_badge),
+                        onClick = onOpenGenitori,
+                        modifier = Modifier.appear(1),
+                    )
+                }
                 item(key = "more-chat") {
                     MoreRow(
                         icon = Icons.Filled.AutoAwesome,
@@ -136,7 +149,7 @@ fun MoreScreen(
                             stringResource(R.string.more_chat_badge_local)
                         },
                         onClick = onOpenChat,
-                        modifier = Modifier.appear(1),
+                        modifier = Modifier.appear(2),
                     )
                 }
                 item(key = "more-calendar") {
@@ -146,7 +159,7 @@ fun MoreScreen(
                         title = stringResource(R.string.more_calendar_title),
                         subtitle = stringResource(R.string.more_calendar_subtitle),
                         onClick = onOpenCalendar,
-                        modifier = Modifier.appear(2),
+                        modifier = Modifier.appear(3),
                     )
                 }
                 item(key = "more-laws") {
@@ -156,7 +169,7 @@ fun MoreScreen(
                         title = stringResource(R.string.more_school_laws_title),
                         subtitle = stringResource(R.string.more_school_laws_subtitle),
                         onClick = onOpenSchoolLaws,
-                        modifier = Modifier.appear(3),
+                        modifier = Modifier.appear(4),
                     )
                 }
 

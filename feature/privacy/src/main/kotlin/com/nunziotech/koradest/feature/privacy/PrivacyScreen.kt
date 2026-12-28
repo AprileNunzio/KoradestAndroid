@@ -353,6 +353,7 @@ private fun AppearanceSection(settings: AppSettings, onEvent: (PrivacySettingsEv
         checked = settings.easyReading,
         onCheckedChange = { onEvent(PrivacySettingsEvent.EasyReadingChanged(it)) },
     )
+    DisplayScaleControls(settings = settings, onEvent = onEvent)
     ChoiceField(
         value = settings.theme,
         options = ThemeSetting.entries,
@@ -385,6 +386,144 @@ private fun AppearanceSection(settings: AppSettings, onEvent: (PrivacySettingsEv
         checked = settings.highContrast,
         onCheckedChange = { onEvent(PrivacySettingsEvent.HighContrastChanged(it)) },
     )
+}
+
+@Composable
+private fun DisplayScaleControls(
+    settings: AppSettings,
+    onEvent: (PrivacySettingsEvent) -> Unit,
+) {
+    val textPercent = kotlin.math.round(settings.textScale * 100f).toInt()
+    val uiPercent = kotlin.math.round(settings.uiScale * 100f).toInt()
+    val textPresets = listOf(0.85f, 1.0f, 1.15f, 1.30f, 1.50f)
+    val uiPresets = listOf(0.85f, 0.92f, 1.0f, 1.10f, 1.25f)
+
+    androidx.compose.material3.Surface(
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = Spacing.M, vertical = Spacing.Xs),
+    ) {
+        Column(
+            modifier = Modifier.padding(Spacing.M),
+            verticalArrangement = Arrangement.spacedBy(Spacing.S),
+        ) {
+            Text(
+                text = stringResource(R.string.appearance_scale_preview_label),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.primary,
+                fontWeight = FontWeight.SemiBold,
+            )
+            GradientCard(
+                colors = Gradients.Ocean,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Column(
+                    modifier = Modifier.padding(Spacing.M),
+                    verticalArrangement = Arrangement.spacedBy(Spacing.Xxs),
+                ) {
+                    Text(
+                        text = stringResource(R.string.appearance_scale_preview_title),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = OnGradient,
+                        maxLines = 2,
+                    )
+                    com.nunziotech.koradest.core.designsystem.theme.FittedSingleLineText(
+                        text = stringResource(R.string.appearance_scale_preview_amount),
+                        style = MaterialTheme.typography.headlineMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = OnGradient,
+                    )
+                    Text(
+                        text = stringResource(R.string.appearance_scale_preview_detail),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = OnGradient.copy(alpha = 0.9f),
+                    )
+                }
+            }
+
+            ScaleSliderBlock(
+                title = stringResource(R.string.appearance_text_scale_title),
+                description = stringResource(R.string.appearance_text_scale_description, textPercent),
+                value = settings.textScale,
+                valueRange = AppSettings.MinTextScale..AppSettings.MaxTextScale,
+                presets = textPresets,
+                onValueChange = { onEvent(PrivacySettingsEvent.TextScaleChanged(it)) },
+            )
+
+            ScaleSliderBlock(
+                title = stringResource(R.string.appearance_ui_scale_title),
+                description = stringResource(R.string.appearance_ui_scale_description, uiPercent),
+                value = settings.uiScale,
+                valueRange = AppSettings.MinUiScale..AppSettings.MaxUiScale,
+                presets = uiPresets,
+                onValueChange = { onEvent(PrivacySettingsEvent.UiScaleChanged(it)) },
+            )
+
+            if (settings.textScale != AppSettings.DefaultScale || settings.uiScale != AppSettings.DefaultScale) {
+                androidx.compose.material3.OutlinedButton(
+                    onClick = { onEvent(PrivacySettingsEvent.ResetDisplayScale) },
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.RestartAlt,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp),
+                    )
+                    androidx.compose.foundation.layout.Spacer(modifier = Modifier.size(Spacing.Xs))
+                    Text(stringResource(R.string.appearance_scale_reset))
+                }
+            }
+        }
+    }
+}
+
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+private fun ScaleSliderBlock(
+    title: String,
+    description: String,
+    value: Float,
+    valueRange: ClosedFloatingPointRange<Float>,
+    presets: List<Float>,
+    onValueChange: (Float) -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(Spacing.Xxs)) {
+        Text(
+            text = title,
+            style = MaterialTheme.typography.titleSmall,
+            fontWeight = FontWeight.SemiBold,
+        )
+        Text(
+            text = description,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        androidx.compose.material3.Slider(
+            value = value.coerceIn(valueRange.start, valueRange.endInclusive),
+            onValueChange = { raw ->
+                val snapped = kotlin.math.round(raw * 20f) / 20f
+                onValueChange(snapped)
+            },
+            valueRange = valueRange,
+        )
+        androidx.compose.foundation.layout.FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(Spacing.Xs),
+            verticalArrangement = Arrangement.spacedBy(Spacing.Xxs),
+        ) {
+            presets.forEach { preset ->
+                val pct = kotlin.math.round(preset * 100f).toInt()
+                val selected = kotlin.math.abs(value - preset) < 0.025f
+                androidx.compose.material3.FilterChip(
+                    selected = selected,
+                    onClick = { onValueChange(preset) },
+                    label = { Text("$pct%") },
+                )
+            }
+        }
+    }
 }
 
 @Composable

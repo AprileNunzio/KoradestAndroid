@@ -137,6 +137,9 @@
     <string name="more_chat_badge_local">Local</string>
     <string name="more_school_laws_title">School Laws</string>
     <string name="more_school_laws_subtitle">Up-to-date CCNL/ARAN regulations organized by category</string>
+    <string name="more_genitori_title">Moms &amp; Dads · Pregnancy &amp; Rights</string>
+    <string name="more_genitori_subtitle">Week-by-week baby tracker, school laws, ARAN and INPS benefits for both parents</string>
+    <string name="more_genitori_badge">New</string>
     <string name="more_games_title">Games</string>
     <string name="more_games_subtitle">Words, Blocks, Gems, Scopa and Kora Pet</string>
     <string name="more_settings_title">Settings</string>

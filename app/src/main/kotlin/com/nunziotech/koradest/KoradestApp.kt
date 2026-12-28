@@ -289,8 +289,26 @@ fun KoradestApp(
                                         launchSingleTop = true
                                     }
                                 },
+                                onOpenGenitori = {
+                                    navController.navigate(com.nunziotech.koradest.navigation.GenitoriRoute) {
+                                        launchSingleTop = true
+                                    }
+                                },
                                 onOpenGames = { navController.navigate(GiochiRoute) { launchSingleTop = true } },
                                 onOpenSettings = { navController.navigate(PrivacyRoute) { launchSingleTop = true } },
+                            )
+                        }
+                        composable<com.nunziotech.koradest.navigation.GenitoriRoute> {
+                            com.nunziotech.koradest.ui.genitori.GenitoriScreen(
+                                onBack = navigateBack,
+                                onAskKora = { prompt ->
+                                    navController.navigate(
+                                        com.nunziotech.koradest.navigation.KoraChatRoute(initialPrompt = prompt),
+                                    ) { launchSingleTop = true }
+                                },
+                                onOpenSchoolLaws = {
+                                    navController.navigate(SchoolLawsRoute) { launchSingleTop = true }
+                                },
                             )
                         }
                         composable<com.nunziotech.koradest.navigation.SchoolCalendarRoute> {

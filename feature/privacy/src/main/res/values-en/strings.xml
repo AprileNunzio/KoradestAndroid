@@ -187,4 +187,13 @@
     <string name="budget_reset_step2_message">To confirm resetting the Family Budget from scratch, type %1$s below.</string>
     <string name="budget_reset_confirmation_label">Confirmation word</string>
     <string name="budget_reset_confirm">Reset all</string>
+    <string name="appearance_text_scale_title">Text size</string>
+    <string name="appearance_text_scale_description">Adjust font size across the whole app (%1$d%%). Helpful if titles look too large or too small on your screen.</string>
+    <string name="appearance_ui_scale_title">App interface size (everything)</string>
+    <string name="appearance_ui_scale_description">Scale text, buttons, icons, and cards across the entire app (%1$d%%).</string>
+    <string name="appearance_scale_reset">Reset to default size (100%)</string>
+    <string name="appearance_scale_preview_label">Home card preview</string>
+    <string name="appearance_scale_preview_title">This month\'s payment</string>
+    <string name="appearance_scale_preview_amount">€ 1,850.00</string>
+    <string name="appearance_scale_preview_detail">Estimated credit on the 23rd</string>
 </resources>

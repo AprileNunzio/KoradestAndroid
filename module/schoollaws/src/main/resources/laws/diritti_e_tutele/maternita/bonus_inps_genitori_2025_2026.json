@@ -1,0 +1,27 @@
+{
+  "id": "bonus_inps_genitori_2025_2026",
+  "title": "Bonus INPS Genitori: Assegno Unico, Bonus Nuovi Nati 1.000€, Bonus Nido & Mamme",
+  "source": "INPS · Leggi di Bilancio 2024, 2025 e 2026",
+  "article": "D.Lgs. 230/2021 · L. 207/2024",
+  "aranReference": "Circolari INPS 2025/2026",
+  "year": 2025,
+  "lastVerifiedYear": 2026,
+  "summary": "Tutti i sostegni economici INPS per mamme e papà: Assegno Unico e Universale (decorrente dal 7° mese di gravidanza), Bonus Nuovi Nati 1.000€ una tantum per nati/adottati dal 2025 con ISEE <= 40.000€, Bonus Asilo Nido fino a 3.600€/anno e Bonus/Decontribuzione Mamme Lavoratrici.",
+  "formula": "AUU (dal 7° mese) + Bonus Nuovi Nati 1.000€ (ISEE <= 40k) + Bonus Nido fino a 3.600€/anno + Bonus Mamme (2+ figli).",
+  "appliesTo": ["DOCENTE", "ATA"],
+  "contractTypes": ["TI", "TD_30_06", "TD_31_08", "SUPPLENZA_BREVE"],
+  "rulesByContract": {
+    "TI": "Accesso pieno a tutti i bonus INPS (AUU, Nuovi Nati, Nido, Mamme Lavoratrici).",
+    "TD_30_06": "Accesso pieno a AUU, Bonus Nuovi Nati e Bonus Nido (verificare requisiti annuali Bonus Mamme).",
+    "TD_31_08": "Accesso pieno a AUU, Bonus Nuovi Nati e Bonus Nido.",
+    "SUPPLENZA_BREVE": "AUU, Bonus Nuovi Nati e Bonus Nido spettano indipendentemente dal contratto (legati a ISEE/residenza)."
+  },
+  "qa": [
+    {
+      "question": "Da quando spetta l'Assegno Unico per il primo figlio?",
+      "answer": "Spetta dal 7° mese di gravidanza: presentando domanda su MyINPS entro 120 giorni dalla nascita si ricevono anche gli arretrati dal 7° mese."
+    }
+  ],
+  "keywords": ["assegno unico", "bonus nuovi nati", "1000 euro", "bonus nido", "3600", "bonus mamme", "inps", "isee"],
+  "effective": true
+}
