@@ -39,6 +39,7 @@ import androidx.compose.material.icons.filled.Gavel
 import androidx.compose.material.icons.filled.MedicalServices
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.PregnantWoman
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.filled.Warning
@@ -110,6 +111,7 @@ fun GenitoriScreen(
     var selectedTab by rememberSaveable { mutableIntStateOf(0) }
     var datePickerTarget by remember { mutableStateOf(DatePickerTarget.NONE) }
     var selectedRight by remember { mutableStateOf<ParentalRightItem?>(null) }
+    var showSettings by rememberSaveable { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
 
@@ -131,13 +133,21 @@ fun GenitoriScreen(
         dueDate?.let { GenitoriCalculators.calculatePregnancyProgress(it) }
     }
     var previewWeek by remember(progress?.week) {
-        mutableIntStateOf(progress?.week ?: 20)
+        mutableIntStateOf(progress?.week ?: 1)
     }
 
     ScreenScaffold(
         title = "Mamme e Papà · Gravidanza & Diritti",
         onBack = onBack,
         snackbarHostState = snackbarHostState,
+        actions = {
+            IconButton(onClick = { showSettings = true }) {
+                Icon(
+                    imageVector = Icons.Filled.Settings,
+                    contentDescription = "Impostazioni Mamme e Papà",
+                )
+            }
+        },
         modifier = modifier,
     ) { padding ->
         Column(
@@ -174,8 +184,7 @@ fun GenitoriScreen(
                         onPreviewWeekChange = { previewWeek = it },
                         onModeChange = viewModel::setJourneyMode,
                         onOpenDatePicker = { datePickerTarget = it },
-                        onAutoSyncChange = viewModel::setAutoSyncEnabled,
-                        onSyncNow = viewModel::syncNow,
+                        onOpenSettings = { showSettings = true },
                         onChildNameChange = viewModel::setChildName,
                         onAddKick = viewModel::incrementKick,
                         onResetKicks = viewModel::resetKicks,
@@ -255,6 +264,23 @@ fun GenitoriScreen(
             onAskKora = onAskKora,
         )
     }
+
+    if (showSettings) {
+        GenitoriSettingsSheet(
+            state = state,
+            autoDetectedHint = uiState.autoDetectedHint,
+            onUseAutoProfileChange = viewModel::setUseAutoProfile,
+            onParentRoleChange = viewModel::setParentRole,
+            onStaffRoleChange = viewModel::setStaffRole,
+            onContractChange = viewModel::setContractKind,
+            onApplicantNameChange = viewModel::setApplicantFullName,
+            onSchoolNameChange = viewModel::setSchoolName,
+            onAutoSyncChange = viewModel::setAutoSyncEnabled,
+            onSyncNow = viewModel::syncNow,
+            onResetDates = viewModel::resetDates,
+            onDismiss = { showSettings = false },
+        )
+    }
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -268,8 +294,7 @@ private fun TodayBabyTab(
     onPreviewWeekChange: (Int) -> Unit,
     onModeChange: (JourneyMode) -> Unit,
     onOpenDatePicker: (DatePickerTarget) -> Unit,
-    onAutoSyncChange: (Boolean) -> Unit,
-    onSyncNow: () -> Unit,
+    onOpenSettings: () -> Unit,
     onChildNameChange: (String) -> Unit,
     onAddKick: () -> Unit,
     onResetKicks: () -> Unit,
@@ -287,37 +312,36 @@ private fun TodayBabyTab(
             Surface(
                 shape = MaterialTheme.shapes.large,
                 color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.55f),
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable(onClick = onOpenSettings),
             ) {
-                Column(
+                Row(
                     modifier = Modifier.padding(Spacing.M),
-                    verticalArrangement = Arrangement.spacedBy(Spacing.Xs),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    if (autoDetectedHint != null) {
+                    Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "Profilo rilevato: $autoDetectedHint",
+                            text = "${state.parentRole.label} · ${state.staffRole.shortLabel} · ${state.contractKind.label}",
                             style = MaterialTheme.typography.labelLarge,
                             color = MaterialTheme.colorScheme.primary,
                             fontWeight = FontWeight.Bold,
                         )
-                    }
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
                         Text(
-                            text = "Sincronizza scadenze con Calendario & Notifiche",
+                            text = if (autoDetectedHint != null && state.useAutoProfile) {
+                                "Adattato automaticamente ($autoDetectedHint) · Tocca per impostazioni"
+                            } else {
+                                "Profilo personalizzato · Tocca per impostazioni"
+                            },
                             style = MaterialTheme.typography.bodySmall,
-                            modifier = Modifier.weight(1f),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
-                        Switch(checked = state.autoSyncEnabled, onCheckedChange = onAutoSyncChange)
                     }
-                    if (state.autoSyncEnabled) {
-                        OutlinedButton(onClick = onSyncNow) {
-                            Text("Sincronizza ora Calendario & Promemoria")
-                        }
-                    }
+                    Icon(
+                        imageVector = Icons.Filled.Settings,
+                        contentDescription = "Impostazioni Mamme e Papà",
+                    )
                 }
             }
         }
@@ -347,46 +371,81 @@ private fun TodayBabyTab(
             }
         }
 
-        item {
-            ImmersiveBabyAuraCard(
-                progress = progress,
-                weekInfo = weekInfo,
-                childName = state.childName,
-                journeyMode = state.journeyMode,
-                birthDate = birthDate,
-                onPickDate = {
-                    onOpenDatePicker(
-                        if (state.journeyMode == JourneyMode.PREGNANCY) {
-                            DatePickerTarget.DUE_DATE
-                        } else {
-                            DatePickerTarget.BIRTH_DATE
-                        },
-                    )
-                },
-            )
-        }
-
         if (state.journeyMode == JourneyMode.PREGNANCY) {
-            item {
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(Spacing.Xs),
-                    verticalArrangement = Arrangement.spacedBy(Spacing.Xs),
-                ) {
-                    OutlinedButton(onClick = { onOpenDatePicker(DatePickerTarget.DUE_DATE) }) {
-                        Icon(Icons.Filled.CalendarMonth, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(modifier = Modifier.size(Spacing.Xxs))
-                        Text("Imposta DPP")
-                    }
-                    OutlinedButton(onClick = { onOpenDatePicker(DatePickerTarget.POSITIVE_TEST) }) {
-                        Text("Da Test Positivo")
-                    }
-                    OutlinedButton(onClick = { onOpenDatePicker(DatePickerTarget.LAST_PERIOD) }) {
-                        Text("Da Ultimo Ciclo")
+            if (progress == null) {
+                item {
+                    Surface(
+                        shape = MaterialTheme.shapes.extraLarge,
+                        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.7f),
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(Spacing.L),
+                            verticalArrangement = Arrangement.spacedBy(Spacing.S),
+                        ) {
+                            Text(
+                                text = "Inizia inserendo la tua data reale",
+                                style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.Bold,
+                            )
+                            Text(
+                                text = "Per calcolare la settimana esatta, lo sviluppo del bambino e la linea cronologica delle procedure scuola/INPS, scegli uno dei 3 metodi qui sotto:",
+                                style = MaterialTheme.typography.bodyMedium,
+                            )
+                            Button(
+                                onClick = { onOpenDatePicker(DatePickerTarget.DUE_DATE) },
+                                modifier = Modifier.fillMaxWidth(),
+                            ) {
+                                Icon(Icons.Filled.CalendarMonth, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Spacer(modifier = Modifier.size(Spacing.Xs))
+                                Text("Inserisci data prevista del parto")
+                            }
+                            OutlinedButton(
+                                onClick = { onOpenDatePicker(DatePickerTarget.POSITIVE_TEST) },
+                                modifier = Modifier.fillMaxWidth(),
+                            ) {
+                                Text("Inserisci data del test di gravidanza positivo")
+                            }
+                            OutlinedButton(
+                                onClick = { onOpenDatePicker(DatePickerTarget.LAST_PERIOD) },
+                                modifier = Modifier.fillMaxWidth(),
+                            ) {
+                                Text("Inserisci primo giorno dell'ultimo ciclo")
+                            }
+                        }
                     }
                 }
-            }
+            } else {
+                item {
+                    ImmersiveBabyAuraCard(
+                        progress = progress,
+                        weekInfo = weekInfo,
+                        childName = state.childName,
+                        journeyMode = state.journeyMode,
+                        birthDate = birthDate,
+                        onPickDate = { onOpenDatePicker(DatePickerTarget.DUE_DATE) },
+                    )
+                }
 
-            if (progress != null) {
+                item {
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.Xs),
+                        verticalArrangement = Arrangement.spacedBy(Spacing.Xs),
+                    ) {
+                        OutlinedButton(onClick = { onOpenDatePicker(DatePickerTarget.DUE_DATE) }) {
+                            Icon(Icons.Filled.CalendarMonth, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(modifier = Modifier.size(Spacing.Xxs))
+                            Text("Cambia data prevista parto")
+                        }
+                        OutlinedButton(onClick = { onOpenDatePicker(DatePickerTarget.POSITIVE_TEST) }) {
+                            Text("Da test positivo")
+                        }
+                        OutlinedButton(onClick = { onOpenDatePicker(DatePickerTarget.LAST_PERIOD) }) {
+                            Text("Da ultimo ciclo")
+                        }
+                    }
+                }
+
                 item {
                     val effectiveDue = LocalDate.parse(state.dueDateIso!!)
                     val steps = remember(effectiveDue, state.maternityFormula, state.highRiskPregnancy) {
@@ -438,95 +497,138 @@ private fun TodayBabyTab(
                         }
                     }
                 }
-            }
 
-            item {
-                Surface(
-                    shape = MaterialTheme.shapes.large,
-                    color = MaterialTheme.colorScheme.surfaceContainerLow,
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Column(
-                        modifier = Modifier.padding(Spacing.M),
-                        verticalArrangement = Arrangement.spacedBy(Spacing.Xs),
+                item {
+                    Surface(
+                        shape = MaterialTheme.shapes.large,
+                        color = MaterialTheme.colorScheme.surfaceContainerLow,
+                        modifier = Modifier.fillMaxWidth(),
                     ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically,
+                        Column(
+                            modifier = Modifier.padding(Spacing.M),
+                            verticalArrangement = Arrangement.spacedBy(Spacing.Xs),
                         ) {
-                            Text(
-                                text = "Esplora settimana: ${weekInfo.week}ª",
-                                style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.Bold,
-                            )
-                            if (progress != null && previewWeek != progress.week) {
-                                OutlinedButton(onClick = { onPreviewWeekChange(progress.week) }) {
-                                    Text("Torna alla tua (${progress.week}ª)")
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Text(
+                                    text = "Settimana: ${weekInfo.week}ª",
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.Bold,
+                                )
+                                if (previewWeek != progress.week) {
+                                    OutlinedButton(onClick = { onPreviewWeekChange(progress.week) }) {
+                                        Text("Torna alla tua (${progress.week}ª)")
+                                    }
                                 }
                             }
+                            ValueSlider(
+                                value = previewWeek.toFloat(),
+                                onValueChange = { onPreviewWeekChange(it.roundToInt().coerceIn(4, 42)) },
+                                valueRange = 4f..42f,
+                                steps = 37,
+                            )
                         }
-                        ValueSlider(
-                            value = previewWeek.toFloat(),
-                            onValueChange = { onPreviewWeekChange(it.roundToInt().coerceIn(4, 42)) },
-                            valueRange = 4f..42f,
-                            steps = 37,
+                    }
+                }
+
+                item {
+                    InfoSectionCard(
+                        icon = Icons.Filled.ChildCare,
+                        title = "Come cresce il bambino (${weekInfo.week}ª settimana)",
+                        body = weekInfo.babyDevelopment,
+                        accentColor = MaterialTheme.colorScheme.primaryContainer,
+                    )
+                }
+                item {
+                    InfoSectionCard(
+                        icon = Icons.Filled.Favorite,
+                        title = "Per la Mamma",
+                        body = weekInfo.motherChanges,
+                        accentColor = MaterialTheme.colorScheme.tertiaryContainer,
+                    )
+                }
+                item {
+                    InfoSectionCard(
+                        icon = Icons.Filled.Person,
+                        title = "Consiglio per il Papà",
+                        body = weekInfo.fatherTips,
+                        accentColor = MaterialTheme.colorScheme.secondaryContainer,
+                    )
+                }
+                item {
+                    InfoSectionCard(
+                        icon = Icons.Filled.MedicalServices,
+                        title = "Esami & Scadenze della settimana",
+                        body = weekInfo.medicalHint,
+                        accentColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    )
+                }
+
+                if (weekInfo.week >= 20) {
+                    item {
+                        KickCounterCard(
+                            kickCount = kicksToday,
+                            onAddKick = onAddKick,
+                            onReset = onResetKicks,
                         )
                     }
                 }
             }
-
-            item {
-                InfoSectionCard(
-                    icon = Icons.Filled.ChildCare,
-                    title = "Come cresce il bambino (${weekInfo.week}ª settimana)",
-                    body = weekInfo.babyDevelopment,
-                    accentColor = MaterialTheme.colorScheme.primaryContainer,
-                )
-            }
-            item {
-                InfoSectionCard(
-                    icon = Icons.Filled.Favorite,
-                    title = "Per la Mamma",
-                    body = weekInfo.motherChanges,
-                    accentColor = MaterialTheme.colorScheme.tertiaryContainer,
-                )
-            }
-            item {
-                InfoSectionCard(
-                    icon = Icons.Filled.Person,
-                    title = "Consiglio per il Papà",
-                    body = weekInfo.fatherTips,
-                    accentColor = MaterialTheme.colorScheme.secondaryContainer,
-                )
-            }
-            item {
-                InfoSectionCard(
-                    icon = Icons.Filled.MedicalServices,
-                    title = "Esami & Scadenze della settimana",
-                    body = weekInfo.medicalHint,
-                    accentColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                )
-            }
-
-            if (weekInfo.week >= 20) {
+        } else {
+            if (birthDate == null) {
                 item {
-                    KickCounterCard(
-                        kickCount = kicksToday,
-                        onAddKick = onAddKick,
-                        onReset = onResetKicks,
+                    Surface(
+                        shape = MaterialTheme.shapes.extraLarge,
+                        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.7f),
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(Spacing.L),
+                            verticalArrangement = Arrangement.spacedBy(Spacing.S),
+                        ) {
+                            Text(
+                                text = "Inserisci la data di nascita del bambino",
+                                style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.Bold,
+                            )
+                            Text(
+                                text = "Calcoleremo automaticamente fascia d'età, congedi, malattia bambino al 100%, allattamento e bonus INPS.",
+                                style = MaterialTheme.typography.bodyMedium,
+                            )
+                            Button(
+                                onClick = { onOpenDatePicker(DatePickerTarget.BIRTH_DATE) },
+                                modifier = Modifier.fillMaxWidth(),
+                            ) {
+                                Icon(Icons.Filled.CalendarMonth, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Spacer(modifier = Modifier.size(Spacing.Xs))
+                                Text("Inserisci data di nascita")
+                            }
+                        }
+                    }
+                }
+            } else {
+                item {
+                    ImmersiveBabyAuraCard(
+                        progress = progress,
+                        weekInfo = weekInfo,
+                        childName = state.childName,
+                        journeyMode = state.journeyMode,
+                        birthDate = birthDate,
+                        onPickDate = { onOpenDatePicker(DatePickerTarget.BIRTH_DATE) },
                     )
                 }
-            }
-        } else {
-            item {
-                OutlinedTextField(
-                    value = state.childName,
-                    onValueChange = onChildNameChange,
-                    label = { Text("Nome del bambino (opzionale)") },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
-                )
+                item {
+                    OutlinedTextField(
+                        value = state.childName,
+                        onValueChange = onChildNameChange,
+                        label = { Text("Nome del bambino (opzionale)") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
             }
             items(GenitoriPregnancyData.postBirthStages, key = { it.id }) { stage ->
                 Surface(
@@ -1179,20 +1281,19 @@ private fun MoneyAndCalculatorsTab(
     onFormulaChange: (MaternityFormula) -> Unit,
     onHighRiskChange: (Boolean) -> Unit,
     onOutOfRegionChange: (Boolean) -> Unit,
-    onAddChild: (String, Boolean, Boolean, Boolean) -> Unit,
+    onAddChild: (String, LocalDate, Boolean) -> Unit,
     onRemoveChild: (String) -> Unit,
 ) {
-    val effectiveDueDate = dueDate ?: LocalDate.now().plusMonths(4)
-    val timeline = remember(effectiveDueDate, state.maternityFormula) {
-        GenitoriCalculators.calculateTimeline(effectiveDueDate, state.maternityFormula)
+    val timeline = remember(dueDate, state.maternityFormula) {
+        dueDate?.let { GenitoriCalculators.calculateTimeline(it, state.maternityFormula) }
     }
 
     // Simulatore economico INPS & Scuola (collegato in tempo reale a tutti i figli + fuori regione!)
     var iseeBracket by rememberSaveable { mutableStateOf(IseeBracket.FROM_17K_TO_25K) }
     var newChildName by remember { mutableStateOf("") }
-    var newChildExpecting by remember { mutableStateOf(false) }
+    var newChildBirthDate by remember { mutableStateOf<LocalDate?>(null) }
+    var pickingNewChildBirthDate by remember { mutableStateOf(false) }
     var newChildDisability by remember { mutableStateOf(false) }
-    var newChildNursery by remember { mutableStateOf(false) }
 
     val childrenCount = state.children.size.coerceAtLeast(1)
     val disabledChildrenCount = state.children.count { it.hasDisability }
@@ -1207,6 +1308,14 @@ private fun MoneyAndCalculatorsTab(
     var monthlyGrossEur by rememberSaveable { mutableIntStateOf(1800) }
 
     val effectiveAttendsNursery = if (state.children.isNotEmpty()) nurseryChildrenCount > 0 else attendsNursery
+    val effectiveBorn2025Plus = if (state.children.isNotEmpty()) {
+        state.children.any { child ->
+            val bd = child.birthDateIso?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+            child.isExpecting || (bd != null && bd.year >= 2025)
+        }
+    } else {
+        born2025Plus
+    }
 
     val moneyResult = remember(
         iseeBracket,
@@ -1215,7 +1324,7 @@ private fun MoneyAndCalculatorsTab(
         nurseryChildrenCount,
         motherUnder21,
         bothWorking,
-        born2025Plus,
+        effectiveBorn2025Plus,
         effectiveAttendsNursery,
         state.isOutOfRegion,
         state.contractKind,
@@ -1229,7 +1338,7 @@ private fun MoneyAndCalculatorsTab(
                 nurseryChildrenCount = nurseryChildrenCount,
                 motherUnder21 = motherUnder21,
                 bothParentsWorking = bothWorking,
-                isBorn2025OrLater = born2025Plus,
+                isBorn2025OrLater = effectiveBorn2025Plus,
                 attendsNursery = effectiveAttendsNursery,
                 isOutOfRegion = state.isOutOfRegion,
                 contractKind = state.contractKind,
@@ -1249,6 +1358,14 @@ private fun MoneyAndCalculatorsTab(
             alreadyUsedFullPayDays = shared100Used,
             alreadyUsed80Days = state.used80ParentalDays,
             alreadyUsedTotalParentalDays = shared100Used + state.used80ParentalDays,
+        )
+    }
+
+    if (pickingNewChildBirthDate) {
+        GenitoriDatePickerDialog(
+            initialDate = newChildBirthDate ?: LocalDate.now(),
+            onConfirm = { picked -> newChildBirthDate = picked },
+            onDismiss = { pickingNewChildBirthDate = false },
         )
     }
 
@@ -1273,7 +1390,7 @@ private fun MoneyAndCalculatorsTab(
                         fontWeight = FontWeight.Bold,
                     )
                     Text(
-                        text = "Aggiungi tutti i figli e indica se lavori fuori regione: sconti, bonus e punteggi si aggiornano in automatico.",
+                        text = "Inserisci nome e data di nascita (più eventuale Legge 104): il sistema calcola da solo età, Asilo Nido, Bonus Nuovi Nati e sconti.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -1292,10 +1409,20 @@ private fun MoneyAndCalculatorsTab(
                             ) {
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(child.name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                                    val bd = child.birthDateIso?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+                                    val ageLabel = bd?.let {
+                                        val years = java.time.temporal.ChronoUnit.YEARS.between(it, LocalDate.now())
+                                        val months = java.time.temporal.ChronoUnit.MONTHS.between(it, LocalDate.now())
+                                        when {
+                                            it.isAfter(LocalDate.now()) -> "In arrivo (${it.format(ItalianDateFormatter)})"
+                                            years >= 1 -> "$years anni (${it.format(ItalianDateFormatter)})"
+                                            else -> "$months mesi (${it.format(ItalianDateFormatter)})"
+                                        }
+                                    }
                                     val tags = listOfNotNull(
-                                        if (child.isExpecting) "In arrivo" else null,
-                                        if (child.attendsNursery) "Asilo Nido" else null,
-                                        if (child.hasDisability) "L.104 / Disabilità" else null,
+                                        ageLabel,
+                                        if (child.attendsNursery) "Età Asilo Nido" else null,
+                                        if (child.hasDisability) "L.104" else null,
                                     ).joinToString(" · ").ifEmpty { "Figlio a carico" }
                                     Text(tags, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
                                 }
@@ -1309,43 +1436,46 @@ private fun MoneyAndCalculatorsTab(
                     OutlinedTextField(
                         value = newChildName,
                         onValueChange = { newChildName = it },
-                        label = { Text("Nome figlio (es. Sofia, Marco, Bebè)") },
+                        label = { Text("Nome del figlio") },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
                     )
-                    FlowRow(
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(Spacing.Xs),
-                        verticalArrangement = Arrangement.spacedBy(Spacing.Xs),
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        FilterChip(
-                            selected = newChildExpecting,
-                            onClick = { newChildExpecting = !newChildExpecting },
-                            label = { Text("In arrivo") },
-                        )
-                        FilterChip(
-                            selected = newChildNursery,
-                            onClick = { newChildNursery = !newChildNursery },
-                            label = { Text("Asilo Nido") },
-                        )
+                        OutlinedButton(
+                            onClick = { pickingNewChildBirthDate = true },
+                            modifier = Modifier.weight(1f),
+                        ) {
+                            Icon(Icons.Filled.CalendarMonth, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(modifier = Modifier.size(Spacing.Xxs))
+                            Text(
+                                newChildBirthDate?.let { "Nato il ${it.format(ItalianDateFormatter)}" }
+                                    ?: "Data di nascita (o prevista)",
+                            )
+                        }
                         FilterChip(
                             selected = newChildDisability,
                             onClick = { newChildDisability = !newChildDisability },
-                            label = { Text("L.104 / Disabilità") },
+                            label = { Text("L.104") },
                         )
                     }
                     Button(
                         onClick = {
-                            onAddChild(newChildName, newChildExpecting, newChildDisability, newChildNursery)
+                            val bd = newChildBirthDate ?: return@Button
+                            onAddChild(newChildName, bd, newChildDisability)
                             newChildName = ""
-                            newChildExpecting = false
+                            newChildBirthDate = null
                             newChildDisability = false
-                            newChildNursery = false
                         },
+                        enabled = newChildBirthDate != null,
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                         Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.size(Spacing.Xxs))
-                        Text("Aggiungi figlio al nucleo")
+                        Text("Aggiungi figlio")
                     }
                 }
             }
@@ -1470,12 +1600,18 @@ private fun MoneyAndCalculatorsTab(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(
-                            text = "DPP: ${effectiveDueDate.format(ItalianDateFormatter)}" +
-                                if (dueDate == null) " (esempio)" else "",
+                            text = if (dueDate != null) {
+                                "Data prevista parto: ${dueDate.format(ItalianDateFormatter)}"
+                            } else {
+                                "Nessuna data impostata"
+                            },
                             style = MaterialTheme.typography.bodyMedium,
                             fontWeight = FontWeight.SemiBold,
+                            modifier = Modifier.weight(1f),
                         )
-                        OutlinedButton(onClick = onOpenDueDatePicker) { Text("Cambia DPP") }
+                        OutlinedButton(onClick = onOpenDueDatePicker) {
+                            Text(if (dueDate == null) "Inserisci data" else "Cambia data")
+                        }
                     }
 
                     FlowRow(
@@ -1492,16 +1628,24 @@ private fun MoneyAndCalculatorsTab(
                     }
                     ToggleRow("Gravidanza / mansione a rischio (Art. 17)", state.highRiskPregnancy, onHighRiskChange)
 
-                    TimelineRow("Inizio Maternità Obbligatoria", timeline.maternityStart.format(ItalianDateFormatter))
-                    TimelineRow("Fine Maternità Obbligatoria", timeline.maternityEnd.format(ItalianDateFormatter))
-                    if (state.maternityFormula != MaternityFormula.TWO_PLUS_THREE) {
-                        TimelineRow("Scadenza domanda flessibilità (7° mese)", timeline.flexibilityRequestBy.format(ItalianDateFormatter))
+                    if (timeline != null) {
+                        TimelineRow("Inizio Maternità Obbligatoria", timeline.maternityStart.format(ItalianDateFormatter))
+                        TimelineRow("Fine Maternità Obbligatoria", timeline.maternityEnd.format(ItalianDateFormatter))
+                        if (state.maternityFormula != MaternityFormula.TWO_PLUS_THREE) {
+                            TimelineRow("Scadenza domanda flessibilità (7° mese)", timeline.flexibilityRequestBy.format(ItalianDateFormatter))
+                        }
+                        TimelineRow(
+                            "Finestra Paternità Papà (10 gg al 100%)",
+                            "${timeline.paternityWindowStart.format(ItalianDateFormatter)} → ${timeline.paternityWindowEnd.format(ItalianDateFormatter)}",
+                        )
+                        TimelineRow("Decorrenza Assegno Unico (7° mese)", timeline.auuEligibleFrom.format(ItalianDateFormatter))
+                    } else {
+                        Text(
+                            text = "Inserisci la data prevista del parto (o calcolala da Test Positivo / Ultimo Ciclo in 'Oggi & Bimbo') per vedere tutte le tue date reali.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
                     }
-                    TimelineRow(
-                        "Finestra Paternità Papà (10 gg al 100%)",
-                        "${timeline.paternityWindowStart.format(ItalianDateFormatter)} → ${timeline.paternityWindowEnd.format(ItalianDateFormatter)}",
-                    )
-                    TimelineRow("Decorrenza Assegno Unico (7° mese)", timeline.auuEligibleFrom.format(ItalianDateFormatter))
                 }
             }
         }

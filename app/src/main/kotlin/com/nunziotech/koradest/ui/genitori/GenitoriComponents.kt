@@ -225,10 +225,10 @@ internal fun ImmersiveBabyAuraCard(
                             color = OnGradient.copy(alpha = 0.92f),
                         )
                         val countdownText = when {
-                            progress == null -> "Imposta la Data Presunta del Parto"
-                            progress.daysRemaining > 0 -> "Mancano ${progress.daysRemaining} giorni alla DPP"
-                            progress.daysRemaining == 0 -> "Oggi è la Data Presunta del Parto!"
-                            else -> "Oltre la DPP di ${-progress.daysRemaining} giorni"
+                            progress == null -> "Inserisci la data prevista del parto"
+                            progress.daysRemaining > 0 -> "Mancano ${progress.daysRemaining} giorni al parto"
+                            progress.daysRemaining == 0 -> "Oggi è la data prevista del parto!"
+                            else -> "Oltre la data prevista di ${-progress.daysRemaining} giorni"
                         }
                         Text(
                             text = countdownText,
@@ -258,9 +258,9 @@ internal fun ImmersiveBabyAuraCard(
                     ) {
                         Text(
                             if (journeyMode == JourneyMode.PREGNANCY) {
-                                if (progress == null) "Imposta DPP / Ultimo ciclo" else "Modifica DPP"
+                                if (progress == null) "Inserisci data prevista parto" else "Cambia data parto"
                             } else {
-                                "Modifica data nascita"
+                                "Cambia data nascita"
                             },
                         )
                     }
@@ -477,5 +477,176 @@ internal fun GenitoriDatePickerDialog(
         },
     ) {
         DatePicker(state = state)
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@Composable
+internal fun GenitoriSettingsSheet(
+    state: GenitoriProfileState,
+    autoDetectedHint: String?,
+    onUseAutoProfileChange: (Boolean) -> Unit,
+    onParentRoleChange: (ParentRole) -> Unit,
+    onStaffRoleChange: (SchoolStaffRole) -> Unit,
+    onContractChange: (SchoolContractKind) -> Unit,
+    onApplicantNameChange: (String) -> Unit,
+    onSchoolNameChange: (String) -> Unit,
+    onAutoSyncChange: (Boolean) -> Unit,
+    onSyncNow: () -> Unit,
+    onResetDates: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    ModalBottomSheet(onDismissRequest = onDismiss) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = Spacing.M, vertical = Spacing.S),
+            verticalArrangement = Arrangement.spacedBy(Spacing.S),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = "Impostazioni Mamme e Papà",
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.weight(1f),
+                )
+                IconButton(onClick = onDismiss) {
+                    Icon(Icons.Filled.Close, contentDescription = "Chiudi")
+                }
+            }
+
+            Surface(
+                shape = MaterialTheme.shapes.medium,
+                color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.6f),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Column(
+                    modifier = Modifier.padding(Spacing.S),
+                    verticalArrangement = Arrangement.spacedBy(Spacing.Xxs),
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = "Adatta automaticamente da Profilo e Ultimo Servizio",
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Bold,
+                            )
+                            Text(
+                                text = "Imposta automaticamente Mamma/Papà in base al sesso del profilo e ruolo/contratto/scuola dall'ultimo servizio.",
+                                style = MaterialTheme.typography.bodySmall,
+                            )
+                        }
+                        androidx.compose.material3.Switch(
+                            checked = state.useAutoProfile,
+                            onCheckedChange = onUseAutoProfileChange,
+                        )
+                    }
+                    if (autoDetectedHint != null) {
+                        Text(
+                            text = "Rilevato: $autoDetectedHint",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                    }
+                }
+            }
+
+            Text("Ruolo Genitore", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(Spacing.Xs),
+                verticalArrangement = Arrangement.spacedBy(Spacing.Xs),
+            ) {
+                ParentRole.entries.forEach { role ->
+                    androidx.compose.material3.FilterChip(
+                        selected = state.parentRole == role,
+                        onClick = { onParentRoleChange(role) },
+                        label = { Text(role.label) },
+                    )
+                }
+            }
+
+            Text("Profilo Scolastico", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(Spacing.Xs),
+                verticalArrangement = Arrangement.spacedBy(Spacing.Xs),
+            ) {
+                SchoolStaffRole.entries.forEach { staff ->
+                    androidx.compose.material3.FilterChip(
+                        selected = state.staffRole == staff,
+                        onClick = { onStaffRoleChange(staff) },
+                        label = { Text(staff.shortLabel) },
+                    )
+                }
+            }
+
+            Text("Contratto", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(Spacing.Xs),
+                verticalArrangement = Arrangement.spacedBy(Spacing.Xs),
+            ) {
+                SchoolContractKind.entries.forEach { contract ->
+                    androidx.compose.material3.FilterChip(
+                        selected = state.contractKind == contract,
+                        onClick = { onContractChange(contract) },
+                        label = { Text(contract.label) },
+                    )
+                }
+            }
+
+            androidx.compose.material3.OutlinedTextField(
+                value = state.applicantFullName,
+                onValueChange = onApplicantNameChange,
+                label = { Text("Nome e Cognome (per le istanze)") },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            androidx.compose.material3.OutlinedTextField(
+                value = state.schoolName,
+                onValueChange = onSchoolNameChange,
+                label = { Text("Istituto Scolastico di servizio") },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth(),
+            )
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = "Sincronizza scadenze con Calendario & Notifiche",
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.weight(1f),
+                )
+                androidx.compose.material3.Switch(
+                    checked = state.autoSyncEnabled,
+                    onCheckedChange = onAutoSyncChange,
+                )
+            }
+            if (state.autoSyncEnabled) {
+                OutlinedButton(onClick = onSyncNow, modifier = Modifier.fillMaxWidth()) {
+                    Text("Sincronizza ora Calendario & Promemoria")
+                }
+            }
+            OutlinedButton(
+                onClick = {
+                    onResetDates()
+                    onDismiss()
+                },
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text("Azzera date gravidanza / nascita impostate")
+            }
+            Spacer(modifier = Modifier.height(Spacing.L))
+        }
     }
 }

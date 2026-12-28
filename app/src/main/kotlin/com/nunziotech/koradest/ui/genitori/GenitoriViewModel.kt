@@ -49,6 +49,7 @@ class GenitoriViewModel @Inject constructor(
     observeAbsences: ObserveAbsencesUseCase,
     private val saveAbsence: SaveAbsenceUseCase,
     currentServiceSource: CurrentServiceSource,
+    scoringStore: com.nunziotech.koradest.module.scoring.ScoringStore,
     profileApi: ProfileApi,
     private val calendarRepository: SchoolCalendarRepository,
     private val reminderScheduler: GenitoriReminderScheduler,
@@ -57,16 +58,29 @@ class GenitoriViewModel @Inject constructor(
     private val feedback = MutableStateFlow<String?>(null)
 
     val uiState: StateFlow<GenitoriUiState> = combine(
-        repository.observeProfile(),
-        observeAbsences(),
-        currentServiceSource.observe(),
-        profileApi.observe(),
+        combine(
+            repository.observeProfile(),
+            observeAbsences(),
+            currentServiceSource.observe(),
+            scoringStore.observe(),
+            profileApi.observe(),
+        ) { saved, absences, activeService, scoringProfile, personalProfile ->
+            CombinedInputs(saved, absences, activeService, scoringProfile, personalProfile)
+        },
         feedback,
-    ) { saved, absences, service, personalProfile, message ->
+    ) { inputs, message ->
+        val (saved, absences, activeService, scoringProfile, personalProfile) = inputs
         val fullNameFromProfile = listOf(
             personalProfile.identity.firstName.trim(),
             personalProfile.identity.lastName.trim(),
         ).filter { it.isNotEmpty() }.joinToString(" ")
+
+        // Prende il servizio attivo oppure l'ultimo servizio registrato in carriera
+        val lastServicePeriod = scoringProfile?.services?.maxByOrNull { it.end }
+        val resolvedSchoolName = activeService?.schoolName?.takeIf { it.isNotBlank() }
+            ?: lastServicePeriod?.schoolName?.takeIf { it.isNotBlank() }
+            ?: ""
+        val resolvedContract = activeService?.contract ?: lastServicePeriod?.contract
 
         val autoParentRole = when (personalProfile.identity.sex) {
             Sex.FEMALE -> ParentRole.MOTHER
@@ -74,7 +88,7 @@ class GenitoriViewModel @Inject constructor(
             null -> saved.parentRole
         }
 
-        val autoContract = when (service?.contract) {
+        val autoContract = when (resolvedContract) {
             ContractType.PERMANENT -> SchoolContractKind.TI
             ContractType.FIXED_TERM_UNTIL_31_AUGUST -> SchoolContractKind.TD_31_08
             ContractType.FIXED_TERM_UNTIL_30_JUNE -> SchoolContractKind.TD_30_06
@@ -82,31 +96,29 @@ class GenitoriViewModel @Inject constructor(
             null -> saved.contractKind
         }
 
-        val autoStaff = when (service?.staffCategory) {
-            StaffCategory.TEACHER -> if (saved.staffRole.name.startsWith("DOCENTE")) {
-                saved.staffRole
-            } else {
-                SchoolStaffRole.DOCENTE_INFANZIA_PRIMARIA
-            }
-            StaffCategory.ATA -> if (saved.staffRole.name.startsWith("ATA")) {
-                saved.staffRole
-            } else {
+        val autoStaff = when {
+            lastServicePeriod?.role == com.nunziotech.koradest.module.scoring.AtaProfile.SCHOOL_COLLABORATOR ->
                 SchoolStaffRole.ATA_CS
-            }
-            null -> saved.staffRole
+            lastServicePeriod?.role == com.nunziotech.koradest.module.scoring.AtaProfile.ADMINISTRATIVE_ASSISTANT ->
+                SchoolStaffRole.ATA_AA
+            lastServicePeriod?.role == com.nunziotech.koradest.module.scoring.AtaProfile.TECHNICAL_ASSISTANT ->
+                SchoolStaffRole.ATA_AT
+            activeService?.staffCategory == StaffCategory.TEACHER -> SchoolStaffRole.DOCENTE_INFANZIA_PRIMARIA
+            activeService?.staffCategory == StaffCategory.ATA -> SchoolStaffRole.ATA_CS
+            else -> saved.staffRole
         }
 
-        val effectiveProfile = saved.copy(
-            applicantFullName = saved.applicantFullName.ifBlank { fullNameFromProfile },
-            schoolName = saved.schoolName.ifBlank { service?.schoolName.orEmpty() },
-            parentRole = if (saved.parentRole == ParentRole.BOTH && personalProfile.identity.sex != null) {
-                autoParentRole
-            } else {
-                saved.parentRole
-            },
-            contractKind = if (service?.contract != null) autoContract else saved.contractKind,
-            staffRole = autoStaff,
-        )
+        val effectiveProfile = if (saved.useAutoProfile) {
+            saved.copy(
+                applicantFullName = saved.applicantFullName.ifBlank { fullNameFromProfile },
+                schoolName = saved.schoolName.ifBlank { resolvedSchoolName },
+                parentRole = if (personalProfile.identity.sex != null) autoParentRole else saved.parentRole,
+                contractKind = if (resolvedContract != null) autoContract else saved.contractKind,
+                staffRole = autoStaff,
+            )
+        } else {
+            saved
+        }
 
         val absenceSummary = AbsenceSyncSummary(
             parentalLeaveDays = absences.filter { it.category == AbsenceCategory.PARENTAL_LEAVE }.sumOf { it.days },
@@ -115,12 +127,12 @@ class GenitoriViewModel @Inject constructor(
             medicalVisitDays = absences.filter { it.category == AbsenceCategory.MEDICAL_VISIT }.sumOf { it.days },
         )
 
-        val hint = if (service != null || fullNameFromProfile.isNotBlank()) {
+        val hint = if (resolvedSchoolName.isNotBlank() || fullNameFromProfile.isNotBlank()) {
             buildString {
                 if (fullNameFromProfile.isNotBlank()) append(fullNameFromProfile)
-                if (service != null) {
+                if (resolvedSchoolName.isNotBlank()) {
                     if (isNotEmpty()) append(" · ")
-                    append(service.schoolName)
+                    append(resolvedSchoolName)
                 }
             }
         } else {
@@ -149,6 +161,14 @@ class GenitoriViewModel @Inject constructor(
             feedbackMessage = message,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), GenitoriUiState())
+
+    private data class CombinedInputs(
+        val saved: GenitoriProfileState,
+        val absences: List<Absence>,
+        val activeService: com.nunziotech.koradest.core.model.CurrentService?,
+        val scoringProfile: com.nunziotech.koradest.module.scoring.ScoringProfile?,
+        val personalProfile: com.nunziotech.koradest.module.profile.PersonalProfile,
+    )
 
     fun clearFeedback() {
         feedback.value = null
@@ -184,11 +204,15 @@ class GenitoriViewModel @Inject constructor(
 
     fun setSchoolName(name: String) = update { it.copy(schoolName = name.take(80)) }
 
-    fun setParentRole(role: ParentRole) = update { it.copy(parentRole = role) }
+    fun setParentRole(role: ParentRole) = update { it.copy(parentRole = role, useAutoProfile = false) }
 
-    fun setStaffRole(role: SchoolStaffRole) = update { it.copy(staffRole = role) }
+    fun setStaffRole(role: SchoolStaffRole) = update { it.copy(staffRole = role, useAutoProfile = false) }
 
-    fun setContractKind(contract: SchoolContractKind) = update { it.copy(contractKind = contract) }
+    fun setContractKind(contract: SchoolContractKind) = update { it.copy(contractKind = contract, useAutoProfile = false) }
+
+    fun setUseAutoProfile(enabled: Boolean) = update { it.copy(useAutoProfile = enabled) }
+
+    fun resetDates() = updateAndSync { it.copy(dueDateIso = null, birthDateIso = null) }
 
     fun setMaternityFormula(formula: MaternityFormula) = updateAndSync { it.copy(maternityFormula = formula) }
 
@@ -202,18 +226,22 @@ class GenitoriViewModel @Inject constructor(
 
     fun addChild(
         name: String,
-        isExpecting: Boolean,
+        birthDate: LocalDate,
         hasDisability: Boolean,
-        attendsNursery: Boolean,
     ) {
         val clean = name.trim().ifEmpty { "Figlio ${(uiState.value.profile.children.size + 1)}" }
+        val today = LocalDate.now()
+        val months = java.time.temporal.ChronoUnit.MONTHS.between(birthDate, today)
+        val expecting = birthDate.isAfter(today)
+        val nurseryAge = !expecting && months in 0L..35L
         update { current ->
             val child = ChildRecord(
                 id = UUID.randomUUID().toString(),
                 name = clean.take(40),
-                isExpecting = isExpecting,
+                birthDateIso = birthDate.toString(),
+                isExpecting = expecting,
                 hasDisability = hasDisability,
-                attendsNursery = attendsNursery,
+                attendsNursery = nurseryAge,
             )
             current.copy(children = current.children + child)
         }

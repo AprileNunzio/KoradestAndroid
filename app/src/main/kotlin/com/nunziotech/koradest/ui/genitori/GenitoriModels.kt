@@ -88,6 +88,7 @@ data class GenitoriProfileState(
     val contractKind: SchoolContractKind = SchoolContractKind.TI,
     val maternityFormula: MaternityFormula = MaternityFormula.TWO_PLUS_THREE,
     val highRiskPregnancy: Boolean = false,
+    val useAutoProfile: Boolean = true,
     val isOutOfRegion: Boolean = false,
     val regionName: String = "Italia (Generale)",
     val children: List<ChildRecord> = emptyList(),
