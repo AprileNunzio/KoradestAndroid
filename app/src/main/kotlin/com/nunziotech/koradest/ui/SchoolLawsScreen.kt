@@ -61,6 +61,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
@@ -103,26 +104,41 @@ fun SchoolLawsScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     onAskKora: (String) -> Unit = {},
+    onOpenGenitori: () -> Unit = {},
+    viewModel: SchoolLawsViewModel = androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel(),
 ) {
+    val userDefaults by viewModel.userDefaults.collectAsStateWithLifecycle()
     val allClassified = remember {
         SchoolLawScanner.loadBuiltInCatalog().map(SchoolLawScanner::classify)
     }
     val searchEngine = remember(allClassified) { SchoolLawSearchEngine(allClassified) }
 
     var query by remember { mutableStateOf("") }
+    var selectedSubRole by remember { mutableStateOf<com.nunziotech.koradest.module.schoollaws.SchoolSubRole?>(null) }
     var selectedRole by remember { mutableStateOf<String?>(null) }
     var selectedContract by remember { mutableStateOf<String?>(null) }
+    var defaultsApplied by remember { mutableStateOf(false) }
     var selectedLaw by remember { mutableStateOf<ClassifiedLaw?>(null) }
     var showDeadlines by remember { mutableStateOf(false) }
 
-    val filteredTree = remember(allClassified, query, selectedRole, selectedContract) {
-        if (query.isNotBlank() || selectedRole != null || selectedContract != null) {
+    androidx.compose.runtime.LaunchedEffect(userDefaults) {
+        if (!defaultsApplied && (userDefaults.subRole != null || userDefaults.contractCode != null)) {
+            selectedSubRole = userDefaults.subRole
+            selectedRole = userDefaults.subRole?.macroRole
+            selectedContract = userDefaults.contractCode
+            defaultsApplied = true
+        }
+    }
+
+    val filteredTree = remember(allClassified, query, selectedRole, selectedSubRole, selectedContract) {
+        if (query.isNotBlank() || selectedRole != null || selectedContract != null || selectedSubRole != null) {
             val base = if (query.isNotBlank()) {
                 searchEngine.search(
                     query = query,
                     role = selectedRole,
                     contractType = selectedContract,
                     topK = 50,
+                    subRole = selectedSubRole?.code,
                 ).matches.map { it.law }
             } else {
                 allClassified.filter { law ->
@@ -251,14 +267,41 @@ fun SchoolLawsScreen(
                                 "DOCENTE" to R.string.school_laws_role_teacher,
                                 "ATA" to R.string.school_laws_role_ata,
                             ).forEach { (roleKey, labelRes) ->
-                                val selected = selectedRole == roleKey
+                                val selected = selectedRole == roleKey && selectedSubRole == null
                                 FilterChip(
                                     selected = selected,
-                                    onClick = { selectedRole = roleKey },
+                                    onClick = {
+                                        selectedRole = roleKey
+                                        selectedSubRole = null
+                                    },
                                     label = { Text(stringResource(labelRes)) },
                                     colors = FilterChipDefaults.filterChipColors(
                                         selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
                                         selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    ),
+                                )
+                            }
+                        }
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(Spacing.Xs),
+                            verticalArrangement = Arrangement.spacedBy(Spacing.Xxs),
+                        ) {
+                            com.nunziotech.koradest.module.schoollaws.SchoolSubRole.entries.forEach { sub ->
+                                val selected = selectedSubRole == sub
+                                FilterChip(
+                                    selected = selected,
+                                    onClick = {
+                                        if (selected) {
+                                            selectedSubRole = null
+                                        } else {
+                                            selectedSubRole = sub
+                                            selectedRole = sub.macroRole
+                                        }
+                                    },
+                                    label = { Text(sub.label) },
+                                    colors = FilterChipDefaults.filterChipColors(
+                                        selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
+                                        selectedLabelColor = MaterialTheme.colorScheme.onSecondaryContainer,
                                     ),
                                 )
                             }
@@ -373,11 +416,17 @@ fun SchoolLawsScreen(
             LawDetailSheetContent(
                 entry = entry,
                 selectedContract = selectedContract,
+                selectedSubRole = selectedSubRole,
                 onClose = { selectedLaw = null },
                 onAskKora = {
-                    val prompt = "Spiegami in modo semplice come funziona nel mio caso: ${entry.document.title}"
+                    val roleHint = selectedSubRole?.label ?: selectedRole ?: "personale scolastico"
+                    val prompt = "Spiegami in modo semplice come funziona per $roleHint: ${entry.document.title}"
                     selectedLaw = null
                     onAskKora(prompt)
+                },
+                onOpenGenitori = {
+                    selectedLaw = null
+                    onOpenGenitori()
                 },
             )
         }
@@ -473,8 +522,10 @@ private fun LawTitleRow(
 private fun LawDetailSheetContent(
     entry: ClassifiedLaw,
     selectedContract: String?,
+    selectedSubRole: com.nunziotech.koradest.module.schoollaws.SchoolSubRole?,
     onClose: () -> Unit,
     onAskKora: () -> Unit,
+    onOpenGenitori: () -> Unit,
 ) {
     val doc = entry.document
     val visual = entry.path.macro.visual()
@@ -575,6 +626,54 @@ private fun LawDetailSheetContent(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurface,
             )
+        }
+
+        // Regole per profilo scolastico (CS, AA, AT, DSGA, Docenti)
+        if (doc.rulesByRole.isNotEmpty()) {
+            DetailSectionCard(
+                icon = Icons.Filled.Shield,
+                title = "Regole per il tuo profilo",
+                containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f),
+                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(Spacing.Xs)) {
+                    doc.rulesByRole.forEach { (roleKey, rule) ->
+                        val isHighlighted = selectedSubRole?.code == roleKey
+                        val roleLabel = com.nunziotech.koradest.module.schoollaws.SchoolSubRole.entries
+                            .firstOrNull { it.code == roleKey }?.label ?: roleKey
+                        Surface(
+                            shape = MaterialTheme.shapes.medium,
+                            color = if (isHighlighted) {
+                                MaterialTheme.colorScheme.tertiaryContainer
+                            } else {
+                                MaterialTheme.colorScheme.surfaceContainerLowest
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(Spacing.Xs),
+                                verticalArrangement = Arrangement.spacedBy(2.dp),
+                            ) {
+                                Text(
+                                    text = roleLabel,
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = if (isHighlighted) {
+                                        MaterialTheme.colorScheme.onTertiaryContainer
+                                    } else {
+                                        MaterialTheme.colorScheme.primary
+                                    },
+                                )
+                                Text(
+                                    text = rule,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                )
+                            }
+                        }
+                    }
+                }
+            }
         }
 
         // Regole per contratto
@@ -773,6 +872,18 @@ private fun LawDetailSheetContent(
                         }
                     }
                 }
+            }
+        }
+
+        if (entry.path.category == com.nunziotech.koradest.module.schoollaws.LawCategory.MATERNITA ||
+            entry.path.category == com.nunziotech.koradest.module.schoollaws.LawCategory.SICUREZZA
+        ) {
+            androidx.compose.material3.OutlinedButton(
+                onClick = onOpenGenitori,
+                modifier = Modifier.fillMaxWidth(),
+                shape = MaterialTheme.shapes.large,
+            ) {
+                Text("Apri in Mamme e Papà (Calcolatori & Istanze)")
             }
         }
 

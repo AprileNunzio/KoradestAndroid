@@ -1,0 +1,29 @@
+{
+  "id": "congedo_parentale_aran_weekend",
+  "title": "Congedo parentale: regola ARAN su sabato, domenica e festivi + 80% Bilancio",
+  "source": "ARAN SCU_055 / SCU_122 · D.Lgs. 151/2001 Art. 32-34 · Leggi Bilancio 2024-2026",
+  "article": "Art. 32-34 D.Lgs. 151/2001",
+  "aranReference": "ARAN SCU_055 / SCU_122",
+  "year": 2025,
+  "lastVerifiedYear": 2026,
+  "summary": "Se il congedo parentale è fruito in modo frazionato dal lunedì al venerdì e poi ripreso dal lunedì successivo senza effettiva ripresa di servizio (anche in caso di ferie intermedie), il sabato e la domenica vengono computati come giorni di congedo parentale. I primi 30 gg sono al 100% (CCNL Scuola), poi fino a 3 mesi all'80% entro il 6° anno e i successivi al 30%.",
+  "formula": "30 gg al 100% (CCNL condivisi) + fino a 3 mesi all'80% (entro 6 anni) + resto al 30% (fino a 9 mesi totali). Weekend interposti senza ripresa di servizio = computati.",
+  "appliesTo": ["DOCENTE", "ATA"],
+  "contractTypes": ["TI", "TD_30_06", "TD_31_08", "SUPPLENZA_BREVE"],
+  "rulesByRole": {
+    "DOCENTE_INFANZIA_PRIMARIA": "Se il sabato la scuola è chiusa (settimana corta 5 gg), senza ripresa di servizio il lunedì successivo, sabato e domenica rientrano nel computo.",
+    "DOCENTE_SOSTEGNO": "Stessa regola ARAN sulla continuità; se riprendi servizio anche un solo giorno tra due periodi, il weekend non si conta.",
+    "DOCENTE_SECONDARIA": "Attenzione all'orario su 5 o 6 giorni: il giorno libero non equivale a ripresa di servizio effettiva.",
+    "ATA_CS": "Su settimana corta 36h su 5 giorni, il sabato non lavorativo tra due frazioni senza rientro il lunedì viene contato nel congedo.",
+    "ATA_AA": "Verifica sul portale NoiPA/Sidi l'esatto scalare dei primi 30 gg al 100% condivisi tra madre e padre.",
+    "ATA_AT": "Stessa regola ARAN su settimana corta o su 6 giorni.",
+    "DSGA": "Deve verificare la dichiarazione dei giorni già fruiti dall'altro genitore e applicare l'orientamento ARAN sui giorni festivi."
+  },
+  "procedureSteps": [
+    "1. Presenta domanda scritta al Dirigente Scolastico almeno 5 giorni prima (2 giorni in caso di oggettiva urgenza).",
+    "2. Allega autodichiarazione dei giorni di congedo parentale già fruiti dall'altro genitore.",
+    "3. Usa il Registro Congedi di Coppia in Koradest per verificare residui al 100%/80%/30% e blocchi weekend."
+  ],
+  "keywords": ["congedo parentale", "aran", "sabato", "domenica", "festivi", "80%", "100%", "ripresa servizio"],
+  "effective": true
+}

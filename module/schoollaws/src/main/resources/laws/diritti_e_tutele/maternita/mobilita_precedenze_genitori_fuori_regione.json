@@ -1,0 +1,24 @@
+{
+  "id": "mobilita_precedenze_genitori_fuori_regione",
+  "title": "Mobilità, assegnazione provvisoria, punteggi figli e tutele Fuori Regione",
+  "source": "CCNI Mobilità & Utilizzazioni · Art. 56 D.Lgs. 151/2001 · Normativa SSN",
+  "article": "Art. 56 D.Lgs. 151/2001 · CCNI Mobilità",
+  "aranReference": "CCNI Mobilità Scuola",
+  "year": 2025,
+  "lastVerifiedYear": 2026,
+  "summary": "I genitori di ruolo beneficiano di precedenza in assegnazione provvisoria per figlio inferiore a 1 anno (o disabile L.104) e di punteggio aggiuntivo per ogni figlio minore di 6 anni o tra 6 e 18 anni. Chi lavora fuori regione ha diritto al Domicilio Sanitario Temporaneo ASL per scegliere ginecologo/pediatra senza cambiare residenza, oltre alle detrazioni IRPEF per affitto fuori sede e trasporto.",
+  "formula": "Precedenza Assegnazione Provvisoria (< 1 anno o L.104) + Punteggio figli minori + Domicilio Sanitario Temporaneo ASL fuori regione.",
+  "appliesTo": ["DOCENTE", "ATA"],
+  "contractTypes": ["TI", "TD_30_06", "TD_31_08", "SUPPLENZA_BREVE"],
+  "rulesByRole": {
+    "DOCENTE_INFANZIA_PRIMARIA": "Precedenza in Assegnazione Provvisoria per figlio < 1 anno e punti extra per ricongiungimento e figli minori.",
+    "DOCENTE_SOSTEGNO": "Priorità massima per figlio con disabilità L.104 + punti per figli minori.",
+    "DOCENTE_SECONDARIA": "Punteggi aggiuntivi per ogni figlio < 6 anni e 6–18 anni nelle graduatorie interne e mobilità.",
+    "ATA_CS": "Diritto a precedenza in assegnazione provvisoria provinciale/interprovinciale per figlio < 1 anno o L.104.",
+    "ATA_AA": "Stessi punteggi di ricongiungimento e precedenze per figli minori nel CCNI Mobilità ATA.",
+    "ATA_AT": "Diritto alle precedenze e al rientro nella sede di titolarità (Art. 56).",
+    "DSGA": "Beneficia delle precedenze L.104 e punteggi per esigenze di famiglia nel CCNI Mobilità."
+  },
+  "keywords": ["fuori regione", "mobilità", "assegnazione provvisoria", "precedenza", "punteggio figli", "domicilio sanitario", "pediatra"],
+  "effective": true
+}

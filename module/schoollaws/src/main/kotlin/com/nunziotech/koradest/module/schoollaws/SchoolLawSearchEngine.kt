@@ -58,9 +58,11 @@ class SchoolLawSearchEngine(
         role: String? = null,
         contractType: String? = null,
         topK: Int = DEFAULT_TOP_K,
+        subRole: String? = null,
     ): SchoolLawSearchResult {
         val qTokens = tokenize(query)
         val normalizedRole = role?.uppercase()?.takeIf { it.isNotBlank() }
+        val normalizedSubRole = subRole?.uppercase()?.takeIf { it.isNotBlank() }
         val normalizedContract = contractType?.uppercase()?.takeIf { it.isNotBlank() }
 
         val candidates = indexedDocs.filter { indexed ->
@@ -71,10 +73,11 @@ class SchoolLawSearchEngine(
         }
 
         val ranked = candidates.mapNotNull { indexed ->
-            val score = bm25Score(qTokens, indexed)
-            if (score <= 0.0) return@mapNotNull null
+            val baseScore = bm25Score(qTokens, indexed)
+            if (baseScore <= 0.0) return@mapNotNull null
+            val subRoleBoost = if (normalizedSubRole != null && indexed.law.document.rulesByRole.containsKey(normalizedSubRole)) 1.25 else 1.0
             val bestQa = findBestQa(qTokens, indexed.law.document.qa, normalizedContract)
-            RankedLawMatch(indexed.law, score, bestQa)
+            RankedLawMatch(indexed.law, baseScore * subRoleBoost, bestQa)
         }.sortedByDescending { it.score }
             .take(topK)
 

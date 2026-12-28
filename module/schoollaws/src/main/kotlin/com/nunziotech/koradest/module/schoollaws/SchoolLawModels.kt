@@ -24,6 +24,20 @@ enum class LawCategory(val label: String, val macro: LawMacroArea) {
     SICUREZZA("Sicurezza e tutele", LawMacroArea.DIRITTI_E_TUTELE),
 }
 
+enum class SchoolSubRole(
+    val code: String,
+    val label: String,
+    val macroRole: String,
+) {
+    DOCENTE_INFANZIA_PRIMARIA("DOCENTE_INFANZIA_PRIMARIA", "Doc. Infanzia/Primaria", "DOCENTE"),
+    DOCENTE_SOSTEGNO("DOCENTE_SOSTEGNO", "Doc. Sostegno", "DOCENTE"),
+    DOCENTE_SECONDARIA("DOCENTE_SECONDARIA", "Doc. Secondaria", "DOCENTE"),
+    ATA_CS("ATA_CS", "Collaboratore Scolastico (CS)", "ATA"),
+    ATA_AA("ATA_AA", "Assistente Amministrativo (AA)", "ATA"),
+    ATA_AT("ATA_AT", "Assistente Tecnico (AT)", "ATA"),
+    DSGA("DSGA", "DSGA / EQ", "ATA"),
+}
+
 /** Structured Q&A embedded inside each independent law file for instant grounded retrieval. */
 @Serializable
 data class LawQaItem(

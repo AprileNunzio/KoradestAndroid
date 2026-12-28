@@ -1,0 +1,24 @@
+{
+  "id": "visite_prenatali_art_14",
+  "title": "Permessi retribuiti per visite prenatali ed esami (Art. 14 D.Lgs. 151/2001)",
+  "source": "D.Lgs. 151/2001 Art. 14 · CCNL Istruzione e Ricerca",
+  "article": "Art. 14 D.Lgs. 151/2001",
+  "aranReference": "CCNL Scuola",
+  "year": 2025,
+  "lastVerifiedYear": 2026,
+  "summary": "Le lavoratrici gestanti hanno diritto a permessi retribuiti al 100% per esami prenatali, accertamenti clinici e visite mediche specialistiche durante l'orario di lavoro, senza obbligo di recupero e senza intaccare i permessi brevi o i 3 giorni personali.",
+  "formula": "100% retribuzione per il tempo della visita + tragitto, nessun recupero.",
+  "appliesTo": ["DOCENTE", "ATA"],
+  "contractTypes": ["TI", "TD_30_06", "TD_31_08", "SUPPLENZA_BREVE"],
+  "rulesByRole": {
+    "DOCENTE_INFANZIA_PRIMARIA": "Spetta per le ore di lezione/programmazione coincidenti con la visita, senza recupero.",
+    "DOCENTE_SOSTEGNO": "Pieno diritto senza recupero né decurtazione del trattamento economico.",
+    "DOCENTE_SECONDARIA": "Spetta per ore di lezione o collegi/scrutini coincidenti con l'esame prenotato.",
+    "ATA_CS": "Non consuma il monte ore annuale di 18 ore per visite/terapie né i permessi brevi da recuperare.",
+    "ATA_AA": "Non consuma le 18 ore di permessi visite mediche; basta attestazione con data e orario.",
+    "ATA_AT": "Spetta integralmente al 100% senza recupero.",
+    "DSGA": "Registra l'assenza con codice specifico Art. 14 D.Lgs. 151/2001 senza decurtazione dalle 18 ore."
+  },
+  "keywords": ["visite prenatali", "esami", "ecografia", "permessi gravidanza", "art 14", "100%", "senza recupero"],
+  "effective": true
+}

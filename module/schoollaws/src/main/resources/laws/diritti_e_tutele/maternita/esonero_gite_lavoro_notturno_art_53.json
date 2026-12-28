@@ -1,0 +1,24 @@
+{
+  "id": "esonero_gite_lavoro_notturno_art_53",
+  "title": "Esonero da lavoro notturno, turni serali e gite con pernottamento (Art. 53)",
+  "source": "D.Lgs. 151/2001 Art. 53 · CCNL Scuola",
+  "article": "Art. 53 D.Lgs. 151/2001",
+  "aranReference": "Tutela genitorialità",
+  "year": 2025,
+  "lastVerifiedYear": 2026,
+  "summary": "Divieto assoluto di lavoro notturno per la madre dall'accertamento della gravidanza fino a 1 anno del figlio. Inoltre, non sono obbligati a svolgere lavoro notturno (turni serali CPIA/convitti o viaggi d'istruzione con pernottamento) la madre o, in alternativa, il padre di un figlio di età inferiore a 3 anni (o l'unico genitore affidatario fino a 12 anni).",
+  "formula": "Madre: divieto assoluto gravidanza + 1 anno. Madre o Papà: esonero facoltativo fino a 3 anni (12 anni se genitore unico).",
+  "appliesTo": ["DOCENTE", "ATA"],
+  "contractTypes": ["TI", "TD_30_06", "TD_31_08", "SUPPLENZA_BREVE"],
+  "rulesByRole": {
+    "DOCENTE_INFANZIA_PRIMARIA": "Esonero da uscite/campi scuola con pernottamento.",
+    "DOCENTE_SOSTEGNO": "Esonero pieno da viaggi d'istruzione con pernottamento per mamma o papà fino a 3 anni del figlio.",
+    "DOCENTE_SECONDARIA": "Esonero da gite con pernottamento e da insegnamento nei corsi serali/CPIA (ore serali dopo le 22/24).",
+    "ATA_CS": "Divieto assoluto di turni serali/notturni in istituti serali o convitti fino a 1 anno del bambino, esonero fino a 3 anni.",
+    "ATA_AA": "Esonero da eventuali turni di apertura serale.",
+    "ATA_AT": "Esonero da assistenza serale nei corsi serali/alberghieri.",
+    "DSGA": "Deve esonerare il personale richiedente nella predisposizione dei turni serali."
+  },
+  "keywords": ["gite", "viaggi istruzione", "pernottamento", "lavoro notturno", "serali", "art 53", "esonero"],
+  "effective": true
+}

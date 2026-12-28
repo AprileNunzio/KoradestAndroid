@@ -16,6 +16,15 @@
     "TD_31_08": "Stessa tutela fino al termine del contratto.",
     "SUPPLENZA_BREVE": "Tutela DVR immediata dal primo giorno di servizio; interdizione ITL al 100% durante la supplenza."
   },
+  "rulesByRole": {
+    "ATA_CS": "Vietati fino a 7 mesi post-parto: pesi >3-5 kg, scale/sgabelli, candeggina/acidi/solventi, assistenza igienica alunni e turni serali. Diritto a portineria/centralino seduta al 100% (o interdizione ITL al 100%). Al rientro: 2h/gg allattamento (4h lavorative su turno da 6h).",
+    "ATA_AA": "Ergonomia VDT con pause 15 min ogni 2h (D.Lgs. 81/08), divieto movimentazione faldoni/archivi pesanti e scale.",
+    "ATA_AT": "Divieto laboratori chimici, fisici, meccanici, agraria e cucina (fumi/solventi/macchinari). Spostamento a lab informatica/ufficio o interdizione ITL fino a 7 mesi post-parto.",
+    "DOCENTE_INFANZIA_PRIMARIA": "Valutazione immediata DVR per rischio biologico (CMV, rosolia, parotite) e sollevamento bimbi -> interdizione ITL al 100% fino a 7 mesi post-parto se non ricollocabile.",
+    "DOCENTE_SOSTEGNO": "Tutela immediata da rischi fisici/comportamentali e biologici -> spostamento o interdizione ITL al 100%.",
+    "DOCENTE_SECONDARIA": "Tutela per laboratori chimici/tecnici ed Ed. Fisica; esonero gite con pernottamento; riduzione proporzionale delle 18h per allattamento.",
+    "DSGA": "Collabora con il Dirigente Scolastico per predisporre l'assegnazione a mansioni compatibili (es. portineria per CS) o istruire la pratica ITL."
+  },
   "qa": [
     {
       "question": "Una neomamma Collaboratore Scolastico (CS) a cosa ha diritto al rientro?",

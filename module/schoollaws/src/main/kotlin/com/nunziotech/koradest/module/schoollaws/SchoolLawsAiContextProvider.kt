@@ -44,6 +44,10 @@ class SchoolLawsAiContextProvider @Inject constructor() : AiContextProvider {
                 appendLine("Percorso: ${match.law.path.macro.label} > ${match.law.path.category.label} > ${match.law.path.topic}")
                 appendLine(d.summary)
                 if (d.formula.isNotBlank()) appendLine("Formula: ${d.formula}")
+                if (d.rulesByRole.isNotEmpty()) {
+                    appendLine("Regole per profilo:")
+                    d.rulesByRole.forEach { (role, rule) -> appendLine("- $role: $rule") }
+                }
                 if (d.practicalAdvice.isNotEmpty()) {
                     appendLine("Consigli pratici:")
                     d.practicalAdvice.forEach { appendLine("- $it") }

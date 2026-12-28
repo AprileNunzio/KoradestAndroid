@@ -11,7 +11,7 @@ class SchoolLawScannerTest {
     @Test
     fun loadsAllIndependentLawFilesAndBuildsTernaryTree() {
         val docs = SchoolLawScanner.loadBuiltInCatalog()
-        assertEquals(53, docs.size)
+        assertEquals(57, docs.size)
         val tree = SchoolLawScanner.buildTernaryTree(docs)
         assertEquals(3, tree.size)
         val malattia = SchoolLawScanner.classify(docs.first { it.id.contains("malattia") && !it.id.contains("bambino") })
@@ -66,5 +66,14 @@ class SchoolLawScannerTest {
         assertEquals("incompatibilita_libere_professioni", engine.search("incompatibilità seconda lavoro partita iva").matches.first().law.document.id)
         assertEquals("interdizione_gravidanza_a_rischio", engine.search("gravidanza a rischio interdizione anticipata").matches.first().law.document.id)
         assertEquals("precedenza_scelta_sede_trasferimento_104", engine.search("precedenza 104 scelta sede gps").matches.first().law.document.id)
+    }
+
+    @Test
+    fun supportsSubRoleSearchAndNewGenitoriLaws() {
+        val engine = SchoolLawSearchEngine(SchoolLawScanner.loadBuiltInCatalog().map(SchoolLawScanner::classify))
+        val csResult = engine.search("mansioni protette portineria chimici cs", role = "ATA", subRole = "ATA_CS")
+        assertTrue(csResult.matches.isNotEmpty())
+        assertEquals("mansioni_protette_ata_docenti", csResult.matches.first().law.document.id)
+        assertTrue(csResult.matches.first().law.document.rulesByRole.containsKey("ATA_CS"))
     }
 }

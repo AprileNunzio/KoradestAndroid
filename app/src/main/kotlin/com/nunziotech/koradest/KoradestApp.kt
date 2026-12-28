@@ -322,6 +322,11 @@ fun KoradestApp(
                                         com.nunziotech.koradest.navigation.KoraChatRoute(initialPrompt = prompt),
                                     ) { launchSingleTop = true }
                                 },
+                                onOpenGenitori = {
+                                    navController.navigate(com.nunziotech.koradest.navigation.GenitoriRoute) {
+                                        launchSingleTop = true
+                                    }
+                                },
                             )
                         }
                         composable<PrivacyRoute> {
