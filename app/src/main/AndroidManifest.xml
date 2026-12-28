@@ -74,6 +74,10 @@
             android:exported="false" />
 
         <receiver
+            android:name=".ui.genitori.GenitoriReminderReceiver"
+            android:exported="false" />
+
+        <receiver
             android:name=".reminders.BootReminderReceiver"
             android:exported="false">
             <intent-filter>

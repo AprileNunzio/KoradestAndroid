@@ -144,55 +144,75 @@ object GenitoriCalculators {
             IseeBracket.OVER_40K_OR_NONE -> 5_750L
         }
         val childCount = input.childrenCount.coerceAtLeast(1)
-        val thirdPlusBonusCents = if (childCount >= 3) {
-            when (input.iseeBracket) {
-                IseeBracket.UNDER_17K -> 9_700L
-                IseeBracket.FROM_17K_TO_25K -> 7_500L
-                IseeBracket.FROM_25K_TO_40K -> 4_800L
-                IseeBracket.OVER_40K_OR_NONE -> 1_750L
-            }
-        } else {
-            0L
+        val thirdPlusCount = (childCount - 2).coerceAtLeast(0)
+        val thirdPlusBonusPerChildCents = when (input.iseeBracket) {
+            IseeBracket.UNDER_17K -> 9_700L
+            IseeBracket.FROM_17K_TO_25K -> 7_500L
+            IseeBracket.FROM_25K_TO_40K -> 4_800L
+            IseeBracket.OVER_40K_OR_NONE -> 1_750L
         }
-        val youngMotherCents = if (input.motherUnder21) 2_300L else 0L
+        val fourPlusFlatBonusMonthly = if (childCount >= 4) 15_000L else 0L // 150 EUR/mese fissi nuclei 4+ figli
+        val disabilityMonthlyCents = input.disabledChildrenCount.coerceAtLeast(0) * 11_900L // maggiorazione media disabilità
+        val youngMotherCents = if (input.motherUnder21) 2_300L * childCount else 0L
         val twoEarnersCents = if (input.bothParentsWorking && input.iseeBracket != IseeBracket.OVER_40K_OR_NONE) {
-            when (input.iseeBracket) {
+            val perChild = when (input.iseeBracket) {
                 IseeBracket.UNDER_17K -> 3_400L
                 IseeBracket.FROM_17K_TO_25K -> 2_600L
                 IseeBracket.FROM_25K_TO_40K -> 1_500L
                 IseeBracket.OVER_40K_OR_NONE -> 0L
             }
+            perChild * childCount
         } else {
             0L
         }
-        val auuMonthlyPerChild = baseAuuPerChildCents + thirdPlusBonusCents + youngMotherCents + twoEarnersCents
-        val auuMonthlyTotal = auuMonthlyPerChild * childCount
+        val auuMonthlyTotal = (baseAuuPerChildCents * childCount) +
+            (thirdPlusBonusPerChildCents * thirdPlusCount) +
+            fourPlusFlatBonusMonthly +
+            disabilityMonthlyCents +
+            youngMotherCents +
+            twoEarnersCents
         val auuAnnualTotal = auuMonthlyTotal * 12L
 
         val bonusNuoviNati = if (input.isBorn2025OrLater && input.iseeBracket != IseeBracket.OVER_40K_OR_NONE) {
-            100_000L // 1.000 EUR una tantum
+            100_000L // 1.000 EUR una tantum per nuovo nato
         } else {
             0L
         }
 
-        val bonusNidoAnnual = if (input.attendsNursery) {
-            when {
-                input.isBorn2025OrLater && input.iseeBracket != IseeBracket.OVER_40K_OR_NONE -> 360_000L // fino a 3.600 EUR
-                input.iseeBracket == IseeBracket.UNDER_17K || input.iseeBracket == IseeBracket.FROM_17K_TO_25K -> 300_000L
-                input.iseeBracket == IseeBracket.FROM_25K_TO_40K -> 250_000L
-                else -> 150_000L // 1.500 EUR
-            }
-        } else {
-            0L
+        val nurseryCount = if (input.attendsNursery) input.nurseryChildrenCount.coerceAtLeast(1) else 0
+        val perChildNursery = when {
+            input.isBorn2025OrLater && input.iseeBracket != IseeBracket.OVER_40K_OR_NONE -> 360_000L
+            input.iseeBracket == IseeBracket.UNDER_17K || input.iseeBracket == IseeBracket.FROM_17K_TO_25K -> 300_000L
+            input.iseeBracket == IseeBracket.FROM_25K_TO_40K -> 250_000L
+            else -> 150_000L
         }
+        val bonusNidoAnnual = nurseryCount * perChildNursery
 
         val bonusMammeNote = when {
+            childCount >= 3 && input.contractKind == SchoolContractKind.TI ->
+                "Nucleo 3+ figli a TI: diritto pieno all'esonero contributivo / Bonus Mamme Lavoratrici fino ai 18 anni del figlio più piccolo!"
             childCount >= 2 && input.contractKind == SchoolContractKind.TI ->
-                "Possibile accesso al Bonus / Decontribuzione Mamme Lavoratrici (verifica soglia reddito annuo 40.000 € nella Legge di Bilancio vigente)."
+                "Con 2 figli a TI: accesso al Bonus / Decontribuzione Mamme Lavoratrici (verifica soglia reddito 40.000 € nella Legge di Bilancio vigente)."
             childCount >= 2 ->
-                "Con 2+ figli e contratto a termine, verifica l'eventuale estensione del Bonus Mamme annuale prevista dalla Legge di Bilancio."
+                "Con 2+ figli e contratto a termine: verifica l'estensione del Bonus Mamme annuale prevista dalla Legge di Bilancio."
             else ->
-                "Il Bonus / Decontribuzione Mamme Lavoratrici richiede almeno 2 figli (salvo nuove estensioni)."
+                "Il Bonus / Decontribuzione Mamme Lavoratrici richiede almeno 2 figli (3+ figli per copertura estesa fino a 18 anni)."
+        }
+
+        val extraDiscountsAndRights = buildList {
+            if (childCount >= 3) {
+                add("Nucleo Numeroso (3+ figli): soglia ISEE Bonus Sociale Luce/Gas/Acqua ARERA elevata fino a 20.000 €!")
+                add("Sconti trasporti, TARI/mensa comunale, musei e Carta Famiglia / agevolazioni treni per famiglie con 3+ figli.")
+            }
+            if (childCount >= 4) {
+                add("Maggiorazione forfettaria Assegno Unico +150 €/mese per nuclei con 4 o più figli.")
+            }
+            if (input.disabledChildrenCount > 0) {
+                add("Legge 104 / Disabilità: 3 giorni/mese permessi al 100%, congedo straordinario biennale retribuito, prolungamento parentale fino a 3 anni, priorità assoluta mobilità scuola e maggiorazioni AUU.")
+            }
+            if (input.isOutOfRegion) {
+                add("Fuori Regione: diritto a Domicilio Sanitario Temporaneo ASL (scelta pediatra/ginecologo senza cambiare residenza), precedenza in Assegnazione Provvisoria / Mobilità scuola con figlio < 1 anno (e punteggio extra per ogni figlio minore), più detrazione IRPEF 19% affitto/abbonamenti trasporto.")
+            }
         }
 
         val dailyGross100 = (input.monthlyGrossCents.coerceAtLeast(100_000L)) / 30L
@@ -209,6 +229,7 @@ object GenitoriCalculators {
             dailyPay80Cents = daily80,
             dailyPay30Cents = daily30,
             totalFirstYearBenefitsCents = auuAnnualTotal + bonusNuoviNati + bonusNidoAnnual,
+            extraDiscountsAndRights = extraDiscountsAndRights,
         )
     }
 }
@@ -223,10 +244,13 @@ enum class IseeBracket(val label: String) {
 data class MoneyEstimateInput(
     val iseeBracket: IseeBracket,
     val childrenCount: Int,
+    val disabledChildrenCount: Int = 0,
+    val nurseryChildrenCount: Int = 1,
     val motherUnder21: Boolean,
     val bothParentsWorking: Boolean,
     val isBorn2025OrLater: Boolean,
     val attendsNursery: Boolean,
+    val isOutOfRegion: Boolean = false,
     val contractKind: SchoolContractKind,
     val monthlyGrossCents: Long,
 )
@@ -241,6 +265,7 @@ data class MoneyEstimateResult(
     val dailyPay80Cents: Long,
     val dailyPay30Cents: Long,
     val totalFirstYearBenefitsCents: Long,
+    val extraDiscountsAndRights: List<String> = emptyList(),
 )
 
 data class ProcedureMilestone(

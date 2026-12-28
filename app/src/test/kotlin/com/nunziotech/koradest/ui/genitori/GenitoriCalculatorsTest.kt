@@ -107,4 +107,34 @@ class GenitoriCalculatorsTest {
         assertTrue(rendered.contains("IC Leonardo da Vinci"))
         assertTrue(rendered.contains("Collaboratore Scolastico (CS)"))
     }
+
+    @Test
+    fun `dueDateFromPositiveTest adds 252 days`() {
+        val testDate = LocalDate.of(2026, 1, 29)
+        assertEquals(LocalDate.of(2026, 10, 8), GenitoriCalculators.dueDateFromPositiveTest(testDate))
+    }
+
+    @Test
+    fun `estimateBenefits unlocks 3+ children, 4+ flat bonus, disability, and out-of-region rights`() {
+        val result = GenitoriCalculators.estimateBenefits(
+            MoneyEstimateInput(
+                iseeBracket = IseeBracket.UNDER_17K,
+                childrenCount = 4,
+                disabledChildrenCount = 1,
+                nurseryChildrenCount = 1,
+                motherUnder21 = false,
+                bothParentsWorking = true,
+                isBorn2025OrLater = true,
+                attendsNursery = true,
+                isOutOfRegion = true,
+                contractKind = SchoolContractKind.TI,
+                monthlyGrossCents = 180_000L,
+            ),
+        )
+        assertTrue(result.auuMonthlyCents > 100_000L)
+        assertTrue(result.extraDiscountsAndRights.any { it.contains("ARERA") })
+        assertTrue(result.extraDiscountsAndRights.any { it.contains("150 €") })
+        assertTrue(result.extraDiscountsAndRights.any { it.contains("Legge 104") })
+        assertTrue(result.extraDiscountsAndRights.any { it.contains("Fuori Regione") })
+    }
 }

@@ -45,6 +45,16 @@ data class GenitoriNote(
 )
 
 @Serializable
+data class ChildRecord(
+    val id: String,
+    val name: String,
+    val birthDateIso: String? = null,
+    val isExpecting: Boolean = false,
+    val hasDisability: Boolean = false,
+    val attendsNursery: Boolean = false,
+)
+
+@Serializable
 data class GenitoriProfileState(
     val journeyMode: JourneyMode = JourneyMode.PREGNANCY,
     val dueDateIso: String? = null,
@@ -57,6 +67,9 @@ data class GenitoriProfileState(
     val contractKind: SchoolContractKind = SchoolContractKind.TI,
     val maternityFormula: MaternityFormula = MaternityFormula.TWO_PLUS_THREE,
     val highRiskPregnancy: Boolean = false,
+    val isOutOfRegion: Boolean = false,
+    val regionName: String = "Italia (Generale)",
+    val children: List<ChildRecord> = emptyList(),
     val completedChecklistIds: Set<String> = emptySet(),
     val kickCountToday: Int = 0,
     val kickDateIso: String? = null,
@@ -65,6 +78,7 @@ data class GenitoriProfileState(
     val used80ParentalDays: Int = 0,
     val usedPaternityDays: Int = 0,
     val usedChildSickDays100: Int = 0,
+    val autoSyncEnabled: Boolean = true,
     val notes: List<GenitoriNote> = emptyList(),
 )
 

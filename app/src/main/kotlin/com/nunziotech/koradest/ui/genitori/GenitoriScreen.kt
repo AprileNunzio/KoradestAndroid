@@ -105,12 +105,21 @@ fun GenitoriScreen(
     modifier: Modifier = Modifier,
     viewModel: GenitoriViewModel = hiltViewModel(),
 ) {
-    val state by viewModel.state.collectAsStateWithLifecycle()
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val state = uiState.profile
     var selectedTab by rememberSaveable { mutableIntStateOf(0) }
     var datePickerTarget by remember { mutableStateOf(DatePickerTarget.NONE) }
     var selectedRight by remember { mutableStateOf<ParentalRightItem?>(null) }
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
+
+    androidx.compose.runtime.LaunchedEffect(uiState.feedbackMessage) {
+        val msg = uiState.feedbackMessage
+        if (msg != null) {
+            snackbarHostState.showSnackbar(msg)
+            viewModel.clearFeedback()
+        }
+    }
 
     val dueDate = remember(state.dueDateIso) {
         state.dueDateIso?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
@@ -158,12 +167,15 @@ fun GenitoriScreen(
                 when (GenitoriTab.entries[selectedTab]) {
                     GenitoriTab.TODAY -> TodayBabyTab(
                         state = state,
+                        autoDetectedHint = uiState.autoDetectedHint,
                         progress = progress,
                         previewWeek = previewWeek,
                         birthDate = birthDate,
                         onPreviewWeekChange = { previewWeek = it },
                         onModeChange = viewModel::setJourneyMode,
                         onOpenDatePicker = { datePickerTarget = it },
+                        onAutoSyncChange = viewModel::setAutoSyncEnabled,
+                        onSyncNow = viewModel::syncNow,
                         onChildNameChange = viewModel::setChildName,
                         onAddKick = viewModel::incrementKick,
                         onResetKicks = viewModel::resetKicks,
@@ -171,6 +183,7 @@ fun GenitoriScreen(
                     )
                     GenitoriTab.RIGHTS -> RightsAndWorkProtectionsTab(
                         state = state,
+                        absenceSync = uiState.absenceSync,
                         onParentRoleChange = viewModel::setParentRole,
                         onStaffRoleChange = viewModel::setStaffRole,
                         onContractChange = viewModel::setContractKind,
@@ -184,11 +197,15 @@ fun GenitoriScreen(
                         onOpenDueDatePicker = { datePickerTarget = DatePickerTarget.DUE_DATE },
                         onFormulaChange = viewModel::setMaternityFormula,
                         onHighRiskChange = viewModel::setHighRisk,
+                        onOutOfRegionChange = viewModel::setOutOfRegion,
+                        onAddChild = viewModel::addChild,
+                        onRemoveChild = viewModel::removeChild,
                     )
                     GenitoriTab.REQUESTS -> RequestsTab(
                         state = state,
                         onApplicantNameChange = viewModel::setApplicantFullName,
                         onSchoolNameChange = viewModel::setSchoolName,
+                        onRegisterAbsence = viewModel::registerAbsenceForTemplate,
                         onCopied = {
                             scope.launch { snackbarHostState.showSnackbar("Istanza copiata negli appunti") }
                         },
@@ -242,12 +259,15 @@ fun GenitoriScreen(
 @Composable
 private fun TodayBabyTab(
     state: GenitoriProfileState,
+    autoDetectedHint: String?,
     progress: PregnancyProgress?,
     previewWeek: Int,
     birthDate: LocalDate?,
     onPreviewWeekChange: (Int) -> Unit,
     onModeChange: (JourneyMode) -> Unit,
     onOpenDatePicker: (DatePickerTarget) -> Unit,
+    onAutoSyncChange: (Boolean) -> Unit,
+    onSyncNow: () -> Unit,
     onChildNameChange: (String) -> Unit,
     onAddKick: () -> Unit,
     onResetKicks: () -> Unit,
@@ -261,6 +281,44 @@ private fun TodayBabyTab(
         contentPadding = PaddingValues(Spacing.M),
         verticalArrangement = Arrangement.spacedBy(Spacing.M),
     ) {
+        item {
+            Surface(
+                shape = MaterialTheme.shapes.large,
+                color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.55f),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Column(
+                    modifier = Modifier.padding(Spacing.M),
+                    verticalArrangement = Arrangement.spacedBy(Spacing.Xs),
+                ) {
+                    if (autoDetectedHint != null) {
+                        Text(
+                            text = "Profilo rilevato: $autoDetectedHint",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.primary,
+                            fontWeight = FontWeight.Bold,
+                        )
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            text = "Sincronizza scadenze con Calendario & Notifiche",
+                            style = MaterialTheme.typography.bodySmall,
+                            modifier = Modifier.weight(1f),
+                        )
+                        Switch(checked = state.autoSyncEnabled, onCheckedChange = onAutoSyncChange)
+                    }
+                    if (state.autoSyncEnabled) {
+                        OutlinedButton(onClick = onSyncNow) {
+                            Text("Sincronizza ora Calendario & Promemoria")
+                        }
+                    }
+                }
+            }
+        }
         item {
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(Spacing.Xs),
@@ -578,6 +636,7 @@ private fun InfoSectionCard(
 @Composable
 private fun RightsAndWorkProtectionsTab(
     state: GenitoriProfileState,
+    absenceSync: AbsenceSyncSummary,
     onParentRoleChange: (ParentRole) -> Unit,
     onStaffRoleChange: (SchoolStaffRole) -> Unit,
     onContractChange: (SchoolContractKind) -> Unit,
@@ -691,7 +750,11 @@ private fun RightsAndWorkProtectionsTab(
 
         if (showCounters) {
             item {
-                SharedCountersCard(state = state, onUpdateCounters = onUpdateCounters)
+                SharedCountersCard(
+                    state = state,
+                    absenceSync = absenceSync,
+                    onUpdateCounters = onUpdateCounters,
+                )
             }
         }
 
@@ -905,6 +968,7 @@ private fun MomVsDadComparisonCard() {
 @Composable
 private fun SharedCountersCard(
     state: GenitoriProfileState,
+    absenceSync: AbsenceSyncSummary,
     onUpdateCounters: (Int?, Int?, Int?, Int?, Int?) -> Unit,
 ) {
     val total100 = (state.usedFullPayParentalDaysMom + state.usedFullPayParentalDaysDad).coerceAtMost(30)
@@ -922,6 +986,18 @@ private fun SharedCountersCard(
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
             )
+            Surface(
+                shape = MaterialTheme.shapes.medium,
+                color = MaterialTheme.colorScheme.surface,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text(
+                    text = "Sincronizzato da Assenze: Parentale ${absenceSync.parentalLeaveDays} gg · Malattia bimbo ${absenceSync.childSicknessDays} gg · Maternità ${absenceSync.maternityDays} gg · Visite ${absenceSync.medicalVisitDays} gg",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.padding(Spacing.S),
+                )
+            }
             Text(
                 text = "Congedo Parentale 100% CCNL condiviso: $total100 / 30 gg (Residui: ${30 - total100} gg)",
                 style = MaterialTheme.typography.labelLarge,
@@ -975,32 +1051,60 @@ private fun MoneyAndCalculatorsTab(
     onOpenDueDatePicker: () -> Unit,
     onFormulaChange: (MaternityFormula) -> Unit,
     onHighRiskChange: (Boolean) -> Unit,
+    onOutOfRegionChange: (Boolean) -> Unit,
+    onAddChild: (String, Boolean, Boolean, Boolean) -> Unit,
+    onRemoveChild: (String) -> Unit,
 ) {
     val effectiveDueDate = dueDate ?: LocalDate.now().plusMonths(4)
     val timeline = remember(effectiveDueDate, state.maternityFormula) {
         GenitoriCalculators.calculateTimeline(effectiveDueDate, state.maternityFormula)
     }
 
-    // Simulatore economico INPS & Scuola
+    // Simulatore economico INPS & Scuola (collegato in tempo reale a tutti i figli + fuori regione!)
     var iseeBracket by rememberSaveable { mutableStateOf(IseeBracket.FROM_17K_TO_25K) }
-    var childrenCount by rememberSaveable { mutableIntStateOf(1) }
+    var newChildName by remember { mutableStateOf("") }
+    var newChildExpecting by remember { mutableStateOf(false) }
+    var newChildDisability by remember { mutableStateOf(false) }
+    var newChildNursery by remember { mutableStateOf(false) }
+
+    val childrenCount = state.children.size.coerceAtLeast(1)
+    val disabledChildrenCount = state.children.count { it.hasDisability }
+    val nurseryChildrenCount = state.children.count { it.attendsNursery }.let { count ->
+        if (state.children.isEmpty()) 1 else count
+    }
+
     var motherUnder21 by rememberSaveable { mutableStateOf(false) }
     var bothWorking by rememberSaveable { mutableStateOf(true) }
     var born2025Plus by rememberSaveable { mutableStateOf(true) }
     var attendsNursery by rememberSaveable { mutableStateOf(true) }
     var monthlyGrossEur by rememberSaveable { mutableIntStateOf(1800) }
 
+    val effectiveAttendsNursery = if (state.children.isNotEmpty()) nurseryChildrenCount > 0 else attendsNursery
+
     val moneyResult = remember(
-        iseeBracket, childrenCount, motherUnder21, bothWorking, born2025Plus, attendsNursery, state.contractKind, monthlyGrossEur,
+        iseeBracket,
+        childrenCount,
+        disabledChildrenCount,
+        nurseryChildrenCount,
+        motherUnder21,
+        bothWorking,
+        born2025Plus,
+        effectiveAttendsNursery,
+        state.isOutOfRegion,
+        state.contractKind,
+        monthlyGrossEur,
     ) {
         GenitoriCalculators.estimateBenefits(
             MoneyEstimateInput(
                 iseeBracket = iseeBracket,
                 childrenCount = childrenCount,
+                disabledChildrenCount = disabledChildrenCount,
+                nurseryChildrenCount = nurseryChildrenCount,
                 motherUnder21 = motherUnder21,
                 bothParentsWorking = bothWorking,
                 isBorn2025OrLater = born2025Plus,
-                attendsNursery = attendsNursery,
+                attendsNursery = effectiveAttendsNursery,
+                isOutOfRegion = state.isOutOfRegion,
                 contractKind = state.contractKind,
                 monthlyGrossCents = monthlyGrossEur * 100L,
             ),
@@ -1025,6 +1129,101 @@ private fun MoneyAndCalculatorsTab(
         contentPadding = PaddingValues(Spacing.M),
         verticalArrangement = Arrangement.spacedBy(Spacing.M),
     ) {
+        // 0. Gestione Tutti i Figli & Territorio (Fuori Regione)
+        item {
+            Surface(
+                shape = MaterialTheme.shapes.large,
+                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Column(
+                    modifier = Modifier.padding(Spacing.M),
+                    verticalArrangement = Arrangement.spacedBy(Spacing.S),
+                ) {
+                    Text(
+                        text = "Tutti i tuoi Figli & Territorio ($childrenCount ${if (childrenCount == 1) "figlio" else "figli"})",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                    )
+                    Text(
+                        text = "Aggiungi tutti i figli e indica se lavori fuori regione: sconti, bonus e punteggi si aggiornano in automatico.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    ToggleRow("Lavoro / Servizio Fuori Regione", state.isOutOfRegion, onOutOfRegionChange)
+
+                    state.children.forEach { child ->
+                        Surface(
+                            shape = MaterialTheme.shapes.medium,
+                            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = Spacing.S, vertical = Spacing.Xs),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(Spacing.Xs),
+                            ) {
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(child.name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                                    val tags = listOfNotNull(
+                                        if (child.isExpecting) "In arrivo" else null,
+                                        if (child.attendsNursery) "Asilo Nido" else null,
+                                        if (child.hasDisability) "L.104 / Disabilità" else null,
+                                    ).joinToString(" · ").ifEmpty { "Figlio a carico" }
+                                    Text(tags, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
+                                }
+                                IconButton(onClick = { onRemoveChild(child.id) }) {
+                                    Icon(Icons.Filled.DeleteOutline, contentDescription = "Rimuovi figlio")
+                                }
+                            }
+                        }
+                    }
+
+                    OutlinedTextField(
+                        value = newChildName,
+                        onValueChange = { newChildName = it },
+                        label = { Text("Nome figlio (es. Sofia, Marco, Bebè)") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.Xs),
+                        verticalArrangement = Arrangement.spacedBy(Spacing.Xs),
+                    ) {
+                        FilterChip(
+                            selected = newChildExpecting,
+                            onClick = { newChildExpecting = !newChildExpecting },
+                            label = { Text("In arrivo") },
+                        )
+                        FilterChip(
+                            selected = newChildNursery,
+                            onClick = { newChildNursery = !newChildNursery },
+                            label = { Text("Asilo Nido") },
+                        )
+                        FilterChip(
+                            selected = newChildDisability,
+                            onClick = { newChildDisability = !newChildDisability },
+                            label = { Text("L.104 / Disabilità") },
+                        )
+                    }
+                    Button(
+                        onClick = {
+                            onAddChild(newChildName, newChildExpecting, newChildDisability, newChildNursery)
+                            newChildName = ""
+                            newChildExpecting = false
+                            newChildDisability = false
+                            newChildNursery = false
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(modifier = Modifier.size(Spacing.Xxs))
+                        Text("Aggiungi figlio al nucleo")
+                    }
+                }
+            }
+        }
+
         // 1. Simulatore Soldi & Bonus INPS 2025/2026
         item {
             Surface(
@@ -1061,14 +1260,6 @@ private fun MoneyAndCalculatorsTab(
                         }
                     }
 
-                    Text("Numero di figli nel nucleo: $childrenCount", style = MaterialTheme.typography.labelLarge)
-                    ValueSlider(
-                        value = childrenCount.toFloat(),
-                        onValueChange = { childrenCount = it.roundToInt().coerceIn(1, 5) },
-                        valueRange = 1f..5f,
-                        steps = 3,
-                    )
-
                     Text("Stipendio lordo mensile indicativo: €$monthlyGrossEur", style = MaterialTheme.typography.labelLarge)
                     ValueSlider(
                         value = monthlyGrossEur.toFloat(),
@@ -1078,7 +1269,9 @@ private fun MoneyAndCalculatorsTab(
 
                     ToggleRow("Entrambi i genitori lavoratori", bothWorking) { bothWorking = it }
                     ToggleRow("Nato/adottato dal 2025 in poi (Bonus 1.000€)", born2025Plus) { born2025Plus = it }
-                    ToggleRow("Frequenta Asilo Nido (Bonus Nido)", attendsNursery) { attendsNursery = it }
+                    if (state.children.isEmpty()) {
+                        ToggleRow("Frequenta Asilo Nido (Bonus Nido)", attendsNursery) { attendsNursery = it }
+                    }
                     ToggleRow("Madre under 21 anni", motherUnder21) { motherUnder21 = it }
 
                     Surface(
@@ -1091,7 +1284,7 @@ private fun MoneyAndCalculatorsTab(
                             verticalArrangement = Arrangement.spacedBy(Spacing.Xxs),
                         ) {
                             Text(
-                                text = "Stima Sostegni 1° Anno: ${MoneyFormatter.format(moneyResult.totalFirstYearBenefitsCents)}",
+                                text = "Stima Sostegni 1° Anno ($childrenCount ${if (childrenCount == 1) "figlio" else "figli"}): ${MoneyFormatter.format(moneyResult.totalFirstYearBenefitsCents)}",
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
                             )
@@ -1105,6 +1298,17 @@ private fun MoneyAndCalculatorsTab(
                                 style = MaterialTheme.typography.labelMedium,
                             )
                             Text(text = moneyResult.bonusMammeNote, style = MaterialTheme.typography.bodySmall)
+                            if (moneyResult.extraDiscountsAndRights.isNotEmpty()) {
+                                Spacer(modifier = Modifier.height(Spacing.Xs))
+                                Text(
+                                    text = "Sconti & Agevolazioni extra sbloccate:",
+                                    style = MaterialTheme.typography.labelLarge,
+                                    fontWeight = FontWeight.Bold,
+                                )
+                                moneyResult.extraDiscountsAndRights.forEach { extra ->
+                                    Text(text = "• $extra", style = MaterialTheme.typography.bodySmall)
+                                }
+                            }
                         }
                     }
                 }
@@ -1242,6 +1446,7 @@ private fun RequestsTab(
     state: GenitoriProfileState,
     onApplicantNameChange: (String) -> Unit,
     onSchoolNameChange: (String) -> Unit,
+    onRegisterAbsence: (String) -> Unit,
     onCopied: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -1362,6 +1567,22 @@ private fun RequestsTab(
                                 Icon(Icons.Filled.Share, contentDescription = null, modifier = Modifier.size(16.dp))
                                 Spacer(modifier = Modifier.size(Spacing.Xxs))
                                 Text("Condividi")
+                            }
+                        }
+                        if (template.id in setOf(
+                                "req_maternita_obbligatoria",
+                                "req_paternita_10gg",
+                                "req_congedo_parentale",
+                                "req_malattia_bambino",
+                            )
+                        ) {
+                            OutlinedButton(
+                                onClick = { onRegisterAbsence(template.id) },
+                                modifier = Modifier.fillMaxWidth(),
+                            ) {
+                                Icon(Icons.Filled.CheckCircle, contentDescription = null, modifier = Modifier.size(16.dp))
+                                Spacer(modifier = Modifier.size(Spacing.Xxs))
+                                Text("Registra automaticamente in Assenze")
                             }
                         }
                     }

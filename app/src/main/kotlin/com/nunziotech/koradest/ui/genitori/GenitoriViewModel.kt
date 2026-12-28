@@ -2,44 +2,163 @@ package com.nunziotech.koradest.ui.genitori
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.nunziotech.koradest.core.domain.repository.CurrentServiceSource
+import com.nunziotech.koradest.core.domain.usecase.ObserveAbsencesUseCase
+import com.nunziotech.koradest.core.domain.usecase.SaveAbsenceUseCase
+import com.nunziotech.koradest.core.model.Absence
+import com.nunziotech.koradest.core.model.AbsenceCategory
+import com.nunziotech.koradest.core.model.AppError
+import com.nunziotech.koradest.core.model.ContractType
+import com.nunziotech.koradest.core.model.Outcome
+import com.nunziotech.koradest.core.model.StaffCategory
+import com.nunziotech.koradest.module.profile.ProfileApi
+import com.nunziotech.koradest.module.profile.Sex
+import com.nunziotech.koradest.ui.calendar.CalendarEventCategory
+import com.nunziotech.koradest.ui.calendar.SchoolCalendarEvent
+import com.nunziotech.koradest.ui.calendar.SchoolCalendarRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.LocalDate
 import java.util.UUID
 import javax.inject.Inject
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+
+data class AbsenceSyncSummary(
+    val parentalLeaveDays: Int = 0,
+    val childSicknessDays: Int = 0,
+    val maternityDays: Int = 0,
+    val medicalVisitDays: Int = 0,
+)
+
+data class GenitoriUiState(
+    val profile: GenitoriProfileState = GenitoriProfileState(),
+    val absenceSync: AbsenceSyncSummary = AbsenceSyncSummary(),
+    val autoDetectedHint: String? = null,
+    val feedbackMessage: String? = null,
+)
 
 @HiltViewModel
 class GenitoriViewModel @Inject constructor(
     private val repository: GenitoriRepository,
+    observeAbsences: ObserveAbsencesUseCase,
+    private val saveAbsence: SaveAbsenceUseCase,
+    currentServiceSource: CurrentServiceSource,
+    profileApi: ProfileApi,
+    private val calendarRepository: SchoolCalendarRepository,
+    private val reminderScheduler: GenitoriReminderScheduler,
 ) : ViewModel() {
 
-    val state: StateFlow<GenitoriProfileState> = repository.observeProfile()
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), GenitoriProfileState())
+    private val feedback = MutableStateFlow<String?>(null)
+
+    val uiState: StateFlow<GenitoriUiState> = combine(
+        repository.observeProfile(),
+        observeAbsences(),
+        currentServiceSource.observe(),
+        profileApi.observe(),
+        feedback,
+    ) { saved, absences, service, personalProfile, message ->
+        val fullNameFromProfile = listOf(
+            personalProfile.identity.firstName.trim(),
+            personalProfile.identity.lastName.trim(),
+        ).filter { it.isNotEmpty() }.joinToString(" ")
+
+        val autoParentRole = when (personalProfile.identity.sex) {
+            Sex.FEMALE -> ParentRole.MOTHER
+            Sex.MALE -> ParentRole.FATHER
+            null -> saved.parentRole
+        }
+
+        val autoContract = when (service?.contract) {
+            ContractType.PERMANENT -> SchoolContractKind.TI
+            ContractType.FIXED_TERM_UNTIL_31_AUGUST -> SchoolContractKind.TD_31_08
+            ContractType.FIXED_TERM_UNTIL_30_JUNE -> SchoolContractKind.TD_30_06
+            ContractType.SHORT_SUBSTITUTION -> SchoolContractKind.SUPPLENZA_BREVE
+            null -> saved.contractKind
+        }
+
+        val autoStaff = when (service?.staffCategory) {
+            StaffCategory.TEACHER -> if (saved.staffRole.name.startsWith("DOCENTE")) {
+                saved.staffRole
+            } else {
+                SchoolStaffRole.DOCENTE_INFANZIA_PRIMARIA
+            }
+            StaffCategory.ATA -> if (saved.staffRole.name.startsWith("ATA")) {
+                saved.staffRole
+            } else {
+                SchoolStaffRole.ATA_CS
+            }
+            null -> saved.staffRole
+        }
+
+        val effectiveProfile = saved.copy(
+            applicantFullName = saved.applicantFullName.ifBlank { fullNameFromProfile },
+            schoolName = saved.schoolName.ifBlank { service?.schoolName.orEmpty() },
+            parentRole = if (saved.parentRole == ParentRole.BOTH && personalProfile.identity.sex != null) {
+                autoParentRole
+            } else {
+                saved.parentRole
+            },
+            contractKind = if (service?.contract != null) autoContract else saved.contractKind,
+            staffRole = autoStaff,
+        )
+
+        val absenceSummary = AbsenceSyncSummary(
+            parentalLeaveDays = absences.filter { it.category == AbsenceCategory.PARENTAL_LEAVE }.sumOf { it.days },
+            childSicknessDays = absences.filter { it.category == AbsenceCategory.CHILD_SICKNESS }.sumOf { it.days },
+            maternityDays = absences.filter { it.category == AbsenceCategory.MATERNITY }.sumOf { it.days },
+            medicalVisitDays = absences.filter { it.category == AbsenceCategory.MEDICAL_VISIT }.sumOf { it.days },
+        )
+
+        val hint = if (service != null || fullNameFromProfile.isNotBlank()) {
+            buildString {
+                if (fullNameFromProfile.isNotBlank()) append(fullNameFromProfile)
+                if (service != null) {
+                    if (isNotEmpty()) append(" · ")
+                    append(service.schoolName)
+                }
+            }
+        } else {
+            null
+        }
+
+        GenitoriUiState(
+            profile = effectiveProfile,
+            absenceSync = absenceSummary,
+            autoDetectedHint = hint,
+            feedbackMessage = message,
+        )
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), GenitoriUiState())
+
+    fun clearFeedback() {
+        feedback.value = null
+    }
 
     fun setJourneyMode(mode: JourneyMode) = update { it.copy(journeyMode = mode) }
 
-    fun setDueDate(date: LocalDate) = update {
+    fun setDueDate(date: LocalDate) = updateAndSync {
         it.copy(journeyMode = JourneyMode.PREGNANCY, dueDateIso = date.toString())
     }
 
-    fun setLastPeriodDate(lastPeriod: LocalDate) = update {
+    fun setLastPeriodDate(lastPeriod: LocalDate) = updateAndSync {
         it.copy(
             journeyMode = JourneyMode.PREGNANCY,
             dueDateIso = GenitoriCalculators.dueDateFromLastPeriod(lastPeriod).toString(),
         )
     }
 
-    fun setPositiveTestDate(testDate: LocalDate) = update {
+    fun setPositiveTestDate(testDate: LocalDate) = updateAndSync {
         it.copy(
             journeyMode = JourneyMode.PREGNANCY,
             dueDateIso = GenitoriCalculators.dueDateFromPositiveTest(testDate).toString(),
         )
     }
 
-    fun setBirthDate(date: LocalDate) = update {
+    fun setBirthDate(date: LocalDate) = updateAndSync {
         it.copy(journeyMode = JourneyMode.POST_BIRTH, birthDateIso = date.toString())
     }
 
@@ -55,9 +174,38 @@ class GenitoriViewModel @Inject constructor(
 
     fun setContractKind(contract: SchoolContractKind) = update { it.copy(contractKind = contract) }
 
-    fun setMaternityFormula(formula: MaternityFormula) = update { it.copy(maternityFormula = formula) }
+    fun setMaternityFormula(formula: MaternityFormula) = updateAndSync { it.copy(maternityFormula = formula) }
 
-    fun setHighRisk(highRisk: Boolean) = update { it.copy(highRiskPregnancy = highRisk) }
+    fun setHighRisk(highRisk: Boolean) = updateAndSync { it.copy(highRiskPregnancy = highRisk) }
+
+    fun setAutoSyncEnabled(enabled: Boolean) = updateAndSync { it.copy(autoSyncEnabled = enabled) }
+
+    fun setOutOfRegion(outOfRegion: Boolean) = update { it.copy(isOutOfRegion = outOfRegion) }
+
+    fun setRegionName(region: String) = update { it.copy(regionName = region) }
+
+    fun addChild(
+        name: String,
+        isExpecting: Boolean,
+        hasDisability: Boolean,
+        attendsNursery: Boolean,
+    ) {
+        val clean = name.trim().ifEmpty { "Figlio ${(uiState.value.profile.children.size + 1)}" }
+        update { current ->
+            val child = ChildRecord(
+                id = UUID.randomUUID().toString(),
+                name = clean.take(40),
+                isExpecting = isExpecting,
+                hasDisability = hasDisability,
+                attendsNursery = attendsNursery,
+            )
+            current.copy(children = current.children + child)
+        }
+    }
+
+    fun removeChild(id: String) = update { current ->
+        current.copy(children = current.children.filterNot { it.id == id })
+    }
 
     fun updateCounters(
         mom100Days: Int? = null,
@@ -114,9 +262,134 @@ class GenitoriViewModel @Inject constructor(
         current.copy(notes = current.notes.filterNot { it.id == id })
     }
 
+    fun registerAbsenceForTemplate(templateId: String) {
+        viewModelScope.launch {
+            val state = uiState.value.profile
+            val dueDate = state.dueDateIso?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+            val today = LocalDate.now()
+            val timeline = dueDate?.let { GenitoriCalculators.calculateTimeline(it, state.maternityFormula) }
+
+            val (category, start, end, note) = when (templateId) {
+                "req_maternita_obbligatoria" -> Quad(
+                    AbsenceCategory.MATERNITY,
+                    timeline?.maternityStart ?: today,
+                    timeline?.maternityEnd ?: today.plusMonths(5),
+                    "Congedo di maternità obbligatorio (${state.maternityFormula.label})",
+                )
+                "req_paternita_10gg" -> Quad(
+                    AbsenceCategory.PARENTAL_LEAVE,
+                    today,
+                    today.plusDays(9),
+                    "Congedo di paternità obbligatorio 10 gg al 100% (Art. 27-bis)",
+                )
+                "req_congedo_parentale" -> Quad(
+                    AbsenceCategory.PARENTAL_LEAVE,
+                    today,
+                    today,
+                    "Congedo parentale scuola",
+                )
+                "req_malattia_bambino" -> Quad(
+                    AbsenceCategory.CHILD_SICKNESS,
+                    today,
+                    today,
+                    "Congedo per malattia del bambino (Art. 47 D.Lgs. 151/2001)",
+                )
+                else -> Quad(
+                    AbsenceCategory.MEDICAL_VISIT,
+                    today,
+                    today,
+                    "Visita prenatale / adempimento genitoriale (Art. 14)",
+                )
+            }
+
+            val absence = Absence(
+                id = UUID.randomUUID().toString(),
+                category = category,
+                startDate = start,
+                endDate = end,
+                certificateProtocol = "",
+                notes = note,
+                documented = false,
+            )
+
+            when (val outcome = saveAbsence(absence)) {
+                is Outcome.Success -> {
+                    feedback.value = "Registrato in Assenze ($note) e sincronizzato."
+                }
+                is Outcome.Failure -> {
+                    feedback.value = when (outcome.error) {
+                        is AppError.ConsentMissing ->
+                            "Abilita il consenso Dati Sanitari in Impostazioni per salvare assenze sanitarie."
+                        is AppError.Validation ->
+                            "Verifica di avere un servizio scolastico attivo sulle date selezionate."
+                        else -> "Impossibile registrare automaticamente in Assenze."
+                    }
+                }
+            }
+        }
+    }
+
+    fun syncNow() {
+        viewModelScope.launch {
+            val state = repository.observeProfile().first()
+            syncCalendarAndReminders(state)
+            feedback.value = if (state.autoSyncEnabled && state.dueDateIso != null) {
+                "Scadenze sincronizzate con Calendario Scuola e Promemoria."
+            } else {
+                "Imposta prima la DPP / Test Positivo per sincronizzare le scadenze."
+            }
+        }
+    }
+
     private fun update(transform: (GenitoriProfileState) -> GenitoriProfileState) {
         viewModelScope.launch {
             repository.update(transform)
         }
+    }
+
+    private fun updateAndSync(transform: (GenitoriProfileState) -> GenitoriProfileState) {
+        viewModelScope.launch {
+            repository.update(transform)
+            val updated = repository.observeProfile().first()
+            syncCalendarAndReminders(updated)
+        }
+    }
+
+    private suspend fun syncCalendarAndReminders(state: GenitoriProfileState) {
+        val existing = calendarRepository.getAll().filter { it.id.startsWith(CalendarIdPrefix) }
+        existing.forEach { calendarRepository.delete(it.id) }
+
+        val dueDate = state.dueDateIso?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+        if (!state.autoSyncEnabled || dueDate == null) {
+            reminderScheduler.cancelAll()
+            return
+        }
+
+        val milestones = buildProcedureTimeline(dueDate, state.maternityFormula, state.highRiskPregnancy)
+        milestones.forEachIndexed { index, milestone ->
+            calendarRepository.upsert(
+                SchoolCalendarEvent(
+                    id = "$CalendarIdPrefix$index",
+                    title = "${milestone.title} (${milestone.who.label})",
+                    category = CalendarEventCategory.SCHOOL_DEADLINE,
+                    startDateIso = milestone.date.toString(),
+                    endDateIso = milestone.date.toString(),
+                    allDay = true,
+                    notes = milestone.detail,
+                ),
+            )
+        }
+        reminderScheduler.scheduleMilestones(milestones)
+    }
+
+    private data class Quad(
+        val category: AbsenceCategory,
+        val start: LocalDate,
+        val end: LocalDate,
+        val note: String,
+    )
+
+    private companion object {
+        const val CalendarIdPrefix = "genitori-milestone-"
     }
 }
